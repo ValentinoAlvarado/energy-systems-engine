@@ -62,7 +62,12 @@ def get_attributes() -> list[dict[str, Any]]:
 
 def get_attribute(attribute_id: str) -> dict[str, Any] | None:
     return next(
-        (item for item in get_attributes() if item.get("id") == attribute_id),
+        (
+            item
+            for item in get_attributes()
+            if item.get("id") == attribute_id
+            or attribute_id in item.get("aliases", [])
+        ),
         None,
     )
 
