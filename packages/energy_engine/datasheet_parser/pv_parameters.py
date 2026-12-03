@@ -378,7 +378,7 @@ class PVParameterExtractor:
             return numeric_value, spec.unit, "explicit_unit"
 
         if label_unit_match:
-            label_unit = re.sub(r"\\s+", "", label_unit_match.group(1)).replace("º", "°")
+            label_unit = re.sub(r"\s+", "", label_unit_match.group(1)).replace("º", "°")
             label_unit_norm = label_unit.lower()
             if spec.unit == "%/°C" and label_unit_norm in {"%°c", "%/°c"}:
                 return numeric_value / 100.0, "1/K", "explicit_row_label_unit"
