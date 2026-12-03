@@ -47,7 +47,7 @@ _SPECS = (
     PVAttributeSpec("pv.dimensions", ("dimensiones", "dimensions"), "mm", "text"),
     PVAttributeSpec("pv.cell_technology", ("tecnologia de celula", "cell technology", "tipo de celula"), None, "text"),
     PVAttributeSpec("pv.fire_class", ("resistencia al fuego", "fire resistance"), None, "text"),
-    PVAttributeSpec("pv.cell_count", ("numero de celulas", "n de celulas", "cell count"), "cells"),
+    PVAttributeSpec("pv.cell_count", ("numero de celulas", "n de celulas", "n° de celulas", "nº de celulas", "cell count"), "cells"),
     PVAttributeSpec("pv.connector_type", ("tipo de conectores", "connector type"), None, "text"),
     PVAttributeSpec("pv.cell_efficiency", ("eficiencia de celula", "cell efficiency"), "%"),
     PVAttributeSpec("pv.isc_temperature_coefficient", ("coef de temp isc", "temperature coefficient isc", "alpha isc"), "%/°C"),
@@ -193,6 +193,7 @@ class PVParameterExtractor:
 
             selected = ""
             selected_index = model_column_index
+            is_shared_cell = False
             if model_column_index < len(row):
                 selected = _clean_cell(row[model_column_index])
 
@@ -200,6 +201,7 @@ class PVParameterExtractor:
             # apply to every model and are represented by a single populated cell.
             if not selected and len(nonempty_values) == 1:
                 selected_index, selected = nonempty_values[0]
+                is_shared_cell = True
             if not selected:
                 continue
 
@@ -208,10 +210,14 @@ class PVParameterExtractor:
                 continue
 
             column_header = (
-                _clean_cell(rows[header_row_index][selected_index])
-                if header_row_index is not None
-                and selected_index < len(rows[header_row_index])
-                else resolved_model
+                "Merged cell shared by all model columns"
+                if is_shared_cell
+                else (
+                    _clean_cell(rows[header_row_index][selected_index])
+                    if header_row_index is not None
+                    and selected_index < len(rows[header_row_index])
+                    else resolved_model
+                )
             )
             evidence = " | ".join(_clean_cell(cell) for cell in row if _clean_cell(cell))
             condition_match = _CONDITION_RE.search(" ".join(str(page.get("text") or "").split()))
