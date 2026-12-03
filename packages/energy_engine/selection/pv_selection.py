@@ -4,48 +4,70 @@ from collections.abc import Iterable
 from typing import Any
 
 
+PV_PARSER_TO_ATTRIBUTE = {
+    "pv.maximum_power": "maximum_power_w",
+    "pv.maximum_power_voltage": "vmp_v",
+    "pv.maximum_power_current": "imp_a",
+    "pv.open_circuit_voltage": "voc_v",
+    "pv.short_circuit_current": "isc_a",
+    "pv.power_tolerance": "power_tolerance_pct",
+    "pv.cell_efficiency": "module_efficiency_pct",
+    "pv.isc_temperature_coefficient": "temperature_coefficient_isc_per_k",
+    "pv.voc_temperature_coefficient": "temperature_coefficient_voc_per_k",
+    "pv.pmax_temperature_coefficient": "temperature_coefficient_pmax_per_k",
+    "pv.noct": "noct_c",
+    "pv.maximum_system_voltage": "maximum_system_voltage_v",
+    "pv.maximum_series_fuse": "maximum_series_fuse_a",
+    "pv.dimensions": "dimensions_mm",
+    "pv.weight": "weight_kg",
+    "pv.cell_count": "cell_count",
+    "pv.cell_technology": "cell_technology",
+    "pv.connector_type": "connector_type",
+    "pv.fire_class": "fire_class",
+}
+
 PV_ATTRIBUTE_LABELS = {
-    "pv.maximum_power": "Potencia máxima (Pmax)",
-    "pv.maximum_power_voltage": "Tensión en máxima potencia (Vmp)",
-    "pv.maximum_power_current": "Corriente en máxima potencia (Imp)",
-    "pv.open_circuit_voltage": "Tensión de circuito abierto (Voc)",
-    "pv.short_circuit_current": "Corriente de cortocircuito (Isc)",
-    "pv.maximum_system_voltage": "Tensión máxima del sistema",
-    "pv.maximum_series_fuse": "Fusible indicado en la ficha",
-    "pv.power_tolerance": "Tolerancia de potencia",
-    "pv.cell_efficiency": "Eficiencia de célula",
-    "pv.isc_temperature_coefficient": "Coeficiente térmico de Isc",
-    "pv.voc_temperature_coefficient": "Coeficiente térmico de Voc",
-    "pv.pmax_temperature_coefficient": "Coeficiente térmico de Pmax",
-    "pv.noct": "NOCT / NMOT",
-    "pv.dimensions": "Dimensiones del módulo",
-    "pv.weight": "Masa del módulo",
-    "pv.cell_technology": "Tecnología de célula",
-    "pv.cell_count": "Número de células",
-    "pv.connector_type": "Tipo de conector",
-    "pv.fire_class": "Clase de resistencia al fuego",
+    "maximum_power_w": "Potencia máxima (Pmax)",
+    "vmp_v": "Tensión en máxima potencia (Vmp)",
+    "imp_a": "Corriente en máxima potencia (Imp)",
+    "voc_v": "Tensión de circuito abierto (Voc)",
+    "isc_a": "Corriente de cortocircuito (Isc)",
+    "maximum_system_voltage_v": "Tensión máxima del sistema",
+    "maximum_series_fuse_a": "Fusible indicado en la ficha",
+    "power_tolerance_pct": "Tolerancia de potencia",
+    "module_efficiency_pct": "Eficiencia del módulo",
+    "temperature_coefficient_isc_per_k": "Coeficiente térmico de Isc",
+    "temperature_coefficient_voc_per_k": "Coeficiente térmico de Voc",
+    "temperature_coefficient_pmax_per_k": "Coeficiente térmico de Pmax",
+    "noct_c": "NOCT / NMOT",
+    "dimensions_mm": "Dimensiones del módulo",
+    "weight_kg": "Masa del módulo",
+    "cell_technology": "Tecnología de célula",
+    "cell_count": "Número de células",
+    "connector_type": "Tipo de conector",
+    "fire_class": "Clase de resistencia al fuego",
 }
 
 PV_ATTRIBUTE_UNITS = {
-    "pv.maximum_power": "W",
-    "pv.maximum_power_voltage": "V",
-    "pv.maximum_power_current": "A",
-    "pv.open_circuit_voltage": "V",
-    "pv.short_circuit_current": "A",
-    "pv.maximum_system_voltage": "V",
-    "pv.maximum_series_fuse": "A",
-    "pv.power_tolerance": "%",
-    "pv.cell_efficiency": "%",
-    "pv.isc_temperature_coefficient": "1/K",
-    "pv.voc_temperature_coefficient": "1/K",
-    "pv.pmax_temperature_coefficient": "1/K",
-    "pv.noct": "°C",
-    "pv.dimensions": "mm",
-    "pv.weight": "kg",
-    "pv.cell_technology": "—",
-    "pv.cell_count": "cells",
-    "pv.connector_type": "—",
-    "pv.fire_class": "—",
+    "maximum_power_w": "W",
+    "vmp_v": "V",
+    "imp_a": "A",
+    "voc_v": "V",
+    "isc_a": "A",
+    "maximum_system_voltage_v": "V",
+    "maximum_series_fuse_a": "A",
+    "power_tolerance_pct": "%",
+    "module_efficiency_pct": "%",
+    "temperature_coefficient_isc_per_k": "1/K",
+    "temperature_coefficient_voc_per_k": "1/K",
+    "temperature_coefficient_pmax_per_k": "1/K",
+    "noct_c": "°C",
+    "dimensions_mm": "mm",
+    "weight_kg": "kg",
+    "cell_technology": "—",
+    "cell_count": "cells",
+    "connector_type": "—",
+    "fire_class": "—",
 }
 
 
@@ -57,43 +79,49 @@ def product_record_from_candidates(
     model: str | None,
     candidates: Iterable[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Create a session-level product snapshot without discarding repeated evidence."""
+    """Map PV parser aliases into the universal attribute IDs without losing evidence."""
     grouped: dict[str, list[dict[str, Any]]] = {}
     source_candidates: list[dict[str, Any]] = []
 
     for candidate in candidates:
-        name = candidate.get("canonical_name")
-        if not name:
+        parser_name = candidate.get("canonical_name")
+        if not parser_name:
             continue
+        attribute_id = PV_PARSER_TO_ATTRIBUTE.get(parser_name, parser_name)
+        original_value = candidate.get("original_value")
+        value = candidate.get("value")
+
         occurrence = {
-            "label": PV_ATTRIBUTE_LABELS.get(name, name),
-            "value": candidate.get("value"),
-            "unit": candidate.get("unit") or PV_ATTRIBUTE_UNITS.get(name),
+            "label": PV_ATTRIBUTE_LABELS.get(attribute_id, attribute_id),
+            "value": value,
+            "unit": candidate.get("unit") or PV_ATTRIBUTE_UNITS.get(attribute_id),
             "verification_status": candidate.get(
                 "verification_status", "UNKNOWN"
             ),
             "reference_condition": candidate.get("reference_condition"),
             "evidence_text": candidate.get("evidence_text"),
-            "original_value": candidate.get("original_value"),
+            "original_value": original_value,
             "display_value": (
-                f"±{abs(float(candidate.get('value'))):g}"
-                if name == "pv.power_tolerance"
-                and "±" in str(candidate.get("original_value", ""))
-                and isinstance(candidate.get("value"), (int, float))
-                else candidate.get("value")
+                f"±{abs(float(value)):g}"
+                if attribute_id == "power_tolerance_pct"
+                and "±" in str(original_value or "")
+                and isinstance(value, (int, float))
+                else value
             ),
             "provenance": candidate.get("provenance", {}),
+            "parser_attribute_name": parser_name,
         }
-        grouped.setdefault(name, []).append(occurrence)
+        grouped.setdefault(attribute_id, []).append(occurrence)
         source_candidates.append(
             {
-                "canonical_name": name,
+                "canonical_name": parser_name,
+                "attribute_id": attribute_id,
                 **occurrence,
             }
         )
 
     attributes: dict[str, dict[str, Any]] = {}
-    for name, occurrences in grouped.items():
+    for attribute_id, occurrences in grouped.items():
         selected: dict[str, Any] | None = None
         selection_status = "UNAMBIGUOUS"
 
@@ -118,10 +146,14 @@ def product_record_from_candidates(
                 else:
                     selection_status = "AMBIGUOUS"
 
-        attributes[name] = {
-            "label": PV_ATTRIBUTE_LABELS.get(name, name),
+        attributes[attribute_id] = {
+            "label": PV_ATTRIBUTE_LABELS.get(attribute_id, attribute_id),
             "value": selected.get("value") if selected else None,
-            "unit": selected.get("unit") if selected else PV_ATTRIBUTE_UNITS.get(name),
+            "unit": (
+                selected.get("unit")
+                if selected
+                else PV_ATTRIBUTE_UNITS.get(attribute_id)
+            ),
             "verification_status": (
                 selected.get("verification_status") if selected else "AMBIGUOUS"
             ),
@@ -136,7 +168,7 @@ def product_record_from_candidates(
             "occurrences": occurrences,
         }
 
-    pmax = attributes.get("pv.maximum_power", {}).get("value")
+    pmax = attributes.get("maximum_power_w", {}).get("value")
     numeric_pmax = float(pmax) if isinstance(pmax, (int, float)) else None
 
     return {
@@ -151,6 +183,7 @@ def product_record_from_candidates(
         "offer": None,
     }
 
+
 def evaluate_pv_requirements(
     product: dict[str, Any],
     requirements: dict[str, float | None],
@@ -159,19 +192,19 @@ def evaluate_pv_requirements(
     attributes = product.get("attributes", {})
     checks: list[dict[str, Any]] = []
     definitions = (
-        ("minimum_pmax_w", "pv.maximum_power", "min"),
-        ("maximum_voc_v", "pv.open_circuit_voltage", "max"),
-        ("maximum_isc_a", "pv.short_circuit_current", "max"),
-        ("minimum_system_voltage_rating_v", "pv.maximum_system_voltage", "min"),
-        ("maximum_mass_kg", "pv.weight", "max"),
+        ("minimum_pmax_w", "maximum_power_w", "min"),
+        ("maximum_voc_v", "voc_v", "max"),
+        ("maximum_isc_a", "isc_a", "max"),
+        ("minimum_system_voltage_rating_v", "maximum_system_voltage_v", "min"),
+        ("maximum_mass_kg", "weight_kg", "max"),
     )
 
-    for requirement_key, attribute_name, operator in definitions:
+    for requirement_key, attribute_id, operator in definitions:
         limit = requirements.get(requirement_key)
         if limit is None:
             continue
 
-        attribute = attributes.get(attribute_name, {})
+        attribute = attributes.get(attribute_id, {})
         raw_value = attribute.get("value")
         verification_status = attribute.get("verification_status", "UNKNOWN")
 
@@ -195,7 +228,7 @@ def evaluate_pv_requirements(
         checks.append(
             {
                 "requirement": requirement_key,
-                "attribute": attribute_name,
+                "attribute": attribute_id,
                 "operator": operator,
                 "limit": limit,
                 "actual": actual,
@@ -220,16 +253,12 @@ def evaluate_pv_requirements(
 
     return {"status": overall, "checks": checks}
 
+
 def pareto_front_capex_vs_power(
     products: Iterable[dict[str, Any]],
     requirements: dict[str, float | None] | None = None,
 ) -> list[str]:
-    """Return non-dominated products: minimize quoted PEN price, maximize Pmax.
-
-    Products with missing price/Pmax or non-feasible technical checks are excluded.
-    Lower price and higher rated power are the only objectives in this first PV
-    comparison. Warranty, lifetime and TCO are not inferred when absent.
-    """
+    """Return non-dominated products: minimize quoted PEN price, maximize Pmax."""
     requirements = requirements or {}
     eligible: list[tuple[str, float, float]] = []
 
@@ -261,7 +290,6 @@ def pareto_front_capex_vs_power(
         )
         if not dominated:
             front.append(candidate_id)
-
     return front
 
 
@@ -285,37 +313,35 @@ def build_pv_comparison_rows(
                 "Documento": product.get("source_file"),
                 "Pmax (W)": pmax,
                 "Tolerancia (%)": (
-                    attributes.get("pv.power_tolerance", {}).get("display_value")
-                    or attributes.get("pv.power_tolerance", {}).get("value")
+                    attributes.get("power_tolerance_pct", {}).get("display_value")
+                    or attributes.get("power_tolerance_pct", {}).get("value")
                 ),
-                "Vmp (V)": attributes.get("pv.maximum_power_voltage", {}).get("value"),
-                "Imp (A)": attributes.get("pv.maximum_power_current", {}).get("value"),
-                "Voc (V)": attributes.get("pv.open_circuit_voltage", {}).get("value"),
-                "Isc (A)": attributes.get("pv.short_circuit_current", {}).get("value"),
+                "Vmp (V)": attributes.get("vmp_v", {}).get("value"),
+                "Imp (A)": attributes.get("imp_a", {}).get("value"),
+                "Voc (V)": attributes.get("voc_v", {}).get("value"),
+                "Isc (A)": attributes.get("isc_a", {}).get("value"),
                 "Tensión máxima del sistema (V)": (
-                    attributes.get("pv.maximum_system_voltage", {}).get("value")
+                    attributes.get("maximum_system_voltage_v", {}).get("value")
                 ),
-                "Fusible indicado (A)": attributes.get("pv.maximum_series_fuse", {}).get("value"),
-                "Masa (kg)": attributes.get("pv.weight", {}).get("value"),
-                "Dimensiones (mm)": attributes.get("pv.dimensions", {}).get("value"),
-                "Tecnología celular": attributes.get("pv.cell_technology", {}).get("value"),
-                "Número de células": attributes.get("pv.cell_count", {}).get("value"),
-                "Conector": attributes.get("pv.connector_type", {}).get("value"),
-                "Eficiencia de célula (%)": attributes.get("pv.cell_efficiency", {}).get("value"),
-                "Clase de fuego": attributes.get("pv.fire_class", {}).get("value"),
-                "NOCT / NMOT (°C)": attributes.get("pv.noct", {}).get("value"),
-                "Coef. temp. Voc (1/K)": (
-                    attributes.get("pv.voc_temperature_coefficient", {}).get("value")
+                "Fusible indicado (A)": (
+                    attributes.get("maximum_series_fuse_a", {}).get("value")
                 ),
-                "Coef. temp. Isc (1/K)": (
-                    attributes.get("pv.isc_temperature_coefficient", {}).get("value")
-                ),
-                "Coef. temp. Pmax (1/K)": (
-                    attributes.get("pv.pmax_temperature_coefficient", {}).get("value")
-                ),
+                "Masa (kg)": attributes.get("weight_kg", {}).get("value"),
+                "Dimensiones (mm)": attributes.get("dimensions_mm", {}).get("value"),
+                "Tecnología celular": attributes.get("cell_technology", {}).get("value"),
+                "Número de células": attributes.get("cell_count", {}).get("value"),
+                "Conector": attributes.get("connector_type", {}).get("value"),
+                "Eficiencia de módulo (%)": attributes.get("module_efficiency_pct", {}).get("value"),
+                "Clase de fuego": attributes.get("fire_class", {}).get("value"),
+                "NOCT / NMOT (°C)": attributes.get("noct_c", {}).get("value"),
+                "Coef. temp. Voc (1/K)": attributes.get("temperature_coefficient_voc_per_k", {}).get("value"),
+                "Coef. temp. Isc (1/K)": attributes.get("temperature_coefficient_isc_per_k", {}).get("value"),
+                "Coef. temp. Pmax (1/K)": attributes.get("temperature_coefficient_pmax_per_k", {}).get("value"),
                 "Precio (PEN)": price,
                 "PEN/W": round(float(price) / float(pmax), 4)
-                if isinstance(price, (int, float)) and isinstance(pmax, (int, float)) and pmax > 0
+                if isinstance(price, (int, float))
+                and isinstance(pmax, (int, float))
+                and pmax > 0
                 else None,
                 "Garantía (años)": offer.get("warranty_years"),
                 "Vendedor": offer.get("seller"),
@@ -329,17 +355,12 @@ def build_pv_comparison_rows(
     return rows
 
 
-
 def rank_pv_pareto_front(
     products: Iterable[dict[str, Any]],
     front_ids: set[str],
     cost_weight_percent: float = 50.0,
 ) -> list[dict[str, Any]]:
-    """Rank Pareto alternatives by transparent weighted CAPEX and Pmax criteria.
-
-    Both criteria are min-max normalized within the current Pareto set. The
-    resulting preference is project-specific and is not a lifecycle/TCO optimum.
-    """
+    """Rank Pareto alternatives by transparent normalized price and rated power."""
     if not 0.0 <= cost_weight_percent <= 100.0:
         raise ValueError("cost_weight_percent must be between 0 and 100")
 
