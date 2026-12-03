@@ -375,7 +375,7 @@ class PVParameterExtractor:
             allowed = compatible_units.get(spec.unit or "", {str(spec.unit).lower()})
             if unit_norm not in allowed:
                 return None, None, "unit_dimension_mismatch"
-            return numeric_value, raw_unit, "explicit_unit"
+            return numeric_value, spec.unit, "explicit_unit"
 
         if label_unit_match:
             label_unit = re.sub(r"\\s+", "", label_unit_match.group(1)).replace("º", "°")
