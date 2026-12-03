@@ -25,7 +25,7 @@ def _normalize(text: str) -> str:
     without_marks = "".join(
         char for char in normalized if not unicodedata.combining(char)
     )
-    return re.sub(r"[^a-z0-9]+", " ", without_marks).strip().lower()
+    return re.sub(r"[^a-z0-9]+", " ", without_marks.lower()).strip()
 
 
 def _attribute_aliases(attribute: dict[str, Any]) -> list[str]:
