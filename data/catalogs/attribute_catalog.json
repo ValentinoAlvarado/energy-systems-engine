@@ -18,7 +18,8 @@
       "formula_refs": [
         "EQ-PV-001",
         "EQ-WIND-002",
-        "EQ-HYD-001"
+        "EQ-HYD-001",
+        "EQ-CONV-001"
       ]
     },
     {
@@ -106,7 +107,8 @@
       "value_type": "number",
       "description": "Coeficiente relativo de Voc.",
       "formula_refs": [
-        "EQ-PV-003"
+        "EQ-PV-003",
+        "EQ-PV-004"
       ]
     },
     {
@@ -173,7 +175,8 @@
       "value_type": "number",
       "description": "Temperatura mínima de diseño del sitio.",
       "formula_refs": [
-        "EQ-PV-003"
+        "EQ-PV-003",
+        "EQ-PV-004"
       ]
     },
     {
@@ -389,7 +392,8 @@
       "value_type": "number",
       "description": "Energía nominal del almacenamiento.",
       "formula_refs": [
-        "EQ-BAT-001"
+        "EQ-BAT-001",
+        "EQ-BAT-002"
       ]
     },
     {
@@ -505,7 +509,8 @@
       "value_type": "number",
       "description": "Eficiencia a carga, tensión y temperatura especificadas.",
       "formula_refs": [
-        "EQ-CONV-001"
+        "EQ-CONV-001",
+        "EQ-WIND-002"
       ]
     },
     {
@@ -515,7 +520,9 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite inferior DC.",
-      "formula_refs": []
+      "formula_refs": [
+        "EQ-CONV-001"
+      ]
     },
     {
       "id": "dc_input_voltage_max_v",
@@ -524,7 +531,9 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite superior DC.",
-      "formula_refs": []
+      "formula_refs": [
+        "EQ-CONV-001"
+      ]
     },
     {
       "id": "dc_output_voltage_v",
@@ -783,7 +792,9 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente nominal.",
-      "formula_refs": []
+      "formula_refs": [
+        "EQ-AC-001"
+      ]
     },
     {
       "id": "breaking_capacity_ka",
@@ -869,7 +880,8 @@
       "value_type": "number",
       "description": "Longitud de un trayecto.",
       "formula_refs": [
-        "EQ-CABLE-001"
+        "EQ-CABLE-001",
+        "EQ-CABLE-002"
       ]
     },
     {
@@ -1043,7 +1055,8 @@
       "value_type": "number",
       "description": "Precio fechado con vendedor e impuestos/flete identificados.",
       "formula_refs": [
-        "EQ-ECON-001"
+        "EQ-ECON-001",
+        "EQ-ECON-002"
       ]
     },
     {
@@ -1054,7 +1067,8 @@
       "value_type": "number",
       "description": "Coste recurrente.",
       "formula_refs": [
-        "EQ-ECON-001"
+        "EQ-ECON-001",
+        "EQ-ECON-002"
       ]
     },
     {
@@ -1065,7 +1079,8 @@
       "value_type": "number",
       "description": "Mantenimiento anual.",
       "formula_refs": [
-        "EQ-ECON-001"
+        "EQ-ECON-001",
+        "EQ-ECON-002"
       ]
     },
     {
@@ -1160,6 +1175,332 @@
       "value_type": "number",
       "description": "Factor declarado.",
       "formula_refs": []
+    },
+    {
+      "id": "design_cell_temperature_c",
+      "label": "Temperatura mínima de célula de diseño",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura de célula usada para el diseño en frío.",
+      "formula_refs": [
+        "EQ-PV-003"
+      ]
+    },
+    {
+      "id": "operating_cell_temperature_c",
+      "label": "Temperatura de célula en operación",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura de célula del escenario operativo.",
+      "formula_refs": [
+        "EQ-PV-005"
+      ]
+    },
+    {
+      "id": "wind_speed_m_s",
+      "label": "Velocidad de viento del escenario",
+      "unit": "m/s",
+      "dimension": "velocity",
+      "value_type": "number",
+      "description": "Velocidad efectiva de viento para el escenario.",
+      "formula_refs": [
+        "EQ-WIND-002"
+      ]
+    },
+    {
+      "id": "design_current_a",
+      "label": "Corriente de diseño",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de diseño del circuito.",
+      "formula_refs": [
+        "EQ-CABLE-001"
+      ]
+    },
+    {
+      "id": "operating_current_a",
+      "label": "Corriente de operación",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente efectiva en operación.",
+      "formula_refs": [
+        "EQ-CABLE-002"
+      ]
+    },
+    {
+      "id": "water_density_kg_m3",
+      "label": "Densidad del agua",
+      "unit": "kg/m³",
+      "dimension": "density",
+      "value_type": "number",
+      "description": "Densidad del fluido para el escenario hidráulico.",
+      "formula_refs": [
+        "EQ-HYD-001"
+      ]
+    },
+    {
+      "id": "gravity_m_s2",
+      "label": "Aceleración gravitacional",
+      "unit": "m/s²",
+      "dimension": "acceleration",
+      "value_type": "number",
+      "description": "Constante gravitacional local/configurada.",
+      "formula_refs": [
+        "EQ-HYD-001"
+      ]
+    },
+    {
+      "id": "coil_voltage_v",
+      "label": "Tensión de bobina",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión nominal de bobina de contactor/relé.",
+      "formula_refs": []
+    },
+    {
+      "id": "loss_factor_fraction",
+      "label": "Factor agregado de pérdidas",
+      "unit": "—",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Factor multiplicador agregado de pérdidas; declarar composición y método.",
+      "formula_refs": []
+    },
+    {
+      "id": "residual_value_pen",
+      "label": "Valor residual",
+      "unit": "PEN",
+      "dimension": "currency",
+      "value_type": "number",
+      "description": "Valor residual al final del horizonte.",
+      "formula_refs": [
+        "EQ-ECON-001"
+      ]
+    },
+    {
+      "id": "voc_v_at_temperature",
+      "label": "Voc corregida por temperatura",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Resultado calculado de corrección térmica.",
+      "formula_refs": [
+        "EQ-PV-003"
+      ]
+    },
+    {
+      "id": "string_voc_cold_v",
+      "label": "Voc de string en frío",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Resultado calculado de tensión de string en frío.",
+      "formula_refs": [
+        "EQ-PV-004"
+      ]
+    },
+    {
+      "id": "array_isc_a",
+      "label": "Isc de arreglo",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Resultado calculado de corriente de cortocircuito del arreglo.",
+      "formula_refs": [
+        "EQ-PV-005"
+      ]
+    },
+    {
+      "id": "pv_dc_power_estimate_w",
+      "label": "Potencia DC FV estimada",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Resultado de modelo físico cuasiestático.",
+      "formula_refs": [
+        "EQ-PV-006"
+      ]
+    },
+    {
+      "id": "usable_energy_kwh",
+      "label": "Energía DC utilizable",
+      "unit": "kWh",
+      "dimension": "energy",
+      "value_type": "number",
+      "description": "Energía utilizable aproximada antes de pérdidas de conversión.",
+      "formula_refs": [
+        "EQ-BAT-002"
+      ]
+    },
+    {
+      "id": "converter_power_balance",
+      "label": "Balance de potencia de convertidor",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Resultado de balance de potencia entrada/salida.",
+      "formula_refs": [
+        "EQ-CONV-001"
+      ]
+    },
+    {
+      "id": "ac_active_power_w",
+      "label": "Potencia activa AC calculada",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia activa calculada desde tensión, corriente, fases y PF.",
+      "formula_refs": [
+        "EQ-AC-001"
+      ]
+    },
+    {
+      "id": "dc_voltage_drop_v",
+      "label": "Caída de tensión DC",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Caída de tensión calculada en conductor ida/retorno.",
+      "formula_refs": [
+        "EQ-CABLE-001"
+      ]
+    },
+    {
+      "id": "cable_loss_w",
+      "label": "Pérdida resistiva de cable",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Pérdida por efecto Joule.",
+      "formula_refs": [
+        "EQ-CABLE-002"
+      ]
+    },
+    {
+      "id": "wind_power_estimate_w",
+      "label": "Potencia eólica estimada",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Estimación aerodinámica previa a limitación por curva OEM.",
+      "formula_refs": [
+        "EQ-WIND-002"
+      ]
+    },
+    {
+      "id": "hydro_power_estimate_w",
+      "label": "Potencia hidráulica estimada",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia hidráulica eléctrica aproximada.",
+      "formula_refs": [
+        "EQ-HYD-001"
+      ]
+    },
+    {
+      "id": "fuel_cost_pen_h",
+      "label": "Coste horario de combustible",
+      "unit": "PEN/h",
+      "dimension": "currency_per_time",
+      "value_type": "number",
+      "description": "Coste de combustible por hora.",
+      "formula_refs": [
+        "EQ-GEN-001"
+      ]
+    },
+    {
+      "id": "motor_input_power_w",
+      "label": "Potencia eléctrica de entrada a motor",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia de entrada aproximada desde potencia mecánica y eficiencia.",
+      "formula_refs": [
+        "EQ-LOAD-001"
+      ]
+    },
+    {
+      "id": "net_present_cost_pen",
+      "label": "Coste presente neto",
+      "unit": "PEN",
+      "dimension": "currency",
+      "value_type": "number",
+      "description": "Coste de ciclo de vida descontado.",
+      "formula_refs": [
+        "EQ-ECON-001"
+      ]
+    },
+    {
+      "id": "lcoe_pen_kwh",
+      "label": "Coste nivelado de energía",
+      "unit": "PEN/kWh",
+      "dimension": "currency_per_energy",
+      "value_type": "number",
+      "description": "Coste nivelado según frontera energética definida.",
+      "formula_refs": [
+        "EQ-ECON-002"
+      ]
+    },
+    {
+      "id": "forecast_q10_w",
+      "label": "Pronóstico FV q0.1",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Cuantil inferior del pronóstico fotovoltaico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_q50_w",
+      "label": "Pronóstico FV q0.5",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Mediana del pronóstico fotovoltaico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_q90_w",
+      "label": "Pronóstico FV q0.9",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Cuantil superior del pronóstico fotovoltaico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_interval_hours",
+      "label": "Duración del intervalo de pronóstico",
+      "unit": "h",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Duración de cada paso temporal del pronóstico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_energy_quantile_envelope_kwh",
+      "label": "Envolvente marginal de energía pronosticada",
+      "unit": "kWh",
+      "dimension": "energy",
+      "value_type": "number",
+      "description": "Suma por cuantiles horarios; no es cuantil agregado conjunto.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
     }
   ]
 }
