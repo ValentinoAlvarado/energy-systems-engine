@@ -257,8 +257,13 @@ class PVParameterExtractor:
                 else (
                     _clean_cell(rows[header_row_index][selected_index])
                     if header_row_index is not None
+                    and header_row_index >= 0
                     and selected_index < len(rows[header_row_index])
-                    else resolved_model
+                    else (
+                        "Unlabelled single-product value column"
+                        if resolved_model is None
+                        else resolved_model
+                    )
                 )
             )
             evidence = " | ".join(_clean_cell(cell) for cell in row if _clean_cell(cell))
