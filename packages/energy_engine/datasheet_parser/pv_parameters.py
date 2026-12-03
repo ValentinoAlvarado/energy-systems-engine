@@ -63,7 +63,7 @@ _MODEL_RE = re.compile(
 _NUMBER_RE = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
 _CONDITION_RE = re.compile(r"\b(STC|NOCT|NMOT)\b", re.IGNORECASE)
 _UNIT_RE = re.compile(
-    r"(kW|mW|W/m2|W|kV|mV|V|mA|A|kg|mm|%\s*/\s*(?:°|º)?\s*C|°C|C|%)",
+    r"(kW|mW|W/m2|W|kV|mV|V|mA|A|kg|mm|%\s*(?:/\s*)?(?:°|º)?\s*C|°C|C|%)",
     re.IGNORECASE,
 )
 
