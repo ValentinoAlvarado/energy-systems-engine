@@ -142,14 +142,15 @@ def render_formula_page(repository_root: Path) -> None:
         st.info(selected["notes"])
 
     formula_path = repository_root / "docs" / "formula-library.md"
-    with st.expander("Abrir biblioteca completa en Markdown", expanded=False):
-        if formula_path.is_file():
-            st.markdown(
-                formula_path.read_text(encoding="utf-8"),
-                unsafe_allow_html=False,
-            )
-        else:
-            st.error("No se encontró docs/formula-library.md en el despliegue.")
+    st.divider()
+    st.subheader("Biblioteca completa · Markdown")
+    if formula_path.is_file():
+        st.markdown(
+            formula_path.read_text(encoding="utf-8"),
+            unsafe_allow_html=False,
+        )
+    else:
+        st.error("No se encontró docs/formula-library.md en el despliegue.")
 
     with st.expander("Ver registro estructurado de la fórmula", expanded=False):
         st.json(selected)
