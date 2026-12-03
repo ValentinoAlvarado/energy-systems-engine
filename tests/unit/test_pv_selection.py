@@ -44,7 +44,10 @@ def test_unknown_required_attribute_does_not_pass():
     )
 
     assert result["status"] == "NOT_VERIFIED"
-    assert [check["status"] for check in result["checks"]] == ["PASS", "UNKNOWN"]
+    assert [check["status"] for check in result["checks"]] == [
+        "CANDIDATE_PASS",
+        "UNKNOWN",
+    ]
 
 
 def test_explicit_requirement_failure_is_not_feasible():
@@ -54,8 +57,11 @@ def test_explicit_requirement_failure_is_not_feasible():
         {"minimum_pmax_w": 180, "maximum_voc_v": 30},
     )
 
-    assert result["status"] == "NOT_FEASIBLE"
-    assert [check["status"] for check in result["checks"]] == ["FAIL", "PASS"]
+    assert result["status"] == "CANDIDATE_DOES_NOT_MEET_LIMITS"
+    assert [check["status"] for check in result["checks"]] == [
+        "CANDIDATE_FAIL",
+        "CANDIDATE_PASS",
+    ]
 
 
 def test_pareto_front_minimizes_pen_price_and_maximizes_power():
@@ -107,7 +113,8 @@ def test_system_voltage_requirement_uses_module_rating_not_voc():
         {"minimum_system_voltage_rating_v": 48},
     )
 
-    assert result["status"] == "FEASIBLE"
+    assert result["status"] == "CANDIDATE_MEETS_LIMITS"
+    assert result["checks"][0]["status"] == "CANDIDATE_PASS"
     assert result["checks"][0]["actual"] == pytest.approx(1000.0)
 
 
