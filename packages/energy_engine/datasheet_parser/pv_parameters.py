@@ -62,8 +62,21 @@ _MODEL_RE = re.compile(
 )
 _NUMBER_RE = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
 _CONDITION_RE = re.compile(r"\b(STC|NOCT|NMOT)\b", re.IGNORECASE)
+_UNIT_PATTERN = (
+    r"(?:W/m2|kW|mW|W|kV|mV|V|mA|A|kg|mm|"
+    r"%\s*(?:/\s*)?(?:°|º)?\s*C|°C|C|%)"
+)
 _UNIT_RE = re.compile(
-    r"(kW|mW|W/m2|W|kV|mV|V|mA|A|kg|mm|%\s*(?:/\s*)?(?:°|º)?\s*C|°C|C|%)",
+    rf"(?<![A-Za-z0-9])(?P<unit>{_UNIT_PATTERN})(?![A-Za-z0-9/])",
+    re.IGNORECASE,
+)
+_UNIT_AFTER_VALUE_RE = re.compile(
+    rf"^\s*(?P<unit>{_UNIT_PATTERN})(?![A-Za-z0-9/])",
+    re.IGNORECASE,
+)
+_UNIT_BEFORE_VALUE_RE = re.compile(
+    rf"(?<![A-Za-z0-9])(?P<unit>{_UNIT_PATTERN})(?![A-Za-z0-9/])"
+    r"\s*(?:\]\s*)?(?:[:=]\s*)?$",
     re.IGNORECASE,
 )
 
@@ -261,21 +274,35 @@ class PVParameterExtractor:
         target_model: str | None,
     ) -> ExtractedAttributeCandidate | None:
         normalized_line = _plain(line)
-        for spec in _SPECS:
-            alias = next((alias for alias in spec.aliases if _plain(alias) in normalized_line), None)
-            if alias is None:
-                continue
-            match = _NUMBER_RE.search(line)
-            if not match:
-                continue
-            tail = line[match.end():]
-            unit_match = _UNIT_RE.search(tail) or _UNIT_RE.search(line[:match.start()])
-            if unit_match is None:
-                # Free text without an explicit unit is not enough to normalize a value.
-                continue
-            unit_text = unit_match.group(1)
-            original_value = match.group(0) + f" {unit_text}"
-            value, unit, basis = self._parse_cell(original_value, spec)
+        matching_specs = [
+            (len(_plain(alias)), spec, alias)
+            for spec in _SPECS
+            for alias in spec.aliases
+            if _plain(alias) and _plain(alias) in normalized_line
+        ]
+        if not matching_specs:
+            return None
+
+        # Prefer the most specific alias. For example, "voltage at maximum power"
+        # must win over the shorter substring "maximum power".
+        _, spec, _ = max(matching_specs, key=lambda item: item[0])
+        match = _NUMBER_RE.search(line)
+        if match is None:
+            return None
+
+        tail = line[match.end():]
+        prefix = line[:match.start()]
+        unit_match = _UNIT_AFTER_VALUE_RE.match(tail)
+        if unit_match is None:
+            unit_match = _UNIT_BEFORE_VALUE_RE.search(prefix)
+        if unit_match is None:
+            # A distant unit later in the line (e.g. irradiance W/m2) cannot
+            # be assigned to the parameter value.
+            return None
+
+        unit_text = unit_match.group("unit")
+        original_value = match.group(0) + f" {unit_text}"
+        value, unit, basis = self._parse_cell(original_value, spec)
             if value is None:
                 continue
             conditions = {
@@ -387,6 +414,8 @@ class PVParameterExtractor:
                 "mm": {"mm"}, "%": {"%"}, "°C": {"°c", "c"},
                 "cells": {"cells"},
             }
+            if spec.unit == "%" and label_unit_norm == "%":
+                return numeric_value, "%", "explicit_row_label_unit"
             if label_unit_norm in expected.get(spec.unit or "", {str(spec.unit).lower()}):
                 return numeric_value, spec.unit, "explicit_row_label_unit"
 
