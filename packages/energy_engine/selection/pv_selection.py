@@ -101,6 +101,7 @@ def evaluate_pv_requirements(
         ("minimum_pmax_w", "pv.maximum_power", "min"),
         ("maximum_voc_v", "pv.open_circuit_voltage", "max"),
         ("maximum_isc_a", "pv.short_circuit_current", "max"),
+        ("minimum_system_voltage_rating_v", "pv.maximum_system_voltage", "min"),
         ("maximum_mass_kg", "pv.weight", "max"),
     )
 
@@ -201,11 +202,21 @@ def build_pv_comparison_rows(
                 "Modelo / MPN": product.get("model") or "Modelo no identificado",
                 "Documento": product.get("source_file"),
                 "Pmax (W)": pmax,
+                "Tolerancia (%)": attributes.get("pv.power_tolerance", {}).get("value"),
                 "Vmp (V)": attributes.get("pv.maximum_power_voltage", {}).get("value"),
                 "Imp (A)": attributes.get("pv.maximum_power_current", {}).get("value"),
                 "Voc (V)": attributes.get("pv.open_circuit_voltage", {}).get("value"),
                 "Isc (A)": attributes.get("pv.short_circuit_current", {}).get("value"),
+                "Tensión máxima del sistema (V)": attributes.get("pv.maximum_system_voltage", {}).get("value"),
+                "Fusible indicado (A)": attributes.get("pv.maximum_series_fuse", {}).get("value"),
                 "Masa (kg)": attributes.get("pv.weight", {}).get("value"),
+                "Dimensiones (mm)": attributes.get("pv.dimensions", {}).get("value"),
+                "Tecnología celular": attributes.get("pv.cell_technology", {}).get("value"),
+                "Clase de fuego": attributes.get("pv.fire_class", {}).get("value"),
+                "NOCT / NMOT (°C)": attributes.get("pv.noct", {}).get("value"),
+                "Coef. temp. Voc (1/K)": attributes.get("pv.voc_temperature_coefficient", {}).get("value"),
+                "Coef. temp. Isc (1/K)": attributes.get("pv.isc_temperature_coefficient", {}).get("value"),
+                "Coef. temp. Pmax (1/K)": attributes.get("pv.pmax_temperature_coefficient", {}).get("value"),
                 "Precio (PEN)": price,
                 "PEN/W": round(float(price) / float(pmax), 4)
                 if isinstance(price, (int, float)) and isinstance(pmax, (int, float)) and pmax > 0
