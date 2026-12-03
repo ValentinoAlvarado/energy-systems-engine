@@ -24,6 +24,7 @@ def render_document_preview(result: dict) -> None:
                 ),
                 "Tablas detectadas": tables_found,
                 "Filas tabulares": diagnostics.get("table_rows_detected", "—"),
+                "Imágenes incrustadas": diagnostics.get("images_detected", 0),
                 "Páginas que requieren OCR": result.get("ocr_required_pages", []),
             }
         )
