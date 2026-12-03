@@ -4,7 +4,7 @@
 **Fecha:** 2026-12-03  
 **Mercado inicial:** Perú  
 **Alcance:** selección técnica y económica de equipos y componentes para sistemas energéticos  
-**Repositorio:** \`ValentinoAlvarado/energy-systems-engine\`  
+**Repositorio:** `ValentinoAlvarado/energy-systems-engine`  
 **Decisiones del propietario:** alcance energético; mercado Perú; evaluación multiobjetivo; catálogo documental + comercial online + carga manual; integración del modelo propio de pronóstico FV desde la primera versión.
 
 ---
@@ -100,20 +100,20 @@ El catálogo diferencia **producto comercial**, **variante/MPN**, **componente i
 
 ### 4.1 Entidades mínimas
 
-- \`Manufacturer\`: fabricante e identificadores.
-- \`ProductFamily\`: familia/categoría normalizada.
-- \`ProductModel\`: producto comercial identificado.
-- \`ProductVariant\`: SKU/MPN y variante exacta.
-- \`ComponentInstance\`: unidad/equipo asignado a un proyecto, nuevo o existente.
-- \`AttributeDefinition\`: nombre canónico, dimensión física, unidad SI, tipo, categoría y política de requisito.
-- \`AttributeValue\`: valor, unidad original, valor normalizado, condición, tolerancia/incertidumbre y estado.
-- \`Port\` / \`Interface\`: puerto tipado, dirección, límites e interoperabilidad.
-- \`SourceDocument\`: archivo/URL, emisor, revisión, fecha, hash SHA-256, fecha de captura y licencia/condiciones de uso.
-- \`EvidenceRecord\`: página, sección, tabla, fila/columna, texto/recorte de evidencia, método de extracción y referencia exacta.
-- \`CommercialOffer\`: vendedor, producto/MPN, cantidad, precio, moneda, impuestos, flete, vigencia y disponibilidad.
-- \`PriceObservation\`: precio observado, fuente, fecha/hora, región, moneda, cantidad y estado de vigencia.
-- \`Project\`, \`Requirement\`, \`Topology\`, \`SelectionRun\`, \`Recommendation\` y \`BOMLine\`.
-- \`ForecastModel\` y \`ForecastRun\` para la integración FV.
+- `Manufacturer`: fabricante e identificadores.
+- `ProductFamily`: familia/categoría normalizada.
+- `ProductModel`: producto comercial identificado.
+- `ProductVariant`: SKU/MPN y variante exacta.
+- `ComponentInstance`: unidad/equipo asignado a un proyecto, nuevo o existente.
+- `AttributeDefinition`: nombre canónico, dimensión física, unidad SI, tipo, categoría y política de requisito.
+- `AttributeValue`: valor, unidad original, valor normalizado, condición, tolerancia/incertidumbre y estado.
+- `Port` / `Interface`: puerto tipado, dirección, límites e interoperabilidad.
+- `SourceDocument`: archivo/URL, emisor, revisión, fecha, hash SHA-256, fecha de captura y licencia/condiciones de uso.
+- `EvidenceRecord`: página, sección, tabla, fila/columna, texto/recorte de evidencia, método de extracción y referencia exacta.
+- `CommercialOffer`: vendedor, producto/MPN, cantidad, precio, moneda, impuestos, flete, vigencia y disponibilidad.
+- `PriceObservation`: precio observado, fuente, fecha/hora, región, moneda, cantidad y estado de vigencia.
+- `Project`, `Requirement`, `Topology`, `SelectionRun`, `Recommendation` y `BOMLine`.
+- `ForecastModel` y `ForecastRun` para la integración FV.
 
 Los campos dinámicos por categoría pueden almacenarse en JSONB, pero los identificadores, atributos usados en restricciones, estados, unidades, precios, procedencia y relaciones críticas deben ser consultables y validables. No depender exclusivamente de un blob JSON sin esquema.
 
@@ -130,7 +130,7 @@ La procedencia es por atributo, no solo por componente. Todo valor debe mantener
 - Unidad original, conversión SI, condición (STC, NOCT, temperatura, frecuencia, régimen, etc.).
 - Incertidumbre/tolerancia y estado de verificación.
 
-Estados mínimos: \`OEM_DECLARED\`, \`EXTRACTED_UNVERIFIED\`, \`VERIFIED_FROM_SOURCE\`, \`MEASURED\`, \`CALCULATED\`, \`ESTIMATED\`, \`INFERRED\`, \`CONFLICT\`, \`UNKNOWN\`. Un valor inferido no satisface por defecto un requisito crítico. Desconocido no equivale a cero.
+Estados mínimos: `OEM_DECLARED`, `EXTRACTED_UNVERIFIED`, `VERIFIED_FROM_SOURCE`, `MEASURED`, `CALCULATED`, `ESTIMATED`, `INFERRED`, `CONFLICT`, `UNKNOWN`. Un valor inferido no satisface por defecto un requisito crítico. Desconocido no equivale a cero.
 
 ## 5. Inteligencia documental y catálogo comercial
 
@@ -185,9 +185,9 @@ La evaluación distingue:
 - Compatibilidad de protecciones, cableado y topología.
 - Cumplimiento de requisitos y cobertura de la arquitectura.
 
-Estados por regla: \`PASS\`, \`FAIL\`, \`UNKNOWN\`, \`NOT_APPLICABLE\`. El dictamen de una topología no se calcula con una sola comparación genérica de Vmax/Imax: usa tipo y dirección de puerto, rangos, límites absolutos y operativos, polaridad, fases, corriente, potencia, condiciones térmicas y reglas específicas. \`UNKNOWN\` impide declarar una compatibilidad demostrada cuando el dato sea crítico.
+Estados por regla: `PASS`, `FAIL`, `UNKNOWN`, `NOT_APPLICABLE`. El dictamen de una topología no se calcula con una sola comparación genérica de Vmax/Imax: usa tipo y dirección de puerto, rangos, límites absolutos y operativos, polaridad, fases, corriente, potencia, condiciones térmicas y reglas específicas. `UNKNOWN` impide declarar una compatibilidad demostrada cuando el dato sea crítico.
 
-Cada resultado incluye \`rule_id\`, componentes/puertos, valores de entrada, ecuación/operador, resultado, margen, unidades, evidencia de límites y explicación. Las restricciones de seguridad y límites OEM no son compensables mediante un mejor precio o una puntuación ponderada.
+Cada resultado incluye `rule_id`, componentes/puertos, valores de entrada, ecuación/operador, resultado, margen, unidades, evidencia de límites y explicación. Las restricciones de seguridad y límites OEM no son compensables mediante un mejor precio o una puntuación ponderada.
 
 ### 6.3 Modelos físicos
 
@@ -246,16 +246,16 @@ Contexto de investigación conocido para la integración: AutoGluon-TimeSeries 1
 ### 8.1 Contrato de integración
 
 El adaptador deberá recibir las entradas requeridas por el artefacto real del propietario y devolver un resultado versionado. El contrato debe incluir:
-- \`model_id\`, versión, hash de artefactos y framework.
+- `model_id`, versión, hash de artefactos y framework.
 - Planta/sitio y periodo objetivo.
-- \`forecast_issue_time\`, zona horaria, frecuencia y horizonte.
+- `forecast_issue_time`, zona horaria, frecuencia y horizonte.
 - Identificadores de serie y variables/unidades.
 - Cuantiles q0.1, q0.5, q0.9 por timestamp.
 - Procedencia y disponibilidad temporal de covariables.
 - Calidad, advertencias, errores y caducidad.
 - Métricas del backtest asociadas a esa versión, sin extrapolar resultados.
 
-La interfaz separará datos \`PREDICTED\`, \`MEASURED\` y \`SIMULATED\`. Las covariables usadas en backtesting/inferencia deben estar disponibles al momento de emisión; queda prohibida la fuga de información temporal. Los cuantiles marginales no se tratarán como trayectorias conjuntas sin un método explícito.
+La interfaz separará datos `PREDICTED`, `MEASURED` y `SIMULATED`. Las covariables usadas en backtesting/inferencia deben estar disponibles al momento de emisión; queda prohibida la fuga de información temporal. Los cuantiles marginales no se tratarán como trayectorias conjuntas sin un método explícito.
 
 ### 8.2 Uso en selección económica
 
@@ -267,21 +267,21 @@ El código del modelo, artefactos, configuración de inferencia y contrato de en
 
 ## 9. Arquitectura de software objetivo
 
-Mantener inicialmente un **monolito modular** Python: el repositorio ya separa \`apps/\` y \`packages/energy_engine/\`, y no existe una necesidad demostrada para desplegar microservicios separados. Streamlit puede seguir como primera UI y FastAPI como interfaz de servicios. Ambos deben consumir los mismos casos de uso del núcleo.
+Mantener inicialmente un **monolito modular** Python: el repositorio ya separa `apps/` y `packages/energy_engine/`, y no existe una necesidad demostrada para desplegar microservicios separados. Streamlit puede seguir como primera UI y FastAPI como interfaz de servicios. Ambos deben consumir los mismos casos de uso del núcleo.
 
 Paquetes lógicos:
-- \`document_intelligence\`: ingestión, OCR, parsers, revisión y evidencia.
-- \`catalog\`: fabricantes, productos, variantes, atributos y puertos.
-- \`sources\`: fabricantes, proveedores, cotizaciones, precios y tipos de cambio.
-- \`requirements\`: especificaciones de proyecto y activos existentes.
-- \`validation\`: unidades, procedencia, reglas y compatibilidad.
-- \`engineering\`: cálculos/modelos necesarios para validar atributos y sistemas.
-- \`economics\`: CAPEX, OPEX, reposiciones, TCO e incertidumbre.
-- \`recommendation\`: filtrado, Pareto, pesos y explicabilidad.
-- \`forecasting\`: adaptador de inferencia FV y contrato de resultados.
-- \`projects\`: proyectos, topologías, ejecuciones, BOM y reportes.
-- \`persistence\`: repositorios y migraciones.
-- \`api\` y \`web\`: adaptadores de presentación, sin lógica de ingeniería duplicada.
+- `document_intelligence`: ingestión, OCR, parsers, revisión y evidencia.
+- `catalog`: fabricantes, productos, variantes, atributos y puertos.
+- `sources`: fabricantes, proveedores, cotizaciones, precios y tipos de cambio.
+- `requirements`: especificaciones de proyecto y activos existentes.
+- `validation`: unidades, procedencia, reglas y compatibilidad.
+- `engineering`: cálculos/modelos necesarios para validar atributos y sistemas.
+- `economics`: CAPEX, OPEX, reposiciones, TCO e incertidumbre.
+- `recommendation`: filtrado, Pareto, pesos y explicabilidad.
+- `forecasting`: adaptador de inferencia FV y contrato de resultados.
+- `projects`: proyectos, topologías, ejecuciones, BOM y reportes.
+- `persistence`: repositorios y migraciones.
+- `api` y `web`: adaptadores de presentación, sin lógica de ingeniería duplicada.
 
 PostgreSQL es el destino de persistencia multi-proyecto; el diseño debe incluir migraciones, repositorios, transacciones y política de archivos. NetworkX puede apoyar análisis de topología en memoria; Neo4j no es requisito de la primera versión. No introducir contenedores/servicios adicionales sin necesidad medida.
 
