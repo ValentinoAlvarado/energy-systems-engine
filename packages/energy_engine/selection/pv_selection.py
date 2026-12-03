@@ -196,7 +196,9 @@ def build_pv_comparison_rows(
         technical = evaluate_pv_requirements(product, requirements)
         rows.append(
             {
-                "Modelo": product.get("model") or "Modelo no identificado",
+                "Marca": product.get("brand") or "No indicada",
+                "Fabricante": product.get("manufacturer") or "No indicado",
+                "Modelo / MPN": product.get("model") or "Modelo no identificado",
                 "Documento": product.get("source_file"),
                 "Pmax (W)": pmax,
                 "Vmp (V)": attributes.get("pv.maximum_power_voltage", {}).get("value"),
@@ -208,8 +210,12 @@ def build_pv_comparison_rows(
                 "PEN/W": round(float(price) / float(pmax), 4)
                 if isinstance(price, (int, float)) and isinstance(pmax, (int, float)) and pmax > 0
                 else None,
+                "Garantía (años)": offer.get("warranty_years"),
                 "Vendedor": offer.get("seller"),
+                "Referencia de oferta": offer.get("source_reference"),
+                "Base del precio": offer.get("price_basis"),
                 "Fecha de precio": offer.get("price_date"),
+                "Disponibilidad": offer.get("availability"),
                 "Factibilidad": technical["status"],
             }
         )
