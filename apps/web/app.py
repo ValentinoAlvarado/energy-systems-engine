@@ -209,7 +209,10 @@ with products_tab:
                                 min_value=0.0,
                                 value=0.0,
                                 step=10.0,
-                                help="Introduce el precio de una unidad. Cero significa que todavía no hay oferta.",
+                                help=(
+                                    "Introduce el precio de una unidad. "
+                                    "Cero significa que todavía no hay oferta."
+                                ),
                             )
                             seller = price_col2.text_input(
                                 "Vendedor / distribuidor",
@@ -239,7 +242,10 @@ with products_tab:
                                 min_value=0.0,
                                 value=0.0,
                                 step=1.0,
-                                help="Introduce solo años respaldados por una garantía identificable. Cero = desconocida.",
+                                help=(
+                                    "Introduce solo años respaldados por una garantía "
+                                    "identificable. Cero = desconocida."
+                                ),
                             )
                             availability = st.selectbox(
                                 "Disponibilidad declarada",
@@ -499,4 +505,7 @@ with st.sidebar:
     st.divider()
     st.metric("Documentos procesados", len(st.session_state["ingested_documents"]))
     st.metric("Productos en comparación", len(st.session_state["comparison_products"]))
-    st.caption("Las comparaciones se mantienen en la sesión. Exporta el expediente JSON para conservarlo.")
+    st.caption(
+        "Las comparaciones se mantienen en la sesión. "
+        "Exporta el expediente JSON para conservarlo."
+    )
