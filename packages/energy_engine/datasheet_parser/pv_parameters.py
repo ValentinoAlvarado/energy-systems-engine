@@ -448,6 +448,23 @@ class PVParameterExtractor:
             label_unit_norm = label_unit.lower()
             if spec.unit == "%/°C" and label_unit_norm in {"%°c", "%/°c"}:
                 return numeric_value / 100.0, "1/K", "explicit_row_label_unit"
+            label_conversions = {
+                "wp": (1.0, "W"),
+                "kwp": (1_000.0, "W"),
+                "kw": (1_000.0, "W"),
+                "mw": (0.001, "W"),
+                "w": (1.0, "W"),
+                "kv": (1_000.0, "V"),
+                "mv": (0.001, "V"),
+                "v": (1.0, "V"),
+                "ma": (0.001, "A"),
+                "a": (1.0, "A"),
+            }
+            if label_unit_norm in label_conversions:
+                factor, normalized_unit = label_conversions[label_unit_norm]
+                if normalized_unit != spec.unit:
+                    return None, None, "unit_dimension_mismatch"
+                return numeric_value * factor, normalized_unit, "explicit_row_label_unit"
             expected = {
                 "W": {"w"}, "V": {"v"}, "A": {"a"}, "kg": {"kg"},
                 "mm": {"mm"}, "%": {"%"}, "°C": {"°c", "c"},
