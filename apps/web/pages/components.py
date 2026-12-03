@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import date
 from typing import Any
 
@@ -146,6 +147,7 @@ def render_components_page() -> None:
                     parse_errors.append(attribute["label"])
 
                 values[attribute_id] = {
+                    "label": attribute["label"],
                     "value": parsed_value,
                     "original_value": raw_value.strip() or None,
                     "unit": attribute.get("unit"),
@@ -247,7 +249,7 @@ def render_components_page() -> None:
             ]
             st.dataframe(detail_rows, use_container_width=True, hide_index=True)
 
-        json_data = pd.io.json.dumps(inventory, ensure_ascii=False, indent=2)
+        json_data = json.dumps(inventory, ensure_ascii=False, indent=2)
         st.download_button(
             "Exportar inventario JSON",
             data=json_data,
