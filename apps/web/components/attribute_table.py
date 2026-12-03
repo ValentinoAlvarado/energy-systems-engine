@@ -45,6 +45,17 @@ def _format_value(value: object) -> str:
     return str(value)
 
 
+def _format_candidate_value(candidate: dict) -> str:
+    value = candidate.get("value")
+    if (
+        candidate.get("canonical_name") == "pv.power_tolerance"
+        and "±" in str(candidate.get("original_value", ""))
+        and isinstance(value, (int, float))
+    ):
+        return f"±{abs(float(value)):g}"
+    return _format_value(value)
+
+
 def _safe_key(value: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]+", "-", value).strip("-") or "document"
 
@@ -120,7 +131,7 @@ def render_attribute_candidates(
             row[0].markdown(label)
             row[1].text_input(
                 f"Valor de {label}",
-                value=_format_value(candidate.get("value")),
+                value=_format_candidate_value(candidate),
                 disabled=True,
                 label_visibility="collapsed",
                 key=f"{prefix}-{canonical_name}-{index}-value",
