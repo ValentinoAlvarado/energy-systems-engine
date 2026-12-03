@@ -70,7 +70,8 @@ _UNIT_RE = re.compile(
 
 def _plain(text: str) -> str:
     normalized = unicodedata.normalize("NFKD", text)
-    return "".join(char for char in normalized if not unicodedata.combining(char)).lower()
+    unaccented = "".join(char for char in normalized if not unicodedata.combining(char)).lower()
+    return re.sub(r"[^a-z0-9]+", " ", unaccented).strip()
 
 
 def _model_key(text: str) -> str:
