@@ -444,7 +444,7 @@
       "output": "forecast_energy_quantile_envelope_kwh",
       "components": [
         "pv_module",
-        "forecast_model"
+        "pv_forecast_model"
       ],
       "assumptions": [
         "q0.1/q0.5/q0.9 deben venir del pronosticador versionado del proyecto.",
