@@ -34,6 +34,11 @@ with st.sidebar:
         "La extracción genera candidatos trazables. "
         "Las decisiones de ingeniería requieren validación determinista."
     )
+    st.warning(
+        "El parser estructurado de atributos de esta versión cubre inicialmente "
+        "módulos fotovoltaicos. Manuales de MPPT, baterías, inversores y medidores "
+        "se pueden cargar y revisar, pero requieren sus parsers especializados."
+    )
     st.metric("Documentos en esta sesión", len(st.session_state["ingested_documents"]))
 
 documents_tab, equations_tab, inventory_tab = st.tabs(
