@@ -3,21 +3,10 @@ class UnitValidationError(ValueError):
 
 
 SUPPORTED_UNITS = {
-    "V",
-    "A",
-    "W",
-    "Wh",
-    "Ah",
-    "Hz",
-    "s",
-    "C",
-    "K",
-    "degC",
-    "ohm",
-    "F",
-    "H",
-    "W/m2",
-    "1/K",
+    "V", "kV", "mV", "A", "mA", "W", "kW", "mW",
+    "Wh", "Ah", "Hz", "s", "C", "K", "degC", "°C",
+    "ohm", "F", "H", "W/m2", "1/K", "%", "%/°C",
+    "kg", "mm", "cells",
 }
 
 
