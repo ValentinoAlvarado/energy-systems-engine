@@ -269,7 +269,7 @@ class PVParameterExtractor:
             if not match:
                 continue
             tail = line[match.end():]
-            unit_match = _UNIT_RE.search(tail)
+            unit_match = _UNIT_RE.search(tail) or _UNIT_RE.search(line[:match.start()])
             if unit_match is None:
                 # Free text without an explicit unit is not enough to normalize a value.
                 continue
