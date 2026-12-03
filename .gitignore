@@ -1,26 +1,34 @@
-.venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-.coverage
-htmlcov/
-.env
-.streamlit/secrets.toml
-.DS_Store
+# Local IDE and environment
 .idea/
 .vscode/
-data/inbox/datasheets/*
-!data/inbox/datasheets/.gitkeep
-data/processed/*
-!data/processed/.gitkeep.idea/
 .venv/
-__pycache__/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
+venv/
 .env
 .env.*
 !.env.example
+.streamlit/secrets.toml
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+build/
+dist/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Generated and user-provided documents
+data/inbox/datasheets/*
+!data/inbox/datasheets/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Operating system
+.DS_Store
+Thumbs.db
