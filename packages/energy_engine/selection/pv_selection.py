@@ -327,3 +327,78 @@ def build_pv_comparison_rows(
             }
         )
     return rows
+
+
+
+def rank_pv_pareto_front(
+    products: Iterable[dict[str, Any]],
+    front_ids: set[str],
+    cost_weight_percent: float = 50.0,
+) -> list[dict[str, Any]]:
+    """Rank Pareto alternatives by transparent weighted CAPEX and Pmax criteria.
+
+    Both criteria are min-max normalized within the current Pareto set. The
+    resulting preference is project-specific and is not a lifecycle/TCO optimum.
+    """
+    if not 0.0 <= cost_weight_percent <= 100.0:
+        raise ValueError("cost_weight_percent must be between 0 and 100")
+
+    alternatives: list[tuple[dict[str, Any], float, float]] = []
+    for product in products:
+        if str(product.get("product_id")) not in front_ids:
+            continue
+        offer = product.get("offer") or {}
+        price = offer.get("price_pen")
+        pmax = product.get("pmax_w")
+        if (
+            isinstance(price, (int, float))
+            and price > 0
+            and isinstance(pmax, (int, float))
+            and pmax > 0
+        ):
+            alternatives.append((product, float(price), float(pmax)))
+
+    if not alternatives:
+        return []
+
+    prices = [item[1] for item in alternatives]
+    powers = [item[2] for item in alternatives]
+    min_price, max_price = min(prices), max(prices)
+    min_power, max_power = min(powers), max(powers)
+    cost_weight = cost_weight_percent / 100.0
+    power_weight = 1.0 - cost_weight
+
+    ranked: list[dict[str, Any]] = []
+    for product, price, pmax in alternatives:
+        cost_score = (
+            1.0 if max_price == min_price
+            else (max_price - price) / (max_price - min_price)
+        )
+        power_score = (
+            1.0 if max_power == min_power
+            else (pmax - min_power) / (max_power - min_power)
+        )
+        total_score = cost_weight * cost_score + power_weight * power_score
+        ranked.append(
+            {
+                "product_id": product["product_id"],
+                "model": product.get("model"),
+                "price_pen": price,
+                "pmax_w": pmax,
+                "price_per_w": price / pmax,
+                "cost_score": cost_score,
+                "power_score": power_score,
+                "total_score": total_score,
+                "cost_weight_percent": cost_weight_percent,
+                "power_weight_percent": 100.0 - cost_weight_percent,
+            }
+        )
+
+    ranked.sort(
+        key=lambda item: (
+            -item["total_score"],
+            item["price_pen"],
+            -item["pmax_w"],
+        )
+    )
+    return ranked
