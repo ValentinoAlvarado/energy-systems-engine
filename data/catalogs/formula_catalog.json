@@ -49,7 +49,7 @@
       "inputs": [
         "voc_v",
         "temperature_coefficient_voc_per_k",
-        "minimum_ambient_temperature_c"
+        "design_cell_temperature_c"
       ],
       "output": "voc_v_at_temperature",
       "components": [
@@ -95,7 +95,8 @@
       "inputs": [
         "parallel_string_count",
         "isc_a",
-        "temperature_coefficient_isc_per_k"
+        "temperature_coefficient_isc_per_k",
+        "operating_cell_temperature_c"
       ],
       "output": "array_isc_a",
       "components": [
@@ -233,7 +234,7 @@
         "conductor_resistivity_ohm_m",
         "cable_length_m",
         "conductor_cross_section_mm2",
-        "rated_current_a"
+        "design_current_a"
       ],
       "output": "dc_voltage_drop_v",
       "components": [
@@ -255,7 +256,7 @@
       "domain": "Conductores",
       "equation": "P_{loss}=I^2R",
       "inputs": [
-        "rated_current_a",
+        "operating_current_a",
         "resistance_per_km_ohm",
         "cable_length_m"
       ],
@@ -295,7 +296,7 @@
       "inputs": [
         "air_density_kg_m3",
         "swept_area_m2",
-        "rated_wind_speed_m_s",
+        "wind_speed_m_s",
         "power_coefficient_cp",
         "conversion_efficiency_pct"
       ],
@@ -318,7 +319,9 @@
       "inputs": [
         "water_flow_m3_s",
         "net_head_m",
-        "hydraulic_efficiency_pct"
+        "hydraulic_efficiency_pct",
+        "water_density_kg_m3",
+        "gravity_m_s2"
       ],
       "output": "hydro_power_estimate_w",
       "components": [
@@ -380,7 +383,8 @@
         "maintenance_pen_year",
         "replacement_cost_pen",
         "discount_rate_pct",
-        "analysis_horizon_years"
+        "analysis_horizon_years",
+        "residual_value_pen"
       ],
       "output": "net_present_cost_pen",
       "components": [
