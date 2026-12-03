@@ -34,7 +34,29 @@ def render_components_page() -> None:
 
     types = get_component_types()
     type_by_id = {item["id"]: item for item in types}
-    type_options = {item["label"]: item["id"] for item in types}
+    catalog_col, family_col, attribute_col = st.columns(3)
+    catalog_col.metric("Tipos de componente", len(types))
+    family_col.metric(
+        "Familias",
+        len({item["family"] for item in types}),
+    )
+    from energy_engine.catalog.registry import get_attributes
+
+    attribute_col.metric("Atributos", len(get_attributes()))
+    with st.expander("Ver todos los tipos registrados", expanded=False):
+        st.dataframe(
+            [
+                {
+                    "Familia": item["family"],
+                    "Componente": item["label"],
+                    "Puertos": " · ".join(item.get("ports", [])),
+                    "Atributos": len(item.get("attribute_ids", [])),
+                }
+                for item in types
+            ],
+            use_container_width=True,
+            hide_index=True,
+        )
 
     family_labels = {
         "generation": "Generación",
