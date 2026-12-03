@@ -145,7 +145,7 @@ def evaluate_pv_requirements(
     product: dict[str, Any],
     requirements: dict[str, float | None],
 ) -> dict[str, Any]:
-    """Evaluate explicit hard limits; unknown values remain UNKNOWN, never PASS."""
+    """Check hard limits without upgrading unverified document candidates to PASS."""
     attributes = product.get("attributes", {})
     checks: list[dict[str, Any]] = []
     definitions = (
@@ -161,14 +161,26 @@ def evaluate_pv_requirements(
         if limit is None:
             continue
 
-        raw_value = attributes.get(attribute_name, {}).get("value")
+        attribute = attributes.get(attribute_name, {})
+        raw_value = attribute.get("value")
+        verification_status = attribute.get("verification_status", "UNKNOWN")
+
         if not isinstance(raw_value, (int, float)):
             status = "UNKNOWN"
             actual = None
         else:
             actual = float(raw_value)
-            passed = actual >= limit if operator == "min" else actual <= limit
-            status = "PASS" if passed else "FAIL"
+            meets_limit = actual >= limit if operator == "min" else actual <= limit
+            if verification_status == "UNVERIFIED_CANDIDATE":
+                status = "CANDIDATE_PASS" if meets_limit else "CANDIDATE_FAIL"
+            elif verification_status in {
+                "VERIFIED_FROM_SOURCE",
+                "OEM_DECLARED",
+                "MEASURED",
+            }:
+                status = "PASS" if meets_limit else "FAIL"
+            else:
+                status = "UNKNOWN"
 
         checks.append(
             {
@@ -177,21 +189,26 @@ def evaluate_pv_requirements(
                 "operator": operator,
                 "limit": limit,
                 "actual": actual,
+                "verification_status": verification_status,
                 "status": status,
             }
         )
 
-    if any(item["status"] == "FAIL" for item in checks):
+    statuses = {item["status"] for item in checks}
+    if "FAIL" in statuses:
         overall = "NOT_FEASIBLE"
-    elif any(item["status"] == "UNKNOWN" for item in checks):
+    elif "CANDIDATE_FAIL" in statuses:
+        overall = "CANDIDATE_DOES_NOT_MEET_LIMITS"
+    elif "UNKNOWN" in statuses:
         overall = "NOT_VERIFIED"
-    elif checks:
+    elif "CANDIDATE_PASS" in statuses:
+        overall = "CANDIDATE_MEETS_LIMITS"
+    elif "PASS" in statuses:
         overall = "FEASIBLE"
     else:
         overall = "NOT_EVALUATED"
 
     return {"status": overall, "checks": checks}
-
 
 def pareto_front_capex_vs_power(
     products: Iterable[dict[str, Any]],
@@ -215,7 +232,11 @@ def pareto_front_capex_vs_power(
         if not isinstance(pmax, (int, float)) or pmax <= 0:
             continue
         technical_status = evaluate_pv_requirements(product, requirements)["status"]
-        if technical_status not in {"FEASIBLE", "NOT_EVALUATED"}:
+        if technical_status not in {
+            "FEASIBLE",
+            "CANDIDATE_MEETS_LIMITS",
+            "NOT_EVALUATED",
+        }:
             continue
         eligible.append((str(product["product_id"]), float(price), float(pmax)))
 
