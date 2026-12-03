@@ -225,6 +225,7 @@ La suma de cuantiles marginales es una envolvente aproximada; no equivale al cua
 | Protección | Fusible, interruptor, seccionador, SPD, RCD | In, Ue, poder de corte, polos, curva, Uc, Up, IΔn |
 | Instrumentación | Medidor AC/DC, irradiancia, temperatura, anemómetro, caudalímetro | Rango, exactitud, muestreo, protocolo |
 | Control | EMS, contactor, relé | Interfaces, tensión/corriente nominal, protocolos |
+| Software | Modelo de pronóstico FV | q0.1/q0.5/q0.9, versión, planta, issue time, horizonte y covariables |
 | Cargas | Motor, bomba, carga eléctrica | Potencia, tensión, fases, PF, eficiencia, arranque, Q-H |
 
 Cada familia tiene un conjunto de atributos específicos en `data/catalogs/component_registry.json`; el diccionario completo está en `data/catalogs/attribute_catalog.json`.
