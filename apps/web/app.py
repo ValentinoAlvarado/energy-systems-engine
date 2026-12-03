@@ -1,4 +1,5 @@
 import hashlib
+import re
 import sys
 from pathlib import Path
 
@@ -81,13 +82,34 @@ else:
 
                 available_models = result.get("available_models", [])
                 if len(available_models) > 1:
+                    # Suggest a variant only when its model number is present
+                    # in the uploaded filename. Keep the choice visible/editable.
+                    filename_numbers = set(re.findall(r"(?<!\\d)\\d{2,4}(?!\\d)", uploaded.name))
+                    suggested_model = next(
+                        (
+                            model for model in available_models
+                            if any(number in model for number in filename_numbers)
+                        ),
+                        None,
+                    )
                     choices = ["Seleccionar modelo exacto"] + available_models
+                    suggested_index = (
+                        choices.index(suggested_model)
+                        if suggested_model in choices
+                        else 0
+                    )
                     selection_key = f"{document_key}-target-model"
                     selected_model = st.selectbox(
                         "La ficha contiene varias variantes. Selecciona el MPN exacto:",
                         choices,
+                        index=suggested_index,
                         key=selection_key,
                     )
+                    if suggested_model and selected_model == suggested_model:
+                        st.info(
+                            f"Preselección por el nombre del archivo: {suggested_model}. "
+                            "Comprueba que sea la variante que necesitas."
+                        )
                     if selected_model != "Seleccionar modelo exacto":
                         if result.get("selected_model") != selected_model:
                             result = DatasheetIngestionPipeline().extract_for_model(
