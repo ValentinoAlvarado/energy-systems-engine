@@ -84,7 +84,7 @@ else:
                 if len(available_models) > 1:
                     # Suggest a variant only when its model number is present
                     # in the uploaded filename. Keep the choice visible/editable.
-                    filename_numbers = set(re.findall(r"(?<!\\d)\\d{2,4}(?!\\d)", uploaded.name))
+                    filename_numbers = set(re.findall(r"(?<!\d)\d{2,4}(?!\d)", uploaded.name))
                     suggested_model = next(
                         (
                             model for model in available_models
