@@ -160,25 +160,72 @@ def render_components_page(repository_root: Path) -> None:
             "Los campos vacíos quedan como UNKNOWN; no se convierten en cero."
         )
         attribute_inputs: dict[str, tuple[str, str]] = {}
-        for start in range(0, len(attributes), 2):
-            row_attributes = attributes[start:start + 2]
-            columns = st.columns(2)
-            for column, attribute in zip(columns, row_attributes):
-                key = attribute["id"]
-                unit = attribute.get("unit", "—")
-                label = f"{attribute['label']} ({unit})"
-                raw_value = column.text_input(
-                    label,
-                    key=f"external-{component_type_id}-{key}",
-                    placeholder="No informado",
-                    help=attribute.get("description", ""),
-                )
-                page = column.text_input(
-                    f"Página / sección · {attribute['label']}",
-                    key=f"external-{component_type_id}-{key}-page",
-                    placeholder="Ej. pág. 4, tabla 2",
-                )
-                attribute_inputs[key] = (raw_value, page)
+        attribute_groups = {
+            "Eléctricos y potencia": {
+                "power", "voltage", "current", "apparent_power",
+                "frequency", "dimensionless", "capacity", "energy",
+                "temperature_coefficient",
+            },
+            "Operación y ambiente": {
+                "temperature", "irradiance", "velocity", "volumetric_flow",
+                "density", "acceleration", "rate",
+            },
+            "Físicos e interfaces": {
+                "length", "area", "mass", "resistivity",
+                "resistance_per_length", "interface", "classification",
+                "count",
+            },
+            "Medición y comunicación": {
+                "mixed", "source", "identifier", "datetime",
+            },
+            "Economía y ciclo de vida": {
+                "currency", "currency_per_time", "currency_per_volume",
+                "currency_per_energy", "time",
+            },
+        }
+        grouped_attributes: dict[str, list[dict[str, Any]]] = {
+            name: [] for name in attribute_groups
+        }
+        for attribute in attributes:
+            dimension = attribute.get("dimension")
+            destination = next(
+                (
+                    group_name
+                    for group_name, dimensions in attribute_groups.items()
+                    if dimension in dimensions
+                ),
+                "Medición y comunicación",
+            )
+            grouped_attributes[destination].append(attribute)
+
+        for group_index, (group_name, group_attributes) in enumerate(
+            grouped_attributes.items()
+        ):
+            if not group_attributes:
+                continue
+            with st.expander(
+                f"{group_name} · {len(group_attributes)} atributos",
+                expanded=(group_index == 0),
+            ):
+                for start in range(0, len(group_attributes), 2):
+                    row_attributes = group_attributes[start:start + 2]
+                    columns = st.columns(2)
+                    for column, attribute in zip(columns, row_attributes):
+                        key = attribute["id"]
+                        unit = attribute.get("unit", "—")
+                        label = f"{attribute['label']} ({unit})"
+                        raw_value = column.text_input(
+                            label,
+                            key=f"external-{component_type_id}-{key}",
+                            placeholder="No informado",
+                            help=attribute.get("description", ""),
+                        )
+                        page = column.text_input(
+                            f"Página / sección · {attribute['label']}",
+                            key=f"external-{component_type_id}-{key}-page",
+                            placeholder="Ej. pág. 4, tabla 2",
+                        )
+                        attribute_inputs[key] = (raw_value, page)
 
         submitted = st.form_submit_button(
             "Registrar componente",
