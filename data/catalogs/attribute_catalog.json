@@ -20,6 +20,13 @@
         "EQ-WIND-002",
         "EQ-HYD-001",
         "EQ-CONV-001"
+      ],
+      "aliases": [
+        "rated power",
+        "nominal power",
+        "potencia nominal",
+        "potencia de salida nominal",
+        "power rating"
       ]
     },
     {
@@ -34,7 +41,12 @@
         "EQ-PV-006"
       ],
       "aliases": [
-        "pv.maximum_power"
+        "pv.maximum_power",
+        "maximum power",
+        "max power",
+        "pmax",
+        "potencia máxima",
+        "potencia pico"
       ]
     },
     {
@@ -48,7 +60,11 @@
         "EQ-PV-001"
       ],
       "aliases": [
-        "pv.maximum_power_voltage"
+        "pv.maximum_power_voltage",
+        "voltage at maximum power",
+        "voltage at max power",
+        "tensión en máxima potencia",
+        "vmp"
       ]
     },
     {
@@ -62,7 +78,11 @@
         "EQ-PV-001"
       ],
       "aliases": [
-        "pv.maximum_power_current"
+        "pv.maximum_power_current",
+        "current at maximum power",
+        "current at max power",
+        "corriente en máxima potencia",
+        "imp"
       ]
     },
     {
@@ -77,7 +97,11 @@
         "EQ-PV-004"
       ],
       "aliases": [
-        "pv.open_circuit_voltage"
+        "pv.open_circuit_voltage",
+        "open circuit voltage",
+        "open-circuit voltage",
+        "tensión de circuito abierto",
+        "voc"
       ]
     },
     {
@@ -91,7 +115,11 @@
         "EQ-PV-005"
       ],
       "aliases": [
-        "pv.short_circuit_current"
+        "pv.short_circuit_current",
+        "short circuit current",
+        "short-circuit current",
+        "corriente de cortocircuito",
+        "isc"
       ]
     },
     {
@@ -362,7 +390,13 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Máximo absoluto o límite de entrada FV; distinguir del rango MPPT.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum pv input voltage",
+        "max pv voltage",
+        "maximum solar input voltage",
+        "tensión máxima de entrada fotovoltaica"
+      ]
     },
     {
       "id": "mppt_voltage_min_v",
@@ -371,7 +405,13 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite inferior de ventana MPPT.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "mppt voltage range minimum",
+        "mppt min voltage",
+        "minimum mppt voltage",
+        "tensión mínima mppt"
+      ]
     },
     {
       "id": "mppt_voltage_max_v",
@@ -380,7 +420,13 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite superior de ventana MPPT.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "mppt voltage range maximum",
+        "mppt max voltage",
+        "maximum mppt voltage",
+        "tensión máxima mppt"
+      ]
     },
     {
       "id": "pv_input_current_max_a",
@@ -389,7 +435,12 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Límite de corriente de entrada; indicar por MPPT o total.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum pv input current",
+        "max pv input current",
+        "corriente máxima de entrada fv"
+      ]
     },
     {
       "id": "pv_short_circuit_current_max_a",
@@ -398,7 +449,13 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Máxima Isc de arreglo admisible en la entrada.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum pv short circuit current",
+        "maximum pv isc",
+        "maximum solar short circuit current",
+        "isc máxima admisible"
+      ]
     },
     {
       "id": "battery_voltage_nominal_v",
@@ -410,6 +467,12 @@
       "formula_refs": [
         "EQ-BAT-001",
         "EQ-BAT-002"
+      ],
+      "aliases": [
+        "nominal battery voltage",
+        "battery nominal voltage",
+        "tensión nominal de batería",
+        "voltage battery"
       ]
     },
     {
@@ -419,7 +482,12 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite inferior de batería.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "minimum battery voltage",
+        "battery voltage min",
+        "tensión mínima de batería"
+      ]
     },
     {
       "id": "battery_voltage_max_v",
@@ -428,7 +496,12 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite superior de batería.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum battery voltage",
+        "battery voltage max",
+        "tensión máxima de batería"
+      ]
     },
     {
       "id": "capacity_ah",
@@ -439,6 +512,13 @@
       "description": "Capacidad a régimen y temperatura declarados.",
       "formula_refs": [
         "EQ-BAT-001"
+      ],
+      "aliases": [
+        "battery capacity",
+        "nominal capacity",
+        "capacity ah",
+        "capacidad nominal",
+        "capacidad de batería"
       ]
     },
     {
@@ -451,6 +531,12 @@
       "formula_refs": [
         "EQ-BAT-001",
         "EQ-BAT-002"
+      ],
+      "aliases": [
+        "nominal energy",
+        "rated energy",
+        "energy capacity",
+        "energía nominal"
       ]
     },
     {
@@ -482,7 +568,12 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente de carga admisible.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum charge current",
+        "max charging current",
+        "corriente máxima de carga"
+      ]
     },
     {
       "id": "discharge_current_max_a",
@@ -491,7 +582,12 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente de descarga admisible.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum discharge current",
+        "max discharging current",
+        "corriente máxima de descarga"
+      ]
     },
     {
       "id": "round_trip_efficiency_pct",
@@ -568,6 +664,14 @@
       "formula_refs": [
         "EQ-CONV-001",
         "EQ-WIND-002"
+      ],
+      "aliases": [
+        "conversion efficiency",
+        "maximum efficiency",
+        "peak efficiency",
+        "efficiency",
+        "eficiencia de conversión",
+        "eficiencia máxima"
       ]
     },
     {
@@ -579,6 +683,11 @@
       "description": "Límite inferior DC.",
       "formula_refs": [
         "EQ-CONV-001"
+      ],
+      "aliases": [
+        "dc input voltage minimum",
+        "minimum dc input voltage",
+        "min dc voltage"
       ]
     },
     {
@@ -590,6 +699,11 @@
       "description": "Límite superior DC.",
       "formula_refs": [
         "EQ-CONV-001"
+      ],
+      "aliases": [
+        "dc input voltage maximum",
+        "maximum dc input voltage",
+        "max dc voltage"
       ]
     },
     {
@@ -622,6 +736,11 @@
       "formula_refs": [
         "EQ-CONV-001",
         "EQ-AC-001"
+      ],
+      "aliases": [
+        "rated ac output power",
+        "nominal ac output power",
+        "potencia de salida ac"
       ]
     },
     {
@@ -642,6 +761,11 @@
       "description": "Tensión AC; especificar línea-línea o línea-neutro.",
       "formula_refs": [
         "EQ-AC-001"
+      ],
+      "aliases": [
+        "ac output voltage",
+        "nominal ac voltage",
+        "tensión de salida ac"
       ]
     },
     {
@@ -651,7 +775,12 @@
       "dimension": "frequency",
       "value_type": "number",
       "description": "Frecuencia nominal.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "rated frequency",
+        "nominal frequency",
+        "frecuencia nominal"
+      ]
     },
     {
       "id": "phase_count",
@@ -673,6 +802,11 @@
       "description": "Factor de potencia declarado.",
       "formula_refs": [
         "EQ-AC-001"
+      ],
+      "aliases": [
+        "power factor",
+        "factor de potencia",
+        "cos phi"
       ]
     },
     {
@@ -702,6 +836,10 @@
       "description": "Velocidad de viento a potencia nominal.",
       "formula_refs": [
         "EQ-WIND-002"
+      ],
+      "aliases": [
+        "rated wind speed",
+        "velocidad nominal del viento"
       ]
     },
     {
@@ -711,7 +849,12 @@
       "dimension": "velocity",
       "value_type": "number",
       "description": "Velocidad de inicio de generación.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "cut-in wind speed",
+        "starting wind speed",
+        "velocidad de arranque"
+      ]
     },
     {
       "id": "cut_out_wind_speed_m_s",
@@ -720,7 +863,12 @@
       "dimension": "velocity",
       "value_type": "number",
       "description": "Velocidad de parada por protección.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "cut-out wind speed",
+        "shutdown wind speed",
+        "velocidad de corte"
+      ]
     },
     {
       "id": "rotor_diameter_m",
@@ -731,6 +879,10 @@
       "description": "Diámetro del rotor.",
       "formula_refs": [
         "EQ-WIND-001"
+      ],
+      "aliases": [
+        "rotor diameter",
+        "diámetro del rotor"
       ]
     },
     {
@@ -743,6 +895,10 @@
       "formula_refs": [
         "EQ-WIND-001",
         "EQ-WIND-002"
+      ],
+      "aliases": [
+        "swept area",
+        "área barrida"
       ]
     },
     {
@@ -754,6 +910,11 @@
       "description": "Coeficiente aerodinámico válido según régimen/curva OEM.",
       "formula_refs": [
         "EQ-WIND-002"
+      ],
+      "aliases": [
+        "power coefficient",
+        "coefficient of performance",
+        "coeficiente de potencia cp"
       ]
     },
     {
@@ -776,6 +937,13 @@
       "description": "Caudal hidráulico.",
       "formula_refs": [
         "EQ-HYD-001"
+      ],
+      "aliases": [
+        "water flow",
+        "flow rate",
+        "discharge",
+        "caudal de agua",
+        "caudal nominal"
       ]
     },
     {
@@ -787,6 +955,12 @@
       "description": "Altura neta después de pérdidas.",
       "formula_refs": [
         "EQ-HYD-001"
+      ],
+      "aliases": [
+        "net head",
+        "net hydraulic head",
+        "altura neta",
+        "salto neto"
       ]
     },
     {
@@ -798,6 +972,11 @@
       "description": "Eficiencia turbina/generador o etapa especificada.",
       "formula_refs": [
         "EQ-HYD-001"
+      ],
+      "aliases": [
+        "hydraulic efficiency",
+        "turbine efficiency",
+        "eficiencia hidráulica"
       ]
     },
     {
@@ -820,6 +999,11 @@
       "description": "Consumo a carga definida.",
       "formula_refs": [
         "EQ-GEN-001"
+      ],
+      "aliases": [
+        "fuel consumption",
+        "fuel consumption rate",
+        "consumo de combustible"
       ]
     },
     {
@@ -840,7 +1024,13 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Tensión asignada del componente.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "rated voltage",
+        "nominal voltage",
+        "tensión nominal",
+        "tension asignada"
+      ]
     },
     {
       "id": "rated_current_a",
@@ -851,6 +1041,12 @@
       "description": "Corriente nominal.",
       "formula_refs": [
         "EQ-AC-001"
+      ],
+      "aliases": [
+        "rated current",
+        "nominal current",
+        "corriente nominal",
+        "corriente asignada"
       ]
     },
     {
@@ -860,7 +1056,13 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Capacidad de interrupción a tensión y norma declaradas.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "breaking capacity",
+        "short circuit breaking capacity",
+        "interrupting capacity",
+        "poder de corte"
+      ]
     },
     {
       "id": "pole_count",
@@ -869,7 +1071,11 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Cantidad de polos.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "number of poles",
+        "número de polos"
+      ]
     },
     {
       "id": "trip_curve",
@@ -878,7 +1084,12 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Curva y norma del dispositivo.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "trip curve",
+        "tripping characteristic",
+        "curva de disparo"
+      ]
     },
     {
       "id": "continuous_operating_voltage_uc_v",
@@ -927,6 +1138,13 @@
       "description": "Sección nominal.",
       "formula_refs": [
         "EQ-CABLE-001"
+      ],
+      "aliases": [
+        "conductor cross section",
+        "cross-sectional area",
+        "conductor section",
+        "sección del conductor",
+        "sección nominal"
       ]
     },
     {
@@ -961,6 +1179,11 @@
       "description": "Resistencia por unidad de longitud.",
       "formula_refs": [
         "EQ-CABLE-002"
+      ],
+      "aliases": [
+        "resistance per km",
+        "conductor resistance per kilometre",
+        "resistencia por km"
       ]
     },
     {
@@ -970,7 +1193,13 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Ampacidad según instalación, agrupamiento y temperatura.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "current carrying capacity",
+        "ampacity",
+        "maximum conductor current",
+        "capacidad de corriente del cable"
+      ]
     },
     {
       "id": "voltage_drop_allowable_pct",
@@ -1015,7 +1244,12 @@
       "dimension": "frequency",
       "value_type": "number",
       "description": "Frecuencia de adquisición.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "sampling rate",
+        "sample frequency",
+        "frecuencia de muestreo"
+      ]
     },
     {
       "id": "communication_protocol",
@@ -1024,7 +1258,13 @@
       "dimension": "interface",
       "value_type": "text",
       "description": "Modbus, CAN, UART, Ethernet u otro.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "communication protocol",
+        "protocol",
+        "communication interface",
+        "protocolo de comunicación"
+      ]
     },
     {
       "id": "measurement_accuracy_pct",
@@ -1033,7 +1273,13 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Exactitud/error declarado.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "measurement accuracy",
+        "accuracy",
+        "accuracy class",
+        "exactitud de medición"
+      ]
     },
     {
       "id": "motor_rated_power_w",
@@ -1044,6 +1290,11 @@
       "description": "Potencia nominal; aclarar mecánica o eléctrica.",
       "formula_refs": [
         "EQ-LOAD-001"
+      ],
+      "aliases": [
+        "motor rated power",
+        "rated motor output",
+        "potencia nominal del motor"
       ]
     },
     {
@@ -1055,6 +1306,11 @@
       "description": "Eficiencia nominal.",
       "formula_refs": [
         "EQ-LOAD-001"
+      ],
+      "aliases": [
+        "motor efficiency",
+        "efficiency class",
+        "eficiencia del motor"
       ]
     },
     {
@@ -1064,7 +1320,13 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente de arranque y método.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "starting current",
+        "inrush current",
+        "locked rotor current",
+        "corriente de arranque"
+      ]
     },
     {
       "id": "pump_flow_m3_h",
@@ -1073,7 +1335,13 @@
       "dimension": "volumetric_flow",
       "value_type": "number",
       "description": "Caudal a altura/velocidad especificadas.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "pump flow",
+        "rated flow",
+        "nominal flow",
+        "caudal nominal de bomba"
+      ]
     },
     {
       "id": "pump_head_m",
@@ -1082,7 +1350,13 @@
       "dimension": "length",
       "value_type": "number",
       "description": "Altura a caudal especificado.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "pump head",
+        "total head",
+        "head",
+        "altura manométrica"
+      ]
     },
     {
       "id": "service_life_years",
