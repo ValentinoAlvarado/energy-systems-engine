@@ -111,6 +111,7 @@ else:
                     "CANDIDATES_FOUND": ("success", result.get("extraction_message", "")),
                     "TABLES_DETECTED_NO_MATCH": ("warning", result.get("extraction_message", "")),
                     "OCR_REQUIRED": ("warning", result.get("extraction_message", "")),
+                    "IMAGE_CONTENT_REVIEW": ("warning", result.get("extraction_message", "")),
                     "NO_RECOGNIZED_ATTRIBUTES": ("warning", result.get("extraction_message", "")),
                 }
                 message_type, message = status_messages.get(
