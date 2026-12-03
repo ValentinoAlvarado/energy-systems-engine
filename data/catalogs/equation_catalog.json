@@ -1,0 +1,1175 @@
+{
+  "catalog_version": "0.2.0",
+  "scope": "Catálogo de modelos de la metodología energética. El estado de código no implica calibración ni validación experimental. Las formulaciones de envejecimiento y observadores son catálogos funcionales que requieren identificación/validación; filtros LC/LCL no se atribuyen a inversores comerciales sin documentación de topología. NPC/CSC quedan fuera del hardware NG-DEMO-165 y requieren una definición topológica específica antes de incorporar sus modelos. También incluye balance térmico fotovoltaico, leyes Incremental Conductance, relaciones OCV-SOC y térmica de batería, y topologías NPC/CSC virtuales. Las topologías avanzadas son alternativas de simulación, no características atribuidas al inversor comercial del caso NG-DEMO-165.",
+  "domains": [
+    {
+      "id": "photovoltaic_generation",
+      "name": "Generación fotovoltaica",
+      "description": "Conversión irradiancia-temperatura a corriente, tensión y potencia del módulo.",
+      "equations": [
+        {
+          "id": "PV-01",
+          "name": "Modelo de un diodo",
+          "latex": "I=I_{ph}-I_s\\left[\\exp\\left(\\frac{q(V+IR_s)}{nN_s k_B T_c}\\right)-1\\right]-\\frac{V+IR_s}{R_{sh}}",
+          "status": "partial",
+          "implementation": "Existe la función residual en physics/pv/single_diode.py; no es todavía un solver ni un ajuste automático de parámetros.",
+          "variables": [
+            {
+              "symbol": "I",
+              "name": "Corriente del módulo",
+              "unit": "A"
+            },
+            {
+              "symbol": "V",
+              "name": "Tensión del módulo",
+              "unit": "V"
+            },
+            {
+              "symbol": "Tc",
+              "name": "Temperatura de célula",
+              "unit": "K"
+            }
+          ],
+          "parameters": [
+            "Iph",
+            "Is",
+            "Rs",
+            "Rsh",
+            "n",
+            "Ns"
+          ],
+          "measurements": [
+            "Irradiancia en plano del módulo",
+            "Temperatura de célula",
+            "Curva I-V"
+          ],
+          "assumptions": [
+            "Modelo concentrado de un diodo",
+            "Parámetros identificados para condiciones de operación"
+          ]
+        },
+        {
+          "id": "PV-02",
+          "name": "Potencia eléctrica del módulo",
+          "latex": "P_{pv}=V_{pv}I_{pv}",
+          "status": "implemented",
+          "implementation": "Función dc_input_power en physics/conversion/power.py.",
+          "variables": [
+            {
+              "symbol": "Ppv",
+              "name": "Potencia DC fotovoltaica",
+              "unit": "W"
+            },
+            {
+              "symbol": "Vpv",
+              "name": "Tensión PV",
+              "unit": "V"
+            },
+            {
+              "symbol": "Ipv",
+              "name": "Corriente PV",
+              "unit": "A"
+            }
+          ],
+          "parameters": [],
+          "measurements": [
+            "Tensión DC",
+            "Corriente DC simultánea"
+          ],
+          "assumptions": [
+            "Mediciones sincronizadas"
+          ]
+        },
+        {
+          "id": "PV-03",
+          "name": "Corrección térmica lineal de Voc",
+          "latex": "V_{oc}(T_c)=V_{oc,ref}\\left[1+\\beta_{Voc}(T_c-T_{ref})\\right]",
+          "status": "implemented",
+          "implementation": "Función temperature_corrected_voc en physics/pv/temperature.py.",
+          "variables": [
+            {
+              "symbol": "Voc",
+              "name": "Tensión de circuito abierto",
+              "unit": "V"
+            },
+            {
+              "symbol": "Tc",
+              "name": "Temperatura de célula",
+              "unit": "°C"
+            },
+            {
+              "symbol": "Tref",
+              "name": "Temperatura de referencia",
+              "unit": "°C"
+            }
+          ],
+          "parameters": [
+            "Voc,ref",
+            "βVoc"
+          ],
+          "measurements": [
+            "Voc",
+            "Temperatura de célula"
+          ],
+          "assumptions": [
+            "Aproximación lineal dentro del intervalo térmico declarado"
+          ]
+        },
+        {
+          "id": "PV-04",
+          "name": "Condición de máxima potencia",
+          "latex": "\\frac{dP}{dV}=0\\quad\\Longleftrightarrow\\quad\\frac{dI}{dV}=-\\frac{I}{V}",
+          "status": "catalogued",
+          "implementation": "Condición matemática catalogada; no hay controlador Incremental Conductance validado en el producto.",
+          "variables": [
+            {
+              "symbol": "I",
+              "name": "Corriente PV",
+              "unit": "A"
+            },
+            {
+              "symbol": "V",
+              "name": "Tensión PV",
+              "unit": "V"
+            }
+          ],
+          "parameters": [],
+          "measurements": [
+            "Muestras sincronizadas de Vpv e Ipv"
+          ],
+          "assumptions": [
+            "Condición local de MPP para curva P-V diferenciable"
+          ]
+        },
+        {
+          "id": "PV-05",
+          "name": "Fotocorriente dependiente de irradiancia y temperatura",
+          "latex": "I_{ph}(G,T_c)=\\frac{G}{G_{ref}}\\left[I_{ph,ref}+\\alpha_{Isc}(T_c-T_{ref})\\right]",
+          "status": "catalogued",
+          "implementation": "Formulación catalogada para parametrización; requiere irradiancia en plano del módulo y calibración del coeficiente térmico.",
+          "variables": [
+            {
+              "symbol": "Iph",
+              "name": "Fotocorriente",
+              "unit": "A"
+            },
+            {
+              "symbol": "G",
+              "name": "Irradiancia en plano",
+              "unit": "W/m²"
+            },
+            {
+              "symbol": "Tc",
+              "name": "Temperatura de célula",
+              "unit": "°C"
+            }
+          ],
+          "parameters": [
+            "Iph,ref",
+            "Gref",
+            "αIsc",
+            "Tref"
+          ],
+          "measurements": [
+            "Irradiancia POA",
+            "Temperatura de célula",
+            "Isc de referencia"
+          ],
+          "assumptions": [
+            "Modelo lineal local de irradiancia y temperatura"
+          ]
+        },
+        {
+          "id": "PV-06",
+          "name": "Corrección térmica lineal de Pmax",
+          "latex": "P_{max}(T_c)=P_{max,ref}\\left[1+\\gamma_{Pmax}(T_c-T_{ref})\\right]",
+          "status": "catalogued",
+          "implementation": "Ecuación catalogada; el coeficiente debe proceder del datasheet exacto o de caracterización experimental.",
+          "variables": [
+            {
+              "symbol": "Pmax",
+              "name": "Potencia máxima",
+              "unit": "W"
+            },
+            {
+              "symbol": "Tc",
+              "name": "Temperatura de célula",
+              "unit": "°C"
+            }
+          ],
+          "parameters": [
+            "Pmax,ref",
+            "γPmax",
+            "Tref"
+          ],
+          "measurements": [
+            "Potencia en MPP",
+            "Temperatura de célula"
+          ],
+          "assumptions": [
+            "Coeficiente lineal válido en el intervalo caracterizado"
+          ]
+        },
+        {
+          "id": "PV-07",
+          "name": "Balance térmico concentrado del módulo",
+          "latex": "C_{th}\\frac{dT_c}{dt}=\\alpha G A-P_{el}-hA(T_c-T_a)-\\epsilon\\sigma A(T_c^4-T_{sky}^4)",
+          "status": "catalogued",
+          "implementation": "Modelo térmico concentrado catalogado. Requiere geometría, propiedades térmicas y caracterización de intercambio convectivo/radiativo; no se ha identificado para CSUN165-36M.",
+          "variables": [
+            {
+              "symbol": "Tc",
+              "name": "Temperatura de célula/módulo",
+              "unit": "K"
+            },
+            {
+              "symbol": "Ta",
+              "name": "Temperatura ambiente",
+              "unit": "K"
+            },
+            {
+              "symbol": "G",
+              "name": "Irradiancia en plano",
+              "unit": "W/m²"
+            },
+            {
+              "symbol": "Pel",
+              "name": "Potencia eléctrica extraída",
+              "unit": "W"
+            }
+          ],
+          "parameters": [
+            "Cth",
+            "α",
+            "A",
+            "h",
+            "ε",
+            "σ",
+            "Tsky"
+          ],
+          "measurements": [
+            "Irradiancia POA",
+            "Temperatura de módulo",
+            "Temperatura ambiente",
+            "Potencia DC"
+          ],
+          "assumptions": [
+            "Modelo de una masa térmica concentrada",
+            "Coeficientes h y ε calibrados para instalación y montaje"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dc_dc_and_mppt",
+      "name": "Conversión DC-DC y MPPT",
+      "description": "Dinámica promediada de convertidores y seguimiento del punto de máxima potencia.",
+      "equations": [
+        {
+          "id": "DCDC-01",
+          "name": "Inductor de boost promediado en CCM",
+          "latex": "L\\frac{di_L}{dt}=V_{pv}-(1-D)V_{dc}-r_L i_L",
+          "status": "catalogued",
+          "implementation": "Modelo catalogado; confirmar topología, modo CCM y parámetros del convertidor concreto.",
+          "variables": [
+            {
+              "symbol": "iL",
+              "name": "Corriente del inductor",
+              "unit": "A"
+            },
+            {
+              "symbol": "Vpv",
+              "name": "Entrada del convertidor",
+              "unit": "V"
+            },
+            {
+              "symbol": "Vdc",
+              "name": "Salida DC",
+              "unit": "V"
+            }
+          ],
+          "parameters": [
+            "L",
+            "D",
+            "rL"
+          ],
+          "measurements": [
+            "Corriente de inductor o equivalente",
+            "Vpv",
+            "Vdc"
+          ],
+          "assumptions": [
+            "Boost promediado",
+            "Conducción continua"
+          ]
+        },
+        {
+          "id": "DCDC-02",
+          "name": "Capacitor de salida del boost",
+          "latex": "C_{dc}\\frac{dV_{dc}}{dt}=(1-D)i_L-i_{load}",
+          "status": "catalogued",
+          "implementation": "Modelo catalogado; no representa automáticamente el algoritmo MPPT propietario.",
+          "variables": [
+            {
+              "symbol": "Vdc",
+              "name": "Tensión de salida",
+              "unit": "V"
+            },
+            {
+              "symbol": "iL",
+              "name": "Corriente de inductor",
+              "unit": "A"
+            },
+            {
+              "symbol": "iload",
+              "name": "Corriente de carga",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "Cdc",
+            "D"
+          ],
+          "measurements": [
+            "Vdc",
+            "Corriente de carga",
+            "Corriente de inductor o equivalente"
+          ],
+          "assumptions": [
+            "Modelo promedio",
+            "Ondulación de conmutación no resuelta"
+          ]
+        },
+        {
+          "id": "DCDC-03",
+          "name": "Balance de potencia del convertidor",
+          "latex": "P_{in}=P_{out}+P_{loss}",
+          "status": "catalogued",
+          "implementation": "Balance físico catalogado; falta estimación de pérdidas y validación energética específica.",
+          "variables": [
+            {
+              "symbol": "Pin",
+              "name": "Potencia de entrada",
+              "unit": "W"
+            },
+            {
+              "symbol": "Pout",
+              "name": "Potencia de salida",
+              "unit": "W"
+            },
+            {
+              "symbol": "Ploss",
+              "name": "Pérdidas",
+              "unit": "W"
+            }
+          ],
+          "parameters": [
+            "ηconv"
+          ],
+          "measurements": [
+            "Tensión y corriente de entrada",
+            "Tensión y corriente de salida"
+          ],
+          "assumptions": [
+            "Potencias medidas sobre la misma ventana temporal"
+          ]
+        },
+        {
+          "id": "DCDC-04",
+          "name": "Relación ideal de conversión boost",
+          "latex": "\\frac{V_{dc}}{V_{pv}}=\\frac{1}{1-D}",
+          "status": "catalogued",
+          "implementation": "Relación ideal de referencia; no reemplaza el modelo con pérdidas ni confirma la topología interna del equipo comercial.",
+          "variables": [
+            {
+              "symbol": "Vdc",
+              "name": "Tensión de salida",
+              "unit": "V"
+            },
+            {
+              "symbol": "Vpv",
+              "name": "Tensión de entrada",
+              "unit": "V"
+            },
+            {
+              "symbol": "D",
+              "name": "Ciclo de trabajo",
+              "unit": "1"
+            }
+          ],
+          "parameters": [
+            "D"
+          ],
+          "measurements": [
+            "Vpv",
+            "Vdc",
+            "D si es observable"
+          ],
+          "assumptions": [
+            "Convertidor boost ideal en conducción continua"
+          ]
+        },
+        {
+          "id": "MPPT-04",
+          "name": "Error de conductancia incremental",
+          "latex": "e_{INC}=\\frac{\\Delta I}{\\Delta V}+\\frac{I}{V}",
+          "status": "catalogued",
+          "implementation": "Variable de decisión del método Incremental Conductance. La condición eINC=0 identifica el MPP local; el algoritmo de control todavía debe implementarse y verificarse.",
+          "variables": [
+            {
+              "symbol": "ΔI",
+              "name": "Incremento de corriente PV",
+              "unit": "A"
+            },
+            {
+              "symbol": "ΔV",
+              "name": "Incremento de tensión PV",
+              "unit": "V"
+            },
+            {
+              "symbol": "I",
+              "name": "Corriente PV",
+              "unit": "A"
+            },
+            {
+              "symbol": "V",
+              "name": "Tensión PV",
+              "unit": "V"
+            }
+          ],
+          "parameters": [
+            "Umbral de convergencia",
+            "Ventana de muestreo"
+          ],
+          "measurements": [
+            "Muestras sincronizadas Vpv e Ipv"
+          ],
+          "assumptions": [
+            "Incrementos calculados con ΔV distinto de cero; se requiere tratamiento de ruido y perturbaciones"
+          ]
+        },
+        {
+          "id": "MPPT-05",
+          "name": "Paso adaptativo de ciclo de trabajo (forma parametrizada)",
+          "latex": "\\Delta D_k=\\operatorname{clip}(k_s V_{pv}|e_{INC}|,\\Delta D_{min},\\Delta D_{max}),\\quad D_{k+1}=\\operatorname{sat}(D_k+s_c\\operatorname{sgn}(e_{INC})\\Delta D_k)",
+          "status": "catalogued",
+          "implementation": "Ley candidata de paso adaptativo, no algoritmo universal ni implementación de firmware. k_s, polaridad s_c, límites y dinámica deben ajustarse al convertidor y validarse experimentalmente.",
+          "variables": [
+            {
+              "symbol": "D",
+              "name": "Ciclo de trabajo",
+              "unit": "1"
+            },
+            {
+              "symbol": "eINC",
+              "name": "Error de conductancia incremental",
+              "unit": "A/V"
+            },
+            {
+              "symbol": "Vpv",
+              "name": "Tensión PV",
+              "unit": "V"
+            }
+          ],
+          "parameters": [
+            "ks (1/A)",
+            "ΔDmin",
+            "ΔDmax",
+            "sc"
+          ],
+          "measurements": [
+            "Vpv",
+            "Ipv",
+            "ciclo de trabajo si es accesible"
+          ],
+          "assumptions": [
+            "Paso saturado y acotado",
+            "Polaridad de control dependiente de topología",
+            "No se presupone acceso al control del MPPT comercial"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "electrochemical_storage",
+      "name": "Almacenamiento electroquímico",
+      "description": "Modelo equivalente 2RC, tensión terminal y estado de carga.",
+      "equations": [
+        {
+          "id": "BAT-01",
+          "name": "Tensión terminal Thevenin 2RC",
+          "latex": "V_t=OCV(z)-IR_0-v_1-v_2",
+          "status": "catalogued",
+          "implementation": "La estructura 2RC está documentada; falta integrar Vt y la función OCV-SOC.",
+          "variables": [
+            {
+              "symbol": "Vt",
+              "name": "Tensión terminal",
+              "unit": "V"
+            },
+            {
+              "symbol": "z",
+              "name": "Estado de carga",
+              "unit": "1"
+            },
+            {
+              "symbol": "I",
+              "name": "Corriente positiva en descarga",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "OCV(z)",
+            "R0"
+          ],
+          "measurements": [
+            "Tensión terminal",
+            "Corriente neta de batería",
+            "Temperatura de batería"
+          ],
+          "assumptions": [
+            "Corriente positiva en descarga"
+          ]
+        },
+        {
+          "id": "BAT-02",
+          "name": "Estados de polarización RC",
+          "latex": "\\dot v_k=-\\frac{v_k}{R_k C_k}+\\frac{I}{C_k},\\quad k\\in\\{1,2\\}",
+          "status": "partial",
+          "implementation": "Existe la derivada de una rama RC; falta integrar ambas ramas e identificar parámetros experimentalmente.",
+          "variables": [
+            {
+              "symbol": "v1,v2",
+              "name": "Tensiones de polarización",
+              "unit": "V"
+            },
+            {
+              "symbol": "I",
+              "name": "Corriente de batería",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "R1",
+            "C1",
+            "R2",
+            "C2"
+          ],
+          "measurements": [
+            "Corriente neta",
+            "Tensión terminal en perfiles de carga/descarga"
+          ],
+          "assumptions": [
+            "Circuito equivalente con dos ramas RC"
+          ]
+        },
+        {
+          "id": "BAT-03",
+          "name": "Contaje coulómbico",
+          "latex": "z_{k+1}=z_k-\\frac{I_k\\,\\Delta t}{3600\\,Q_{Ah}}",
+          "status": "implemented",
+          "implementation": "Existe coulomb_counting_step en physics/storage/soc.py; requiere corriente neta y calibración de capacidad.",
+          "variables": [
+            {
+              "symbol": "z",
+              "name": "Estado de carga",
+              "unit": "1"
+            },
+            {
+              "symbol": "I",
+              "name": "Corriente positiva en descarga",
+              "unit": "A"
+            },
+            {
+              "symbol": "Δt",
+              "name": "Intervalo",
+              "unit": "s"
+            }
+          ],
+          "parameters": [
+            "QAh",
+            "ηcoulomb"
+          ],
+          "measurements": [
+            "Corriente bidireccional neta",
+            "Referencia inicial de SOC"
+          ],
+          "assumptions": [
+            "Capacidad efectiva conocida",
+            "Convención de signo consistente"
+          ]
+        },
+        {
+          "id": "BAT-04",
+          "name": "Evolución de capacidad por envejecimiento (forma funcional)",
+          "latex": "\\frac{dQ_{max}}{dt}=-f_{age}(T,SOC,I,Ah_{throughput};\\theta_{age})",
+          "status": "catalogued",
+          "implementation": "Estructura funcional para organizar modelos de degradación; la función f_age y sus parámetros no están identificados en el proyecto y no se debe usar para predicción cuantitativa.",
+          "variables": [
+            {
+              "symbol": "Qmax",
+              "name": "Capacidad máxima efectiva",
+              "unit": "Ah"
+            },
+            {
+              "symbol": "Ahthroughput",
+              "name": "Capacidad acumulada procesada",
+              "unit": "Ah"
+            }
+          ],
+          "parameters": [
+            "θage",
+            "modelo de envejecimiento específico de química y fabricante"
+          ],
+          "measurements": [
+            "Temperatura de batería",
+            "SOC",
+            "Corriente bidireccional",
+            "Capacidad medida en ensayos periódicos"
+          ],
+          "assumptions": [
+            "Modelo dependiente de química, protocolo y condiciones de uso; requiere ensayos de envejecimiento"
+          ]
+        },
+        {
+          "id": "BAT-05",
+          "name": "Relación OCV–SOC–temperatura",
+          "latex": "OCV=f(SOC,T_b;\\theta_{OCV})",
+          "status": "catalogued",
+          "implementation": "Mapa constitutivo catalogado; necesita curvas del fabricante o ensayo de equilibrio en la química y variante exactas de batería.",
+          "variables": [
+            {
+              "symbol": "OCV",
+              "name": "Tensión de circuito abierto",
+              "unit": "V"
+            },
+            {
+              "symbol": "SOC",
+              "name": "Estado de carga",
+              "unit": "1"
+            },
+            {
+              "symbol": "Tb",
+              "name": "Temperatura de batería",
+              "unit": "°C"
+            }
+          ],
+          "parameters": [
+            "θOCV",
+            "curvas OCV-SOC por temperatura"
+          ],
+          "measurements": [
+            "Tensión después de reposo controlado",
+            "SOC de referencia",
+            "Temperatura"
+          ],
+          "assumptions": [
+            "Relación dependiente de química, temperatura, histéresis y protocolo de reposo"
+          ]
+        },
+        {
+          "id": "BAT-06",
+          "name": "Balance térmico concentrado de batería",
+          "latex": "C_{th,b}\\frac{dT_b}{dt}=I^2R_0+\\dot Q_{pol}-hA(T_b-T_a)",
+          "status": "catalogued",
+          "implementation": "Modelo térmico de primer orden para identificación; requiere mediciones térmicas y parámetros de transferencia específicos del paquete.",
+          "variables": [
+            {
+              "symbol": "Tb",
+              "name": "Temperatura de batería",
+              "unit": "K"
+            },
+            {
+              "symbol": "Ta",
+              "name": "Temperatura ambiente",
+              "unit": "K"
+            },
+            {
+              "symbol": "I",
+              "name": "Corriente neta",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "Cth,b",
+            "R0",
+            "Qpol",
+            "h",
+            "A"
+          ],
+          "measurements": [
+            "Corriente neta de batería",
+            "Temperatura de batería",
+            "Temperatura ambiente"
+          ],
+          "assumptions": [
+            "Temperatura concentrada",
+            "Término de polarización estimado/calibrado"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dc_distribution",
+      "name": "Distribución y barra DC",
+      "description": "Balance de potencia y dinámica energética del bus de continua.",
+      "equations": [
+        {
+          "id": "BUS-01",
+          "name": "Dinámica energética de barra DC",
+          "latex": "C_{dc}V_{dc}\\frac{dV_{dc}}{dt}=P_{in}-P_{out}-P_{loss}",
+          "status": "partial",
+          "implementation": "Existe dc_bus_voltage_derivative, pero la función actual no incorpora P_loss explícitamente.",
+          "variables": [
+            {
+              "symbol": "Vdc",
+              "name": "Tensión de barra",
+              "unit": "V"
+            },
+            {
+              "symbol": "Pin",
+              "name": "Potencia entrante",
+              "unit": "W"
+            },
+            {
+              "symbol": "Pout",
+              "name": "Potencia saliente",
+              "unit": "W"
+            }
+          ],
+          "parameters": [
+            "Cdc"
+          ],
+          "measurements": [
+            "Vdc",
+            "Corrientes y tensiones de ramas relevantes"
+          ],
+          "assumptions": [
+            "Modelo energético promediado",
+            "Vdc distinto de cero"
+          ]
+        },
+        {
+          "id": "BUS-02",
+          "name": "Residuo de balance de potencia DC",
+          "latex": "r_P=P_{gen}+P_{bat,dis}-P_{bat,ch}-P_{load}-P_{loss}",
+          "status": "implemented",
+          "implementation": "Existe power_balance_residual en physics/dc_bus/losses.py.",
+          "variables": [
+            {
+              "symbol": "rP",
+              "name": "Residuo de balance",
+              "unit": "W"
+            }
+          ],
+          "parameters": [],
+          "measurements": [
+            "Potencia de generación",
+            "Potencia neta de batería",
+            "Potencia de carga",
+            "Pérdidas"
+          ],
+          "assumptions": [
+            "Convención de signo y ventana temporal comunes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dc_ac_and_loads",
+      "name": "Conversión DC/AC y cargas",
+      "description": "Eficiencia del inversor y potencias activa/reactiva en la salida AC.",
+      "equations": [
+        {
+          "id": "INV-01",
+          "name": "Eficiencia de conversión",
+          "latex": "\\eta_{inv}=\\frac{P_{AC,out}}{P_{DC,in}}",
+          "status": "implemented",
+          "implementation": "Existe inverter_efficiency; requiere medidas DC y AC simultáneas.",
+          "variables": [
+            {
+              "symbol": "ηinv",
+              "name": "Eficiencia",
+              "unit": "1"
+            },
+            {
+              "symbol": "PAC",
+              "name": "Potencia activa AC",
+              "unit": "W"
+            },
+            {
+              "symbol": "PDC",
+              "name": "Potencia DC de entrada",
+              "unit": "W"
+            }
+          ],
+          "parameters": [],
+          "measurements": [
+            "VDC e IDC en entrada del inversor",
+            "Potencia activa AC de salida"
+          ],
+          "assumptions": [
+            "Potencias simultáneas e instrumentos adecuados"
+          ]
+        },
+        {
+          "id": "INV-02",
+          "name": "Potencia activa monofásica",
+          "latex": "P=V_{rms}I_{rms}\\cos\\varphi",
+          "status": "catalogued",
+          "implementation": "Ecuación catalogada; el medidor AC aporta magnitudes según su manual y mapa de registros.",
+          "variables": [
+            {
+              "symbol": "P",
+              "name": "Potencia activa",
+              "unit": "W"
+            },
+            {
+              "symbol": "Vrms",
+              "name": "Tensión eficaz",
+              "unit": "V"
+            },
+            {
+              "symbol": "Irms",
+              "name": "Corriente eficaz",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "factor de potencia o φ"
+          ],
+          "measurements": [
+            "Tensión AC",
+            "Corriente AC",
+            "Factor de potencia"
+          ],
+          "assumptions": [
+            "Sistema monofásico"
+          ]
+        },
+        {
+          "id": "INV-03",
+          "name": "Potencia reactiva monofásica",
+          "latex": "Q=V_{rms}I_{rms}\\sin\\varphi",
+          "status": "catalogued",
+          "implementation": "Ecuación catalogada; no sustituye la medición del medidor AC.",
+          "variables": [
+            {
+              "symbol": "Q",
+              "name": "Potencia reactiva",
+              "unit": "var"
+            }
+          ],
+          "parameters": [
+            "φ"
+          ],
+          "measurements": [
+            "Tensión AC",
+            "Corriente AC",
+            "Ángulo de fase"
+          ],
+          "assumptions": [
+            "Sistema sinusoidal; para distorsión se requiere tratamiento armónico"
+          ]
+        },
+        {
+          "id": "INV-04",
+          "name": "Dinámica de filtro LC",
+          "latex": "L_f\\frac{di_L}{dt}=v_{inv}-v_C-R_f i_L,\\quad C_f\\frac{dv_C}{dt}=i_L-i_o",
+          "status": "catalogued",
+          "implementation": "Modelo de filtro catalogado para simulación; no se atribuye al inversor IP500-12-Plus sin confirmar su topología interna.",
+          "variables": [
+            {
+              "symbol": "iL",
+              "name": "Corriente del inductor",
+              "unit": "A"
+            },
+            {
+              "symbol": "vC",
+              "name": "Tensión del capacitor",
+              "unit": "V"
+            },
+            {
+              "symbol": "io",
+              "name": "Corriente de salida",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "Lf",
+            "Cf",
+            "Rf"
+          ],
+          "measurements": [
+            "Tensión/corriente de salida con ancho de banda adecuado",
+            "Parámetros del filtro"
+          ],
+          "assumptions": [
+            "Filtro LC promediado y parámetros conocidos"
+          ]
+        },
+        {
+          "id": "INV-05",
+          "name": "Dinámica de filtro LCL",
+          "latex": "L_1\\dot i_1=v_{inv}-v_C-R_1i_1,\\quad C_f\\dot v_C=i_1-i_2,\\quad L_2\\dot i_2=v_C-v_o-R_2i_2",
+          "status": "virtual",
+          "implementation": "Modelo virtual para topologías con filtro LCL; el filtro real del inversor comercial debe verificarse antes de usarlo.",
+          "variables": [
+            {
+              "symbol": "i1,i2",
+              "name": "Corrientes de inductores",
+              "unit": "A"
+            },
+            {
+              "symbol": "vC",
+              "name": "Tensión del capacitor",
+              "unit": "V"
+            },
+            {
+              "symbol": "vo",
+              "name": "Tensión de salida",
+              "unit": "V"
+            }
+          ],
+          "parameters": [
+            "L1",
+            "L2",
+            "Cf",
+            "R1",
+            "R2"
+          ],
+          "measurements": [
+            "Tensiones y corrientes de filtro con resolución temporal apropiada"
+          ],
+          "assumptions": [
+            "Modelo LCL trifásico/monofásico equivalente según la topología seleccionada"
+          ]
+        },
+        {
+          "id": "INV-06",
+          "name": "Estados de tensión de una rama NPC de tres niveles",
+          "latex": "v_{xN}\\in\\left\\{-\\frac{V_{dc}}{2},0,+\\frac{V_{dc}}{2}\\right\\}",
+          "status": "virtual",
+          "implementation": "Topología alternativa catalogada para simulación; no corresponde al inversor EPEVER IP500-12-Plus de NG-DEMO-165 ni implica que ese equipo use NPC.",
+          "variables": [
+            {
+              "symbol": "vxN",
+              "name": "Tensión de polo respecto al punto neutro",
+              "unit": "V"
+            },
+            {
+              "symbol": "Vdc",
+              "name": "Tensión del enlace DC",
+              "unit": "V"
+            }
+          ],
+          "parameters": [
+            "Estados de conmutación",
+            "Estado del punto neutro"
+          ],
+          "measurements": [
+            "Vdc",
+            "Tensiones de polo y punto neutro en banco de potencia apropiado"
+          ],
+          "assumptions": [
+            "Rama NPC de tres niveles idealizada",
+            "Estados permitidos dependen de la estrategia de modulación"
+          ]
+        },
+        {
+          "id": "INV-07",
+          "name": "Relación de corriente de un convertidor fuente de corriente (CSC)",
+          "latex": "\\mathbf{i}_{abc}=\\mathbf{S}_{CSC}(t)i_{dc}",
+          "status": "virtual",
+          "implementation": "Relación topológica genérica para simulación CSC; no corresponde al hardware del demostrador y requiere definir puente, secuencia y convención de corriente.",
+          "variables": [
+            {
+              "symbol": "iabc",
+              "name": "Vector de corrientes AC",
+              "unit": "A"
+            },
+            {
+              "symbol": "idc",
+              "name": "Corriente del enlace DC",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "Matriz de conmutación SCSC(t)",
+            "Topología del puente"
+          ],
+          "measurements": [
+            "Corrientes DC y AC sincronizadas",
+            "Estado de conmutación"
+          ],
+          "assumptions": [
+            "Convertidor fuente de corriente idealizado",
+            "Matriz SCSC derivada del circuito concreto"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "microgrid_control",
+      "name": "Control de microrred y gestión de cargas",
+      "description": "Relaciones droop e impedancia virtual. Son modelos virtuales y no se atribuyen al inversor comercial del demostrador.",
+      "equations": [
+        {
+          "id": "MG-01",
+          "name": "Droop P–frecuencia",
+          "latex": "\\omega=\\omega_0-m_p(P-P_0)",
+          "status": "virtual",
+          "implementation": "Modelo para simulación; no se afirma que EPEVER IP500-12-Plus exponga o implemente este control.",
+          "variables": [
+            {
+              "symbol": "ω",
+              "name": "Frecuencia angular",
+              "unit": "rad/s"
+            },
+            {
+              "symbol": "P",
+              "name": "Potencia activa",
+              "unit": "W"
+            }
+          ],
+          "parameters": [
+            "ω0",
+            "mp",
+            "P0"
+          ],
+          "measurements": [
+            "Potencia activa",
+            "Frecuencia AC"
+          ],
+          "assumptions": [
+            "Control grid-forming droop idealizado"
+          ]
+        },
+        {
+          "id": "MG-02",
+          "name": "Droop Q–tensión",
+          "latex": "E=E_0-n_q(Q-Q_0)",
+          "status": "virtual",
+          "implementation": "Modelo para simulación; no es una función confirmada del inversor comercial.",
+          "variables": [
+            {
+              "symbol": "E",
+              "name": "Referencia de tensión",
+              "unit": "V"
+            },
+            {
+              "symbol": "Q",
+              "name": "Potencia reactiva",
+              "unit": "var"
+            }
+          ],
+          "parameters": [
+            "E0",
+            "nq",
+            "Q0"
+          ],
+          "measurements": [
+            "Tensión AC",
+            "Potencia reactiva"
+          ],
+          "assumptions": [
+            "Control grid-forming droop idealizado"
+          ]
+        },
+        {
+          "id": "MG-03",
+          "name": "Impedancia virtual",
+          "latex": "\\underline V_{ref}=\\underline E-\\underline Z_v\\,\\underline I",
+          "status": "virtual",
+          "implementation": "Relación de control virtual para simulación; no implica acceso al firmware del inversor.",
+          "variables": [
+            {
+              "symbol": "Vref",
+              "name": "Referencia fasorial de tensión",
+              "unit": "V"
+            },
+            {
+              "symbol": "I",
+              "name": "Corriente fasorial",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "Zv"
+          ],
+          "measurements": [
+            "Tensión y corriente AC con resolución temporal/fasorial suficiente"
+          ],
+          "assumptions": [
+            "Modelo fasorial de control"
+          ]
+        },
+        {
+          "id": "MG-04",
+          "name": "Observador de estado de Luenberger",
+          "latex": "\\dot{\\hat x}=A\\hat x+Bu+L(y-C\\hat x)",
+          "status": "catalogued",
+          "implementation": "Estructura de observador catalogada; requiere modelo de estados identificado, matriz de salida y señales medibles.",
+          "variables": [
+            {
+              "symbol": "xhat",
+              "name": "Estado estimado",
+              "unit": "según estado"
+            },
+            {
+              "symbol": "y",
+              "name": "Salida medida",
+              "unit": "según sensor"
+            },
+            {
+              "symbol": "u",
+              "name": "Entrada conocida",
+              "unit": "según actuador"
+            }
+          ],
+          "parameters": [
+            "A",
+            "B",
+            "C",
+            "L"
+          ],
+          "measurements": [
+            "Vector de salidas y(t)",
+            "Entradas u(t)"
+          ],
+          "assumptions": [
+            "Sistema lineal o linealizado",
+            "Observabilidad/detectabilidad verificada"
+          ]
+        },
+        {
+          "id": "MG-05",
+          "name": "Condición de estabilidad del error por Lyapunov",
+          "latex": "(A-LC)^TP+P(A-LC)=-Q,\\quad P\\succ0,\\ Q\\succ0",
+          "status": "catalogued",
+          "implementation": "Criterio matemático catalogado; no hay demostración hasta definir matrices A, C y ganancias L del modelo concreto.",
+          "variables": [
+            {
+              "symbol": "e",
+              "name": "Error de estimación",
+              "unit": "según estado"
+            }
+          ],
+          "parameters": [
+            "A",
+            "C",
+            "L",
+            "P",
+            "Q"
+          ],
+          "measurements": [
+            "Las mismas salidas usadas por el observador"
+          ],
+          "assumptions": [
+            "Existencia de P positiva definida para la dinámica de error"
+          ]
+        }
+      ]
+    }
+  ]
+}
