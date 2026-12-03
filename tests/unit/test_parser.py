@@ -97,3 +97,33 @@ def test_keeps_same_parameter_occurrences_as_separate_candidates() -> None:
         "STC",
         "NOCT",
     ]
+
+
+def test_extracts_attributes_from_detected_multimodel_table():
+    pages = [{
+        "page_number": 1,
+        "unit_label": "Page 1",
+        "text": "Technical specifications CSUN165-36M",
+        "tables": [{
+            "table_number": 1,
+            "table_name": "Page 1 table 1",
+            "rows": [
+                ["Specification", "CSUN165-36M"],
+                ["Maximum power (Pmax)", "165 W"],
+                ["Open-circuit voltage (Voc)", "22.5 V"],
+            ],
+        }],
+        "requires_ocr": False,
+    }]
+
+    candidates = PVParameterExtractor().extract(pages, "module-datasheet.pdf")
+    by_name = {candidate.canonical_name: candidate for candidate in candidates}
+
+    assert by_name["pv.maximum_power"].value == pytest.approx(165.0)
+    assert by_name["pv.maximum_power"].unit == "W"
+    assert by_name["pv.open_circuit_voltage"].value == pytest.approx(22.5)
+    assert by_name["pv.open_circuit_voltage"].unit == "V"
+    assert by_name["pv.maximum_power"].provenance.table_number == 1
+    assert by_name["pv.maximum_power"].provenance.row_index == 2
+    assert by_name["pv.maximum_power"].provenance.column_header == "CSUN165-36M"
+    assert by_name["pv.maximum_power"].verification_status == "UNVERIFIED_CANDIDATE"
