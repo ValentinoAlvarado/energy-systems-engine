@@ -215,6 +215,12 @@
       "formula_refs": [
         "EQ-PV-002",
         "EQ-PV-006"
+      ],
+      "aliases": [
+        "cell temperature",
+        "module temperature",
+        "panel temperature",
+        "temperatura de célula"
       ]
     },
     {
@@ -226,6 +232,12 @@
       "description": "Temperatura ambiente del sitio.",
       "formula_refs": [
         "EQ-PV-002"
+      ],
+      "aliases": [
+        "ambient temperature",
+        "ambient temp",
+        "air temperature",
+        "temperatura ambiente"
       ]
     },
     {
@@ -238,6 +250,11 @@
       "formula_refs": [
         "EQ-PV-003",
         "EQ-PV-004"
+      ],
+      "aliases": [
+        "minimum ambient temperature",
+        "lowest ambient temperature",
+        "minimum design temperature"
       ]
     },
     {
@@ -250,6 +267,13 @@
       "formula_refs": [
         "EQ-PV-002",
         "EQ-PV-006"
+      ],
+      "aliases": [
+        "irradiance",
+        "plane of array irradiance",
+        "poa irradiance",
+        "solar irradiance",
+        "irradiancia"
       ]
     },
     {
@@ -261,6 +285,12 @@
       "description": "Cantidad de módulos conectados en serie.",
       "formula_refs": [
         "EQ-PV-004"
+      ],
+      "aliases": [
+        "modules in series",
+        "number of modules in series",
+        "modules per string",
+        "n series"
       ]
     },
     {
@@ -272,6 +302,12 @@
       "description": "Cantidad de strings conectados en paralelo.",
       "formula_refs": [
         "EQ-PV-005"
+      ],
+      "aliases": [
+        "strings in parallel",
+        "number of parallel strings",
+        "parallel strings",
+        "n parallel"
       ]
     },
     {
@@ -309,6 +345,12 @@
       "description": "Área superficial del módulo.",
       "formula_refs": [
         "EQ-PV-006"
+      ],
+      "aliases": [
+        "module area",
+        "panel area",
+        "active area",
+        "module surface area"
       ]
     },
     {
@@ -548,6 +590,12 @@
       "description": "Profundidad de descarga operativa admisible.",
       "formula_refs": [
         "EQ-BAT-002"
+      ],
+      "aliases": [
+        "depth of discharge",
+        "maximum depth of discharge",
+        "recommended dod",
+        "dod"
       ]
     },
     {
@@ -559,6 +607,10 @@
       "description": "Estado de salud de batería.",
       "formula_refs": [
         "EQ-BAT-002"
+      ],
+      "aliases": [
+        "state of health",
+        "soh"
       ]
     },
     {
@@ -598,6 +650,12 @@
       "description": "Eficiencia de ciclo completo.",
       "formula_refs": [
         "EQ-BAT-002"
+      ],
+      "aliases": [
+        "round trip efficiency",
+        "round-trip efficiency",
+        "cycle efficiency",
+        "energy efficiency round trip"
       ]
     },
     {
@@ -607,7 +665,13 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Ciclos a DoD, temperatura y criterio de fin de vida declarados.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "cycle life",
+        "number of cycles",
+        "cycles to 80 percent capacity",
+        "lifetime cycles"
+      ]
     },
     {
       "id": "battery_chemistry",
@@ -616,7 +680,13 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Química electroquímica.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "battery chemistry",
+        "cell chemistry",
+        "battery type",
+        "chemistry"
+      ]
     },
     {
       "id": "cell_count_series",
@@ -625,7 +695,13 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Número de celdas en serie.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "cells in series",
+        "number of cells in series",
+        "cell configuration",
+        "series cells"
+      ]
     },
     {
       "id": "bms_charge_voltage_max_v",
@@ -634,7 +710,13 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite de tensión de carga BMS.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum charge voltage",
+        "charge voltage limit",
+        "charge cutoff voltage",
+        "overvoltage protection threshold"
+      ]
     },
     {
       "id": "bms_discharge_voltage_min_v",
@@ -643,7 +725,13 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite inferior de descarga BMS.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "minimum discharge voltage",
+        "discharge cutoff voltage",
+        "low voltage disconnect",
+        "undervoltage protection threshold"
+      ]
     },
     {
       "id": "bms_current_max_a",
@@ -652,7 +740,12 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente continua máxima BMS.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum continuous current bms",
+        "bms continuous current",
+        "maximum bms current"
+      ]
     },
     {
       "id": "conversion_efficiency_pct",
@@ -715,6 +808,11 @@
       "description": "Tensión de salida.",
       "formula_refs": [
         "EQ-CONV-001"
+      ],
+      "aliases": [
+        "dc output voltage",
+        "nominal dc output voltage",
+        "output voltage dc"
       ]
     },
     {
@@ -724,7 +822,12 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente máxima de salida.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum dc output current",
+        "dc output current",
+        "rated dc output current"
+      ]
     },
     {
       "id": "ac_output_power_w",
@@ -750,7 +853,13 @@
       "dimension": "apparent_power",
       "value_type": "number",
       "description": "Potencia aparente nominal.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "rated apparent power",
+        "nominal apparent power",
+        "output apparent power",
+        "rated va"
+      ]
     },
     {
       "id": "ac_voltage_v",
@@ -791,6 +900,16 @@
       "description": "Número de fases AC.",
       "formula_refs": [
         "EQ-AC-001"
+      ],
+      "aliases": [
+        "number of phases",
+        "phase",
+        "single phase",
+        "three phase",
+        "3 phase",
+        "1 phase",
+        "3ph",
+        "1ph"
       ]
     },
     {
@@ -816,7 +935,13 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "THD de tensión o corriente; identificar magnitud.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "total harmonic distortion",
+        "voltage thd",
+        "current thd",
+        "thd"
+      ]
     },
     {
       "id": "surge_power_w",
@@ -825,7 +950,13 @@
       "dimension": "power",
       "value_type": "number",
       "description": "Potencia y duración de sobrecarga.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "surge power",
+        "peak power",
+        "overload power",
+        "maximum instantaneous power"
+      ]
     },
     {
       "id": "rated_wind_speed_m_s",
@@ -926,6 +1057,10 @@
       "description": "Densidad del aire en condiciones de sitio.",
       "formula_refs": [
         "EQ-WIND-002"
+      ],
+      "aliases": [
+        "air density",
+        "density of air"
       ]
     },
     {
@@ -988,6 +1123,11 @@
       "description": "Diésel, gasolina, gas u otro.",
       "formula_refs": [
         "EQ-GEN-001"
+      ],
+      "aliases": [
+        "fuel type",
+        "fuel",
+        "fuel specification"
       ]
     },
     {
@@ -1098,7 +1238,13 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Tensión continua de operación SPD.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum continuous operating voltage",
+        "continuous operating voltage",
+        "uc voltage",
+        "mcov"
+      ]
     },
     {
       "id": "surge_protection_voltage_up_v",
@@ -1107,7 +1253,13 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Nivel de protección de tensión SPD.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "voltage protection level",
+        "protection level",
+        "up voltage",
+        "let-through voltage"
+      ]
     },
     {
       "id": "residual_current_trip_ma",
@@ -1116,7 +1268,14 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Sensibilidad de disparo RCD.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "rated residual operating current",
+        "residual current",
+        "trip current",
+        "i delta n",
+        "iΔn"
+      ]
     },
     {
       "id": "conductor_material",
@@ -1127,6 +1286,13 @@
       "description": "Cobre, aluminio u otro.",
       "formula_refs": [
         "EQ-CABLE-001"
+      ],
+      "aliases": [
+        "conductor material",
+        "conductor type",
+        "copper conductor",
+        "aluminium conductor",
+        "aluminum conductor"
       ]
     },
     {
@@ -1157,6 +1323,11 @@
       "formula_refs": [
         "EQ-CABLE-001",
         "EQ-CABLE-002"
+      ],
+      "aliases": [
+        "cable length",
+        "conductor length",
+        "circuit length"
       ]
     },
     {
@@ -1168,6 +1339,12 @@
       "description": "Resistividad a temperatura declarada.",
       "formula_refs": [
         "EQ-CABLE-001"
+      ],
+      "aliases": [
+        "electrical resistivity",
+        "resistivity of copper",
+        "resistivity of aluminium",
+        "resistivity of aluminum"
       ]
     },
     {
@@ -1208,7 +1385,12 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Criterio de diseño del proyecto.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum voltage drop",
+        "allowable voltage drop",
+        "voltage drop limit"
+      ]
     },
     {
       "id": "meter_accuracy_class",
@@ -1217,7 +1399,12 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Clase de exactitud del medidor.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "accuracy class",
+        "measurement class",
+        "class of accuracy"
+      ]
     },
     {
       "id": "measurement_range_min",
@@ -1226,7 +1413,13 @@
       "dimension": "mixed",
       "value_type": "number",
       "description": "Límite inferior con magnitud/unidad asociada.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "measurement range minimum",
+        "lower measurement range",
+        "minimum measuring range",
+        "measuring range min"
+      ]
     },
     {
       "id": "measurement_range_max",
@@ -1235,7 +1428,13 @@
       "dimension": "mixed",
       "value_type": "number",
       "description": "Límite superior con magnitud/unidad asociada.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "measurement range maximum",
+        "upper measurement range",
+        "maximum measuring range",
+        "measuring range max"
+      ]
     },
     {
       "id": "sampling_rate_hz",
@@ -1367,6 +1566,12 @@
       "description": "Vida de servicio declarada.",
       "formula_refs": [
         "EQ-ECON-001"
+      ],
+      "aliases": [
+        "service life",
+        "design life",
+        "operating life",
+        "useful life"
       ]
     },
     {
@@ -1376,7 +1581,13 @@
       "dimension": "time",
       "value_type": "number",
       "description": "Garantía comercial, no vida útil.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "warranty period",
+        "product warranty",
+        "manufacturer warranty",
+        "warranty"
+      ]
     },
     {
       "id": "capex_pen",
@@ -1478,7 +1689,12 @@
       "dimension": "temperature",
       "value_type": "number",
       "description": "Límite ambiental inferior.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "minimum operating temperature",
+        "operating temperature minimum",
+        "min ambient operating temperature"
+      ]
     },
     {
       "id": "operating_temperature_max_c",
@@ -1487,7 +1703,12 @@
       "dimension": "temperature",
       "value_type": "number",
       "description": "Límite ambiental superior.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "maximum operating temperature",
+        "operating temperature maximum",
+        "max ambient operating temperature"
+      ]
     },
     {
       "id": "ingress_protection_ip",
@@ -1496,7 +1717,13 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Código IP declarado.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "ingress protection",
+        "ip rating",
+        "degree of protection",
+        "protection class ip"
+      ]
     },
     {
       "id": "service_factor",
@@ -1505,7 +1732,11 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Factor declarado.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "service factor",
+        "sf"
+      ]
     },
     {
       "id": "design_cell_temperature_c",
@@ -1858,7 +2089,13 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Impedancia porcentual declarada.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "impedance voltage",
+        "short circuit impedance",
+        "percent impedance",
+        "uk percent"
+      ]
     },
     {
       "id": "forecast_model_version",
@@ -1891,6 +2128,11 @@
       "description": "Horizonte futuro cubierto.",
       "formula_refs": [
         "EQ-FCST-001"
+      ],
+      "aliases": [
+        "forecast horizon",
+        "prediction horizon",
+        "forecast length"
       ]
     },
     {
@@ -1902,6 +2144,11 @@
       "description": "Duración de cada paso temporal.",
       "formula_refs": [
         "EQ-FCST-001"
+      ],
+      "aliases": [
+        "forecast resolution",
+        "prediction interval",
+        "time step minutes"
       ]
     },
     {
@@ -1913,6 +2160,11 @@
       "description": "Identificador estable de planta/sitio.",
       "formula_refs": [
         "EQ-FCST-001"
+      ],
+      "aliases": [
+        "plant identifier",
+        "site id",
+        "plant id"
       ]
     },
     {
@@ -1924,6 +2176,11 @@
       "description": "Fuente y versión de las covariables disponibles al emitir.",
       "formula_refs": [
         "EQ-FCST-001"
+      ],
+      "aliases": [
+        "weather covariate source",
+        "exogenous data source",
+        "covariate source"
       ]
     },
     {
@@ -1935,6 +2192,11 @@
       "description": "Número de ventanas de evaluación temporal.",
       "formula_refs": [
         "EQ-FCST-001"
+      ],
+      "aliases": [
+        "backtest windows",
+        "number of backtesting windows",
+        "walk forward windows"
       ]
     },
     {
