@@ -1,6 +1,6 @@
-from pathlib import Path
 import hashlib
 import sys
+from pathlib import Path
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 repository_root_string = str(REPOSITORY_ROOT)
