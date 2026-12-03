@@ -5,6 +5,7 @@ from energy_engine.selection.pv_selection import (
     pareto_front_capex_vs_power,
     product_record_from_candidates,
     build_pv_comparison_rows,
+    rank_pv_pareto_front,
 )
 
 
@@ -230,3 +231,34 @@ def test_power_tolerance_preserves_plus_minus_for_display():
     attribute = product["attributes"]["pv.power_tolerance"]
     assert attribute["value"] == pytest.approx(3.0)
     assert attribute["display_value"] == "±3"
+
+
+
+def test_weighted_pareto_ranking_changes_with_user_priority():
+    products = [
+        _product("low-price", "PV-100", 100, 22, 300),
+        _product("high-power", "PV-200", 200, 37, 700),
+    ]
+    front_ids = {"low-price", "high-power"}
+
+    cost_first = rank_pv_pareto_front(
+        products,
+        front_ids,
+        cost_weight_percent=80,
+    )
+    power_first = rank_pv_pareto_front(
+        products,
+        front_ids,
+        cost_weight_percent=20,
+    )
+
+    assert cost_first[0]["product_id"] == "low-price"
+    assert power_first[0]["product_id"] == "high-power"
+    assert cost_first[0]["power_weight_percent"] == pytest.approx(20.0)
+    assert power_first[0]["power_weight_percent"] == pytest.approx(80.0)
+
+
+def test_weighted_pareto_ranking_rejects_invalid_weight():
+    products = [_product("one", "PV-165", 165, 22.35, 450)]
+    with pytest.raises(ValueError):
+        rank_pv_pareto_front(products, {"one"}, cost_weight_percent=120)
