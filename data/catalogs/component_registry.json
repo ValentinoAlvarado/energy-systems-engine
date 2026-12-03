@@ -33,6 +33,10 @@
     {
       "id": "load",
       "label": "Cargas"
+    },
+    {
+      "id": "software",
+      "label": "Modelos y servicios de software"
     }
   ],
   "component_types": [
@@ -662,6 +666,152 @@
       "ports": [
         "entrada potencia",
         "PE"
+      ]
+    },
+    {
+      "id": "busbar",
+      "label": "Barra colectora / busbar",
+      "family": "distribution",
+      "description": "Conductor rígido de distribución de corriente.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "conductor_material",
+        "conductor_cross_section_mm2",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "entrada",
+        "salidas",
+        "PE"
+      ]
+    },
+    {
+      "id": "transformer",
+      "label": "Transformador",
+      "family": "conversion",
+      "description": "Transformación de tensión AC.",
+      "attribute_ids": [
+        "rated_power_w",
+        "primary_voltage_v",
+        "secondary_voltage_v",
+        "ac_frequency_hz",
+        "phase_count",
+        "transformer_impedance_pct",
+        "conversion_efficiency_pct",
+        "weight_kg"
+      ],
+      "ports": [
+        "primario",
+        "secundario",
+        "PE"
+      ]
+    },
+    {
+      "id": "battery_rack",
+      "label": "Rack / banco de baterías",
+      "family": "storage",
+      "description": "Ensamblaje de módulos de batería en serie/paralelo.",
+      "attribute_ids": [
+        "battery_chemistry",
+        "battery_voltage_nominal_v",
+        "battery_voltage_min_v",
+        "battery_voltage_max_v",
+        "capacity_ah",
+        "nominal_energy_kwh",
+        "depth_of_discharge_pct",
+        "charge_current_max_a",
+        "discharge_current_max_a",
+        "round_trip_efficiency_pct",
+        "cycle_life_cycles",
+        "weight_kg"
+      ],
+      "ports": [
+        "DC+/-",
+        "BMS",
+        "PE/carcasa"
+      ]
+    },
+    {
+      "id": "pwm_charge_controller",
+      "label": "Controlador de carga PWM",
+      "family": "conversion",
+      "description": "Controlador de carga FV por modulación por ancho de pulso.",
+      "attribute_ids": [
+        "pv_input_voltage_max_v",
+        "pv_input_current_max_a",
+        "battery_voltage_min_v",
+        "battery_voltage_max_v",
+        "charge_current_max_a",
+        "rated_power_w"
+      ],
+      "ports": [
+        "FV+/-",
+        "batería+/-",
+        "PE"
+      ]
+    },
+    {
+      "id": "distribution_board",
+      "label": "Tablero de distribución",
+      "family": "distribution",
+      "description": "Envolvente y barras para distribución AC/DC.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "pole_count",
+        "ingress_protection_ip",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "alimentación",
+        "circuitos derivados",
+        "PE"
+      ]
+    },
+    {
+      "id": "current_transformer",
+      "label": "Transformador de corriente (TC)",
+      "family": "instrumentation",
+      "description": "Sensor de corriente para medición/protección.",
+      "attribute_ids": [
+        "primary_current_a",
+        "secondary_current_a",
+        "meter_accuracy_class",
+        "measurement_accuracy_pct",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "primario",
+        "secundario de medida",
+        "PE"
+      ]
+    },
+    {
+      "id": "pv_forecast_model",
+      "label": "Modelo de pronóstico fotovoltaico",
+      "family": "software",
+      "description": "Servicio/modelo probabilístico FV versionado; no es un equipo eléctrico.",
+      "attribute_ids": [
+        "forecast_q10_w",
+        "forecast_q50_w",
+        "forecast_q90_w",
+        "forecast_interval_hours",
+        "forecast_model_version",
+        "forecast_issue_time_utc",
+        "forecast_horizon_hours",
+        "forecast_resolution_minutes",
+        "forecast_plant_id",
+        "forecast_covariate_source",
+        "forecast_backtest_windows"
+      ],
+      "ports": [
+        "datos históricos",
+        "covariables exógenas",
+        "salida q0.1/q0.5/q0.9",
+        "API/inferencia"
       ]
     }
   ],
