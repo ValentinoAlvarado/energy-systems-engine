@@ -17,14 +17,19 @@ class DatasheetIngestionPipeline:
         self.reader = reader or PDFReader()
         self.pv_extractor = pv_extractor or PVParameterExtractor()
 
-    def ingest_pdf(self, path: str | Path) -> dict:
+    def ingest_pdf(
+        self,
+        path: str | Path,
+        source_name: str | None = None,
+    ) -> dict:
         source_path = Path(path)
+        source_file = source_name or source_path.name
         pages = self.reader.read(source_path)
         available_models = self.pv_extractor.find_models(pages)
         selected_model = available_models[0] if len(available_models) == 1 else None
         candidates = self.pv_extractor.extract(
             pages=pages,
-            source_file=source_path.name,
+            source_file=source_file,
             target_model=selected_model,
         )
 
@@ -68,7 +73,7 @@ class DatasheetIngestionPipeline:
             )
 
         return {
-            "file_name": source_path.name,
+            "file_name": source_file,
             "original_name": source_path.name,
             "stored_name": source_path.name,
             "page_count": len(pages),
@@ -101,7 +106,7 @@ class DatasheetIngestionPipeline:
         """Re-run extraction for one explicitly selected model column."""
         candidates = self.pv_extractor.extract(
             pages=document["pages"],
-            source_file=document["file_name"],
+            source_file=document.get("file_name", document.get("original_name", "datasheet.pdf")),
             target_model=target_model,
         )
         updated = dict(document)
