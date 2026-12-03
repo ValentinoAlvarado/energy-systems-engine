@@ -364,7 +364,11 @@ def render_components_page(repository_root: Path) -> None:
                         candidates_by_attribute[attribute_id][0].get("provenance")
                         if len(candidates_by_attribute.get(attribute_id, [])) == 1
                         else {
-                            "source_reference": source_reference.strip() or None,
+                            "source_reference": (
+                        source_reference.strip()
+                        or ((datasheet_record or {}).get("file_name"))
+                        or None
+                    ),
                             "page_or_section": page.strip() or None,
                             "extraction_method": "manual_entry",
                         }
