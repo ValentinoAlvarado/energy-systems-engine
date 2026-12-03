@@ -3,11 +3,13 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
 import streamlit as st
 
+from energy_engine.datasheet_parser.pdf_reader import PDFReader
 from energy_engine.catalog.registry import (
     get_component_attributes,
     get_component_types,
@@ -25,7 +27,7 @@ def _parse_attribute(raw_value: str, value_type: str) -> Any:
     return value
 
 
-def render_components_page() -> None:
+def render_components_page(repository_root: Path) -> None:
     st.header("Componentes externos")
     st.caption(
         "Registra equipos, materiales, protecciones, instrumentación y cargas "
@@ -89,7 +91,42 @@ def render_components_page() -> None:
     attributes = get_component_attributes(component_type_id)
 
     st.info(component_type["description"])
-    st.caption("Puertos e interfaces esperados: " + " · ".join(component_type.get("ports", [])))
+    st.caption(
+        "Puertos e interfaces esperados: "
+        + " · ".join(component_type.get("ports", []))
+    )
+    datasheet_upload = st.file_uploader(
+        "Datasheet / manual del componente (PDF)",
+        type=["pdf"],
+        key=f"external-datasheet-{component_type_id}",
+        help=(
+            "El archivo se adjunta al registro y se extraen texto/tablas para revisión. "
+            "La extracción semántica automática aún no está habilitada para esta familia."
+        ),
+    )
+    datasheet_record = None
+    if datasheet_upload is not None:
+        file_bytes = datasheet_upload.getvalue()
+        file_hash = hashlib.sha256(file_bytes).hexdigest()
+        storage_dir = repository_root / "data" / "inbox" / "external_components"
+        storage_dir.mkdir(parents=True, exist_ok=True)
+        pdf_path = storage_dir / f"{file_hash}.pdf"
+        if not pdf_path.exists():
+            pdf_path.write_bytes(file_bytes)
+        pages = PDFReader().read(pdf_path)
+        table_count = sum(len(page.get("tables", [])) for page in pages)
+        st.caption(
+            f"Adjunto: {datasheet_upload.name} · {len(pages)} páginas · "
+            f"{table_count} tablas detectadas · SHA-256 {file_hash[:12]}"
+        )
+        datasheet_record = {
+            "file_name": datasheet_upload.name,
+            "sha256": file_hash,
+            "stored_path": str(pdf_path.relative_to(repository_root)),
+            "page_count": len(pages),
+            "table_count": table_count,
+            "pages": pages,
+        }
 
     with st.form(f"external-component-form-{component_type_id}"):
         st.markdown("**Identificación comercial**")
@@ -201,6 +238,7 @@ def render_components_page() -> None:
                     "quantity": int(quantity),
                     "source_reference": source_reference.strip() or None,
                     "source_revision": source_revision.strip() or None,
+                    "datasheet": datasheet_record,
                     "price_pen": float(price_pen) if price_pen > 0 else None,
                     "price_date": price_date.isoformat(),
                     "price_basis": price_basis,
@@ -256,6 +294,9 @@ def render_components_page() -> None:
                     "Modelo": selected["model"],
                     "Fuente": selected["source_reference"],
                     "Revisión": selected["source_revision"],
+                    "Datasheet adjunto": (
+                        (selected.get("datasheet") or {}).get("file_name")
+                    ),
                     "Puertos": selected["port_connections"],
                     "Estado": selected["record_status"],
                 }
@@ -271,6 +312,17 @@ def render_components_page() -> None:
                 for attribute_id, value in selected["attributes"].items()
             ]
             st.dataframe(detail_rows, use_container_width=True, hide_index=True)
+            attached = selected.get("datasheet")
+            if attached:
+                with st.expander("Contenido tabular del datasheet", expanded=False):
+                    for page in attached.get("pages", []):
+                        st.markdown(f"**Página {page['page_number']}**")
+                        for table in page.get("tables", []):
+                            st.dataframe(
+                                table.get("rows", []),
+                                use_container_width=True,
+                                hide_index=True,
+                            )
 
         json_data = json.dumps(inventory, ensure_ascii=False, indent=2)
         st.download_button(
