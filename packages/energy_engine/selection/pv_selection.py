@@ -302,7 +302,7 @@ def build_pv_comparison_rows(
                 "Base del precio": offer.get("price_basis"),
                 "Fecha de precio": offer.get("price_date"),
                 "Disponibilidad": offer.get("availability"),
-                "Factibilidad": technical["status"],
+                "Evaluación técnica": technical["status"],
             }
         )
     return rows
