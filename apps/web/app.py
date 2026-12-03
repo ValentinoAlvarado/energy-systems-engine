@@ -22,6 +22,7 @@ from energy_engine.selection.pv_selection import (
     evaluate_pv_requirements,
     pareto_front_capex_vs_power,
     product_record_from_candidates,
+    rank_pv_pareto_front,
 )
 
 
@@ -490,6 +491,64 @@ with comparison_tab:
         front = [product for product in products if product["product_id"] in front_ids]
 
         if front:
+            cost_weight_percent = st.slider(
+                "Prioridad del menor precio de adquisición (%)",
+                min_value=0,
+                max_value=100,
+                value=50,
+                step=5,
+                help=(
+                    "El peso restante se asigna a mayor potencia Pmax. "
+                    "0 = priorizar potencia; 100 = priorizar precio."
+                ),
+                key="pv_cost_weight",
+            )
+            power_weight_percent = 100 - cost_weight_percent
+            ranked_front = rank_pv_pareto_front(
+                front,
+                front_ids,
+                cost_weight_percent=float(cost_weight_percent),
+            )
+            preferred = ranked_front[0]
+            st.success(
+                f"Alternativa preferida según estos pesos: {preferred['model']} · "
+                f"S/ {preferred['price_pen']:,.2f} · "
+                f"{preferred['pmax_w']:g} W"
+            )
+            st.caption(
+                f"Ponderación aplicada: {cost_weight_percent}% menor CAPEX / "
+                f"{power_weight_percent}% mayor Pmax. "
+                "La preferencia cambia al modificar el control."
+            )
+
+            ranking_rows = [
+                {
+                    "Modelo": item["model"],
+                    "Precio (PEN)": item["price_pen"],
+                    "Pmax (W)": item["pmax_w"],
+                    "PEN/W": round(item["price_per_w"], 4),
+                    "Puntuación coste": round(item["cost_score"], 4),
+                    "Puntuación potencia": round(item["power_score"], 4),
+                    "Puntuación ponderada": round(item["total_score"], 4),
+                }
+                for item in ranked_front
+            ]
+            st.dataframe(
+                pd.DataFrame(ranking_rows),
+                use_container_width=True,
+                hide_index=True,
+            )
+            with st.expander("Cómo se calcula la preferencia"):
+                st.latex(
+                    r"S = w_c C_{norm} + (1-w_c)P_{norm}"
+                )
+                st.write(
+                    "C_norm premia un precio menor dentro de las alternativas "
+                    "no dominadas. P_norm premia una potencia Pmax mayor. "
+                    "Ambas métricas se normalizan entre 0 y 1 dentro de la "
+                    "frontera actual; los pesos son editables."
+                )
+
             for product in front:
                 offer = product.get("offer") or {}
                 pmax = product.get("pmax_w")
