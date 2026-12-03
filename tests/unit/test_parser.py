@@ -73,3 +73,18 @@ def test_never_uses_first_column_when_target_model_is_not_found():
         target_model="Unknown-Model",
     )
     assert candidates == []
+
+
+def test_model_discovery_recognizes_spaced_datasheet_headers():
+    pages = [
+        {
+            "page_number": 1,
+            "text": "CSUN 100-36M / CSUN 165-36M / CSUN 200-60M",
+            "tables": [],
+            "requires_ocr": False,
+        }
+    ]
+
+    models = PVParameterExtractor().find_models(pages)
+
+    assert models == ["CSUN100-36M", "CSUN165-36M", "CSUN200-60M"]

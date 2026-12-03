@@ -107,8 +107,11 @@ with documents_tab:
 
                     c1, c2, c3, c4 = st.columns(4)
                     c1.metric("Formato", result.get("file_type", "—"))
-                    c2.metric("Páginas PDF", result.get("page_count", 0))
-                    c3.metric("Unidades documentales", result.get("content_unit_count", 0))
+                    if result.get("file_type") == "PDF":
+                        c2.metric("Páginas", result.get("page_count", 0))
+                    else:
+                        c2.metric("Secciones / hojas", result.get("content_unit_count", 0))
+                    c3.metric("OCR pendiente", len(result.get("ocr_required_pages", [])))
                     c4.metric("Candidatos", result.get("attribute_candidate_count", 0))
 
                     render_attribute_candidates(result, document_key)
