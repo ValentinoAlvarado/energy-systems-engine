@@ -1,12 +1,12 @@
 # Energy Systems Engine — Auditoría de implementación del repositorio
 
 **Fecha de auditoría:** 2026-12-03  
-**Repositorio:** \`ValentinoAlvarado/energy-systems-engine\`  
-**Rama auditada:** \`main\`  
-**Commit auditado:** \`083378c6fd72cfbf1451c4456f8ba742316ee5a5\`  
-**Rama de documentación:** \`docs/product-selection-spec-v1\`  
-**Alcance de auditoría:** brecha entre el código visible en GitHub y \`docs/product-specification-v1.md\`.  
-**Método:** inspección de árbol, archivos fuente, configuración, pruebas y ejecución de GitHub Actions. No se ejecutó código local ni se alteró \`main\`.
+**Repositorio:** `ValentinoAlvarado/energy-systems-engine`  
+**Rama auditada:** `main`  
+**Commit auditado:** `083378c6fd72cfbf1451c4456f8ba742316ee5a5`  
+**Rama de documentación:** `docs/product-selection-spec-v1`  
+**Alcance de auditoría:** brecha entre el código visible en GitHub y `docs/product-specification-v1.md`.  
+**Método:** inspección de árbol, archivos fuente, configuración, pruebas y ejecución de GitHub Actions. No se ejecutó código local ni se alteró `main`.
 
 ---
 
@@ -45,25 +45,25 @@ P0 significa que bloquea la propuesta de valor central; P1 es necesario para un 
 
 ## 2. Baseline y evidencia de CI
 
-El último commit de \`main\` examinado es:
+El último commit de `main` examinado es:
 
-- SHA: \`083378c6fd72cfbf1451c4456f8ba742316ee5a5\`
-- Mensaje: \`feat: expand document workspace and equation catalog\`
+- SHA: `083378c6fd72cfbf1451c4456f8ba742316ee5a5`
+- Mensaje: `feat: expand document workspace and equation catalog`
 - Fecha: 2026-12-03 10:46:19 UTC.
-- Workflow: \`Python validation\`, run \`47089381139\`.
-- Resultado del job Windows / Python 3.13: \`success\`.
-- Resultado del job Ubuntu / Python 3.13: \`success\`.
-- Ambos jobs completaron instalación del paquete y ejecución de \`python -m pytest -v\`.
+- Workflow: `Python validation`, run `47089381139`.
+- Resultado del job Windows / Python 3.13: `success`.
+- Resultado del job Ubuntu / Python 3.13: `success`.
+- Ambos jobs completaron instalación del paquete y ejecución de `python -m pytest -v`.
 
 Esto acredita que la suite existente pasó en esos dos runners para ese commit. No demuestra cobertura suficiente de los requisitos nuevos ni comportamiento productivo del selector. No se infiere número de pruebas, cobertura porcentual o validación de ingeniería a partir del estado verde.
 
-Workflow: \`.github/workflows/python-validation.yml\`.
+Workflow: `.github/workflows/python-validation.yml`.
 
 ## 3. Auditoría por módulo existente
 
 ### 3.1 Aplicación web
 
-**Archivos:** \`apps/web/app.py\`, \`apps/web/services/upload_service.py\`, \`apps/web/components/attribute_table.py\`, \`apps/web/components/document_preview.py\`, \`apps/web/components/equation_catalog.py\`.
+**Archivos:** `apps/web/app.py`, `apps/web/services/upload_service.py`, `apps/web/components/attribute_table.py`, `apps/web/components/document_preview.py`, `apps/web/components/equation_catalog.py`.
 
 Existe:
 - Streamlit con carga múltiple de PDF, DOCX, XLSX, CSV, TXT e imágenes.
@@ -77,14 +77,14 @@ Limitaciones:
 - No hay catálogo de productos comerciales, filtros por MPN, comparación de variantes ni activos existentes.
 - No hay ofertas, precios, proveedores, stock, TCO ni ranking multiobjetivo.
 - El inventario mostrado es de documentos de la sesión, no inventario técnico persistente.
-- La app guarda en \`data/inbox/datasheets\`; la persistencia del filesystem de un despliegue alojado no está resuelta.
+- La app guarda en `data/inbox/datasheets`; la persistencia del filesystem de un despliegue alojado no está resuelta.
 - La interfaz reconoce imágenes como entrada, pero informa que OCR no está habilitado.
 
 **Conclusión:** conservar como punto de partida del espacio documental; no ampliar la UI añadiendo pestañas aisladas sin introducir primero los casos de uso de proyecto, catálogo y selección.
 
 ### 3.2 Ingesta y extracción documental
 
-**Archivos:** \`packages/energy_engine/datasheet_parser/pipeline.py\`, \`pdf_reader.py\`, \`text_extractor.py\`, \`pv_parameters.py\`, \`apps/web/services/upload_service.py\`.
+**Archivos:** `packages/energy_engine/datasheet_parser/pipeline.py`, `pdf_reader.py`, `text_extractor.py`, `pv_parameters.py`, `apps/web/services/upload_service.py`.
 
 Existe:
 - Lectura PDF con PyMuPDF y extracción de tablas.
@@ -92,7 +92,7 @@ Existe:
 - Parser de parámetros de módulo FV basado en reglas/etiquetas y extracción de tablas.
 - Selección explícita de la columna del modelo objetivo en tablas multi-modelo.
 - Evidencia textual, condición de referencia y localización de tabla/página en los candidatos.
-- Estado \`UNVERIFIED_CANDIDATE\`.
+- Estado `UNVERIFIED_CANDIDATE`.
 
 Limitaciones:
 - El extractor especializado implementado es fotovoltaico; no hay extractores por categoría para MPPT, inversores, baterías/BMS, protecciones, medidores, cables, generadores, eólica o hidráulica.
@@ -106,9 +106,9 @@ Limitaciones:
 
 ### 3.3 Adaptador LLM y OCR
 
-**Archivos:** \`packages/energy_engine/datasheet_parser/llm/base.py\`, \`noop.py\`.
+**Archivos:** `packages/energy_engine/datasheet_parser/llm/base.py`, `noop.py`.
 
-Existe un protocolo \`StructuredExtractionAdapter\` y un \`NoopExtractionAdapter\`. El adaptador Noop retorna \`NOT_CONFIGURED\` y no extrae atributos.
+Existe un protocolo `StructuredExtractionAdapter` y un `NoopExtractionAdapter`. El adaptador Noop retorna `NOT_CONFIGURED` y no extrae atributos.
 
 No se encontró proveedor real, ejecución LLM, validación estructurada de respuestas del proveedor ni integración OCR en el pipeline.
 
@@ -116,19 +116,19 @@ No se encontró proveedor real, ejecución LLM, validación estructurada de resp
 
 ### 3.4 Modelo de dominio, catálogo y procedencia
 
-**Archivos:** \`packages/energy_engine/domain/models/attribute.py\`, \`component.py\`, \`datasheet.py\`, \`provenance.py\`, \`requirements.py\`; \`data/schemas/component.schema.json\`.
+**Archivos:** `packages/energy_engine/domain/models/attribute.py`, `component.py`, `datasheet.py`, `provenance.py`, `requirements.py`; `data/schemas/component.schema.json`.
 
 Existe:
-- \`AttributeValue\` con nombre canónico, valor, unidad, valor original, incertidumbre y estado de verificación.
-- \`Component\` con ID, categoría, fabricante, modelo, atributos y lista de puertos.
-- Modelo \`Provenance\` con archivo, página, sección, tabla, fila/columna, método, versión del parser, revisión y confianza.
+- `AttributeValue` con nombre canónico, valor, unidad, valor original, incertidumbre y estado de verificación.
+- `Component` con ID, categoría, fabricante, modelo, atributos y lista de puertos.
+- Modelo `Provenance` con archivo, página, sección, tabla, fila/columna, método, versión del parser, revisión y confianza.
 - Schema JSON genérico de componente.
 
 Brechas:
 - El modelo no separa de manera suficiente familia comercial, producto, variante/MPN, equipo de proyecto, oferta de proveedor y observación de precio.
 - Los puertos son diccionarios genéricos, no modelos tipados por dominio/dirección.
-- \`AttributeValue\` no contiene directamente una relación estructurada a uno o varios registros de evidencia.
-- \`Provenance\` tiene \`source_revision\`, pero no contiene hash del documento, URL canónica, fecha de consulta/publicación ni licencia/condiciones de uso.
+- `AttributeValue` no contiene directamente una relación estructurada a uno o varios registros de evidencia.
+- `Provenance` tiene `source_revision`, pero no contiene hash del documento, URL canónica, fecha de consulta/publicación ni licencia/condiciones de uso.
 - El schema actual permite objetos genéricos para atributos, puertos y procedencia; no valida atributos críticos por categoría, dimensión/unidad, límites, condición ni origen.
 - No hay historial/auditoría de correcciones humanas ni resolución de conflicto entre dos fuentes.
 
@@ -136,7 +136,7 @@ Brechas:
 
 ### 3.5 Física y catálogo de ecuaciones
 
-**Archivos:** \`packages/energy_engine/physics/**\`, \`data/catalogs/equation_catalog.json\`, \`docs/model-catalog.md\`.
+**Archivos:** `packages/energy_engine/physics/**`, `data/catalogs/equation_catalog.json`, `docs/model-catalog.md`.
 
 Existe:
 - Función residual de modelo de un diodo FV.
@@ -148,14 +148,14 @@ Existe:
 Limitaciones para el producto:
 - El catálogo de ecuaciones no es un catálogo de productos ni de materiales comerciales.
 - Algunas ecuaciones están catalogadas, parciales o virtuales; el estado del catálogo no implica calibración o validación experimental.
-- El \`SimulationRunner\` permanece sin integrador implementado.
+- El `SimulationRunner` permanece sin integrador implementado.
 - No se observa todavía un flujo que use todos los modelos para derivar atributos y evaluar una selección completa.
 
 **Conclusión:** conservar los modelos útiles como herramientas de evaluación; no priorizar aumentar el número de ecuaciones por encima del catálogo de productos, requisitos y economía.
 
 ### 3.6 Compatibilidad determinista
 
-**Archivos:** \`packages/energy_engine/compatibility/electrical.py\`, \`communications.py\`, \`topology.py\`, \`evaluator.py\`.
+**Archivos:** `packages/energy_engine/compatibility/electrical.py`, `communications.py`, `topology.py`, `evaluator.py`.
 
 Existe:
 - Regla básica de inclusión de un intervalo de tensión.
@@ -167,33 +167,33 @@ Brechas:
 - No existe motor completo de reglas por familia/puerto que cubra dirección, polaridad, rango operativo/absoluto, corriente, potencia, fases, condiciones térmicas, derating y condiciones de instalación.
 - No hay matriz integrada de compatibilidad entre productos candidatos y activos existentes.
 - El resultado no ofrece aún un diagnóstico completo con evidencia por límite, ecuación, margen y procedencia.
-- La clasificación actual usa estados \`COMPATIBLE\`, \`INCOMPATIBLE\` y \`NOT_VERIFIABLE\`; debe alinearse con un contrato único de resultado por regla y por topología.
+- La clasificación actual usa estados `COMPATIBLE`, `INCOMPATIBLE` y `NOT_VERIFIABLE`; debe alinearse con un contrato único de resultado por regla y por topología.
 
 **Conclusión:** el módulo es un esqueleto reutilizable, no un validador de sistemas listo para recomendar.
 
 ### 3.7 Economía y optimización
 
-**Archivos:** \`packages/energy_engine/optimization/problem.py\`, \`solver.py\`, \`objective.py\`, \`constraints.py\`.
+**Archivos:** `packages/energy_engine/optimization/problem.py`, `solver.py`, `objective.py`, `constraints.py`.
 
 Existe:
-- \`SelectionProblem\` con IDs de candidatos, costos y capacidades requeridas.
+- `SelectionProblem` con IDs de candidatos, costos y capacidades requeridas.
 - Validación de longitud y costos no negativos.
-- Función \`capex\` que suma el costo de los elementos seleccionados.
+- Función `capex` que suma el costo de los elementos seleccionados.
 - Función de cobertura de capacidades.
 
 Brechas:
-- \`SelectionSolver.solve()\` lanza \`SolverNotImplementedError\`; no existe solver operativo.
+- `SelectionSolver.solve()` lanza `SolverNotImplementedError`; no existe solver operativo.
 - No se modelan variables por familia, cantidades, topología, compatibilidad, reutilización, restricciones de seguridad ni disponibilidad.
 - No existe CAPEX instalado, OPEX, mantenimiento, degradación, reemplazos, valor residual, tasa de descuento ni TCO.
 - No existen ofertas/precios versionados por vendedor, moneda, fecha y ubicación peruana.
 - No existe evaluación multiobjetivo, normalización de objetivos, frontera de Pareto, política de pesos o análisis de sensibilidad.
-- El pseudocódigo MINLP del documento de NotebookLM no debe copiarse como implementación: su llamada a \`scipy.optimize.milp\` corresponde a MILP y las restricciones mostradas no representan una selección integral de sistema.
+- El pseudocódigo MINLP del documento de NotebookLM no debe copiarse como implementación: su llamada a `scipy.optimize.milp` corresponde a MILP y las restricciones mostradas no representan una selección integral de sistema.
 
 **Conclusión:** este es el principal bloque funcional ausente. Primero formalizar selección y restricciones; elegir MILP, MINLP u otro método solo después de demostrar la forma matemática real del problema.
 
 ### 3.8 Pronóstico fotovoltaico propio
 
-Se inspeccionó el árbol recursivo de \`main\` y se realizaron búsquedas en el repositorio para \`AutoGluon\`, \`forecast\`, \`q0.1\`, \`q0.5\` y \`q0.9\`. No se encontró código, adaptador, contrato, tests ni artefactos del pronosticador FV.
+Se inspeccionó el árbol recursivo de `main` y se realizaron búsquedas en el repositorio para `AutoGluon`, `forecast`, `q0.1`, `q0.5` y `q0.9`. No se encontró código, adaptador, contrato, tests ni artefactos del pronosticador FV.
 
 La especificación de producto exige integrar el modelo existente desde la primera versión. La ausencia de esos artefactos es un bloqueo de integración, no una razón para crear otro modelo.
 
@@ -206,11 +206,11 @@ Faltan para aceptar la integración:
 - Métricas/backtest vinculadas a la versión de modelo.
 - Contrato de disponibilidad de covariables al momento de emisión.
 
-La interfaz debe distinguir \`PREDICTED\`, \`MEASURED\` y \`SIMULATED\`; no debe usar datos meteorológicos observados retrospectivamente como si hubieran estado disponibles en la emisión del pronóstico.
+La interfaz debe distinguir `PREDICTED`, `MEASURED` y `SIMULATED`; no debe usar datos meteorológicos observados retrospectivamente como si hubieran estado disponibles en la emisión del pronóstico.
 
 ### 3.9 API y persistencia
 
-**Archivos:** \`apps/api/main.py\`, \`routers/datasheets.py\`, \`services/document_service.py\`, \`pyproject.toml\`, \`infrastructure/README.md\`.
+**Archivos:** `apps/api/main.py`, `routers/datasheets.py`, `services/document_service.py`, `pyproject.toml`, `infrastructure/README.md`.
 
 Existe:
 - FastAPI con endpoint de salud y endpoint de inspección PDF.
@@ -277,7 +277,7 @@ No construir una capa de simulación dinámica universal, SCADA, telemetría, di
 
 ## 7. Restricciones de cambio y criterios de control
 
-- Mantener \`main\` intacta durante la preparación de la especificación.
+- Mantener `main` intacta durante la preparación de la especificación.
 - Implementar en ramas de trabajo y revisar mediante Pull Request.
 - No borrar ni renombrar módulos históricos antes de comprobar referencias y tests.
 - No añadir bibliotecas o servicios solo por anticipación; cada dependencia debe tener una función concreta.
