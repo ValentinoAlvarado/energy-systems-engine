@@ -86,3 +86,14 @@ def test_attribute_catalog_preserves_physical_dimension_and_unit():
     assert voc is not None
     assert voc["unit"] == "V"
     assert voc["dimension"] == "voltage"
+
+
+
+def test_pv_parser_aliases_resolve_to_universal_attribute_definitions():
+    pmax = get_attribute("pv.maximum_power")
+    voc = get_attribute("pv.open_circuit_voltage")
+    tolerance = get_attribute("pv.power_tolerance")
+
+    assert pmax is not None and pmax["id"] == "maximum_power_w"
+    assert voc is not None and voc["id"] == "voc_v"
+    assert tolerance is not None and tolerance["id"] == "power_tolerance_pct"
