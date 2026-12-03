@@ -325,20 +325,26 @@ with requirements_tab:
         key="requirement_min_pmax",
     )
     st.session_state["max_voc_v"] = req2.number_input(
-        "Tensión Voc máxima admisible (V)",
+        "Tensión Voc máxima por módulo (V)",
         min_value=0.0,
         value=float(st.session_state["max_voc_v"]),
         step=1.0,
-        help="0 = sin restricción.",
+        help=(
+            "Límite para un módulo individual. Para el string se suman las Voc "
+            "de los módulos en serie y se corrige por temperatura. 0 = sin restricción."
+        ),
         key="requirement_max_voc",
     )
     req3, req4 = st.columns(2)
     st.session_state["max_isc_a"] = req3.number_input(
-        "Corriente Isc máxima admisible (A)",
+        "Corriente Isc máxima por módulo (A)",
         min_value=0.0,
         value=float(st.session_state["max_isc_a"]),
         step=0.5,
-        help="0 = sin restricción.",
+        help=(
+            "Límite para un módulo individual; no representa la corriente del "
+            "arreglo en paralelo ni la entrada del MPPT. 0 = sin restricción."
+        ),
         key="requirement_max_isc",
     )
     st.session_state["max_mass_kg"] = req4.number_input(
