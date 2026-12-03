@@ -1,4 +1,5 @@
 import hashlib
+import json
 import re
 import sys
 from datetime import date
@@ -188,6 +189,12 @@ with products_tab:
                             "Confirma estos datos con la portada o identificación "
                             "del fabricante. Los campos siguientes son editables."
                         )
+                        product_id = f"{document_key}:{selected_model}"
+                        existing_product = st.session_state["comparison_products"].get(
+                            product_id,
+                            {},
+                        )
+                        existing_offer = existing_product.get("offer") or {}
                         form_key = (
                             f"product-form-{document_key}-"
                             f"{re.sub(r'[^A-Za-z0-9_-]', '-', selected_model)}"
@@ -196,10 +203,12 @@ with products_tab:
                             id_col1, id_col2 = st.columns(2)
                             manufacturer = id_col1.text_input(
                                 "Fabricante",
+                                value=existing_product.get("manufacturer") or "",
                                 placeholder="Ej. CSUN",
                             )
                             brand = id_col2.text_input(
                                 "Marca comercial",
+                                value=existing_product.get("brand") or "",
                                 placeholder="Ej. RED SOLAR",
                             )
                             st.markdown("#### Oferta comercial en Perú")
@@ -207,7 +216,7 @@ with products_tab:
                             price_pen = price_col1.number_input(
                                 "Precio unitario (PEN)",
                                 min_value=0.0,
-                                value=0.0,
+                                value=float(existing_offer.get("price_pen") or 0.0),
                                 step=10.0,
                                 help=(
                                     "Introduce el precio de una unidad. "
@@ -220,41 +229,66 @@ with products_tab:
                             )
                             price_date = price_col3.date_input(
                                 "Fecha de consulta",
-                                value=date.today(),
+                                value=(
+                                    date.fromisoformat(existing_offer["price_date"])
+                                    if existing_offer.get("price_date")
+                                    else date.today()
+                                ),
                             )
                             offer_col1, offer_col2 = st.columns(2)
                             source_reference = offer_col1.text_input(
                                 "URL o referencia de la cotización",
+                                value=existing_offer.get("source_reference") or "",
                                 placeholder="URL, número de cotización o referencia",
+                            )
+                            price_basis_options = [
+                                "No especificada",
+                                "Precio publicado",
+                                "Cotización formal",
+                                "Incluye IGV",
+                                "Incluye IGV y flete",
+                            ]
+                            existing_price_basis = existing_offer.get(
+                                "price_basis",
+                                "No especificada",
                             )
                             price_basis = offer_col2.selectbox(
                                 "Base del precio",
-                                [
-                                    "No especificada",
-                                    "Precio publicado",
-                                    "Cotización formal",
-                                    "Incluye IGV",
-                                    "Incluye IGV y flete",
-                                ],
+                                price_basis_options,
+                                index=(
+                                    price_basis_options.index(existing_price_basis)
+                                    if existing_price_basis in price_basis_options
+                                    else 0
+                                ),
                             )
                             warranty_years = st.number_input(
                                 "Garantía declarada (años)",
                                 min_value=0.0,
-                                value=0.0,
+                                value=float(existing_offer.get("warranty_years") or 0.0),
                                 step=1.0,
                                 help=(
                                     "Introduce solo años respaldados por una garantía "
                                     "identificable. Cero = desconocida."
                                 ),
                             )
+                            availability_options = [
+                                "No verificada",
+                                "Disponible",
+                                "Por cotizar",
+                                "Sin stock",
+                            ]
+                            existing_availability = existing_offer.get(
+                                "availability",
+                                "No verificada",
+                            )
                             availability = st.selectbox(
                                 "Disponibilidad declarada",
-                                [
-                                    "No verificada",
-                                    "Disponible",
-                                    "Por cotizar",
-                                    "Sin stock",
-                                ],
+                                availability_options,
+                                index=(
+                                    availability_options.index(existing_availability)
+                                    if existing_availability in availability_options
+                                    else 0
+                                ),
                             )
                             submitted = st.form_submit_button(
                                 "Añadir producto a la comparación",
@@ -268,7 +302,6 @@ with products_tab:
                                 "reconocidos. Revisa el modelo y la extracción."
                             )
                         elif submitted:
-                            product_id = f"{document_key}:{selected_model}"
                             record = product_record_from_candidates(
                                 product_id=product_id,
                                 source_file=result.get("original_name", uploaded.name),
@@ -411,8 +444,6 @@ with comparison_tab:
             file_name="energy-systems-engine-comparacion-pv.csv",
             mime="text/csv",
         )
-        import json
-
         case_file = {
             "family": "PV_MODULE",
             "requirements": requirements,
