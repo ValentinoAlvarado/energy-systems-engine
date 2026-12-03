@@ -35,6 +35,13 @@ def test_catalog_registers_external_energy_component_families():
         "irradiance_sensor",
         "ac_motor",
         "pump",
+        "busbar",
+        "transformer",
+        "battery_rack",
+        "pwm_charge_controller",
+        "distribution_board",
+        "current_transformer",
+        "pv_forecast_model",
     }.issubset(ids)
 
 
@@ -70,6 +77,7 @@ def test_formula_catalog_exposes_component_and_attribute_dependencies():
     assert {"vmp_v", "imp_a", "water_flow_m3_s", "net_head_m"}.issubset(
         input_ids
     )
+    assert len(get_attributes()) >= 140
 
 
 def test_attribute_catalog_preserves_physical_dimension_and_unit():
