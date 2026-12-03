@@ -1,0 +1,270 @@
+from __future__ import annotations
+
+import hashlib
+from datetime import date
+from typing import Any
+
+import pandas as pd
+import streamlit as st
+
+from energy_engine.catalog.registry import (
+    get_component_attributes,
+    get_component_types,
+)
+
+
+def _parse_attribute(raw_value: str, value_type: str) -> Any:
+    value = raw_value.strip()
+    if not value:
+        return None
+    if value_type == "integer":
+        return int(float(value.replace(",", ".")))
+    if value_type == "number":
+        return float(value.replace(",", "."))
+    return value
+
+
+def render_components_page() -> None:
+    st.header("Componentes externos")
+    st.caption(
+        "Registra equipos, materiales, protecciones, instrumentación y cargas "
+        "que forman parte del sistema. El catálogo define sus atributos y puertos."
+    )
+
+    types = get_component_types()
+    type_by_id = {item["id"]: item for item in types}
+    type_options = {item["label"]: item["id"] for item in types}
+
+    family_labels = {
+        "generation": "Generación",
+        "conversion": "Conversión",
+        "storage": "Almacenamiento",
+        "distribution": "Distribución y conexión",
+        "protection": "Protección",
+        "instrumentation": "Medición e instrumentación",
+        "control": "Control y maniobra",
+        "load": "Cargas",
+    }
+    family_filter = st.selectbox(
+        "Familia de componentes",
+        ["Todas"] + [family_labels.get(item["id"], item["id"]) for item in get_families(types)],
+    )
+    filtered_types = [
+        item for item in types
+        if family_filter == "Todas"
+        or family_labels.get(item["family"], item["family"]) == family_filter
+    ]
+    labels = {item["label"]: item["id"] for item in filtered_types}
+    selected_label = st.selectbox(
+        "Tipo de componente",
+        list(labels),
+        help="Todos los tipos disponibles están registrados en el catálogo universal.",
+    )
+    component_type_id = labels[selected_label]
+    component_type = type_by_id[component_type_id]
+    attributes = get_component_attributes(component_type_id)
+
+    st.info(component_type["description"])
+    st.caption("Puertos e interfaces esperados: " + " · ".join(component_type.get("ports", [])))
+
+    with st.form(f"external-component-form-{component_type_id}"):
+        st.markdown("**Identificación comercial**")
+        c1, c2, c3 = st.columns(3)
+        manufacturer = c1.text_input("Fabricante")
+        brand = c2.text_input("Marca")
+        model = c3.text_input("Modelo / MPN")
+        c4, c5 = st.columns(2)
+        supplier = c4.text_input("Proveedor / distribuidor")
+        quantity = c5.number_input("Cantidad", min_value=1, value=1, step=1)
+
+        st.markdown("**Fuente técnica y oferta**")
+        s1, s2, s3 = st.columns(3)
+        source_reference = s1.text_input("Datasheet / URL / documento")
+        source_revision = s2.text_input("Revisión del documento")
+        price_pen = s3.number_input("Precio unitario (PEN)", min_value=0.0, value=0.0, step=10.0)
+        p1, p2 = st.columns(2)
+        price_date = p1.date_input("Fecha del precio", value=date.today())
+        price_basis = p2.selectbox(
+            "Base del precio",
+            ["No especificada", "Precio publicado", "Cotización formal", "Incluye IGV", "Incluye IGV y flete"],
+        )
+        port_connections = st.text_input(
+            "Conexiones reales de los puertos",
+            placeholder="Ej. PV1+/PV1-, BAT+/BAT-, RS485 A/B",
+        )
+
+        st.markdown("**Atributos técnicos del componente**")
+        st.caption(
+            "Introduce solo valores respaldados por una fuente o medición. "
+            "Los campos vacíos quedan como UNKNOWN; no se convierten en cero."
+        )
+        attribute_inputs: dict[str, tuple[str, str]] = {}
+        for start in range(0, len(attributes), 2):
+            row_attributes = attributes[start:start + 2]
+            columns = st.columns(2)
+            for column, attribute in zip(columns, row_attributes):
+                key = attribute["id"]
+                unit = attribute.get("unit", "—")
+                label = f"{attribute['label']} ({unit})"
+                raw_value = column.text_input(
+                    label,
+                    key=f"external-{component_type_id}-{key}",
+                    placeholder="No informado",
+                    help=attribute.get("description", ""),
+                )
+                page = column.text_input(
+                    f"Página / sección · {attribute['label']}",
+                    key=f"external-{component_type_id}-{key}-page",
+                    placeholder="Ej. pág. 4, tabla 2",
+                )
+                attribute_inputs[key] = (raw_value, page)
+
+        submitted = st.form_submit_button(
+            "Registrar componente",
+            type="primary",
+            use_container_width=True,
+        )
+
+    if submitted:
+        if not manufacturer.strip() or not model.strip():
+            st.error("Fabricante y modelo/MPN son obligatorios para identificar el componente.")
+        else:
+            component_hash = hashlib.sha256(
+                f"{component_type_id}|{manufacturer.strip()}|{model.strip()}".encode("utf-8")
+            ).hexdigest()[:16]
+            component_id = f"{component_type_id}:{component_hash}"
+            values: dict[str, dict[str, Any]] = {}
+            parse_errors: list[str] = []
+
+            for attribute in attributes:
+                attribute_id = attribute["id"]
+                raw_value, page = attribute_inputs[attribute_id]
+                try:
+                    parsed_value = _parse_attribute(raw_value, attribute["value_type"])
+                except (TypeError, ValueError):
+                    parsed_value = None
+                    parse_errors.append(attribute["label"])
+
+                values[attribute_id] = {
+                    "value": parsed_value,
+                    "original_value": raw_value.strip() or None,
+                    "unit": attribute.get("unit"),
+                    "dimension": attribute.get("dimension"),
+                    "verification_status": (
+                        "UNVERIFIED_MANUAL" if parsed_value is not None else "UNKNOWN"
+                    ),
+                    "source_reference": source_reference.strip() or None,
+                    "source_revision": source_revision.strip() or None,
+                    "page_or_section": page.strip() or None,
+                }
+
+            if parse_errors:
+                st.error(
+                    "Corrige los valores no numéricos de estos atributos: "
+                    + ", ".join(parse_errors)
+                )
+            else:
+                record = {
+                    "component_id": component_id,
+                    "component_type_id": component_type_id,
+                    "component_type": component_type["label"],
+                    "family": component_type["family"],
+                    "manufacturer": manufacturer.strip(),
+                    "brand": brand.strip() or None,
+                    "model": model.strip(),
+                    "supplier": supplier.strip() or None,
+                    "quantity": int(quantity),
+                    "source_reference": source_reference.strip() or None,
+                    "source_revision": source_revision.strip() or None,
+                    "price_pen": float(price_pen) if price_pen > 0 else None,
+                    "price_date": price_date.isoformat(),
+                    "price_basis": price_basis,
+                    "port_definitions": component_type.get("ports", []),
+                    "port_connections": port_connections.strip() or None,
+                    "attributes": values,
+                    "record_status": "REGISTERED_UNVERIFIED",
+                }
+                st.session_state["external_components"][component_id] = record
+                st.success(f"{manufacturer} {model} registrado en el inventario de esta sesión.")
+
+    st.divider()
+    st.subheader("Inventario de componentes")
+    inventory = list(st.session_state["external_components"].values())
+    if not inventory:
+        st.caption("Aún no hay equipos externos registrados.")
+    else:
+        summary = pd.DataFrame(
+            [
+                {
+                    "Familia": family_labels.get(item["family"], item["family"]),
+                    "Tipo": item["component_type"],
+                    "Fabricante": item["manufacturer"],
+                    "Modelo / MPN": item["model"],
+                    "Cantidad": item["quantity"],
+                    "Precio (PEN)": item["price_pen"],
+                    "Atributos definidos": sum(
+                        value.get("value") is not None
+                        for value in item.get("attributes", {}).values()
+                    ),
+                }
+                for item in inventory
+            ]
+        )
+        st.dataframe(summary, use_container_width=True, hide_index=True)
+
+        selected_id = st.selectbox(
+            "Consultar ficha registrada",
+            [item["component_id"] for item in inventory],
+            format_func=lambda value: next(
+                f"{item['manufacturer']} · {item['model']}"
+                for item in inventory if item["component_id"] == value
+            ),
+        )
+        selected = st.session_state["external_components"][selected_id]
+        with st.expander("Ficha técnica registrada", expanded=True):
+            st.write(
+                {
+                    "Tipo": selected["component_type"],
+                    "Familia": family_labels.get(selected["family"], selected["family"]),
+                    "Fabricante": selected["manufacturer"],
+                    "Marca": selected["brand"],
+                    "Modelo": selected["model"],
+                    "Fuente": selected["source_reference"],
+                    "Revisión": selected["source_revision"],
+                    "Puertos": selected["port_connections"],
+                    "Estado": selected["record_status"],
+                }
+            )
+            detail_rows = [
+                {
+                    "Atributo": value.get("label") or attribute_id,
+                    "Valor": value.get("original_value") or "UNKNOWN",
+                    "Unidad": value.get("unit"),
+                    "Página / sección": value.get("page_or_section") or "—",
+                    "Estado": value.get("verification_status"),
+                }
+                for attribute_id, value in selected["attributes"].items()
+            ]
+            st.dataframe(detail_rows, use_container_width=True, hide_index=True)
+
+        json_data = pd.io.json.dumps(inventory, ensure_ascii=False, indent=2)
+        st.download_button(
+            "Exportar inventario JSON",
+            data=json_data,
+            file_name="energy-systems-engine-component-inventory.json",
+            mime="application/json",
+        )
+        if st.button("Retirar componente seleccionado"):
+            del st.session_state["external_components"][selected_id]
+            st.rerun()
+
+
+def get_families(types: list[dict[str, Any]]) -> list[dict[str, str]]:
+    seen: set[str] = set()
+    result: list[dict[str, str]] = []
+    for item in types:
+        family = item.get("family")
+        if family and family not in seen:
+            seen.add(family)
+            result.append({"id": family})
+    return result
