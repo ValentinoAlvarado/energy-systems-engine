@@ -183,7 +183,8 @@
         "phase_count",
         "power_factor",
         "conversion_efficiency_pct",
-        "thd_pct"
+        "thd_pct",
+        "ac_output_power_w"
       ],
       "ports": [
         "DC+/-",
@@ -214,7 +215,8 @@
         "ac_voltage_v",
         "ac_frequency_hz",
         "phase_count",
-        "conversion_efficiency_pct"
+        "conversion_efficiency_pct",
+        "ac_output_power_w"
       ],
       "ports": [
         "FV+/-",
