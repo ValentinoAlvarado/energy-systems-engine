@@ -1,6 +1,6 @@
 # Catálogo de modelos matemáticos
 
-El catálogo ejecutable se encuentra en `data/catalogs/equation_catalog.json` y se muestra en la pestaña **Modelos y ecuaciones** de Streamlit.
+El catálogo ejecutable contiene actualmente 33 ecuaciones en seis dominios y se encuentra en `data/catalogs/equation_catalog.json` y se muestra en la pestaña **Modelos y ecuaciones** de Streamlit.
 
 ## Dominios
 
