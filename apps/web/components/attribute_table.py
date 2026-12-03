@@ -11,7 +11,7 @@ _ATTRIBUTE_GROUPS = {
         ("pv.open_circuit_voltage", "Tensión de circuito abierto (Voc)", "V"),
         ("pv.short_circuit_current", "Corriente de cortocircuito (Isc)", "A"),
         ("pv.maximum_system_voltage", "Tensión máxima del sistema", "V"),
-        ("pv.maximum_series_fuse", "Fusible máximo en serie", "A"),
+        ("pv.maximum_series_fuse", "Fusible en serie", "A"),
         ("pv.power_tolerance", "Tolerancia de potencia", "%"),
         ("pv.cell_efficiency", "Eficiencia de célula", "%"),
     ],
@@ -21,7 +21,7 @@ _ATTRIBUTE_GROUPS = {
         ("pv.pmax_temperature_coefficient", "Coeficiente térmico de Pmax", "1/K"),
         ("pv.noct", "NOCT / NMOT", "°C"),
     ],
-    "Características físicas": [
+    "Características físicas y constructivas": [
         ("pv.dimensions", "Dimensiones del módulo", "mm"),
         ("pv.weight", "Masa del módulo", "kg"),
         ("pv.cell_technology", "Tecnología de célula", "—"),
@@ -48,7 +48,7 @@ def render_attribute_candidates(
     result: dict,
     document_key: str | None = None,
 ) -> None:
-    """Render extracted candidates as clearly labelled, read-only engineering fields."""
+    """Show extracted datasheet attributes in labelled, read-only fields."""
     candidates = result.get("attribute_candidates", [])
     key_prefix = _safe_key(document_key or result.get("stored_name", "document"))
     candidate_map: dict[str, list[dict]] = {}
@@ -56,36 +56,31 @@ def render_attribute_candidates(
         candidate_map.setdefault(candidate["canonical_name"], []).append(candidate)
 
     diagnostics = result.get("extraction_diagnostics", {})
-    extraction_status = result.get("extraction_status")
-
-    st.subheader("2. Parámetros técnicos reconocidos")
+    st.subheader("2. Parámetros técnicos")
     st.caption(
-        "Los campos son de solo lectura. Los valores proceden del documento "
-        "y permanecen como candidatos hasta su verificación."
+        "Los valores se muestran en campos de solo lectura. La extracción "
+        "conserva la evidencia y no certifica por sí sola los datos del fabricante."
     )
 
     if candidates:
         st.success(
-            f"{len(candidates)} candidato(s) reconocidos · "
-            f"{len(candidate_map)} atributo(s) distintos."
+            f"{len(candidates)} valores candidatos · "
+            f"{len(candidate_map)} parámetros identificados."
         )
         if result.get("selected_model"):
-            st.caption(f"Modelo seleccionado: {result['selected_model']}")
+            st.markdown(f"**Variante analizada:** {result['selected_model']}")
     else:
-        message = result.get(
-            "extraction_message",
-            "No se reconocieron atributos PV con las reglas disponibles.",
+        st.warning(
+            result.get(
+                "extraction_message",
+                "No se reconocieron atributos PV con las reglas actuales.",
+            )
         )
-        if extraction_status == "OCR_REQUIRED":
-            st.warning(message)
-        else:
-            st.warning(message)
         if diagnostics:
             st.caption(
-                f"Diagnóstico: {diagnostics.get('text_character_count', 0):,} "
-                f"caracteres de texto · "
-                f"{diagnostics.get('tables_detected', 0)} tablas detectadas · "
-                f"{diagnostics.get('candidate_count', 0)} candidatos."
+                f"{diagnostics.get('text_character_count', 0):,} caracteres "
+                f"· {diagnostics.get('tables_detected', 0)} tablas "
+                f"· {diagnostics.get('images_detected', 0)} imágenes."
             )
 
     for group_index, (group_name, attributes) in enumerate(_ATTRIBUTE_GROUPS.items()):
@@ -94,78 +89,76 @@ def render_attribute_candidates(
             for canonical_name, _, _ in attributes
         )
         with st.expander(
-            f"{group_name} · {detected_count}/{len(attributes)} reconocidos",
-            expanded=(group_index == 0 or bool(candidates)),
+            f"{group_name}  ({detected_count}/{len(attributes)})",
+            expanded=(group_index == 0),
         ):
-            for attribute_index, (canonical_name, label, expected_unit) in enumerate(attributes):
+            header_label, header_value, header_unit = st.columns([2.8, 1.7, 0.7])
+            header_label.markdown("**Parámetro**")
+            header_value.markdown("**Valor extraído**")
+            header_unit.markdown("**Unidad**")
+            st.divider()
+
+            for canonical_name, label, expected_unit in attributes:
                 matches = candidate_map.get(canonical_name, [])
                 if not matches:
-                    col1, col2, col3 = st.columns([3.4, 2.2, 1.1])
-                    col1.text_input(
-                        "Parámetro",
-                        value=label,
-                        disabled=True,
-                        key=f"{key_prefix}-{canonical_name}-label",
-                    )
-                    col2.text_input(
-                        "Valor extraído",
+                    label_col, value_col, unit_col = st.columns([2.8, 1.7, 0.7])
+                    label_col.markdown(f"_{label}_")
+                    value_col.text_input(
+                        "Valor no detectado",
                         value="No detectado",
                         disabled=True,
+                        label_visibility="collapsed",
                         key=f"{key_prefix}-{canonical_name}-missing",
                     )
-                    col3.text_input(
-                        "Unidad",
-                        value=expected_unit,
-                        disabled=True,
-                        key=f"{key_prefix}-{canonical_name}-unit",
-                    )
+                    unit_col.markdown(f"{expected_unit}")
+                    st.divider()
                     continue
 
                 for match_index, candidate in enumerate(matches):
                     provenance = candidate.get("provenance", {})
-                    col1, col2, col3 = st.columns([3.4, 2.2, 1.1])
-                    col1.text_input(
-                        "Parámetro",
-                        value=label,
-                        disabled=True,
-                        key=(
-                            f"{key_prefix}-{canonical_name}-{match_index}-label"
-                        ),
-                    )
-                    col2.text_input(
+                    label_col, value_col, unit_col = st.columns([2.8, 1.7, 0.7])
+                    label_col.markdown(f"**{label}**")
+                    value_col.text_input(
                         "Valor extraído",
                         value=_format_value(candidate.get("value")),
                         disabled=True,
+                        label_visibility="collapsed",
                         key=(
                             f"{key_prefix}-{canonical_name}-{match_index}-value"
                         ),
                     )
-                    col3.text_input(
-                        "Unidad",
-                        value=candidate.get("unit") or expected_unit,
-                        disabled=True,
-                        key=(
-                            f"{key_prefix}-{canonical_name}-{match_index}-unit"
-                        ),
+                    displayed_unit = candidate.get("unit") or expected_unit
+                    unit_col.markdown(f"{displayed_unit}")
+
+                    condition = (
+                        candidate.get("reference_condition")
+                        or "Condición no identificada"
                     )
-                    condition = candidate.get("reference_condition") or "Condición no identificada"
                     page = provenance.get("page_number")
-                    section = provenance.get("section") or "Sección no identificada"
-                    st.caption(
-                        f"Estado: candidato sin verificar · "
-                        f"Condición: {condition} · "
-                        f"Origen: página {page if page is not None else '—'} · {section}"
+                    details = (
+                        f"Candidato sin verificar · {condition} · "
+                        f"página {page if page is not None else '—'}"
                     )
+                    st.caption(details)
+
+                    unit_basis = candidate.get("unit_basis")
+                    if unit_basis == "canonical_attribute_definition":
+                        st.caption(
+                            "La unidad normalizada procede del diccionario "
+                            "del parámetro; no está impresa junto al valor."
+                        )
+
                     with st.expander(
-                        f"Ver evidencia documental · {label} · registro {match_index + 1}",
+                        f"Evidencia del datasheet · {label} · registro {match_index + 1}",
                         expanded=False,
                     ):
-                        st.code(candidate.get("evidence_text") or "Sin evidencia textual")
+                        st.code(
+                            candidate.get("evidence_text") or "Sin evidencia textual"
+                        )
                         st.json(provenance)
-                if attribute_index < len(attributes) - 1:
                     st.divider()
 
     st.caption(
-        "Un campo con «No detectado» no significa que el fabricante no publique "
-        "ese parámetro; significa que el parser no lo identificó en este documento."
+        "«No detectado» significa que el parser no identificó el parámetro en "
+        "este documento; no demuestra que el fabricante no lo publique."
     )
