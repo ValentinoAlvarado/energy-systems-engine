@@ -127,6 +127,8 @@ def validate_catalogs() -> list[str]:
         issues.append("Duplicate formula IDs.")
 
     attribute_map = {item.get("id"): item for item in attributes}
+    component_id_set = set(component_ids)
+    formula_id_set = set(formula_ids)
     for component in components:
         for attribute_id in component.get("attribute_ids", []):
             if attribute_id not in attribute_map:
@@ -141,12 +143,20 @@ def validate_catalogs() -> list[str]:
                 issues.append(
                     f"{formula_id}: unknown input attribute {attribute_id}."
                 )
+        output_id = formula.get("output")
+        if output_id not in attribute_map:
+            issues.append(f"{formula_id}: unknown output attribute {output_id}.")
+        for component_id in formula.get("components", []):
+            if component_id not in component_id_set:
+                issues.append(
+                    f"{formula_id}: unknown component type {component_id}."
+                )
         if not formula.get("components"):
             issues.append(f"{formula_id}: no component association defined.")
 
     for attribute in attributes:
         for formula_id in attribute.get("formula_refs", []):
-            if formula_id not in set(formula_ids):
+            if formula_id not in formula_id_set:
                 issues.append(
                     f"{attribute.get('id')}: unknown formula reference {formula_id}."
                 )
