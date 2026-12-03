@@ -3,6 +3,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from energy_engine.catalog.registry import get_attribute
 from energy_engine.selection.pv_selection import (
     build_pv_comparison_rows,
     evaluate_pv_requirements,
@@ -196,14 +197,13 @@ def render_comparison_page() -> None:
                     "Cantidad": item.get("quantity"),
                 }
                 for attribute_id in attribute_ids:
-                    definition = next(
-                        (
-                            value for value in item["attributes"].values()
-                            if value.get("id") == attribute_id
-                        ),
-                        item["attributes"].get(attribute_id, {}),
+                    value = item["attributes"].get(attribute_id, {})
+                    attribute_definition = get_attribute(attribute_id) or {}
+                    column_label = (
+                        f"{attribute_definition.get('label', attribute_id)} "
+                        f"({attribute_definition.get('unit', '—')})"
                     )
-                    row[attribute_id] = definition.get("original_value") or "UNKNOWN"
+                    row[column_label] = value.get("original_value") or "UNKNOWN"
                 comparison_rows.append(row)
 
             st.dataframe(
