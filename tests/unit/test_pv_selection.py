@@ -136,3 +136,67 @@ def test_comparison_rows_include_full_specification_and_offer_metadata():
     assert row["Precio (PEN)"] == pytest.approx(450.0)
     assert row["Garantía (años)"] == pytest.approx(10.0)
     assert row["Referencia de oferta"] == "COT-001"
+
+
+
+def test_repeated_pv_parameter_prefers_one_explicit_stc_candidate():
+    candidates = [
+        {
+            "canonical_name": "pv.maximum_power",
+            "value": 165.0,
+            "unit": "W",
+            "reference_condition": "STC",
+            "verification_status": "UNVERIFIED_CANDIDATE",
+            "provenance": {"page_number": 1, "row_index": 3},
+        },
+        {
+            "canonical_name": "pv.maximum_power",
+            "value": 120.0,
+            "unit": "W",
+            "reference_condition": "NOCT",
+            "verification_status": "UNVERIFIED_CANDIDATE",
+            "provenance": {"page_number": 1, "row_index": 4},
+        },
+    ]
+
+    product = product_record_from_candidates(
+        product_id="pv-165",
+        source_file="module.pdf",
+        source_sha256=None,
+        model="PV-165",
+        candidates=candidates,
+    )
+
+    assert product["attributes"]["pv.maximum_power"]["value"] == pytest.approx(165.0)
+    assert product["attributes"]["pv.maximum_power"]["selection_status"] == "STC_SELECTED"
+    assert len(product["attributes"]["pv.maximum_power"]["occurrences"]) == 2
+    assert product["pmax_w"] == pytest.approx(165.0)
+
+
+def test_repeated_pv_parameter_without_unique_reference_stays_ambiguous():
+    candidates = [
+        {
+            "canonical_name": "pv.maximum_power",
+            "value": 165.0,
+            "unit": "W",
+            "verification_status": "UNVERIFIED_CANDIDATE",
+        },
+        {
+            "canonical_name": "pv.maximum_power",
+            "value": 120.0,
+            "unit": "W",
+            "verification_status": "UNVERIFIED_CANDIDATE",
+        },
+    ]
+
+    product = product_record_from_candidates(
+        product_id="pv-ambiguous",
+        source_file="module.pdf",
+        source_sha256=None,
+        model="PV-AMBIGUOUS",
+        candidates=candidates,
+    )
+
+    assert product["attributes"]["pv.maximum_power"]["value"] is None
+    assert product["attributes"]["pv.maximum_power"]["selection_status"] == "AMBIGUOUS"
+    assert product["pmax_w"] is None
