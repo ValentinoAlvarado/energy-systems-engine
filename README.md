@@ -30,7 +30,7 @@ Los documentos originales se guardan en `data/inbox/datasheets/` (ignorado por G
 
 ## Catálogo de ecuaciones
 
-La pestaña **Modelos y ecuaciones** presenta 26 formulaciones distribuidas en seis dominios:
+La pestaña **Modelos y ecuaciones** presenta 33 formulaciones distribuidas en seis dominios:
 
 1. Generación fotovoltaica (modelo de un diodo, potencia, condiciones térmicas y MPP).
 2. Conversión DC-DC y MPPT.
