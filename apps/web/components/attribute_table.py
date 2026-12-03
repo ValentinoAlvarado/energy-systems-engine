@@ -116,11 +116,10 @@ def render_attribute_candidates(result: dict, document_key: str) -> None:
                     f"Página: {provenance.get('page_number') or 'No paginada'}"
                 )
                 st.caption(reference)
-                if candidate.get("unit_basis") != "explicit_unit":
-                    st.caption(
-                        f"Unidad asignada por: {candidate.get('unit_basis')}. "
-                        "No se encontró impresa junto al valor."
-                    )
+                if candidate.get("unit_basis") == "explicit_row_label_unit":
+                    st.caption("La unidad está declarada en la etiqueta de la fila.")
+                elif candidate.get("unit_basis") == "canonical_attribute_definition":
+                    st.caption("La unidad procede del diccionario canónico; no aparece impresa en la celda ni en la etiqueta.")
                 with st.expander("Ver evidencia y coordenadas de origen"):
                     st.code(candidate["evidence_text"])
                     st.json(provenance)
