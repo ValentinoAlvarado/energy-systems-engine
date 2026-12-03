@@ -67,6 +67,7 @@ def render_components_page() -> None:
         "instrumentation": "Medición e instrumentación",
         "control": "Control y maniobra",
         "load": "Cargas",
+        "software": "Modelos y servicios de software",
     }
     family_filter = st.selectbox(
         "Familia de componentes",
