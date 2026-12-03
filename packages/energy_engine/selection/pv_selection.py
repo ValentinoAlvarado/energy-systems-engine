@@ -129,6 +129,8 @@ def product_record_from_candidates(
                 selected.get("reference_condition") if selected else None
             ),
             "evidence_text": selected.get("evidence_text") if selected else None,
+            "original_value": selected.get("original_value") if selected else None,
+            "display_value": selected.get("display_value") if selected else None,
             "provenance": selected.get("provenance", {}) if selected else {},
             "selection_status": selection_status,
             "occurrences": occurrences,
