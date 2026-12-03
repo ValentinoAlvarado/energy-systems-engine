@@ -101,7 +101,7 @@ def test_price_is_not_invented_when_offer_is_missing():
 
 def test_system_voltage_requirement_uses_module_rating_not_voc():
     product = _product("p1", "PV-165", 165, 22.35, 450)
-    product["attributes"]["pv.maximum_system_voltage"] = {
+    product["attributes"]["maximum_system_voltage_v"] = {
         "label": "Tensión máxima del sistema",
         "value": 1000.0,
         "unit": "V",
@@ -123,7 +123,7 @@ def test_comparison_rows_include_full_specification_and_offer_metadata():
     product = _product("p1", "PV-165", 165, 22.35, 450)
     product["brand"] = "RED SOLAR"
     product["manufacturer"] = "CSUN"
-    product["attributes"]["pv.dimensions"] = {
+    product["attributes"]["dimensions_mm"] = {
         "value": "1480x670x35",
         "unit": "mm",
     }
@@ -175,9 +175,9 @@ def test_repeated_pv_parameter_prefers_one_explicit_stc_candidate():
         candidates=candidates,
     )
 
-    assert product["attributes"]["pv.maximum_power"]["value"] == pytest.approx(165.0)
-    assert product["attributes"]["pv.maximum_power"]["selection_status"] == "STC_SELECTED"
-    assert len(product["attributes"]["pv.maximum_power"]["occurrences"]) == 2
+    assert product["attributes"]["maximum_power_w"]["value"] == pytest.approx(165.0)
+    assert product["attributes"]["maximum_power_w"]["selection_status"] == "STC_SELECTED"
+    assert len(product["attributes"]["maximum_power_w"]["occurrences"]) == 2
     assert product["pmax_w"] == pytest.approx(165.0)
 
 
@@ -205,8 +205,8 @@ def test_repeated_pv_parameter_without_unique_reference_stays_ambiguous():
         candidates=candidates,
     )
 
-    assert product["attributes"]["pv.maximum_power"]["value"] is None
-    assert product["attributes"]["pv.maximum_power"]["selection_status"] == "AMBIGUOUS"
+    assert product["attributes"]["maximum_power_w"]["value"] is None
+    assert product["attributes"]["maximum_power_w"]["selection_status"] == "AMBIGUOUS"
     assert product["pmax_w"] is None
 
 
@@ -228,7 +228,7 @@ def test_power_tolerance_preserves_plus_minus_for_display():
         ],
     )
 
-    attribute = product["attributes"]["pv.power_tolerance"]
+    attribute = product["attributes"]["power_tolerance_pct"]
     assert attribute["value"] == pytest.approx(3.0)
     assert attribute["display_value"] == "±3"
 
