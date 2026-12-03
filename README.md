@@ -33,3 +33,15 @@ Los PDF escaneados, tablas complejas y parámetros no reconocidos requieren proc
 ## Estado
 
 Bootstrap arquitectónico y primera extracción PV determinista por etiquetas. El parser IA, OCR, reconocimiento avanzado de tablas, compatibilidad integral, modelos físicos calibrados y optimización todavía deben implementarse y validarse progresivamente.
+## Despliegue web
+
+La interfaz Streamlit se publica desde `apps/web/app.py`. Para desplegarla en Streamlit Community Cloud:
+
+1. Conectar GitHub a Streamlit Community Cloud y autorizar el acceso al repositorio privado.
+2. Crear una aplicación existente con este repositorio, la rama de despliegue y el archivo `apps/web/app.py`.
+3. Seleccionar Python 3.13 en Advanced settings para mantener la misma versión usada en desarrollo.
+4. Definir la visibilidad de la aplicación según el público previsto.
+
+El archivo `requirements.txt` instala el paquete local y sus dependencias declaradas en `pyproject.toml`. El límite de carga está fijado en 50 MB, en concordancia con el servicio de ingesta.
+
+**Limitación de persistencia:** esta versión guarda los PDF dentro del filesystem local de la instancia. En Community Cloud, los archivos generados durante la ejecución no están garantizados entre sesiones o reinicios. No utilizar esta versión como repositorio documental persistente ni para información confidencial. Para producción se debe incorporar almacenamiento externo privado y persistente.
