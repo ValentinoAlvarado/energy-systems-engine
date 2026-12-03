@@ -44,6 +44,7 @@ class DatasheetIngestionPipeline:
             for page in pages
             for table in page.get("tables", [])
         )
+        image_count = sum(page.get("image_count", 0) for page in pages)
         text_character_count = sum(len(page.get("text", "")) for page in pages)
 
         if candidates:
@@ -63,6 +64,13 @@ class DatasheetIngestionPipeline:
             extraction_message = (
                 "Se detectaron tablas, pero las etiquetas o unidades no coinciden "
                 "con las reglas PV disponibles. Revise la tabla y amplíe el parser."
+            )
+        elif image_count:
+            extraction_status = "IMAGE_CONTENT_REVIEW"
+            extraction_message = (
+                "El PDF contiene imágenes y no se reconocieron parámetros PV. "
+                "Compruebe si la tabla técnica está incrustada como imagen; "
+                "esta versión todavía no ejecuta OCR."
             )
         else:
             extraction_status = "NO_RECOGNIZED_ATTRIBUTES"
@@ -95,6 +103,7 @@ class DatasheetIngestionPipeline:
                 "text_character_count": text_character_count,
                 "tables_detected": table_count,
                 "table_rows_detected": table_row_count,
+                "images_detected": image_count,
                 "ocr_required_pages": ocr_required_pages,
                 "candidate_count": len(candidates),
                 "parser_version": self.pv_extractor.parser_version,
@@ -131,6 +140,12 @@ class DatasheetIngestionPipeline:
             updated["extraction_message"] = (
                 f"No se reconocieron atributos para {target_model}. "
                 "Compruebe la columna del modelo y las etiquetas de la tabla."
+            )
+        elif diagnostics.get("images_detected", 0):
+            updated["extraction_status"] = "IMAGE_CONTENT_REVIEW"
+            updated["extraction_message"] = (
+                f"No se reconocieron atributos PV para {target_model}; "
+                "revise si la tabla está incrustada como imagen."
             )
         else:
             updated["extraction_status"] = "NO_RECOGNIZED_ATTRIBUTES"
