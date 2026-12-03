@@ -74,6 +74,14 @@ def product_record_from_candidates(
             ),
             "reference_condition": candidate.get("reference_condition"),
             "evidence_text": candidate.get("evidence_text"),
+            "original_value": candidate.get("original_value"),
+            "display_value": (
+                f"±{abs(float(candidate.get('value'))):g}"
+                if name == "pv.power_tolerance"
+                and "±" in str(candidate.get("original_value", ""))
+                and isinstance(candidate.get("value"), (int, float))
+                else candidate.get("value")
+            ),
             "provenance": candidate.get("provenance", {}),
         }
         grouped.setdefault(name, []).append(occurrence)
@@ -274,7 +282,10 @@ def build_pv_comparison_rows(
                 "Modelo / MPN": product.get("model") or "Modelo no identificado",
                 "Documento": product.get("source_file"),
                 "Pmax (W)": pmax,
-                "Tolerancia (%)": attributes.get("pv.power_tolerance", {}).get("value"),
+                "Tolerancia (%)": (
+                    attributes.get("pv.power_tolerance", {}).get("display_value")
+                    or attributes.get("pv.power_tolerance", {}).get("value")
+                ),
                 "Vmp (V)": attributes.get("pv.maximum_power_voltage", {}).get("value"),
                 "Imp (A)": attributes.get("pv.maximum_power_current", {}).get("value"),
                 "Voc (V)": attributes.get("pv.open_circuit_voltage", {}).get("value"),
