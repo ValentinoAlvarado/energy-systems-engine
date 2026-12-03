@@ -50,9 +50,9 @@ _SPECS = (
     PVAttributeSpec("pv.cell_count", ("numero de celulas", "n de celulas", "n° de celulas", "nº de celulas", "cell count"), "cells"),
     PVAttributeSpec("pv.connector_type", ("tipo de conectores", "connector type"), None, "text"),
     PVAttributeSpec("pv.cell_efficiency", ("eficiencia de celula", "cell efficiency"), "%"),
-    PVAttributeSpec("pv.isc_temperature_coefficient", ("coef de temp isc", "temperature coefficient isc", "alpha isc"), "%/°C"),
-    PVAttributeSpec("pv.voc_temperature_coefficient", ("coef de temp voc", "temperature coefficient voc", "beta voc"), "%/°C"),
-    PVAttributeSpec("pv.pmax_temperature_coefficient", ("coef de temp pmax", "temperature coefficient pmax", "gamma pmax"), "%/°C"),
+    PVAttributeSpec("pv.isc_temperature_coefficient", ("coef de temp isc", "temperature coefficient isc", "temperature coefficient of isc", "alpha isc"), "%/°C"),
+    PVAttributeSpec("pv.voc_temperature_coefficient", ("coef de temp voc", "temperature coefficient voc", "temperature coefficient of voc", "beta voc"), "%/°C"),
+    PVAttributeSpec("pv.pmax_temperature_coefficient", ("coef de temp pmax", "temperature coefficient pmax", "temperature coefficient of pmax", "gamma pmax"), "%/°C"),
     PVAttributeSpec("pv.noct", ("temperatura nominal de funcionamiento de celula", "noct"), "°C"),
 )
 
@@ -220,7 +220,11 @@ class PVParameterExtractor:
                 )
             )
             evidence = " | ".join(_clean_cell(cell) for cell in row if _clean_cell(cell))
-            condition_match = _CONDITION_RE.search(" ".join(str(page.get("text") or "").split()))
+            page_conditions = {
+                match.group(1).upper()
+                for match in _CONDITION_RE.finditer(str(page.get("text") or ""))
+            }
+            condition = next(iter(page_conditions)) if len(page_conditions) == 1 else None
             candidate = ExtractedAttributeCandidate(
                 canonical_name=spec.canonical_name,
                 value=value,
@@ -228,7 +232,7 @@ class PVParameterExtractor:
                 original_value=selected,
                 unit_basis=unit_basis,
                 component_model=resolved_model,
-                reference_condition=condition_match.group(1).upper() if condition_match else None,
+                reference_condition=condition,
                 evidence_text=evidence,
                 provenance=Provenance(
                     source_file=source_file,
@@ -266,18 +270,27 @@ class PVParameterExtractor:
                 continue
             tail = line[match.end():]
             unit_match = _UNIT_RE.search(tail)
-            unit_text = unit_match.group(1) if unit_match else spec.unit
-            value, unit, basis = self._parse_cell(match.group(0) + (f" {unit_text}" if unit_text else ""), spec)
+            if unit_match is None:
+                # Free text without an explicit unit is not enough to normalize a value.
+                continue
+            unit_text = unit_match.group(1)
+            original_value = match.group(0) + f" {unit_text}"
+            value, unit, basis = self._parse_cell(original_value, spec)
             if value is None:
                 continue
+            conditions = {
+                condition.group(1).upper()
+                for condition in _CONDITION_RE.finditer(line)
+            }
+            reference_condition = next(iter(conditions)) if len(conditions) == 1 else None
             return ExtractedAttributeCandidate(
                 canonical_name=spec.canonical_name,
                 value=value,
                 unit=unit,
-                original_value=match.group(0) + (f" {unit_text}" if unit_text else ""),
+                original_value=original_value,
                 unit_basis=basis,
                 component_model=target_model,
-                reference_condition=None,
+                reference_condition=reference_condition,
                 evidence_text=line.strip(),
                 provenance=Provenance(
                     source_file=source_file,
@@ -340,7 +353,22 @@ class PVParameterExtractor:
                 factor, normalized_unit = conversions[unit_norm]
                 return numeric_value * factor, normalized_unit, "explicit_unit"
             if unit_norm in {"%/°c", "%/c"}:
+                if spec.unit != "%/°C":
+                    return None, None, "unit_dimension_mismatch"
                 return numeric_value / 100.0, "1/K", "explicit_unit"
+            compatible_units = {
+                "W": {"w", "kw", "mw"},
+                "V": {"v", "mv", "kv"},
+                "A": {"a", "ma"},
+                "kg": {"kg"},
+                "mm": {"mm"},
+                "%": {"%"},
+                "°C": {"°c", "c"},
+                "cells": {"cells"},
+            }
+            allowed = compatible_units.get(spec.unit or "", {str(spec.unit).lower()})
+            if unit_norm not in allowed:
+                return None, None, "unit_dimension_mismatch"
             return numeric_value, raw_unit, "explicit_unit"
 
         # The attribute dictionary supplies a canonical engineering unit. Keep
