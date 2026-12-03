@@ -11,6 +11,7 @@ import streamlit as st
 
 from energy_engine.datasheet_parser.pdf_reader import PDFReader
 from energy_engine.catalog.registry import (
+    get_attributes,
     get_component_attributes,
     get_component_types,
 )
@@ -42,8 +43,6 @@ def render_components_page(repository_root: Path) -> None:
         "Familias",
         len({item["family"] for item in types}),
     )
-    from energy_engine.catalog.registry import get_attributes
-
     attribute_col.metric("Atributos", len(get_attributes()))
     with st.expander("Ver todos los tipos registrados", expanded=False):
         st.dataframe(
@@ -71,9 +70,13 @@ def render_components_page(repository_root: Path) -> None:
         "load": "Cargas",
         "software": "Modelos y servicios de software",
     }
+    family_options = ["Todas"] + [
+        family_labels.get(item["id"], item["id"])
+        for item in get_families(types)
+    ]
     family_filter = st.selectbox(
         "Familia de componentes",
-        ["Todas"] + [family_labels.get(item["id"], item["id"]) for item in get_families(types)],
+        family_options,
     )
     filtered_types = [
         item for item in types
