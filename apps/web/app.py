@@ -416,6 +416,12 @@ with comparison_tab:
         )
 
         st.subheader("Evaluación de requisitos")
+        st.caption(
+            "CANDIDATE_MEETS_LIMITS = los valores extraídos cumplen los límites, "
+            "pero siguen sin verificar. CANDIDATE_DOES_NOT_MEET_LIMITS = un valor "
+            "candidato incumple. NOT_VERIFIED = falta un dato exigido. "
+            "FEASIBLE solo se reserva para datos verificados."
+        )
         for product in products:
             evaluation = evaluate_pv_requirements(product, requirements)
             name = product.get("model") or product.get("source_file")
@@ -433,7 +439,8 @@ with comparison_tab:
         st.caption(
             "Frontera preliminar de Pareto: minimizar precio unitario en PEN "
             "y maximizar potencia nominal Pmax. Solo incluye productos con "
-            "precio y potencia conocidos y sin incumplimientos técnicos."
+            "precio y potencia conocidos y sin incumplimientos en los candidatos. "
+            "La frontera no convierte esos valores en datos verificados."
         )
         front_ids = set(pareto_front_capex_vs_power(products, requirements))
         front = [product for product in products if product["product_id"] in front_ids]
