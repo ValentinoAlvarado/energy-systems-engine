@@ -275,7 +275,7 @@ class PVParameterExtractor:
     ) -> ExtractedAttributeCandidate | None:
         normalized_line = _plain(line)
         matching_specs = [
-            (len(_plain(alias)), spec, alias)
+            (len(_plain(alias)), spec)
             for spec in _SPECS
             for alias in spec.aliases
             if _plain(alias) and _plain(alias) in normalized_line
@@ -283,52 +283,55 @@ class PVParameterExtractor:
         if not matching_specs:
             return None
 
-        # Prefer the most specific alias. For example, "voltage at maximum power"
-        # must win over the shorter substring "maximum power".
-        _, spec, _ = max(matching_specs, key=lambda item: item[0])
-        match = _NUMBER_RE.search(line)
-        if match is None:
+        # A specific label such as "voltage at maximum power" must take
+        # precedence over the shorter substring "maximum power".
+        _, spec = max(matching_specs, key=lambda item: item[0])
+        number_match = _NUMBER_RE.search(line)
+        if number_match is None:
             return None
 
-        tail = line[match.end():]
-        prefix = line[:match.start()]
-        unit_match = _UNIT_AFTER_VALUE_RE.match(tail)
+        suffix = line[number_match.end():]
+        prefix = line[:number_match.start()]
+        unit_match = _UNIT_AFTER_VALUE_RE.match(suffix)
         if unit_match is None:
             unit_match = _UNIT_BEFORE_VALUE_RE.search(prefix)
         if unit_match is None:
-            # A distant unit later in the line (e.g. irradiance W/m2) cannot
-            # be assigned to the parameter value.
+            # A unit later in the same line, e.g. irradiance W/m2, is not
+            # evidence for the parameter value located before it.
             return None
 
-        unit_text = unit_match.group("unit")
-        original_value = match.group(0) + f" {unit_text}"
-        value, unit, basis = self._parse_cell(original_value, spec)
-            if value is None:
-                continue
-            conditions = {
-                condition.group(1).upper()
-                for condition in _CONDITION_RE.finditer(line)
-            }
-            reference_condition = next(iter(conditions)) if len(conditions) == 1 else None
-            return ExtractedAttributeCandidate(
-                canonical_name=spec.canonical_name,
-                value=value,
-                unit=unit,
-                original_value=original_value,
-                unit_basis=basis,
-                component_model=target_model,
-                reference_condition=reference_condition,
-                evidence_text=line.strip(),
-                provenance=Provenance(
-                    source_file=source_file,
-                    page_number=page.get("page_number"),
-                    section=page.get("unit_label"),
-                    extraction_method="labelled_text",
-                    parser_version=self.parser_version,
-                    confidence=0.7,
-                ),
-            )
-        return None
+        raw_unit = unit_match.group("unit")
+        original_value = f"{number_match.group(0)} {raw_unit}"
+        value, unit, unit_basis = self._parse_cell(original_value, spec)
+        if value is None:
+            return None
+
+        conditions = {
+            match.group(1).upper()
+            for match in _CONDITION_RE.finditer(line)
+        }
+        reference_condition = (
+            next(iter(conditions)) if len(conditions) == 1 else None
+        )
+
+        return ExtractedAttributeCandidate(
+            canonical_name=spec.canonical_name,
+            value=value,
+            unit=unit,
+            original_value=original_value,
+            unit_basis=unit_basis,
+            component_model=target_model,
+            reference_condition=reference_condition,
+            evidence_text=line.strip(),
+            provenance=Provenance(
+                source_file=source_file,
+                page_number=page.get("page_number"),
+                section=page.get("unit_label"),
+                extraction_method="labelled_text",
+                parser_version=self.parser_version,
+                confidence=0.7,
+            ),
+        )
 
     @staticmethod
     def _match_spec(label: str) -> PVAttributeSpec | None:
