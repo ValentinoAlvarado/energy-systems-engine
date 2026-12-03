@@ -35,7 +35,7 @@ class PVAttributeSpec:
 
 
 _SPECS = (
-    PVAttributeSpec("pv.maximum_power", ("pmax", "potencia maxima", "maximum power", "rated power"), "W"),
+    PVAttributeSpec("pv.maximum_power", ("pmax", "potencia maxima", "potencia pico", "potencia nominal", "maximum power", "rated power", "peak power"), "W"),
     PVAttributeSpec("pv.maximum_power_current", ("imp", "current at maximum power"), "A"),
     PVAttributeSpec("pv.maximum_power_voltage", ("vmp", "voltage at maximum power"), "V"),
     PVAttributeSpec("pv.short_circuit_current", ("isc", "corriente de cortocircuito", "short circuit current"), "A"),
@@ -63,7 +63,7 @@ _MODEL_RE = re.compile(
 _NUMBER_RE = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
 _CONDITION_RE = re.compile(r"\b(STC|NOCT|NMOT)\b", re.IGNORECASE)
 _UNIT_PATTERN = (
-    r"(?:W/m2|kW|mW|W|kV|mV|V|mA|A|kg|mm|"
+    r"(?:W/m2|kWp|Wp|kW|mW|W|kV|mV|V|mA|A|kg|mm|"
     r"%\s*(?:/\s*)?(?:°|º)?\s*C|°C|C|%)"
 )
 _UNIT_RE = re.compile(
@@ -410,6 +410,8 @@ class PVParameterExtractor:
             raw_unit = re.sub(r"\s+", "", unit_match.group(1)).replace("º", "°")
             unit_norm = raw_unit.lower()
             conversions = {
+                "kwp": (1_000.0, "W"),
+                "wp": (1.0, "W"),
                 "kw": (1_000.0, "W"),
                 "mw": (0.001, "W"),
                 "w": (1.0, "W"),
