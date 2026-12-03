@@ -142,12 +142,11 @@ class PVParameterExtractor:
                         continue
 
                     value, unit, original_value = parsed
-                    condition_match = _CONDITION_RE.search(line)
-                    condition = (
-                        condition_match.group(1).upper()
-                        if condition_match
-                        else None
-                    )
+                    conditions = {
+                        match.group(1).upper()
+                        for match in _CONDITION_RE.finditer(line)
+                    }
+                    condition = next(iter(conditions)) if len(conditions) == 1 else None
                     candidates.append(
                         ExtractedAttributeCandidate(
                             canonical_name=spec.canonical_name,
