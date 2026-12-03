@@ -1,0 +1,80 @@
+from energy_engine.catalog.registry import (
+    get_attribute,
+    get_attributes,
+    get_component_attributes,
+    get_component_types,
+    get_formulas,
+    validate_catalogs,
+)
+
+
+def test_all_component_and_formula_references_resolve():
+    assert validate_catalogs() == []
+
+
+def test_catalog_registers_external_energy_component_families():
+    types = get_component_types()
+    ids = {item["id"] for item in types}
+
+    assert len(types) >= 25
+    assert {
+        "pv_module",
+        "wind_turbine",
+        "hydro_turbine",
+        "genset",
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "battery",
+        "bms",
+        "cable",
+        "dc_fuse",
+        "circuit_breaker",
+        "spd",
+        "ac_meter",
+        "irradiance_sensor",
+        "ac_motor",
+        "pump",
+    }.issubset(ids)
+
+
+def test_component_attribute_set_is_family_specific():
+    module_attributes = {
+        item["id"] for item in get_component_attributes("pv_module")
+    }
+    inverter_attributes = {
+        item["id"] for item in get_component_attributes("inverter")
+    }
+    cable_attributes = {
+        item["id"] for item in get_component_attributes("cable")
+    }
+
+    assert "voc_v" in module_attributes
+    assert "dc_input_voltage_max_v" in inverter_attributes
+    assert "conductor_cross_section_mm2" in cable_attributes
+    assert "conductor_cross_section_mm2" not in module_attributes
+
+
+def test_formula_catalog_exposes_component_and_attribute_dependencies():
+    formulas = get_formulas()
+    formula_ids = {item["id"] for item in formulas}
+    input_ids = {
+        attribute_id
+        for formula in formulas
+        for attribute_id in formula["inputs"]
+    }
+
+    assert "EQ-PV-001" in formula_ids
+    assert "EQ-HYD-001" in formula_ids
+    assert "EQ-ECON-001" in formula_ids
+    assert {"vmp_v", "imp_a", "water_flow_m3_s", "net_head_m"}.issubset(
+        input_ids
+    )
+
+
+def test_attribute_catalog_preserves_physical_dimension_and_unit():
+    voc = get_attribute("voc_v")
+
+    assert voc is not None
+    assert voc["unit"] == "V"
+    assert voc["dimension"] == "voltage"
