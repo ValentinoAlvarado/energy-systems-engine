@@ -36,6 +36,7 @@ SESSION_DEFAULTS = {
     "min_pmax_w": 0.0,
     "max_voc_v": 0.0,
     "max_isc_a": 0.0,
+    "minimum_system_voltage_rating_v": 0.0,
     "max_mass_kg": 0.0,
 }
 for state_key, default_value in SESSION_DEFAULTS.items():
@@ -342,6 +343,18 @@ with requirements_tab:
         help="0 = sin restricción.",
         key="requirement_max_mass",
     )
+    req5, _ = st.columns(2)
+    st.session_state["minimum_system_voltage_rating_v"] = req5.number_input(
+        "Tensión máxima de sistema que debe soportar el módulo (V)",
+        min_value=0.0,
+        value=float(st.session_state["minimum_system_voltage_rating_v"]),
+        step=10.0,
+        help=(
+            "El rating del módulo debe ser igual o superior a la tensión máxima "
+            "del sistema. No es la tensión Voc del módulo. 0 = sin restricción."
+        ),
+        key="requirement_system_voltage_rating",
+    )
     st.info(
         "Estos requisitos son límites iniciales para módulos FV. "
         "No sustituyen la validación de strings, temperatura, protecciones, "
@@ -362,6 +375,9 @@ with comparison_tab:
             "minimum_pmax_w": st.session_state["min_pmax_w"] or None,
             "maximum_voc_v": st.session_state["max_voc_v"] or None,
             "maximum_isc_a": st.session_state["max_isc_a"] or None,
+            "minimum_system_voltage_rating_v": (
+                st.session_state["minimum_system_voltage_rating_v"] or None
+            ),
             "maximum_mass_kg": st.session_state["max_mass_kg"] or None,
         }
         comparison_rows = build_pv_comparison_rows(products, requirements)
