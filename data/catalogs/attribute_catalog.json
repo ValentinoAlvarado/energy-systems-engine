@@ -1501,6 +1501,110 @@
       "formula_refs": [
         "EQ-FCST-001"
       ]
+    },
+    {
+      "id": "primary_voltage_v",
+      "label": "Tensión primaria",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión nominal primaria del transformador.",
+      "formula_refs": []
+    },
+    {
+      "id": "secondary_voltage_v",
+      "label": "Tensión secundaria",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión nominal secundaria del transformador.",
+      "formula_refs": []
+    },
+    {
+      "id": "transformer_impedance_pct",
+      "label": "Impedancia de transformador",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Impedancia porcentual declarada.",
+      "formula_refs": []
+    },
+    {
+      "id": "forecast_model_version",
+      "label": "Versión del modelo de pronóstico",
+      "unit": "—",
+      "dimension": "identifier",
+      "value_type": "text",
+      "description": "Versión/hash del artefacto de pronóstico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_issue_time_utc",
+      "label": "Fecha/hora de emisión del pronóstico",
+      "unit": "UTC",
+      "dimension": "datetime",
+      "value_type": "text",
+      "description": "Instante de emisión del pronóstico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_horizon_hours",
+      "label": "Horizonte de pronóstico",
+      "unit": "h",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Horizonte futuro cubierto.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_resolution_minutes",
+      "label": "Resolución del pronóstico",
+      "unit": "min",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Duración de cada paso temporal.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_plant_id",
+      "label": "Identificador de planta",
+      "unit": "—",
+      "dimension": "identifier",
+      "value_type": "text",
+      "description": "Identificador estable de planta/sitio.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_covariate_source",
+      "label": "Fuente de covariables",
+      "unit": "—",
+      "dimension": "source",
+      "value_type": "text",
+      "description": "Fuente y versión de las covariables disponibles al emitir.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_backtest_windows",
+      "label": "Ventanas de backtesting",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Número de ventanas de evaluación temporal.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
     }
   ]
 }
