@@ -4,6 +4,10 @@ from uuid import uuid4
 from energy_engine.datasheet_parser.pipeline import DatasheetIngestionPipeline
 
 MAX_BYTES = 50 * 1024 * 1024
+SUPPORTED_EXTENSIONS = {
+    ".pdf", ".docx", ".xlsx", ".csv", ".txt",
+    ".png", ".jpg", ".jpeg", ".tif", ".tiff",
+}
 
 
 def save_and_extract(uploaded_file, storage_dir: Path) -> dict:
@@ -11,11 +15,8 @@ def save_and_extract(uploaded_file, storage_dir: Path) -> dict:
     suffix = Path(original_name).suffix.lower()
     content = uploaded_file.getvalue()
 
-    if suffix not in {
-        ".pdf", ".docx", ".xlsx", ".csv", ".txt",
-        ".png", ".jpg", ".jpeg", ".tif", ".tiff",
-    }:
-        raise ValueError("Formato no admitido")
+    if suffix not in SUPPORTED_EXTENSIONS:
+        raise ValueError(f"Formato no admitido: {suffix}")
     if not content:
         raise ValueError("El archivo está vacío")
     if len(content) > MAX_BYTES:
