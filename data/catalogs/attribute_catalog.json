@@ -1605,6 +1605,24 @@
       "formula_refs": [
         "EQ-FCST-001"
       ]
+    },
+    {
+      "id": "primary_current_a",
+      "label": "Corriente primaria",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente nominal primaria del transformador de corriente.",
+      "formula_refs": []
+    },
+    {
+      "id": "secondary_current_a",
+      "label": "Corriente secundaria",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente nominal secundaria del transformador de corriente.",
+      "formula_refs": []
     }
   ]
 }
