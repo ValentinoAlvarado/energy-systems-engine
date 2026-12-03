@@ -205,7 +205,7 @@ class PVParameterExtractor:
             if not selected:
                 continue
 
-            value, unit, unit_basis = self._parse_cell(selected, spec)
+            value, unit, unit_basis = self._parse_cell(selected, spec, label)
             if value is None:
                 continue
 
@@ -318,10 +318,16 @@ class PVParameterExtractor:
     def _parse_cell(
         raw_value: str,
         spec: PVAttributeSpec,
+        row_label: str = "",
     ) -> tuple[float | str | None, str | None, str]:
         value_text = raw_value.strip()
+        label_unit_match = _UNIT_RE.search(row_label)
         if spec.value_kind == "text":
-            return value_text, spec.unit, "datasheet_cell"
+            return (
+                value_text,
+                label_unit_match.group(1) if label_unit_match else spec.unit,
+                "explicit_row_label_unit" if label_unit_match else "datasheet_cell",
+            )
 
         number = _NUMBER_RE.search(value_text)
         if number is None:
@@ -370,6 +376,19 @@ class PVParameterExtractor:
             if unit_norm not in allowed:
                 return None, None, "unit_dimension_mismatch"
             return numeric_value, raw_unit, "explicit_unit"
+
+        if label_unit_match:
+            label_unit = re.sub(r"\\s+", "", label_unit_match.group(1)).replace("º", "°")
+            label_unit_norm = label_unit.lower()
+            if spec.unit == "%/°C" and label_unit_norm in {"%°c", "%/°c"}:
+                return numeric_value / 100.0, "1/K", "explicit_row_label_unit"
+            expected = {
+                "W": {"w"}, "V": {"v"}, "A": {"a"}, "kg": {"kg"},
+                "mm": {"mm"}, "%": {"%"}, "°C": {"°c", "c"},
+                "cells": {"cells"},
+            }
+            if label_unit_norm in expected.get(spec.unit or "", {str(spec.unit).lower()}):
+                return numeric_value, spec.unit, "explicit_row_label_unit"
 
         # The attribute dictionary supplies a canonical engineering unit. Keep
         # that basis visible; it is not represented as an explicit printed unit.
