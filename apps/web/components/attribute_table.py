@@ -11,7 +11,7 @@ _ATTRIBUTE_GROUPS = {
         ("pv.open_circuit_voltage", "Tensión de circuito abierto (Voc)", "V"),
         ("pv.short_circuit_current", "Corriente de cortocircuito (Isc)", "A"),
         ("pv.maximum_system_voltage", "Tensión máxima del sistema", "V"),
-        ("pv.maximum_series_fuse", "Fusible en serie", "A"),
+        ("pv.maximum_series_fuse", "Fusible indicado en la ficha", "A"),
         ("pv.power_tolerance", "Tolerancia de potencia", "%"),
         ("pv.cell_efficiency", "Eficiencia de célula", "%"),
     ],
