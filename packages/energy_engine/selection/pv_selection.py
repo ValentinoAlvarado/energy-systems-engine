@@ -57,13 +57,15 @@ def product_record_from_candidates(
     model: str | None,
     candidates: Iterable[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Create a session-level PV product snapshot without upgrading evidence status."""
-    attributes: dict[str, dict[str, Any]] = {}
+    """Create a session-level product snapshot without discarding repeated evidence."""
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    source_candidates: list[dict[str, Any]] = []
+
     for candidate in candidates:
         name = candidate.get("canonical_name")
         if not name:
             continue
-        attributes[name] = {
+        occurrence = {
             "label": PV_ATTRIBUTE_LABELS.get(name, name),
             "value": candidate.get("value"),
             "unit": candidate.get("unit") or PV_ATTRIBUTE_UNITS.get(name),
@@ -73,6 +75,55 @@ def product_record_from_candidates(
             "reference_condition": candidate.get("reference_condition"),
             "evidence_text": candidate.get("evidence_text"),
             "provenance": candidate.get("provenance", {}),
+        }
+        grouped.setdefault(name, []).append(occurrence)
+        source_candidates.append(
+            {
+                "canonical_name": name,
+                **occurrence,
+            }
+        )
+
+    attributes: dict[str, dict[str, Any]] = {}
+    for name, occurrences in grouped.items():
+        selected: dict[str, Any] | None = None
+        selection_status = "UNAMBIGUOUS"
+
+        if len(occurrences) == 1:
+            selected = occurrences[0]
+        else:
+            stc_occurrences = [
+                item for item in occurrences
+                if str(item.get("reference_condition") or "").upper() == "STC"
+            ]
+            if len(stc_occurrences) == 1:
+                selected = stc_occurrences[0]
+                selection_status = "STC_SELECTED"
+            else:
+                values_and_units = {
+                    (str(item.get("value")), str(item.get("unit")))
+                    for item in occurrences
+                }
+                if len(values_and_units) == 1:
+                    selected = occurrences[0]
+                    selection_status = "IDENTICAL_DUPLICATES"
+                else:
+                    selection_status = "AMBIGUOUS"
+
+        attributes[name] = {
+            "label": PV_ATTRIBUTE_LABELS.get(name, name),
+            "value": selected.get("value") if selected else None,
+            "unit": selected.get("unit") if selected else PV_ATTRIBUTE_UNITS.get(name),
+            "verification_status": (
+                selected.get("verification_status") if selected else "AMBIGUOUS"
+            ),
+            "reference_condition": (
+                selected.get("reference_condition") if selected else None
+            ),
+            "evidence_text": selected.get("evidence_text") if selected else None,
+            "provenance": selected.get("provenance", {}) if selected else {},
+            "selection_status": selection_status,
+            "occurrences": occurrences,
         }
 
     pmax = attributes.get("pv.maximum_power", {}).get("value")
@@ -85,10 +136,10 @@ def product_record_from_candidates(
         "model": model,
         "family": "PV_MODULE",
         "attributes": attributes,
+        "source_candidates": source_candidates,
         "pmax_w": numeric_pmax,
         "offer": None,
     }
-
 
 def evaluate_pv_requirements(
     product: dict[str, Any],
