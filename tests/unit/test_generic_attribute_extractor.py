@@ -1,6 +1,9 @@
 from energy_engine.datasheet_parser.generic_attributes import (
     GenericAttributeExtractor,
+    _match_attribute,
+    _parse_attribute_value,
 )
+from energy_engine.catalog.registry import get_component_attributes
 
 
 def test_extracts_mppt_attributes_and_normalizes_units_from_table():
@@ -129,3 +132,23 @@ def test_extracts_inverter_ac_output_and_efficiency():
     assert by_id["ac_output_power_w"]["value"] == 5000.0
     assert by_id["conversion_efficiency_pct"]["value"] == 97.5
     assert by_id["ac_voltage_v"]["value"] == 230.0
+
+
+
+def test_generic_aliases_match_and_parse_mppt_voltage_row():
+    attributes = get_component_attributes("mppt_controller")
+    target = next(
+        item for item in attributes
+        if item["id"] == "pv_input_voltage_max_v"
+    )
+
+    matched = _match_attribute("Maximum PV input voltage", attributes)
+    assert matched is not None, target
+    assert matched["id"] == "pv_input_voltage_max_v"
+
+    parsed = _parse_attribute_value(
+        "150 V",
+        "Maximum PV input voltage",
+        target,
+    )
+    assert parsed == (150.0, "V", "explicit_cell_or_label_unit")
