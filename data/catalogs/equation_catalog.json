@@ -1,6 +1,6 @@
 {
   "catalog_version": "0.2.0",
-  "scope": "Catálogo de modelos de la metodología energética. El estado de código no implica calibración ni validación experimental.",
+  "scope": "Catálogo de modelos de la metodología energética. El estado de código no implica calibración ni validación experimental. Las formulaciones de envejecimiento y observadores son catálogos funcionales que requieren identificación/validación; filtros LC/LCL no se atribuyen a inversores comerciales sin documentación de topología. NPC/CSC quedan fuera del hardware NG-DEMO-165 y requieren una definición topológica específica antes de incorporar sus modelos.",
   "domains": [
     {
       "id": "photovoltaic_generation",
@@ -140,6 +140,75 @@
           "assumptions": [
             "Condición local de MPP para curva P-V diferenciable"
           ]
+        },
+        {
+          "id": "PV-05",
+          "name": "Fotocorriente dependiente de irradiancia y temperatura",
+          "latex": "I_{ph}(G,T_c)=\\frac{G}{G_{ref}}\\left[I_{ph,ref}+\\alpha_{Isc}(T_c-T_{ref})\\right]",
+          "status": "catalogued",
+          "implementation": "Formulación catalogada para parametrización; requiere irradiancia en plano del módulo y calibración del coeficiente térmico.",
+          "variables": [
+            {
+              "symbol": "Iph",
+              "name": "Fotocorriente",
+              "unit": "A"
+            },
+            {
+              "symbol": "G",
+              "name": "Irradiancia en plano",
+              "unit": "W/m²"
+            },
+            {
+              "symbol": "Tc",
+              "name": "Temperatura de célula",
+              "unit": "°C"
+            }
+          ],
+          "parameters": [
+            "Iph,ref",
+            "Gref",
+            "αIsc",
+            "Tref"
+          ],
+          "measurements": [
+            "Irradiancia POA",
+            "Temperatura de célula",
+            "Isc de referencia"
+          ],
+          "assumptions": [
+            "Modelo lineal local de irradiancia y temperatura"
+          ]
+        },
+        {
+          "id": "PV-06",
+          "name": "Corrección térmica lineal de Pmax",
+          "latex": "P_{max}(T_c)=P_{max,ref}\\left[1+\\gamma_{Pmax}(T_c-T_{ref})\\right]",
+          "status": "catalogued",
+          "implementation": "Ecuación catalogada; el coeficiente debe proceder del datasheet exacto o de caracterización experimental.",
+          "variables": [
+            {
+              "symbol": "Pmax",
+              "name": "Potencia máxima",
+              "unit": "W"
+            },
+            {
+              "symbol": "Tc",
+              "name": "Temperatura de célula",
+              "unit": "°C"
+            }
+          ],
+          "parameters": [
+            "Pmax,ref",
+            "γPmax",
+            "Tref"
+          ],
+          "measurements": [
+            "Potencia en MPP",
+            "Temperatura de célula"
+          ],
+          "assumptions": [
+            "Coeficiente lineal válido en el intervalo caracterizado"
+          ]
         }
       ]
     },
@@ -256,6 +325,41 @@
           "assumptions": [
             "Potencias medidas sobre la misma ventana temporal"
           ]
+        },
+        {
+          "id": "DCDC-04",
+          "name": "Relación ideal de conversión boost",
+          "latex": "\\frac{V_{dc}}{V_{pv}}=\\frac{1}{1-D}",
+          "status": "catalogued",
+          "implementation": "Relación ideal de referencia; no reemplaza el modelo con pérdidas ni confirma la topología interna del equipo comercial.",
+          "variables": [
+            {
+              "symbol": "Vdc",
+              "name": "Tensión de salida",
+              "unit": "V"
+            },
+            {
+              "symbol": "Vpv",
+              "name": "Tensión de entrada",
+              "unit": "V"
+            },
+            {
+              "symbol": "D",
+              "name": "Ciclo de trabajo",
+              "unit": "1"
+            }
+          ],
+          "parameters": [
+            "D"
+          ],
+          "measurements": [
+            "Vpv",
+            "Vdc",
+            "D si es observable"
+          ],
+          "assumptions": [
+            "Convertidor boost ideal en conducción continua"
+          ]
         }
       ]
     },
@@ -366,6 +470,38 @@
           "assumptions": [
             "Capacidad efectiva conocida",
             "Convención de signo consistente"
+          ]
+        },
+        {
+          "id": "BAT-04",
+          "name": "Evolución de capacidad por envejecimiento (forma funcional)",
+          "latex": "\\frac{dQ_{max}}{dt}=-f_{age}(T,SOC,I,Ah_{throughput};\\theta_{age})",
+          "status": "catalogued",
+          "implementation": "Estructura funcional para organizar modelos de degradación; la función f_age y sus parámetros no están identificados en el proyecto y no se debe usar para predicción cuantitativa.",
+          "variables": [
+            {
+              "symbol": "Qmax",
+              "name": "Capacidad máxima efectiva",
+              "unit": "Ah"
+            },
+            {
+              "symbol": "Ahthroughput",
+              "name": "Capacidad acumulada procesada",
+              "unit": "Ah"
+            }
+          ],
+          "parameters": [
+            "θage",
+            "modelo de envejecimiento específico de química y fabricante"
+          ],
+          "measurements": [
+            "Temperatura de batería",
+            "SOC",
+            "Corriente bidireccional",
+            "Capacidad medida en ensayos periódicos"
+          ],
+          "assumptions": [
+            "Modelo dependiente de química, protocolo y condiciones de uso; requiere ensayos de envejecimiento"
           ]
         }
       ]
@@ -532,6 +668,79 @@
           "assumptions": [
             "Sistema sinusoidal; para distorsión se requiere tratamiento armónico"
           ]
+        },
+        {
+          "id": "INV-04",
+          "name": "Dinámica de filtro LC",
+          "latex": "L_f\\frac{di_L}{dt}=v_{inv}-v_C-R_f i_L,\\quad C_f\\frac{dv_C}{dt}=i_L-i_o",
+          "status": "catalogued",
+          "implementation": "Modelo de filtro catalogado para simulación; no se atribuye al inversor IP500-12-Plus sin confirmar su topología interna.",
+          "variables": [
+            {
+              "symbol": "iL",
+              "name": "Corriente del inductor",
+              "unit": "A"
+            },
+            {
+              "symbol": "vC",
+              "name": "Tensión del capacitor",
+              "unit": "V"
+            },
+            {
+              "symbol": "io",
+              "name": "Corriente de salida",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "Lf",
+            "Cf",
+            "Rf"
+          ],
+          "measurements": [
+            "Tensión/corriente de salida con ancho de banda adecuado",
+            "Parámetros del filtro"
+          ],
+          "assumptions": [
+            "Filtro LC promediado y parámetros conocidos"
+          ]
+        },
+        {
+          "id": "INV-05",
+          "name": "Dinámica de filtro LCL",
+          "latex": "L_1\\dot i_1=v_{inv}-v_C-R_1i_1,\\quad C_f\\dot v_C=i_1-i_2,\\quad L_2\\dot i_2=v_C-v_o-R_2i_2",
+          "status": "virtual",
+          "implementation": "Modelo virtual para topologías con filtro LCL; el filtro real del inversor comercial debe verificarse antes de usarlo.",
+          "variables": [
+            {
+              "symbol": "i1,i2",
+              "name": "Corrientes de inductores",
+              "unit": "A"
+            },
+            {
+              "symbol": "vC",
+              "name": "Tensión del capacitor",
+              "unit": "V"
+            },
+            {
+              "symbol": "vo",
+              "name": "Tensión de salida",
+              "unit": "V"
+            }
+          ],
+          "parameters": [
+            "L1",
+            "L2",
+            "Cf",
+            "R1",
+            "R2"
+          ],
+          "measurements": [
+            "Tensiones y corrientes de filtro con resolución temporal apropiada"
+          ],
+          "assumptions": [
+            "Modelo LCL trifásico/monofásico equivalente según la topología seleccionada"
+          ]
         }
       ]
     },
@@ -628,6 +837,71 @@
           ],
           "assumptions": [
             "Modelo fasorial de control"
+          ]
+        },
+        {
+          "id": "MG-04",
+          "name": "Observador de estado de Luenberger",
+          "latex": "\\dot{\\hat x}=A\\hat x+Bu+L(y-C\\hat x)",
+          "status": "catalogued",
+          "implementation": "Estructura de observador catalogada; requiere modelo de estados identificado, matriz de salida y señales medibles.",
+          "variables": [
+            {
+              "symbol": "xhat",
+              "name": "Estado estimado",
+              "unit": "según estado"
+            },
+            {
+              "symbol": "y",
+              "name": "Salida medida",
+              "unit": "según sensor"
+            },
+            {
+              "symbol": "u",
+              "name": "Entrada conocida",
+              "unit": "según actuador"
+            }
+          ],
+          "parameters": [
+            "A",
+            "B",
+            "C",
+            "L"
+          ],
+          "measurements": [
+            "Vector de salidas y(t)",
+            "Entradas u(t)"
+          ],
+          "assumptions": [
+            "Sistema lineal o linealizado",
+            "Observabilidad/detectabilidad verificada"
+          ]
+        },
+        {
+          "id": "MG-05",
+          "name": "Condición de estabilidad del error por Lyapunov",
+          "latex": "(A-LC)^TP+P(A-LC)=-Q,\\quad P\\succ0,\\ Q\\succ0",
+          "status": "catalogued",
+          "implementation": "Criterio matemático catalogado; no hay demostración hasta definir matrices A, C y ganancias L del modelo concreto.",
+          "variables": [
+            {
+              "symbol": "e",
+              "name": "Error de estimación",
+              "unit": "según estado"
+            }
+          ],
+          "parameters": [
+            "A",
+            "C",
+            "L",
+            "P",
+            "Q"
+          ],
+          "measurements": [
+            "Las mismas salidas usadas por el observador"
+          ],
+          "assumptions": [
+            "Existencia de P positiva definida para la dinámica de error"
           ]
         }
       ]
