@@ -57,8 +57,6 @@ with st.sidebar:
         "Inversores · MPPT · baterías/BMS · protecciones · "
         "medición · generación eólica, hidráulica y térmica"
     )
-    st.metric("Documentos procesados", len(st.session_state["ingested_documents"]))
-    st.metric("Productos en comparación", len(st.session_state["comparison_products"]))
     st.caption(
         "La cobertura de extracción es actualmente específica para módulos FV. "
         "Las demás familias no se procesan todavía con parsers equivalentes."
@@ -151,6 +149,13 @@ with products_tab:
                     else:
                         selected_model = result.get("selected_model")
                         st.caption("El MPN no se identificó automáticamente.")
+                        manual_model_key = f"{document_key}-manual-model"
+                        manual_model = st.text_input(
+                            "Modelo / MPN (introducción manual)",
+                            key=manual_model_key,
+                            placeholder="Introduce el código exacto del producto",
+                        )
+                        selected_model = manual_model.strip() or None
 
                     diagnostics = result.get("extraction_diagnostics", {})
                     metric1, metric2, metric3, metric4 = st.columns(4)
@@ -228,6 +233,13 @@ with products_tab:
                                     "Incluye IGV y flete",
                                 ],
                             )
+                            warranty_years = st.number_input(
+                                "Garantía declarada (años)",
+                                min_value=0.0,
+                                value=0.0,
+                                step=1.0,
+                                help="Introduce solo años respaldados por una garantía identificable. Cero = desconocida.",
+                            )
                             availability = st.selectbox(
                                 "Disponibilidad declarada",
                                 [
@@ -243,7 +255,12 @@ with products_tab:
                                 use_container_width=True,
                             )
 
-                        if submitted:
+                        if submitted and not result.get("attribute_candidates"):
+                            st.error(
+                                "No se puede añadir un producto sin atributos técnicos "
+                                "reconocidos. Revisa el modelo y la extracción."
+                            )
+                        elif submitted:
                             product_id = f"{document_key}:{selected_model}"
                             record = product_record_from_candidates(
                                 product_id=product_id,
@@ -261,6 +278,9 @@ with products_tab:
                                 "source_reference": source_reference.strip() or None,
                                 "price_basis": price_basis,
                                 "availability": availability,
+                                "warranty_years": (
+                                    float(warranty_years) if warranty_years > 0 else None
+                                ),
                             }
                             st.session_state["comparison_products"][product_id] = record
                             st.success(
@@ -363,6 +383,21 @@ with comparison_tab:
             file_name="energy-systems-engine-comparacion-pv.csv",
             mime="text/csv",
         )
+        import json
+
+        case_file = {
+            "family": "PV_MODULE",
+            "requirements": requirements,
+            "products": products,
+            "exported_on": date.today().isoformat(),
+        }
+        st.download_button(
+            "Exportar expediente JSON con evidencias",
+            data=json.dumps(case_file, ensure_ascii=False, indent=2, default=str),
+            file_name="energy-systems-engine-expediente-pv.json",
+            mime="application/json",
+            help="Incluye atributos, procedencia, ofertas y requisitos de esta sesión.",
+        )
 
         st.subheader("Evaluación de requisitos")
         for product in products:
@@ -435,3 +470,10 @@ st.caption(
     "y precio unitario. No calcula todavía TCO, degradación, rendimiento anual, "
     "ni una recomendación multiobjetivo integral para todas las familias energéticas."
 )
+
+
+with st.sidebar:
+    st.divider()
+    st.metric("Documentos procesados", len(st.session_state["ingested_documents"]))
+    st.metric("Productos en comparación", len(st.session_state["comparison_products"]))
+    st.caption("Las comparaciones se mantienen en la sesión. Exporta el expediente JSON para conservarlo.")
