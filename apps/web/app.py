@@ -225,6 +225,7 @@ with products_tab:
                             )
                             seller = price_col2.text_input(
                                 "Vendedor / distribuidor",
+                                value=existing_offer.get("seller") or "",
                                 placeholder="Nombre comercial",
                             )
                             price_date = price_col3.date_input(
