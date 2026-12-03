@@ -207,3 +207,26 @@ def test_repeated_pv_parameter_without_unique_reference_stays_ambiguous():
     assert product["attributes"]["pv.maximum_power"]["value"] is None
     assert product["attributes"]["pv.maximum_power"]["selection_status"] == "AMBIGUOUS"
     assert product["pmax_w"] is None
+
+
+
+def test_power_tolerance_preserves_plus_minus_for_display():
+    product = product_record_from_candidates(
+        product_id="pv-tolerance",
+        source_file="module.pdf",
+        source_sha256=None,
+        model="PV-165",
+        candidates=[
+            {
+                "canonical_name": "pv.power_tolerance",
+                "value": 3.0,
+                "unit": "%",
+                "original_value": "±3",
+                "verification_status": "UNVERIFIED_CANDIDATE",
+            }
+        ],
+    )
+
+    attribute = product["attributes"]["pv.power_tolerance"]
+    assert attribute["value"] == pytest.approx(3.0)
+    assert attribute["display_value"] == "±3"
