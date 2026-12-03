@@ -22,7 +22,17 @@ class PDFReader:
                 try:
                     finder = page.find_tables()
                     for table_number, table in enumerate(finder.tables, start=1):
-                        rows = table.extract()
+                        rows = table.extract() or []
+                        header = getattr(table, "header", None)
+                        header_names = getattr(header, "names", None)
+                        has_model_header = any(
+                            re.search(r"\\d+.*[-_].*[A-Z0-9]+", str(cell), re.IGNORECASE)
+                            for row in rows
+                            for cell in row
+                            if cell is not None
+                        )
+                        if header_names and not has_model_header:
+                            rows = [list(header_names)] + rows
                         if rows:
                             tables.append(
                                 {
