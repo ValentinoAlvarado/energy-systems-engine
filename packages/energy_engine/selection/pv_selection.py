@@ -1,0 +1,215 @@
+from __future__ import annotations
+
+from collections.abc import Iterable
+from typing import Any
+
+
+PV_ATTRIBUTE_LABELS = {
+    "pv.maximum_power": "Potencia máxima (Pmax)",
+    "pv.maximum_power_voltage": "Tensión en máxima potencia (Vmp)",
+    "pv.maximum_power_current": "Corriente en máxima potencia (Imp)",
+    "pv.open_circuit_voltage": "Tensión de circuito abierto (Voc)",
+    "pv.short_circuit_current": "Corriente de cortocircuito (Isc)",
+    "pv.maximum_system_voltage": "Tensión máxima del sistema",
+    "pv.maximum_series_fuse": "Fusible indicado en la ficha",
+    "pv.power_tolerance": "Tolerancia de potencia",
+    "pv.cell_efficiency": "Eficiencia de célula",
+    "pv.isc_temperature_coefficient": "Coeficiente térmico de Isc",
+    "pv.voc_temperature_coefficient": "Coeficiente térmico de Voc",
+    "pv.pmax_temperature_coefficient": "Coeficiente térmico de Pmax",
+    "pv.noct": "NOCT / NMOT",
+    "pv.dimensions": "Dimensiones del módulo",
+    "pv.weight": "Masa del módulo",
+    "pv.cell_technology": "Tecnología de célula",
+    "pv.cell_count": "Número de células",
+    "pv.connector_type": "Tipo de conector",
+    "pv.fire_class": "Clase de resistencia al fuego",
+}
+
+PV_ATTRIBUTE_UNITS = {
+    "pv.maximum_power": "W",
+    "pv.maximum_power_voltage": "V",
+    "pv.maximum_power_current": "A",
+    "pv.open_circuit_voltage": "V",
+    "pv.short_circuit_current": "A",
+    "pv.maximum_system_voltage": "V",
+    "pv.maximum_series_fuse": "A",
+    "pv.power_tolerance": "%",
+    "pv.cell_efficiency": "%",
+    "pv.isc_temperature_coefficient": "1/K",
+    "pv.voc_temperature_coefficient": "1/K",
+    "pv.pmax_temperature_coefficient": "1/K",
+    "pv.noct": "°C",
+    "pv.dimensions": "mm",
+    "pv.weight": "kg",
+    "pv.cell_technology": "—",
+    "pv.cell_count": "cells",
+    "pv.connector_type": "—",
+    "pv.fire_class": "—",
+}
+
+
+def product_record_from_candidates(
+    *,
+    product_id: str,
+    source_file: str,
+    source_sha256: str | None,
+    model: str | None,
+    candidates: Iterable[dict[str, Any]],
+) -> dict[str, Any]:
+    """Create a session-level PV product snapshot without upgrading evidence status."""
+    attributes: dict[str, dict[str, Any]] = {}
+    for candidate in candidates:
+        name = candidate.get("canonical_name")
+        if not name:
+            continue
+        attributes[name] = {
+            "label": PV_ATTRIBUTE_LABELS.get(name, name),
+            "value": candidate.get("value"),
+            "unit": candidate.get("unit") or PV_ATTRIBUTE_UNITS.get(name),
+            "verification_status": candidate.get(
+                "verification_status", "UNKNOWN"
+            ),
+            "reference_condition": candidate.get("reference_condition"),
+            "evidence_text": candidate.get("evidence_text"),
+            "provenance": candidate.get("provenance", {}),
+        }
+
+    pmax = attributes.get("pv.maximum_power", {}).get("value")
+    numeric_pmax = float(pmax) if isinstance(pmax, (int, float)) else None
+
+    return {
+        "product_id": product_id,
+        "source_file": source_file,
+        "source_sha256": source_sha256,
+        "model": model,
+        "family": "PV_MODULE",
+        "attributes": attributes,
+        "pmax_w": numeric_pmax,
+        "offer": None,
+    }
+
+
+def evaluate_pv_requirements(
+    product: dict[str, Any],
+    requirements: dict[str, float | None],
+) -> dict[str, Any]:
+    """Evaluate explicit hard limits; unknown values remain UNKNOWN, never PASS."""
+    attributes = product.get("attributes", {})
+    checks: list[dict[str, Any]] = []
+    definitions = (
+        ("minimum_pmax_w", "pv.maximum_power", "min"),
+        ("maximum_voc_v", "pv.open_circuit_voltage", "max"),
+        ("maximum_isc_a", "pv.short_circuit_current", "max"),
+        ("maximum_mass_kg", "pv.weight", "max"),
+    )
+
+    for requirement_key, attribute_name, operator in definitions:
+        limit = requirements.get(requirement_key)
+        if limit is None:
+            continue
+
+        raw_value = attributes.get(attribute_name, {}).get("value")
+        if not isinstance(raw_value, (int, float)):
+            status = "UNKNOWN"
+            actual = None
+        else:
+            actual = float(raw_value)
+            passed = actual >= limit if operator == "min" else actual <= limit
+            status = "PASS" if passed else "FAIL"
+
+        checks.append(
+            {
+                "requirement": requirement_key,
+                "attribute": attribute_name,
+                "operator": operator,
+                "limit": limit,
+                "actual": actual,
+                "status": status,
+            }
+        )
+
+    if any(item["status"] == "FAIL" for item in checks):
+        overall = "NOT_FEASIBLE"
+    elif any(item["status"] == "UNKNOWN" for item in checks):
+        overall = "NOT_VERIFIED"
+    elif checks:
+        overall = "FEASIBLE"
+    else:
+        overall = "NOT_EVALUATED"
+
+    return {"status": overall, "checks": checks}
+
+
+def pareto_front_capex_vs_power(
+    products: Iterable[dict[str, Any]],
+    requirements: dict[str, float | None] | None = None,
+) -> list[str]:
+    """Return non-dominated products: minimize quoted PEN price, maximize Pmax.
+
+    Products with missing price/Pmax or non-feasible technical checks are excluded.
+    Lower price and higher rated power are the only objectives in this first PV
+    comparison. Warranty, lifetime and TCO are not inferred when absent.
+    """
+    requirements = requirements or {}
+    eligible: list[tuple[str, float, float]] = []
+
+    for product in products:
+        offer = product.get("offer") or {}
+        price = offer.get("price_pen")
+        pmax = product.get("pmax_w")
+        if not isinstance(price, (int, float)) or price <= 0:
+            continue
+        if not isinstance(pmax, (int, float)) or pmax <= 0:
+            continue
+        if evaluate_pv_requirements(product, requirements)["status"] != "FEASIBLE":
+            continue
+        eligible.append((str(product["product_id"]), float(price), float(pmax)))
+
+    front: list[str] = []
+    for candidate_id, candidate_price, candidate_power in eligible:
+        dominated = any(
+            other_id != candidate_id
+            and other_price <= candidate_price
+            and other_power >= candidate_power
+            and (other_price < candidate_price or other_power > candidate_power)
+            for other_id, other_price, other_power in eligible
+        )
+        if not dominated:
+            front.append(candidate_id)
+
+    return front
+
+
+def build_pv_comparison_rows(
+    products: Iterable[dict[str, Any]],
+    requirements: dict[str, float | None] | None = None,
+) -> list[dict[str, Any]]:
+    requirements = requirements or {}
+    rows: list[dict[str, Any]] = []
+    for product in products:
+        attributes = product.get("attributes", {})
+        offer = product.get("offer") or {}
+        price = offer.get("price_pen")
+        pmax = product.get("pmax_w")
+        technical = evaluate_pv_requirements(product, requirements)
+        rows.append(
+            {
+                "Modelo": product.get("model") or "Modelo no identificado",
+                "Documento": product.get("source_file"),
+                "Pmax (W)": pmax,
+                "Vmp (V)": attributes.get("pv.maximum_power_voltage", {}).get("value"),
+                "Imp (A)": attributes.get("pv.maximum_power_current", {}).get("value"),
+                "Voc (V)": attributes.get("pv.open_circuit_voltage", {}).get("value"),
+                "Isc (A)": attributes.get("pv.short_circuit_current", {}).get("value"),
+                "Masa (kg)": attributes.get("pv.weight", {}).get("value"),
+                "Precio (PEN)": price,
+                "PEN/W": round(float(price) / float(pmax), 4)
+                if isinstance(price, (int, float)) and isinstance(pmax, (int, float)) and pmax > 0
+                else None,
+                "Vendedor": offer.get("seller"),
+                "Fecha de precio": offer.get("price_date"),
+                "Factibilidad": technical["status"],
+            }
+        )
+    return rows
