@@ -1,6 +1,6 @@
 {
   "catalog_version": "0.2.0",
-  "scope": "Catálogo de modelos de la metodología energética. El estado de código no implica calibración ni validación experimental. Las formulaciones de envejecimiento y observadores son catálogos funcionales que requieren identificación/validación; filtros LC/LCL no se atribuyen a inversores comerciales sin documentación de topología. NPC/CSC quedan fuera del hardware NG-DEMO-165 y requieren una definición topológica específica antes de incorporar sus modelos.",
+  "scope": "Catálogo de modelos de la metodología energética. El estado de código no implica calibración ni validación experimental. Las formulaciones de envejecimiento y observadores son catálogos funcionales que requieren identificación/validación; filtros LC/LCL no se atribuyen a inversores comerciales sin documentación de topología. NPC/CSC quedan fuera del hardware NG-DEMO-165 y requieren una definición topológica específica antes de incorporar sus modelos. También incluye balance térmico fotovoltaico, leyes Incremental Conductance, relaciones OCV-SOC y térmica de batería, y topologías NPC/CSC virtuales. Las topologías avanzadas son alternativas de simulación, no características atribuidas al inversor comercial del caso NG-DEMO-165.",
   "domains": [
     {
       "id": "photovoltaic_generation",
@@ -209,6 +209,54 @@
           "assumptions": [
             "Coeficiente lineal válido en el intervalo caracterizado"
           ]
+        },
+        {
+          "id": "PV-07",
+          "name": "Balance térmico concentrado del módulo",
+          "latex": "C_{th}\\frac{dT_c}{dt}=\\alpha G A-P_{el}-hA(T_c-T_a)-\\epsilon\\sigma A(T_c^4-T_{sky}^4)",
+          "status": "catalogued",
+          "implementation": "Modelo térmico concentrado catalogado. Requiere geometría, propiedades térmicas y caracterización de intercambio convectivo/radiativo; no se ha identificado para CSUN165-36M.",
+          "variables": [
+            {
+              "symbol": "Tc",
+              "name": "Temperatura de célula/módulo",
+              "unit": "K"
+            },
+            {
+              "symbol": "Ta",
+              "name": "Temperatura ambiente",
+              "unit": "K"
+            },
+            {
+              "symbol": "G",
+              "name": "Irradiancia en plano",
+              "unit": "W/m²"
+            },
+            {
+              "symbol": "Pel",
+              "name": "Potencia eléctrica extraída",
+              "unit": "W"
+            }
+          ],
+          "parameters": [
+            "Cth",
+            "α",
+            "A",
+            "h",
+            "ε",
+            "σ",
+            "Tsky"
+          ],
+          "measurements": [
+            "Irradiancia POA",
+            "Temperatura de módulo",
+            "Temperatura ambiente",
+            "Potencia DC"
+          ],
+          "assumptions": [
+            "Modelo de una masa térmica concentrada",
+            "Coeficientes h y ε calibrados para instalación y montaje"
+          ]
         }
       ]
     },
@@ -360,6 +408,85 @@
           "assumptions": [
             "Convertidor boost ideal en conducción continua"
           ]
+        },
+        {
+          "id": "MPPT-04",
+          "name": "Error de conductancia incremental",
+          "latex": "e_{INC}=\\frac{\\Delta I}{\\Delta V}+\\frac{I}{V}",
+          "status": "catalogued",
+          "implementation": "Variable de decisión del método Incremental Conductance. La condición eINC=0 identifica el MPP local; el algoritmo de control todavía debe implementarse y verificarse.",
+          "variables": [
+            {
+              "symbol": "ΔI",
+              "name": "Incremento de corriente PV",
+              "unit": "A"
+            },
+            {
+              "symbol": "ΔV",
+              "name": "Incremento de tensión PV",
+              "unit": "V"
+            },
+            {
+              "symbol": "I",
+              "name": "Corriente PV",
+              "unit": "A"
+            },
+            {
+              "symbol": "V",
+              "name": "Tensión PV",
+              "unit": "V"
+            }
+          ],
+          "parameters": [
+            "Umbral de convergencia",
+            "Ventana de muestreo"
+          ],
+          "measurements": [
+            "Muestras sincronizadas Vpv e Ipv"
+          ],
+          "assumptions": [
+            "Incrementos calculados con ΔV distinto de cero; se requiere tratamiento de ruido y perturbaciones"
+          ]
+        },
+        {
+          "id": "MPPT-05",
+          "name": "Paso adaptativo de ciclo de trabajo (forma parametrizada)",
+          "latex": "\\Delta D_k=\\operatorname{clip}(k_s V_{pv}|e_{INC}|,\\Delta D_{min},\\Delta D_{max}),\\quad D_{k+1}=\\operatorname{sat}(D_k+s_c\\operatorname{sgn}(e_{INC})\\Delta D_k)",
+          "status": "catalogued",
+          "implementation": "Ley candidata de paso adaptativo, no algoritmo universal ni implementación de firmware. k_s, polaridad s_c, límites y dinámica deben ajustarse al convertidor y validarse experimentalmente.",
+          "variables": [
+            {
+              "symbol": "D",
+              "name": "Ciclo de trabajo",
+              "unit": "1"
+            },
+            {
+              "symbol": "eINC",
+              "name": "Error de conductancia incremental",
+              "unit": "A/V"
+            },
+            {
+              "symbol": "Vpv",
+              "name": "Tensión PV",
+              "unit": "V"
+            }
+          ],
+          "parameters": [
+            "ks (1/A)",
+            "ΔDmin",
+            "ΔDmax",
+            "sc"
+          ],
+          "measurements": [
+            "Vpv",
+            "Ipv",
+            "ciclo de trabajo si es accesible"
+          ],
+          "assumptions": [
+            "Paso saturado y acotado",
+            "Polaridad de control dependiente de topología",
+            "No se presupone acceso al control del MPPT comercial"
+          ]
         }
       ]
     },
@@ -502,6 +629,82 @@
           ],
           "assumptions": [
             "Modelo dependiente de química, protocolo y condiciones de uso; requiere ensayos de envejecimiento"
+          ]
+        },
+        {
+          "id": "BAT-05",
+          "name": "Relación OCV–SOC–temperatura",
+          "latex": "OCV=f(SOC,T_b;\\theta_{OCV})",
+          "status": "catalogued",
+          "implementation": "Mapa constitutivo catalogado; necesita curvas del fabricante o ensayo de equilibrio en la química y variante exactas de batería.",
+          "variables": [
+            {
+              "symbol": "OCV",
+              "name": "Tensión de circuito abierto",
+              "unit": "V"
+            },
+            {
+              "symbol": "SOC",
+              "name": "Estado de carga",
+              "unit": "1"
+            },
+            {
+              "symbol": "Tb",
+              "name": "Temperatura de batería",
+              "unit": "°C"
+            }
+          ],
+          "parameters": [
+            "θOCV",
+            "curvas OCV-SOC por temperatura"
+          ],
+          "measurements": [
+            "Tensión después de reposo controlado",
+            "SOC de referencia",
+            "Temperatura"
+          ],
+          "assumptions": [
+            "Relación dependiente de química, temperatura, histéresis y protocolo de reposo"
+          ]
+        },
+        {
+          "id": "BAT-06",
+          "name": "Balance térmico concentrado de batería",
+          "latex": "C_{th,b}\\frac{dT_b}{dt}=I^2R_0+\\dot Q_{pol}-hA(T_b-T_a)",
+          "status": "catalogued",
+          "implementation": "Modelo térmico de primer orden para identificación; requiere mediciones térmicas y parámetros de transferencia específicos del paquete.",
+          "variables": [
+            {
+              "symbol": "Tb",
+              "name": "Temperatura de batería",
+              "unit": "K"
+            },
+            {
+              "symbol": "Ta",
+              "name": "Temperatura ambiente",
+              "unit": "K"
+            },
+            {
+              "symbol": "I",
+              "name": "Corriente neta",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "Cth,b",
+            "R0",
+            "Qpol",
+            "h",
+            "A"
+          ],
+          "measurements": [
+            "Corriente neta de batería",
+            "Temperatura de batería",
+            "Temperatura ambiente"
+          ],
+          "assumptions": [
+            "Temperatura concentrada",
+            "Término de polarización estimado/calibrado"
           ]
         }
       ]
@@ -740,6 +943,68 @@
           ],
           "assumptions": [
             "Modelo LCL trifásico/monofásico equivalente según la topología seleccionada"
+          ]
+        },
+        {
+          "id": "INV-06",
+          "name": "Estados de tensión de una rama NPC de tres niveles",
+          "latex": "v_{xN}\\in\\left\\{-\\frac{V_{dc}}{2},0,+\\frac{V_{dc}}{2}\\right\\}",
+          "status": "virtual",
+          "implementation": "Topología alternativa catalogada para simulación; no corresponde al inversor EPEVER IP500-12-Plus de NG-DEMO-165 ni implica que ese equipo use NPC.",
+          "variables": [
+            {
+              "symbol": "vxN",
+              "name": "Tensión de polo respecto al punto neutro",
+              "unit": "V"
+            },
+            {
+              "symbol": "Vdc",
+              "name": "Tensión del enlace DC",
+              "unit": "V"
+            }
+          ],
+          "parameters": [
+            "Estados de conmutación",
+            "Estado del punto neutro"
+          ],
+          "measurements": [
+            "Vdc",
+            "Tensiones de polo y punto neutro en banco de potencia apropiado"
+          ],
+          "assumptions": [
+            "Rama NPC de tres niveles idealizada",
+            "Estados permitidos dependen de la estrategia de modulación"
+          ]
+        },
+        {
+          "id": "INV-07",
+          "name": "Relación de corriente de un convertidor fuente de corriente (CSC)",
+          "latex": "\\mathbf{i}_{abc}=\\mathbf{S}_{CSC}(t)i_{dc}",
+          "status": "virtual",
+          "implementation": "Relación topológica genérica para simulación CSC; no corresponde al hardware del demostrador y requiere definir puente, secuencia y convención de corriente.",
+          "variables": [
+            {
+              "symbol": "iabc",
+              "name": "Vector de corrientes AC",
+              "unit": "A"
+            },
+            {
+              "symbol": "idc",
+              "name": "Corriente del enlace DC",
+              "unit": "A"
+            }
+          ],
+          "parameters": [
+            "Matriz de conmutación SCSC(t)",
+            "Topología del puente"
+          ],
+          "measurements": [
+            "Corrientes DC y AC sincronizadas",
+            "Estado de conmutación"
+          ],
+          "assumptions": [
+            "Convertidor fuente de corriente idealizado",
+            "Matriz SCSC derivada del circuito concreto"
           ]
         }
       ]
