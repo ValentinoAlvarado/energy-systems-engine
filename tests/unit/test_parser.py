@@ -195,3 +195,29 @@ def test_extracts_spanish_peak_power_label_and_wp_unit():
     assert candidates[0].canonical_name == "pv.maximum_power"
     assert candidates[0].value == pytest.approx(165.0)
     assert candidates[0].unit == "W"
+
+
+
+def test_normalizes_kilowatt_peak_from_row_label_unit():
+    pages = [{
+        "page_number": 1,
+        "unit_label": "Page 1",
+        "text": "Single product specifications",
+        "tables": [{
+            "table_number": 1,
+            "table_name": "Specifications",
+            "rows": [
+                ["Parámetro", "Valor"],
+                ["Potencia pico (kWp)", "0.165"],
+            ],
+        }],
+        "requires_ocr": False,
+    }]
+
+    candidates = PVParameterExtractor().extract(pages, "module.pdf")
+
+    assert len(candidates) == 1
+    assert candidates[0].canonical_name == "pv.maximum_power"
+    assert candidates[0].value == pytest.approx(165.0)
+    assert candidates[0].unit == "W"
+    assert candidates[0].unit_basis == "explicit_row_label_unit"
