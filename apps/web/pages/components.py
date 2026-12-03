@@ -10,6 +10,7 @@ import pandas as pd
 import streamlit as st
 
 from energy_engine.datasheet_parser.pdf_reader import PDFReader
+from energy_engine.datasheet_parser.generic_attributes import GenericAttributeExtractor
 from energy_engine.catalog.registry import (
     get_attributes,
     get_component_attributes,
@@ -98,6 +99,11 @@ def render_components_page(repository_root: Path) -> None:
         "Puertos e interfaces esperados: "
         + " · ".join(component_type.get("ports", []))
     )
+    target_model_hint = st.text_input(
+        "Modelo / MPN para seleccionar columna (si la ficha contiene variantes)",
+        placeholder="Ej. XTR-2210N",
+        key=f"external-target-model-{component_type_id}",
+    )
     datasheet_upload = st.file_uploader(
         "Datasheet / manual del componente (PDF)",
         type=["pdf"],
@@ -118,6 +124,12 @@ def render_components_page(repository_root: Path) -> None:
             pdf_path.write_bytes(file_bytes)
         pages = PDFReader().read(pdf_path)
         table_count = sum(len(page.get("tables", [])) for page in pages)
+        generic_candidates = GenericAttributeExtractor().extract(
+            pages=pages,
+            component_type_id=component_type_id,
+            source_file=datasheet_upload.name,
+            target_model=target_model_hint.strip() or None,
+        )
         st.caption(
             f"Adjunto: {datasheet_upload.name} · {len(pages)} páginas · "
             f"{table_count} tablas detectadas · SHA-256 {file_hash[:12]}"
@@ -129,14 +141,64 @@ def render_components_page(repository_root: Path) -> None:
             "page_count": len(pages),
             "table_count": table_count,
             "pages": pages,
+            "attribute_candidates": generic_candidates,
         }
+        if generic_candidates:
+            st.success(
+                f"{len(generic_candidates)} candidatos de atributos reconocidos "
+                "por las etiquetas del catálogo."
+            )
+            st.dataframe(
+                [
+                    {
+                        "Atributo": item["label"],
+                        "Valor candidato": item["value"],
+                        "Unidad": item["unit"],
+                        "Página": item["provenance"].get("page_number"),
+                        "Estado": "Sin verificar",
+                    }
+                    for item in generic_candidates
+                ],
+                use_container_width=True,
+                hide_index=True,
+            )
+        elif table_count:
+            st.info(
+                "Se recuperaron tablas, pero no se reconocieron atributos de esta "
+                "familia. Completa los campos manualmente y conserva las referencias."
+            )
+
+    existing_candidates = (
+        (datasheet_record or {}).get("attribute_candidates", [])
+    )
+    candidates_by_attribute: dict[str, list[dict[str, Any]]] = {}
+    for candidate in existing_candidates:
+        candidates_by_attribute.setdefault(candidate["attribute_id"], []).append(candidate)
+
+    ambiguous_attributes = [
+        attribute_id
+        for attribute_id, matches in candidates_by_attribute.items()
+        if len(matches) > 1
+        and len({
+            (str(item.get("value")), str(item.get("unit")))
+            for item in matches
+        }) > 1
+    ]
+    if ambiguous_attributes:
+        st.warning(
+            "Hay atributos con varios valores/condiciones. No se preseleccionan "
+            "automáticamente: " + ", ".join(ambiguous_attributes)
+        )
 
     with st.form(f"external-component-form-{component_type_id}"):
         st.markdown("**Identificación comercial**")
         c1, c2, c3 = st.columns(3)
         manufacturer = c1.text_input("Fabricante")
         brand = c2.text_input("Marca")
-        model = c3.text_input("Modelo / MPN")
+        model = c3.text_input(
+            "Modelo / MPN",
+            value=target_model_hint.strip(),
+        )
         c4, c5 = st.columns(2)
         supplier = c4.text_input("Proveedor / distribuidor")
         quantity = c5.number_input("Cantidad", min_value=1, value=1, step=1)
@@ -217,14 +279,28 @@ def render_components_page(repository_root: Path) -> None:
                         key = attribute["id"]
                         unit = attribute.get("unit", "—")
                         label = f"{attribute['label']} ({unit})"
+                        matches = candidates_by_attribute.get(key, [])
+                        unique_candidate = matches[0] if len(matches) == 1 else None
+                        initial_value = (
+                            str(unique_candidate.get("value"))
+                            if unique_candidate is not None
+                            else ""
+                        )
+                        initial_page = (
+                            str(unique_candidate.get("provenance", {}).get("page_number", ""))
+                            if unique_candidate is not None
+                            else ""
+                        )
                         raw_value = column.text_input(
                             label,
+                            value=initial_value,
                             key=f"external-{component_type_id}-{key}",
                             placeholder="No informado",
                             help=attribute.get("description", ""),
                         )
                         page = column.text_input(
                             f"Página / sección · {attribute['label']}",
+                            value=initial_page,
                             key=f"external-{component_type_id}-{key}-page",
                             placeholder="Ej. pág. 4, tabla 2",
                         )
@@ -263,11 +339,36 @@ def render_components_page(repository_root: Path) -> None:
                     "unit": attribute.get("unit"),
                     "dimension": attribute.get("dimension"),
                     "verification_status": (
-                        "UNVERIFIED_MANUAL" if parsed_value is not None else "UNKNOWN"
+                        "UNVERIFIED_CANDIDATE"
+                        if (
+                            parsed_value is not None
+                            and len(candidates_by_attribute.get(attribute_id, [])) == 1
+                            and str(parsed_value)
+                            == str(candidates_by_attribute[attribute_id][0].get("value"))
+                        )
+                        else ("UNVERIFIED_MANUAL" if parsed_value is not None else "UNKNOWN")
                     ),
-                    "source_reference": source_reference.strip() or None,
+                    "source_reference": (
+                        source_reference.strip()
+                        or ((datasheet_record or {}).get("file_name"))
+                        or None
+                    ),
                     "source_revision": source_revision.strip() or None,
                     "page_or_section": page.strip() or None,
+                    "evidence_text": (
+                        candidates_by_attribute[attribute_id][0].get("evidence_text")
+                        if len(candidates_by_attribute.get(attribute_id, [])) == 1
+                        else None
+                    ),
+                    "provenance": (
+                        candidates_by_attribute[attribute_id][0].get("provenance")
+                        if len(candidates_by_attribute.get(attribute_id, [])) == 1
+                        else {
+                            "source_reference": source_reference.strip() or None,
+                            "page_or_section": page.strip() or None,
+                            "extraction_method": "manual_entry",
+                        }
+                    ),
                 }
 
             if parse_errors:
