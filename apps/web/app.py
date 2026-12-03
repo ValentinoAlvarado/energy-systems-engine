@@ -135,7 +135,7 @@ if catalog_issues:
 if selected_page == "Productos":
     render_products_page(REPOSITORY_ROOT)
 elif selected_page == "Componentes externos":
-    render_components_page()
+    render_components_page(REPOSITORY_ROOT)
 elif selected_page == "Atributos":
     render_attribute_catalog_page()
 elif selected_page == "Fórmulas":
