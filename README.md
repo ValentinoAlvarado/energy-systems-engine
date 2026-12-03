@@ -52,3 +52,7 @@ Esta versión incorpora lectura multiformato y extracción inicial de parámetro
 - `data/`: esquemas, catálogos y casos de referencia.
 - `tests/`: pruebas unitarias, integración y casos de ingeniería.
 - `docs/`: arquitectura, modelo universal y catálogo de modelos.
+
+## Despliegue alojado y persistencia
+
+La app se puede desplegar desde Streamlit Community Cloud usando `apps/web/app.py`. En el entorno alojado, los PDF se guardan inicialmente en el filesystem de la instancia; estos archivos no deben considerarse persistentes entre reinicios ni adecuados para custodiar documentos confidenciales. Antes de un uso multiusuario/productivo, se debe integrar almacenamiento externo privado y persistente, control de acceso y política de retención.
