@@ -57,7 +57,7 @@ _SPECS = (
 )
 
 _MODEL_RE = re.compile(
-    r"(?<![A-Z0-9])([A-Z][A-Z0-9]{1,}(?:\s*[-_]\s*[A-Z0-9]{2,})+)(?![A-Z0-9])",
+    r"(?<![A-Z0-9])([A-Z][A-Z0-9]*\s*-?\s*\d+[A-Z0-9]*(?:[-_][A-Z0-9]+)+)(?![A-Z0-9])",
     re.IGNORECASE,
 )
 _NUMBER_RE = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
