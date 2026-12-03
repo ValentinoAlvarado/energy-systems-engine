@@ -1,0 +1,1 @@
+"""Optional LLM adapters. Keep provider code outside deterministic core."""

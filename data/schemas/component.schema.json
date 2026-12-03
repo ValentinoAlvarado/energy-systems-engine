@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://energy-systems-engine.local/schemas/component.schema.json",
+  "title": "Universal Energy Component",
+  "type": "object",
+  "required": ["component_id", "category", "attributes"],
+  "properties": {
+    "component_id": {"type": "string", "minLength": 1},
+    "category": {"type": "string", "minLength": 1},
+    "manufacturer": {"type": ["string", "null"]},
+    "model": {"type": ["string", "null"]},
+    "attributes": {"type": "object", "additionalProperties": {"type": "object"}},
+    "ports": {"type": "array", "items": {"type": "object"}},
+    "provenance": {"type": "object"}
+  },
+  "additionalProperties": false
+}

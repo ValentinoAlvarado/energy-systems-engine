@@ -1,0 +1,1 @@
+"""Typed domain entities and value objects."""

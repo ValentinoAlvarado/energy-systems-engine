@@ -1,0 +1,58 @@
+Metadata-Version: 2.4
+Name: energy-systems-engine
+Version: 0.1.0
+Summary: Extensible deterministic engine for energy-system design and component selection
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: pydantic<3,>=2.7
+Requires-Dist: numpy>=1.26
+Requires-Dist: scipy>=1.13
+Requires-Dist: pymupdf>=1.24
+Requires-Dist: streamlit>=1.36
+Requires-Dist: fastapi>=0.111
+Requires-Dist: uvicorn[standard]>=0.30
+Requires-Dist: python-multipart>=0.0.9
+Provides-Extra: optimization
+Requires-Dist: pyomo>=6.8; extra == "optimization"
+Provides-Extra: dev
+Requires-Dist: pytest>=8.2; extra == "dev"
+Requires-Dist: pytest-cov>=5.0; extra == "dev"
+Requires-Dist: ruff>=0.5; extra == "dev"
+Requires-Dist: mypy>=1.10; extra == "dev"
+Requires-Dist: httpx>=0.27; extra == "dev"
+
+# Energy Systems Engine
+
+Motor extensible para ingesta de datasheets, normalización de atributos, validación físico-técnica, compatibilidad, instrumentación, simulación y optimización de sistemas energéticos.
+
+## Principios
+
+1. La IA interpreta documentos y propone datos estructurados; no decide compatibilidad ni dimensiona equipos.
+2. El motor determinista valida unidades, procedencia, límites, ecuaciones y restricciones.
+3. Los datos desconocidos permanecen desconocidos: nunca se sustituyen silenciosamente por cero ni por valores inventados.
+4. Los casos experimentales (por ejemplo NG-DEMO-165, panel CSUN165-36M de 165 W) son escenarios de validación, no límites de la arquitectura.
+5. La aplicación web permite cargar varios datasheets desde la misma página.
+
+## Inicio en Windows / PyCharm
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -e ".[dev]"
+streamlit run apps/web/app.py
+```
+
+La primera versión de ingesta acepta PDF y extrae texto por página. Los PDF escaneados se identifican como pendientes de OCR; no se inventan atributos. Los archivos se guardan en `data/inbox/datasheets/` (ignorados por Git).
+
+## Estructura
+
+- `apps/`: interfaces y API.
+- `packages/energy_engine/`: núcleo Python instalable y desacoplado de la interfaz.
+- `data/`: esquemas, catálogos y casos de referencia.
+- `tests/`: pruebas unitarias, integración y ensayos de ingeniería.
+- `docs/`: arquitectura, modelo universal y ADR.
+
+## Estado
+
+Bootstrap arquitectónico inicial. La carga y extracción textual PDF constituyen la primera vertical funcional. Los modelos físicos, compatibilidad y optimización se implementan y validan progresivamente; su presencia como módulos no implica que estén calibrados ni certificados.

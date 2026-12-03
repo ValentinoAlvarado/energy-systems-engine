@@ -1,0 +1,1 @@
+"""Higher-order interactions; use only where pairwise matrices are insufficient."""
