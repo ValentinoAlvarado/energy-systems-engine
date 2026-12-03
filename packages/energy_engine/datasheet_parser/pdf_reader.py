@@ -59,6 +59,7 @@ class PDFReader:
                         "text": text,
                         "tables": tables,
                         "table_detection_error": table_error,
+                        "image_count": len(page.get_images(full=True)),
                         "requires_ocr": not bool(text),
                     }
                 )
