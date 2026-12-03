@@ -12,24 +12,24 @@ Motor extensible para ingesta de datasheets, normalización de atributos, valida
 
 ## Inicio en Windows / PyCharm
 
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -e ".[dev]"
-streamlit run apps/web/app.py
-```
+    py -3.13 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install --upgrade pip
+    pip install -e ".[dev]"
+    streamlit run apps/web/app.py
 
-La primera versión de ingesta acepta PDF y extrae texto por página. Los PDF escaneados se identifican como pendientes de OCR; no se inventan atributos. Los archivos se guardan en `data/inbox/datasheets/` (ignorados por Git).
+La primera vertical funcional acepta varios PDF en la misma sesión, extrae texto por página y marca las páginas que requieren OCR. Para documentos fotovoltaicos, identifica candidatos iniciales (Pmax, Voc, Isc, Vmp, Imp y coeficientes térmicos) cuando la etiqueta, el valor y la unidad aparecen de forma reconocible en una misma línea. Cada candidato conserva la evidencia y la página de origen y permanece UNVERIFIED_CANDIDATE; la extracción no equivale a validación de ingeniería.
+
+Los PDF escaneados, tablas complejas y parámetros no reconocidos requieren procesamiento adicional. Los archivos originales se guardan en data/inbox/datasheets/ (ignorados por Git).
 
 ## Estructura
 
-- `apps/`: interfaces y API.
-- `packages/energy_engine/`: núcleo Python instalable y desacoplado de la interfaz.
-- `data/`: esquemas, catálogos y casos de referencia.
-- `tests/`: pruebas unitarias, integración y ensayos de ingeniería.
-- `docs/`: arquitectura, modelo universal y ADR.
+- apps/: interfaces y API.
+- packages/energy_engine/: núcleo Python instalable y desacoplado de la interfaz.
+- data/: esquemas, catálogos y casos de referencia.
+- tests/: pruebas unitarias, integración y ensayos de ingeniería.
+- docs/: arquitectura, modelo universal y ADR.
 
 ## Estado
 
-Bootstrap arquitectónico inicial. La carga y extracción textual PDF constituyen la primera vertical funcional. Los modelos físicos, compatibilidad y optimización se implementan y validan progresivamente; su presencia como módulos no implica que estén calibrados ni certificados.
+Bootstrap arquitectónico y primera extracción PV determinista por etiquetas. El parser IA, OCR, reconocimiento avanzado de tablas, compatibilidad integral, modelos físicos calibrados y optimización todavía deben implementarse y validarse progresivamente.

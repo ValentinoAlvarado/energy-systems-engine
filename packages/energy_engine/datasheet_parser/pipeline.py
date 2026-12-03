@@ -1,16 +1,42 @@
 from pathlib import Path
+
 from .pdf_reader import PDFReader
+from .pv_parameters import PVParameterExtractor
+
 
 class DatasheetIngestionPipeline:
-    def __init__(self, reader: PDFReader | None = None) -> None:
+    def __init__(
+        self,
+        reader: PDFReader | None = None,
+        pv_extractor: PVParameterExtractor | None = None,
+    ) -> None:
         self.reader = reader or PDFReader()
+        self.pv_extractor = pv_extractor or PVParameterExtractor()
 
     def ingest_pdf(self, path: str | Path) -> dict:
-        pages = self.reader.read(path)
+        source_path = Path(path)
+        pages = self.reader.read(source_path)
+        candidates = self.pv_extractor.extract(
+            pages=pages,
+            source_file=source_path.name,
+        )
         return {
-            "file_name": Path(path).name,
+            "file_name": source_path.name,
             "page_count": len(pages),
             "pages": pages,
-            "ocr_required_pages": [p["page_number"] for p in pages if p["requires_ocr"]],
-            "status": "TEXT_EXTRACTED" if any(p["text"] for p in pages) else "OCR_REQUIRED",
+            "ocr_required_pages": [
+                page["page_number"]
+                for page in pages
+                if page["requires_ocr"]
+            ],
+            "attribute_candidates": [
+                candidate.model_dump(mode="json")
+                for candidate in candidates
+            ],
+            "attribute_candidate_count": len(candidates),
+            "status": (
+                "TEXT_EXTRACTED"
+                if any(page["text"] for page in pages)
+                else "OCR_REQUIRED"
+            ),
         }
