@@ -183,12 +183,41 @@ class PVParameterExtractor:
             if model_column_index is not None:
                 break
 
+        if model_column_index is None and not target_model and not available_models:
+            # A single-product datasheet may use a simple Parameter | Value
+            # table without an explicit MPN. Accept it only when each recognized
+            # parameter row has one populated value in the same column.
+            candidate_columns: set[int] = set()
+            has_ambiguous_parameter_row = False
+            for row in rows:
+                if not row or self._match_spec(_clean_cell(row[0])) is None:
+                    continue
+                populated = [
+                    index
+                    for index, value in enumerate(row[1:], start=1)
+                    if _clean_cell(value)
+                ]
+                if len(populated) == 1:
+                    candidate_columns.add(populated[0])
+                elif len(populated) > 1:
+                    has_ambiguous_parameter_row = True
+
+            if (
+                candidate_columns
+                and len(candidate_columns) == 1
+                and not has_ambiguous_parameter_row
+            ):
+                header_row_index = -1
+                model_column_index = next(iter(candidate_columns))
+                resolved_model = None
+
         if model_column_index is None:
             return []
 
+        first_data_row = header_row_index + 1 if header_row_index is not None else 0
         results: list[ExtractedAttributeCandidate] = []
         for row_index, row in enumerate(rows):
-            if row_index <= (header_row_index or -1) or not row:
+            if row_index < first_data_row or not row:
                 continue
 
             label = _clean_cell(row[0])
