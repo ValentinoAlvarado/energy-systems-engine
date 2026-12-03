@@ -30,14 +30,14 @@ Los documentos originales se guardan en `data/inbox/datasheets/` (ignorado por G
 
 ## Catálogo de ecuaciones
 
-La pestaña **Modelos y ecuaciones** presenta 18 formulaciones distribuidas en seis dominios:
+La pestaña **Modelos y ecuaciones** presenta 26 formulaciones distribuidas en seis dominios:
 
-1. Generación fotovoltaica.
+1. Generación fotovoltaica (modelo de un diodo, potencia, condiciones térmicas y MPP).
 2. Conversión DC-DC y MPPT.
 3. Almacenamiento electroquímico.
 4. Distribución y barra DC.
 5. Conversión DC/AC y cargas.
-6. Control de microrred y gestión de cargas.
+6. Control de microrred y gestión de cargas (droop, impedancia virtual y observadores).
 
 Cada ecuación incluye variables, parámetros, mediciones, supuestos y estado de implementación. Una función existente no equivale a un modelo calibrado ni validado experimentalmente. Los modelos de droop e impedancia virtual están clasificados como virtuales; no se atribuyen al inversor comercial del demostrador.
 
