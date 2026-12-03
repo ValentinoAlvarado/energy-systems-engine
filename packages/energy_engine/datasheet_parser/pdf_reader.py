@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any
 
@@ -26,7 +27,7 @@ class PDFReader:
                         header = getattr(table, "header", None)
                         header_names = getattr(header, "names", None)
                         has_model_header = any(
-                            re.search(r"\\d+.*[-_].*[A-Z0-9]+", str(cell), re.IGNORECASE)
+                            re.search(r"\d+.*[-_].*[A-Z0-9]+", str(cell), re.IGNORECASE)
                             for row in rows
                             for cell in row
                             if cell is not None
