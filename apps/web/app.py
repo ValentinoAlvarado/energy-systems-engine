@@ -1,4 +1,13 @@
 from pathlib import Path
+import sys
+
+# Streamlit Cloud may execute this script with apps/web as sys.path[0].
+# Add the repository root explicitly so the apps.web package resolves
+# consistently in local, test, and hosted execution environments.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+repository_root_string = str(REPOSITORY_ROOT)
+if repository_root_string not in sys.path:
+    sys.path.insert(0, repository_root_string)
 
 import streamlit as st
 
