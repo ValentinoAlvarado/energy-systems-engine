@@ -32,6 +32,9 @@
       "formula_refs": [
         "EQ-PV-001",
         "EQ-PV-006"
+      ],
+      "aliases": [
+        "pv.maximum_power"
       ]
     },
     {
@@ -43,6 +46,9 @@
       "description": "Tensión en el punto de máxima potencia.",
       "formula_refs": [
         "EQ-PV-001"
+      ],
+      "aliases": [
+        "pv.maximum_power_voltage"
       ]
     },
     {
@@ -54,6 +60,9 @@
       "description": "Corriente en el punto de máxima potencia.",
       "formula_refs": [
         "EQ-PV-001"
+      ],
+      "aliases": [
+        "pv.maximum_power_current"
       ]
     },
     {
@@ -66,6 +75,9 @@
       "formula_refs": [
         "EQ-PV-003",
         "EQ-PV-004"
+      ],
+      "aliases": [
+        "pv.open_circuit_voltage"
       ]
     },
     {
@@ -77,6 +89,9 @@
       "description": "Corriente de cortocircuito.",
       "formula_refs": [
         "EQ-PV-005"
+      ],
+      "aliases": [
+        "pv.short_circuit_current"
       ]
     },
     {
@@ -86,7 +101,10 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Tolerancia declarada por fabricante.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "pv.power_tolerance"
+      ]
     },
     {
       "id": "module_efficiency_pct",
@@ -97,6 +115,9 @@
       "description": "Eficiencia de conversión del módulo.",
       "formula_refs": [
         "EQ-PV-006"
+      ],
+      "aliases": [
+        "pv.cell_efficiency"
       ]
     },
     {
@@ -109,6 +130,9 @@
       "formula_refs": [
         "EQ-PV-003",
         "EQ-PV-004"
+      ],
+      "aliases": [
+        "pv.voc_temperature_coefficient"
       ]
     },
     {
@@ -120,6 +144,9 @@
       "description": "Coeficiente relativo de Pmax.",
       "formula_refs": [
         "EQ-PV-006"
+      ],
+      "aliases": [
+        "pv.pmax_temperature_coefficient"
       ]
     },
     {
@@ -131,6 +158,9 @@
       "description": "Coeficiente relativo de Isc.",
       "formula_refs": [
         "EQ-PV-005"
+      ],
+      "aliases": [
+        "pv.isc_temperature_coefficient"
       ]
     },
     {
@@ -142,6 +172,9 @@
       "description": "Temperatura nominal de operación declarada.",
       "formula_refs": [
         "EQ-PV-002"
+      ],
+      "aliases": [
+        "pv.noct"
       ]
     },
     {
@@ -222,6 +255,9 @@
       "description": "Rating máximo de tensión declarado.",
       "formula_refs": [
         "EQ-PV-004"
+      ],
+      "aliases": [
+        "pv.maximum_system_voltage"
       ]
     },
     {
@@ -231,7 +267,10 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Rating máximo de protección en serie OEM.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "pv.maximum_series_fuse"
+      ]
     },
     {
       "id": "module_area_m2",
@@ -251,7 +290,10 @@
       "dimension": "length",
       "value_type": "text",
       "description": "Largo × ancho × espesor.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "pv.dimensions"
+      ]
     },
     {
       "id": "weight_kg",
@@ -260,7 +302,10 @@
       "dimension": "mass",
       "value_type": "number",
       "description": "Masa del componente.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "pv.weight"
+      ]
     },
     {
       "id": "cell_count",
@@ -269,7 +314,10 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Número de células por módulo.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "pv.cell_count"
+      ]
     },
     {
       "id": "cell_technology",
@@ -278,7 +326,10 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Tecnología de fabricación.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "pv.cell_technology"
+      ]
     },
     {
       "id": "fire_class",
@@ -287,7 +338,10 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Clasificación declarada.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "pv.fire_class"
+      ]
     },
     {
       "id": "connector_type",
@@ -296,7 +350,10 @@
       "dimension": "interface",
       "value_type": "text",
       "description": "Familia y variante del conector.",
-      "formula_refs": []
+      "formula_refs": [],
+      "aliases": [
+        "pv.connector_type"
+      ]
     },
     {
       "id": "pv_input_voltage_max_v",
