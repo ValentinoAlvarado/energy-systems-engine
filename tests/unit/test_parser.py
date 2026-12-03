@@ -124,6 +124,7 @@ def test_selects_only_requested_model_column_from_multimodel_table():
     assert values["pv.dimensions"].value == "1480x670x35"
     assert values["pv.maximum_system_voltage"].value == 1000.0
     assert values["pv.power_tolerance"].value == 3.0
+    assert values["pv.power_tolerance"].unit_basis == "explicit_row_label_unit"
 
     pmax = values["pv.maximum_power"]
     assert pmax.component_model == "CSUN165-36M"
