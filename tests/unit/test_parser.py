@@ -127,3 +127,71 @@ def test_extracts_attributes_from_detected_multimodel_table():
     assert by_name["pv.maximum_power"].provenance.row_index == 2
     assert by_name["pv.maximum_power"].provenance.column_header == "CSUN165-36M"
     assert by_name["pv.maximum_power"].verification_status == "UNVERIFIED_CANDIDATE"
+
+
+
+def test_extracts_unambiguous_single_product_table_without_model_number():
+    pages = [{
+        "page_number": 1,
+        "unit_label": "Page 1",
+        "text": "Ficha técnica de módulo fotovoltaico",
+        "tables": [{
+            "table_number": 1,
+            "table_name": "Especificaciones",
+            "rows": [
+                ["Parámetro", "Valor"],
+                ["Potencia pico (Pmax)", "165 Wp"],
+                ["Tensión de circuito abierto (Voc)", "22.5 V"],
+            ],
+        }],
+        "requires_ocr": False,
+    }]
+
+    candidates = PVParameterExtractor().extract(pages, "red-solar-165w-ficha.pdf")
+    by_name = {candidate.canonical_name: candidate for candidate in candidates}
+
+    assert by_name["pv.maximum_power"].value == pytest.approx(165.0)
+    assert by_name["pv.maximum_power"].unit == "W"
+    assert by_name["pv.maximum_power"].component_model is None
+    assert (
+        by_name["pv.maximum_power"].provenance.column_header
+        == "Unlabelled single-product value column"
+    )
+    assert by_name["pv.open_circuit_voltage"].value == pytest.approx(22.5)
+
+
+def test_does_not_guess_unidentified_multimodel_table_columns():
+    pages = [{
+        "page_number": 1,
+        "unit_label": "Page 1",
+        "text": "Tabla comparativa",
+        "tables": [{
+            "table_number": 1,
+            "table_name": "Comparativa",
+            "rows": [
+                ["Parámetro", "Modelo A", "Modelo B"],
+                ["Potencia máxima (Pmax)", "165 W", "200 W"],
+                ["Tensión de circuito abierto (Voc)", "22.5 V", "24.0 V"],
+            ],
+        }],
+        "requires_ocr": False,
+    }]
+
+    candidates = PVParameterExtractor().extract(pages, "comparison.pdf")
+    assert candidates == []
+
+
+def test_extracts_spanish_peak_power_label_and_wp_unit():
+    pages = [{
+        "page_number": 1,
+        "text": "Potencia pico: 165 Wp",
+        "tables": [],
+        "requires_ocr": False,
+    }]
+
+    candidates = PVParameterExtractor().extract(pages, "module.pdf")
+
+    assert len(candidates) == 1
+    assert candidates[0].canonical_name == "pv.maximum_power"
+    assert candidates[0].value == pytest.approx(165.0)
+    assert candidates[0].unit == "W"
