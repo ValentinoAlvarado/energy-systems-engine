@@ -162,7 +162,8 @@ def pareto_front_capex_vs_power(
             continue
         if not isinstance(pmax, (int, float)) or pmax <= 0:
             continue
-        if evaluate_pv_requirements(product, requirements)["status"] != "FEASIBLE":
+        technical_status = evaluate_pv_requirements(product, requirements)["status"]
+        if technical_status not in {"FEASIBLE", "NOT_EVALUATED"}:
             continue
         eligible.append((str(product["product_id"]), float(price), float(pmax)))
 
