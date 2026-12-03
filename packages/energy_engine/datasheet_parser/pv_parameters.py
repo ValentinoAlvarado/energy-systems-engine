@@ -34,7 +34,7 @@ class _ParameterSpec:
 _NUMBER_RE = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
 _UNIT_PATTERN = (
     r"(?:kW|mW|W|mV|V|mA|A|"
-    r"%\s*/\s*(?:°|º|deg)?\s*C|%\\s*/\\s*K|1\\s*/\\s*K)"
+    r"%\s*/\s*(?:°|º|deg)?\s*C|%\s*/\s*K|1\s*/\s*K)"
 )
 _UNIT_AFTER_RE = re.compile(
     rf"^\s*(?P<unit>{_UNIT_PATTERN})(?![A-Za-z0-9/])",
