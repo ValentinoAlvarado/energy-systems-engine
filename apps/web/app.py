@@ -1,7 +1,8 @@
-from pathlib import Path
-import sys
+from __future__ import annotations
 
-# Streamlit Cloud may execute this script with apps/web as sys.path[0].
+import sys
+from pathlib import Path
+
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 repository_root_string = str(REPOSITORY_ROOT)
 if repository_root_string not in sys.path:
@@ -9,139 +10,138 @@ if repository_root_string not in sys.path:
 
 import streamlit as st
 
-from apps.web.components.attribute_table import render_attribute_candidates
-from apps.web.components.document_preview import render_document_preview
-from apps.web.components.equation_catalog import render_equation_catalog
-from apps.web.services.upload_service import save_and_extract
-from energy_engine.datasheet_parser.pipeline import DatasheetIngestionPipeline
-
-
-st.set_page_config(page_title="Energy Systems Engine", page_icon="⚡", layout="wide")
-
-if "ingested_documents" not in st.session_state:
-    st.session_state["ingested_documents"] = {}
-
-st.title("Energy Systems Engine")
-st.caption(
-    "Motor de ingeniería para sistemas energéticos · "
-    "documentación, modelos físicos y validación determinista"
+from apps.web.views.catalogs import render_attribute_catalog_page, render_formula_page
+from apps.web.views.comparison import render_comparison_page
+from apps.web.views.products import render_products_page
+from apps.web.views.universal_workspace import (
+    render_architecture_page,
+    render_audit_page,
+    render_compatibility_page,
+    render_documents_page,
+    render_project_page,
+    render_requirements_page,
+    render_universal_catalog_page,
 )
+from energy_engine.catalog.registry import (
+    get_attributes,
+    get_component_types,
+    get_formulas,
+    validate_catalogs,
+)
+
+APP_BUILD_ID = "ESE-UNIVERSAL-WORKSPACE-1.0"
+
+st.set_page_config(
+    page_title="Energy Systems Engine",
+    page_icon="⚡",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+st.markdown(
+    """
+    <style>
+      .block-container { max-width: 1540px; padding-top: 1.2rem; padding-bottom: 2rem; }
+      [data-testid="stSidebar"] { border-right: 1px solid rgba(128,128,128,.22); }
+      [data-testid="stMetric"] { border: 1px solid rgba(128,128,128,.24); border-radius: 9px; padding: .55rem .75rem; }
+      [data-testid="stExpander"] { border-radius: 8px; }
+      div.stButton > button, div.stDownloadButton > button { border-radius: 7px; }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+SESSION_DEFAULTS = {
+    "ese_components": {},
+    "ese_connections": [],
+    "ese_requirements": [],
+    "ese_documents": {},
+    "ingested_documents": {},
+    "comparison_products": {},
+    "external_components": {},
+    "ese_project": {
+        "project_id": "default-project",
+        "name": "Nuevo sistema energético",
+        "description": "",
+        "topology": "",
+        "country": "",
+    },
+}
+for key, value in SESSION_DEFAULTS.items():
+    if key not in st.session_state:
+        st.session_state[key] = value
+
+page_options = [
+    "Proyecto",
+    "Catálogo universal",
+    "Documentación",
+    "Arquitectura",
+    "Compatibilidad",
+    "Requisitos y selección",
+    "Auditoría y BOM",
+    "Modelos y ecuaciones",
+    "Catálogo de atributos",
+    "Análisis fotovoltaico",
+    "Comparación fotovoltaica",
+]
 
 with st.sidebar:
-    st.subheader("Espacio de trabajo")
-    st.write("Prototipo de investigación y diseño")
-    st.info(
-        "La extracción genera candidatos trazables. "
-        "Las decisiones de ingeniería requieren validación determinista."
+    st.markdown("## ⚡ Energy Systems Engine")
+    st.caption("Motor agnóstico de ingeniería energética")
+    selected_page = st.radio("Módulos", page_options, label_visibility="collapsed")
+    st.divider()
+    st.caption("Catálogo base extensible")
+    c1, c2 = st.columns(2)
+    c1.metric("Tipos base", len(get_component_types()))
+    c2.metric("Atributos base", len(get_attributes()))
+    c3, c4 = st.columns(2)
+    c3.metric("Modelos", len(get_formulas()))
+    c4.metric("Equipos del proyecto", len(st.session_state["ese_components"]))
+    st.caption(
+        "El catálogo base es una plantilla inicial. El usuario puede registrar "
+        "categorías, fabricantes, modelos, atributos y puertos adicionales sin "
+        "modificar el código."
     )
-    st.warning(
-        "El parser estructurado de atributos de esta versión cubre inicialmente "
-        "módulos fotovoltaicos. Manuales de MPPT, baterías, inversores y medidores "
-        "se pueden cargar y revisar, pero requieren sus parsers especializados."
-    )
-    st.metric("Documentos en esta sesión", len(st.session_state["ingested_documents"]))
 
-documents_tab, equations_tab, inventory_tab = st.tabs(
-    ["Documentación técnica", "Modelos y ecuaciones", "Inventario documental"]
+header, meta = st.columns([5, 1])
+with header:
+    st.title("Energy Systems Engine")
+    st.caption("Diseño · selección · dimensionamiento · compatibilidad · auditoría de sistemas energéticos")
+with meta:
+    st.caption(f"Build {APP_BUILD_ID}")
+
+issues = validate_catalogs()
+if issues:
+    st.error("El catálogo base presenta referencias inconsistentes. Las fórmulas afectadas no deben utilizarse.")
+    with st.expander("Detalles"):
+        for issue in issues:
+            st.write(f"- {issue}")
+
+if selected_page == "Proyecto":
+    render_project_page()
+elif selected_page == "Catálogo universal":
+    render_universal_catalog_page()
+elif selected_page == "Documentación":
+    render_documents_page()
+elif selected_page == "Arquitectura":
+    render_architecture_page()
+elif selected_page == "Compatibilidad":
+    render_compatibility_page()
+elif selected_page == "Requisitos y selección":
+    render_requirements_page()
+elif selected_page == "Auditoría y BOM":
+    render_audit_page()
+elif selected_page == "Modelos y ecuaciones":
+    render_formula_page(REPOSITORY_ROOT)
+elif selected_page == "Catálogo de atributos":
+    render_attribute_catalog_page()
+elif selected_page == "Análisis fotovoltaico":
+    render_products_page(REPOSITORY_ROOT)
+elif selected_page == "Comparación fotovoltaica":
+    render_comparison_page()
+
+st.divider()
+st.caption(
+    "PASS = reglas verificadas con datos suficientes · FAIL = incumplimiento demostrado · "
+    "HOLD = evidencia insuficiente o regla de dominio pendiente. La marca comercial no determina compatibilidad."
 )
-
-with documents_tab:
-    st.header("Incorporación documental")
-    st.write(
-        "Carga datasheets, manuales, tablas de parámetros y archivos experimentales. "
-        "Todos los documentos se incorporan desde esta misma página."
-    )
-
-    uploads = st.file_uploader(
-        "Selecciona uno o varios documentos técnicos",
-        type=["pdf", "docx", "xlsx", "csv", "txt", "png", "jpg", "jpeg", "tif", "tiff"],
-        accept_multiple_files=True,
-        help=(
-            "Formatos: PDF, Word, Excel, CSV, TXT e imágenes. "
-            "Límite de 50 MB por archivo. Las imágenes y páginas escaneadas "
-            "se marcan para OCR; el OCR aún no está habilitado."
-        ),
-        key="engineering_documents_uploader",
-    )
-
-    if uploads:
-        storage_dir = REPOSITORY_ROOT / "data" / "inbox" / "datasheets"
-        storage_dir.mkdir(parents=True, exist_ok=True)
-
-        for uploaded in uploads:
-            document_key = f"{uploaded.name}-{uploaded.size}"
-            with st.expander(f"Documento: {uploaded.name}", expanded=True):
-                try:
-                    if document_key not in st.session_state["ingested_documents"]:
-                        result = save_and_extract(uploaded, storage_dir)
-                        st.session_state["ingested_documents"][document_key] = result
-                    else:
-                        result = st.session_state["ingested_documents"][document_key]
-
-                    available_models = result.get("available_models", [])
-                    if len(available_models) > 1:
-                        filename_hint = "165" if "165" in uploaded.name else ""
-                        suggested_index = next(
-                            (
-                                index + 1
-                                for index, model in enumerate(available_models)
-                                if filename_hint and filename_hint in model
-                            ),
-                            0,
-                        )
-                        choices = ["Seleccionar modelo"] + available_models
-                        selected = st.selectbox(
-                            "Modelo exacto al que pertenecen los parámetros",
-                            choices,
-                            index=suggested_index,
-                            key=f"{document_key}-model-select",
-                            help=(
-                                "La ficha contiene varias columnas de modelos. "
-                                "Selecciona el encabezado correspondiente; no se "
-                                "mezclarán valores de otros modelos."
-                            ),
-                        )
-                        if selected != "Seleccionar modelo":
-                            result = DatasheetIngestionPipeline().extract_for_model(
-                                result,
-                                selected,
-                            )
-                            st.session_state["ingested_documents"][document_key] = result
-                    elif len(available_models) == 1:
-                        st.info(f"Modelo detectado: {available_models[0]}")
-
-                    c1, c2, c3, c4 = st.columns(4)
-                    c1.metric("Formato", result.get("file_type", "—"))
-                    if result.get("file_type") == "PDF":
-                        c2.metric("Páginas", result.get("page_count", 0))
-                    else:
-                        c2.metric("Secciones / hojas", result.get("content_unit_count", 0))
-                    c3.metric("OCR pendiente", len(result.get("ocr_required_pages", [])))
-                    c4.metric("Candidatos", result.get("attribute_candidate_count", 0))
-
-                    render_attribute_candidates(result, document_key)
-                    render_document_preview(result)
-                except Exception as exc:
-                    st.error(f"No se pudo procesar {uploaded.name}: {exc}")
-
-with equations_tab:
-    equation_path = REPOSITORY_ROOT / "data" / "catalogs" / "equation_catalog.json"
-    render_equation_catalog(equation_path)
-
-with inventory_tab:
-    st.header("Inventario documental de la sesión")
-    documents = list(st.session_state["ingested_documents"].values())
-    if not documents:
-        st.info("Aún no se han incorporado documentos en esta sesión.")
-    else:
-        rows = [
-            {
-                "Documento": item["original_name"],
-                "Formato": item["file_type"],
-                "Modelo seleccionado": item.get("selected_model") or "No asignado",
-                "Candidatos": item["attribute_candidate_count"],
-                "Estado": item["status"],
-            }
-            for item in documents
-        ]
-        st.dataframe(rows, use_container_width=True, hide_index=True)

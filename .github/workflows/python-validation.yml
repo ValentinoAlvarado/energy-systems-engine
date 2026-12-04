@@ -1,19 +1,20 @@
 name: Python validation
 
 on:
-  pull_request:
-    branches: [main]
   push:
     branches:
+      - feat/pv-parameter-extraction-v0.1
+      - feat/universal-engineering-v1
+  pull_request:
+    branches:
       - main
-      - feat/multiformat-workspace-equation-catalog-v0.2
 
 permissions:
   contents: read
 
 jobs:
   test:
-    name: Python 3.13 · ${{ matrix.os }}
+    name: Python 3.13 - ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -31,6 +32,9 @@ jobs:
 
       - name: Install package and test dependencies
         run: python -m pip install -e ".[dev]"
+
+      - name: Compile application and package modules
+        run: python -m compileall -q apps packages
 
       - name: Run test suite
         run: python -m pytest -v

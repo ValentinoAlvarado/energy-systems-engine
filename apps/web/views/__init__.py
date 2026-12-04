@@ -1,0 +1,1 @@
+"""Single-navigation application views."""

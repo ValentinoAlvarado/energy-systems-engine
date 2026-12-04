@@ -1,126 +1,73 @@
 import streamlit as st
 
-
-_ATTRIBUTE_LABELS = {
-    "pv.maximum_power": "Potencia máxima (Pmax)",
-    "pv.maximum_power_current": "Corriente en máxima potencia (Imp)",
-    "pv.maximum_power_voltage": "Tensión en máxima potencia (Vmp)",
-    "pv.short_circuit_current": "Corriente de cortocircuito (Isc)",
-    "pv.open_circuit_voltage": "Tensión de circuito abierto (Voc)",
-    "pv.power_tolerance": "Tolerancia de potencia",
-    "pv.maximum_system_voltage": "Tensión máxima del sistema",
-    "pv.maximum_series_fuse": "Fusible máximo en serie",
-    "pv.weight": "Masa del módulo",
-    "pv.dimensions": "Dimensiones",
-    "pv.cell_technology": "Tecnología de célula",
-    "pv.fire_class": "Clase de resistencia al fuego",
-    "pv.cell_count": "Número de células",
-    "pv.connector_type": "Tipo de conector",
-    "pv.cell_efficiency": "Eficiencia de célula",
-    "pv.isc_temperature_coefficient": "Coeficiente térmico de Isc",
-    "pv.voc_temperature_coefficient": "Coeficiente térmico de Voc",
-    "pv.pmax_temperature_coefficient": "Coeficiente térmico de Pmax",
-    "pv.noct": "Temperatura nominal de operación",
-}
+from energy_engine.catalog.registry import get_attribute
 
 
-def render_attribute_candidates(result: dict, document_key: str) -> None:
+def _display_value(candidate: dict) -> str:
+    value = candidate.get("value")
+    if value is None:
+        return "—"
+    if candidate.get("canonical_name") == "pv.power_tolerance":
+        if "±" in str(candidate.get("original_value", "")):
+            return f"±{abs(float(value)):g}"
+    if isinstance(value, float):
+        return f"{value:g}"
+    return str(value)
+
+
+def render_attribute_candidates(
+    result: dict,
+    document_key: str | None = None,
+) -> None:
+    """Compact read-only datasheet sheet with evidence available on demand."""
     candidates = result.get("attribute_candidates", [])
-    st.markdown("### Atributos extraídos")
-
+    st.subheader("Atributos extraídos")
     if not candidates:
-        if result.get("available_models") and not result.get("selected_model"):
-            st.warning(
-                "La ficha contiene varios modelos. Selecciona el modelo exacto "
-                "antes de extraer valores; no se asignarán columnas por suposición."
-            )
-        else:
-            st.info(
-                "No hay candidatos reconocidos con las reglas disponibles. "
-                "Esto no demuestra que el datasheet carezca de esos parámetros."
-            )
+        st.info(result.get("extraction_message", "No se identificaron atributos."))
         return
 
-    st.caption(
-        "Campos prellenados desde el documento. Son candidatos documentales "
-        "sin verificación independiente."
+    rows: list[dict] = []
+    for index, candidate in enumerate(candidates):
+        definition = get_attribute(candidate.get("canonical_name", ""))
+        provenance = candidate.get("provenance", {})
+        label = definition.get("label") if definition else candidate.get(
+            "canonical_name", "Atributo"
+        )
+        page = provenance.get("page_number")
+        rows.append(
+            {
+                "Parámetro": label,
+                "Valor": _display_value(candidate),
+                "Unidad": candidate.get("unit") or (definition or {}).get("unit", "—"),
+                "Condición": candidate.get("reference_condition") or "No indicada",
+                "Página": page if page is not None else "—",
+                "Estado": "Sin verificar",
+            }
+        )
+
+    st.dataframe(
+        rows,
+        use_container_width=True,
+        hide_index=True,
+        height=min(420, 38 * (len(rows) + 1)),
     )
+    candidate_labels = [
+        f"{row['Parámetro']} · {row['Valor']} {row['Unidad']} · pág. {row['Página']}"
+        for row in rows
+    ]
+    selected_index = st.selectbox(
+        "Consultar evidencia de un atributo",
+        range(len(candidates)),
+        format_func=lambda index: candidate_labels[index],
+        key=f"{document_key or result.get('file_name', 'datasheet')}-evidence-select",
+    )
+    selected = candidates[selected_index]
+    provenance = selected.get("provenance", {})
+    st.caption(selected.get("evidence_text") or "No se conservó texto de evidencia.")
+    with st.expander("Detalles de trazabilidad", expanded=False):
+        st.json(provenance)
 
-    groups = {
-        "Características eléctricas": [
-            "pv.maximum_power",
-            "pv.maximum_power_voltage",
-            "pv.maximum_power_current",
-            "pv.open_circuit_voltage",
-            "pv.short_circuit_current",
-            "pv.maximum_system_voltage",
-            "pv.maximum_series_fuse",
-            "pv.power_tolerance",
-            "pv.cell_efficiency",
-        ],
-        "Características térmicas": [
-            "pv.isc_temperature_coefficient",
-            "pv.voc_temperature_coefficient",
-            "pv.pmax_temperature_coefficient",
-            "pv.noct",
-        ],
-        "Características físicas y constructivas": [
-            "pv.dimensions",
-            "pv.weight",
-            "pv.cell_technology",
-            "pv.cell_count",
-            "pv.connector_type",
-            "pv.fire_class",
-        ],
-    }
-
-    for group_name, canonical_names in groups.items():
-        group_candidates = [
-            (index, candidate)
-            for index, candidate in enumerate(candidates)
-            if candidate["canonical_name"] in canonical_names
-        ]
-        if not group_candidates:
-            continue
-
-        with st.expander(f"{group_name} ({len(group_candidates)})", expanded=True):
-            for index, candidate in group_candidates:
-                label = _ATTRIBUTE_LABELS.get(
-                    candidate["canonical_name"],
-                    candidate["canonical_name"],
-                )
-                provenance = candidate["provenance"]
-                col1, col2, col3 = st.columns([3, 2, 1])
-                col1.text_input(
-                    "Parámetro",
-                    value=label,
-                    disabled=True,
-                    key=f"{document_key}-{index}-label",
-                )
-                col2.text_input(
-                    "Valor extraído",
-                    value=str(candidate["value"]),
-                    disabled=True,
-                    key=f"{document_key}-{index}-value",
-                )
-                col3.text_input(
-                    "Unidad",
-                    value=candidate.get("unit") or "No indicada",
-                    disabled=True,
-                    key=f"{document_key}-{index}-unit",
-                )
-                reference = (
-                    f"Modelo: {candidate.get('component_model') or 'No asignado'} · "
-                    f"Condición: {candidate.get('reference_condition') or 'No identificada'} · "
-                    f"Origen: {provenance.get('source_file')} · "
-                    f"Página: {provenance.get('page_number') or 'No paginada'}"
-                )
-                st.caption(reference)
-                if candidate.get("unit_basis") == "explicit_row_label_unit":
-                    st.caption("La unidad está declarada en la etiqueta de la fila.")
-                elif candidate.get("unit_basis") == "canonical_attribute_definition":
-                    st.caption("La unidad procede del diccionario canónico; no aparece impresa en la celda ni en la etiqueta.")
-                with st.expander("Ver evidencia y coordenadas de origen"):
-                    st.code(candidate["evidence_text"])
-                    st.json(provenance)
-                st.divider()
+    st.caption(
+        f"{len(candidates)} valores extraídos. Todos son candidatos documentales "
+        "hasta completar su verificación con la fuente OEM."
+    )
