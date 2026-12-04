@@ -2702,6 +2702,36 @@
       "aliases": [
         "pv design current"
       ]
+    },
+    {
+      "id": "maximum_power_calculated_w",
+      "label": "Potencia MPP calculada",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Resultado calculado de Vmp × Imp. Se conserva separado de Pmax declarada por el OEM.",
+      "formula_refs": [
+        "EQ-PV-001"
+      ],
+      "aliases": [
+        "calculated maximum power",
+        "vmp times imp"
+      ]
+    },
+    {
+      "id": "minimum_short_circuit_section_mm2",
+      "label": "Sección mínima por cortocircuito",
+      "unit": "mm²",
+      "dimension": "area",
+      "value_type": "number",
+      "description": "Sección mínima derivada de la comprobación térmica adiabática, con K y tiempo de despeje trazables.",
+      "formula_refs": [
+        "EQ-CABLE-004"
+      ],
+      "aliases": [
+        "minimum short circuit conductor area",
+        "adiabatic minimum cross section"
+      ]
     }
   ]
 }
