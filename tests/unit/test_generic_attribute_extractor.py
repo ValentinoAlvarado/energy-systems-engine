@@ -1,3 +1,5 @@
+import pytest
+
 from energy_engine.datasheet_parser.generic_attributes import (
     GenericAttributeExtractor,
     model_matches,
@@ -640,3 +642,71 @@ def test_epever_merged_cell_is_shared_with_selected_model_using_bbox():
 
     assert by_id["battery_voltage_range_min_v"]["value"] == 8.0
     assert by_id["battery_voltage_range_max_v"]["value"] == 32.0
+
+
+def test_relative_pv_temperature_coefficient_percent_per_celsius_is_normalized_to_per_kelvin():
+    attributes = get_component_attributes("pv_module")
+    voc_beta = next(item for item in attributes if item["id"] == "temperature_coefficient_voc_per_k")
+    parsed = _parse_attribute_value("-0.35%/°C", "Temperature coefficient of Voc", voc_beta)
+    assert parsed == pytest.approx((-0.0035, "1/K", "explicit_cell_or_label_unit"))
+
+
+def test_absolute_pv_voc_coefficient_is_kept_in_absolute_unit():
+    attributes = get_component_attributes("pv_module")
+    voc_absolute = next(item for item in attributes if item["id"] == "temperature_coefficient_voc_absolute_v_per_k")
+    parsed = _parse_attribute_value("-0.12 V/°C", "Temperature coefficient of Voc", voc_absolute)
+    assert parsed == pytest.approx((-0.12, "V/K", "explicit_cell_or_label_unit"))
+
+
+def test_generic_datasheet_extractor_selects_absolute_coefficient_attribute_from_unit():
+    pages = [{
+        "page_number": 4,
+        "unit_label": "Electrical characteristics",
+        "text": "STC temperature coefficients",
+        "tables": [{
+            "table_number": 2,
+            "table_name": "Temperature coefficients",
+            "rows": [
+                ["Parameter", "Value"],
+                ["Temperature coefficient of Voc", "-0.12 V/°C"],
+                ["Temperature coefficient of Isc", "0.005 A/°C"],
+                ["Temperature coefficient of Pmax", "-0.38 W/°C"],
+            ],
+        }],
+    }]
+    candidates = GenericAttributeExtractor().extract(
+        pages=pages,
+        component_type_id="pv_module",
+        source_file="pv-module-coefficients.pdf",
+    )
+    by_id = {item["attribute_id"]: item for item in candidates}
+    assert by_id["temperature_coefficient_voc_absolute_v_per_k"]["value"] == pytest.approx(-0.12)
+    assert by_id["temperature_coefficient_isc_absolute_a_per_k"]["value"] == pytest.approx(0.005)
+    assert by_id["temperature_coefficient_pmax_absolute_w_per_k"]["value"] == pytest.approx(-0.38)
+
+
+def test_generic_datasheet_extractor_normalizes_relative_percentage_coefficients():
+    pages = [{
+        "page_number": 4,
+        "unit_label": "Electrical characteristics",
+        "text": "STC temperature coefficients",
+        "tables": [{
+            "table_number": 2,
+            "table_name": "Temperature coefficients",
+            "rows": [
+                ["Parameter", "Value"],
+                ["Temperature coefficient of Voc", "-0.35%/°C"],
+                ["Temperature coefficient of Isc", "0.05%/°C"],
+                ["Temperature coefficient of Pmax", "-0.40%/°C"],
+            ],
+        }],
+    }]
+    candidates = GenericAttributeExtractor().extract(
+        pages=pages,
+        component_type_id="pv_module",
+        source_file="pv-module-coefficients.pdf",
+    )
+    by_id = {item["attribute_id"]: item for item in candidates}
+    assert by_id["temperature_coefficient_voc_per_k"]["value"] == pytest.approx(-0.0035)
+    assert by_id["temperature_coefficient_isc_per_k"]["value"] == pytest.approx(0.0005)
+    assert by_id["temperature_coefficient_pmax_per_k"]["value"] == pytest.approx(-0.0040)
