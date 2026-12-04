@@ -343,6 +343,14 @@ def render_universal_catalog_page() -> None:
             if add_attr:
                 if not attr_name.strip():
                     st.error("El nombre del atributo es obligatorio.")
+                elif verification == "VERIFIED_FROM_SOURCE" and not (
+                    source.strip() and page.strip() and evidence.strip()
+                ):
+                    st.error("Para verificar un atributo por fuente OEM, indica documento/URL, página o sección y fragmento de evidencia.")
+                elif verification == "VERIFIED_EXPERIMENTALLY" and not (
+                    source.strip() and evidence.strip()
+                ):
+                    st.error("Para verificar un atributo experimentalmente, indica el informe/ensayo y su evidencia.")
                 else:
                     components[selected_id]["attributes"].append({
                         "name": attr_name.strip(),
