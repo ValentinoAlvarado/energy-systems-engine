@@ -182,8 +182,8 @@ def evaluate_connection(
                 checks.append(_check("ELEC-CURRENT", "Corriente de diseño", "HOLD",
                                      "Falta la capacidad de corriente de uno de los puertos.", **limits))
             elif design_current < 0:
-                checks.append(_check("ELEC-CURRENT", "Corriente de diseño", "FAIL",
-                                     "La corriente de diseño no puede ser negativa.", **limits))
+                checks.append(_check("DESIGN-CURRENT-NEGATIVE", "Corriente de diseño", "FAIL",
+                                     "La corriente de diseño no puede ser negativa en este punto de conexión.", **limits))
             elif design_current <= min(float(source_port["current_max_a"]), float(target_port["current_max_a"])):
                 checks.append(_check("ELEC-CURRENT", "Corriente de diseño", "PASS",
                                      "La corriente de diseño no supera los límites de ambos puertos.", **limits))
@@ -205,7 +205,7 @@ def evaluate_connection(
                 checks.append(_check("ELEC-POWER", "Potencia de diseño", "HOLD",
                                      "Falta la capacidad de potencia de uno de los puertos.", **limits))
             elif design_power < 0:
-                checks.append(_check("ELEC-POWER", "Potencia de diseño", "FAIL",
+                checks.append(_check("DESIGN-POWER-NEGATIVE", "Potencia de diseño", "FAIL",
                                      "La potencia de diseño no puede ser negativa.", **limits))
             elif design_power <= min(float(source_port["power_max_w"]), float(target_port["power_max_w"])):
                 checks.append(_check("ELEC-POWER", "Potencia de diseño", "PASS",
@@ -306,10 +306,16 @@ def evaluate_connection(
     source_evidence_verified = _port_evidence_verified(source_port)
     target_evidence_verified = _port_evidence_verified(target_port)
     if not (source_evidence_verified and target_evidence_verified):
-        # Unverified declarations may reveal a possible conflict, but they cannot
-        # establish a definitive FAIL or PASS for a critical connection.
+        # Unverified declarations may reveal a possible port mismatch, but they
+        # cannot establish a definitive physical FAIL. Invalid design inputs,
+        # however, remain FAIL independently of port provenance.
+        port_dependent_rules = {
+            "PORT-MEDIUM", "PORT-DIRECTION", "PORT-SIGNAL", "PORT-TERMINAL",
+            "ELEC-VOLTAGE", "ELEC-CURRENT", "ELEC-POWER", "DC-POLARITY",
+            "AC-FREQUENCY", "AC-PHASES", "COM-PHYSICAL", "COM-PROTOCOL", "COM-BAUD",
+        }
         for check in checks:
-            if check.status == "FAIL":
+            if check.status == "FAIL" and check.rule_id in port_dependent_rules:
                 check.status = "HOLD"
                 check.message = (
                     "Posible incompatibilidad detectada, pero no puede declararse FAIL "
