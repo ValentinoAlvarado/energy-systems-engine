@@ -406,7 +406,10 @@
       "description": "DoD elegida por el diseñador y limitada por el máximo documentado por OEM/BMS; candidatos OEM no se aplican solos.",
       "variable_class": "A",
       "class_label": "Diseño / usuario",
-      "secondary_evidence_class": "B"
+      "secondary_evidence_class": "B",
+      "oem_limit_attribute_ids": [
+        "depth_of_discharge_max_pct"
+      ]
     },
     {
       "id": "state_of_health_pct",
@@ -1486,7 +1489,11 @@
       "description": "Setpoint de carga del proyecto, restringido a la ventana de carga OEM/BMS y del MPPT.",
       "variable_class": "A",
       "class_label": "Diseño / usuario",
-      "secondary_evidence_class": "B"
+      "secondary_evidence_class": "B",
+      "oem_limit_attribute_ids": [
+        "battery_charge_voltage_max_v",
+        "mppt_battery_voltage_max_v"
+      ]
     },
     {
       "id": "mppt_efficiency_pct",
@@ -1898,6 +1905,64 @@
       "reference_attribute_id": "vmp_v",
       "resolution_policy": "NORMALIZE_WITH_VERIFIED_STC_REFERENCE",
       "description": "Coeficiente absoluto OEM; se conserva como valor original y se convierte a relativo solo con el valor STC de referencia verificado.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "depth_of_discharge_max_pct",
+      "label": "DoD máxima permitida por OEM/BMS",
+      "unit": "%",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "bms",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Límite máximo de profundidad de descarga permitido por OEM/BMS para la química, modelo, temperatura y condición exactos.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "battery_charge_voltage_max_v",
+      "label": "Tensión máxima de carga de batería/BMS",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Límite máximo de tensión de carga permitido por batería/BMS para la variante y condición exactas.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "mppt_battery_voltage_max_v",
+      "label": "Tensión máxima de batería admitida por MPPT",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Límite máximo de tensión de batería/carga admitido por el controlador MPPT para la variante exacta.",
       "variable_class": "B",
       "class_label": "OEM / datasheet"
     }
