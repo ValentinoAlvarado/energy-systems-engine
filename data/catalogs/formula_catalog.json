@@ -247,12 +247,17 @@
       "id": "EQ-CABLE-001",
       "title": "Resistencia y caída de tensión DC en ida y retorno",
       "domain": "Conductores",
-      "equation": "R=\\rho\\frac{2L}{A}\\qquad \\Delta V=IR=2LI\\frac{\\rho}{A}",
+      "equation": "R_{loop}(T)=\\\\frac{2L\\\\rho(T)}{A n_p}\\\\qquad \\\\Delta V=I R_{loop}",
       "inputs": [
         "conductor_resistivity_ohm_m",
+        "conductor_temperature_coefficient_per_k",
+        "conductor_resistivity_reference_temperature_c",
+        "conductor_operating_temperature_c",
         "cable_length_m",
         "conductor_cross_section_mm2",
-        "design_current_a"
+        "design_current_a",
+        "parallel_conductor_runs_per_pole",
+        "circuit_nominal_voltage_v"
       ],
       "output": "dc_voltage_drop_v",
       "components": [
@@ -263,11 +268,13 @@
         "disconnect_switch"
       ],
       "assumptions": [
-        "L es longitud de un solo trayecto; el factor 2 representa ida y retorno.",
-        "Convertir sección mm² a m² y ajustar resistividad por temperatura cuando corresponda."
+        "L es longitud física de un trayecto; el modelo DC incluye ida y retorno.",
+        "A es sección por conductor y n_p son conductores paralelos instalados por polo con reparto uniforme.",
+        "La resistividad se corrige linealmente con el coeficiente y la temperatura de referencia suministrados para el material.",
+        "No se asigna una resistividad ni un coeficiente térmico por defecto; las temperaturas son entradas explícitas."
       ],
-      "notes": "La fórmula simplificada no sustituye ampacidad, caída AC con reactancia ni derating de instalación.",
-      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
+      "notes": "Calcula caída resistiva DC y pérdida I²R. No verifica ampacidad, soportabilidad de cortocircuito, protección ni caída AC.",
+      "implementation_status": "IMPLEMENTED"
     },
     {
       "id": "EQ-CABLE-002",
@@ -656,6 +663,78 @@
       ],
       "notes": "Incumplimiento demostrado produce FAIL; falta de curva/tiempo/valor produce HOLD.",
       "implementation_status": "IMPLEMENTED_AS_CONSTRAINT"
+    },
+    {
+      "id": "EQ-CABLE-005",
+      "title": "Variación de tensión AC monofásica",
+      "domain": "Conductores",
+      "equation": "\\\\Delta V_{1\\\\phi}=I\\\\frac{L}{1000}\\\\left(2R_{ph}\\\\cos\\\\varphi+X_{loop}\\\\sin\\\\varphi\\\\right)",
+      "inputs": [
+        "conductor_resistivity_ohm_m",
+        "conductor_temperature_coefficient_per_k",
+        "conductor_resistivity_reference_temperature_c",
+        "conductor_operating_temperature_c",
+        "cable_length_m",
+        "conductor_cross_section_mm2",
+        "design_current_a",
+        "parallel_conductor_runs_per_pole",
+        "circuit_nominal_voltage_v",
+        "power_factor",
+        "power_factor_characteristic",
+        "reactance_ohm_per_km"
+      ],
+      "output": "ac_single_phase_voltage_change_v",
+      "components": [
+        "cable",
+        "connector",
+        "inverter",
+        "electrical_load"
+      ],
+      "assumptions": [
+        "L es longitud de un trayecto; Rph corresponde a un conductor equivalente por fase tras dividir por conductores paralelos con reparto uniforme.",
+        "Xloop es la reactancia efectiva del circuito completo ida-retorno por kilómetro para la geometría instalada; no se divide automáticamente por el número de conductores en paralelo.",
+        "La variación usa PF y carácter LAGGING/LEADING; signo negativo representa elevación de tensión en el modelo fasorial aproximado.",
+        "Se asume régimen sinusoidal y corriente RMS; no modela armónicos ni desequilibrio."
+      ],
+      "notes": "Calcula variación de tensión y pérdidas resistivas I²R. La reactancia efectiva debe estar documentada para la geometría de cable instalada.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-CABLE-006",
+      "title": "Variación de tensión AC trifásica equilibrada",
+      "domain": "Conductores",
+      "equation": "\\\\Delta V_{LL}=\\\\sqrt{3}I\\\\frac{L}{1000}\\\\left(R_{ph}\\\\cos\\\\varphi+X_{ph}\\\\sin\\\\varphi\\\\right)",
+      "inputs": [
+        "conductor_resistivity_ohm_m",
+        "conductor_temperature_coefficient_per_k",
+        "conductor_resistivity_reference_temperature_c",
+        "conductor_operating_temperature_c",
+        "cable_length_m",
+        "conductor_cross_section_mm2",
+        "design_current_a",
+        "parallel_conductor_runs_per_pole",
+        "circuit_nominal_voltage_v",
+        "power_factor",
+        "power_factor_characteristic",
+        "reactance_ohm_per_km"
+      ],
+      "output": "ac_three_phase_voltage_change_v",
+      "components": [
+        "cable",
+        "connector",
+        "inverter",
+        "electrical_load",
+        "ac_motor"
+      ],
+      "assumptions": [
+        "Sistema trifásico equilibrado; tensión nominal declarada es línea-línea y corriente es RMS por línea.",
+        "Rph corresponde a un conductor de fase equivalente tras dividir por conductores paralelos con reparto uniforme.",
+        "Xph es la reactancia efectiva por fase y por kilómetro para la geometría instalada; debe incluir configuración y acoplamiento mutuo.",
+        "La variación usa PF y carácter LAGGING/LEADING; signo negativo representa elevación de tensión en el modelo fasorial aproximado.",
+        "No se aplica a sistemas desequilibrados, armónicos significativos ni neutros cargados."
+      ],
+      "notes": "Calcula variación de tensión línea-línea y pérdidas resistivas trifásicas. No reemplaza un análisis por fase cuando hay desequilibrio.",
+      "implementation_status": "IMPLEMENTED"
     }
   ]
 }
