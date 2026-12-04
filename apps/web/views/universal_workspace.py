@@ -12,6 +12,7 @@ import streamlit as st
 from energy_engine.compatibility.universal import evaluate_connection
 from energy_engine.datasheet_parser.universal_reader import read_universal_document
 from energy_engine.selection.universal_requirements import evaluate_requirement
+from energy_engine.physics.pv.variable_catalog import filter_datasheet_candidates
 
 
 def _initialise() -> None:
@@ -69,8 +70,8 @@ def _add_component_record(record: dict[str, Any]) -> None:
 def render_project_page() -> None:
     _initialise()
     project = st.session_state["ese_project"]
-    st.header("Proyecto y requisitos del sistema")
-    st.caption("Define el problema de ingeniería. No se preselecciona ninguna tecnología, escala, tensión, marca ni topología.")
+    st.header("Proyecto solar y requisitos del sistema")
+    st.caption("Define el sistema fotovoltaico: aislado, conectado a red o híbrido. La marca no limita el catálogo.")
     with st.form("ese-project-form"):
         name = st.text_input("Nombre del proyecto", value=project.get("name", ""))
         c1, c2 = st.columns(2)
@@ -96,8 +97,8 @@ def render_project_page() -> None:
 
 def render_documents_page() -> None:
     _initialise()
-    st.header("Documentación técnica universal")
-    st.caption("Incorpora documentos de cualquier fabricante. La extracción recupera evidencia textual, tabular y candidatos de parámetros; cada valor necesita identificación de componente, variante y revisión humana.")
+    st.header("Documentación técnica solar")
+    st.caption("Incorpora datasheets y manuales de equipos solares. Solo se ofrecen para asignación los parámetros vinculados a entradas de ecuaciones FV/eléctricas; los valores siguen siendo candidatos hasta verificar modelo, condición y evidencia.")
     uploads = st.file_uploader(
         "Datasheets, manuales, normas y registros de ensayo",
         type=["pdf", "docx", "xlsx", "xlsm", "csv", "txt", "md"],
@@ -129,7 +130,14 @@ def render_documents_page() -> None:
                 "Verificación": document["verification_status"],
                 "Advertencias": document["warnings"],
             })
-            candidates = document.get("attribute_candidates", [])
+            all_candidates = document.get("attribute_candidates", [])
+            candidates = filter_datasheet_candidates(all_candidates)
+            excluded_candidates = len(all_candidates) - len(candidates)
+            if excluded_candidates:
+                st.caption(
+                    f"{excluded_candidates} candidatos no vinculados a entradas de ecuaciones solares "
+                    "se conservan en la evidencia original, pero no se ofrecen para asignación técnica."
+                )
             if candidates:
                 headers = sorted({
                     str(item.get("model_header")).strip()
@@ -280,7 +288,7 @@ def render_documents_page() -> None:
 
 def render_universal_catalog_page() -> None:
     _initialise()
-    st.header("Catálogo universal de equipos")
+    st.header("Catálogo de componentes solares")
     st.caption("Registra cualquier equipo, componente, material o subsistema. Categoría, marca, modelo, atributos y tipos de puerto son extensibles y no dependen de listas de fabricantes.")
     components = _components()
     tabs = st.tabs(["Registrar equipo", "Atributos", "Puertos e interfaces", "Inventario"])
@@ -569,7 +577,7 @@ def render_architecture_page() -> None:
 
 def render_compatibility_page() -> None:
     _initialise()
-    st.header("Compatibilidad multidominio")
+    st.header("Compatibilidad eléctrica del sistema solar")
     st.caption("PASS requiere evidencia suficiente para las reglas disponibles. FAIL indica una infracción demostrada. HOLD indica información incompleta o reglas físicas aún no implementadas.")
     components = _components()
     if not st.session_state["ese_connections"]:
