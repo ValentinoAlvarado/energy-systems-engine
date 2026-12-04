@@ -2,6 +2,16 @@ from __future__ import annotations
 
 from typing import Any
 
+from energy_engine.validation.conversion import UnitConversionError, convert_value
+
+
+VERIFIED_STATES = {
+    "OEM_VERIFIED",
+    "VERIFIED_FROM_SOURCE",
+    "MEASURED",
+    "VERIFIED_EXPERIMENTALLY",
+}
+
 
 def evaluate_requirement(component: dict[str, Any], requirement: dict[str, Any]) -> dict[str, Any]:
     """Evaluate one user-defined requirement without assuming a component brand."""
@@ -25,48 +35,61 @@ def evaluate_requirement(component: dict[str, Any], requirement: dict[str, Any])
         return {**base, "status": "HOLD", "actual_value": None,
                 "reason": "El componente no tiene el atributo requerido."}
 
+    value = attribute.get("value")
     actual_unit = attribute.get("unit")
     required_unit = requirement.get("unit")
-    if (actual_unit or required_unit) and (
-        not actual_unit or not required_unit
-        or str(actual_unit).strip().casefold() != str(required_unit).strip().casefold()
-    ):
+    if bool(actual_unit) != bool(required_unit):
         return {
-            **base, "status": "HOLD", "actual_value": attribute.get("value"),
+            **base, "status": "HOLD", "actual_value": value,
             "actual_unit": actual_unit,
-            "reason": "Las unidades no coinciden o faltan; no se aplica una conversión implícita.",
+            "reason": "Falta la unidad del valor o del requisito; no se puede demostrar equivalencia dimensional.",
         }
 
-    value = attribute.get("value")
-    try:
-        actual = float(value)
-        expected = float(requirement["value"])
-    except (TypeError, ValueError, KeyError):
-        if requirement.get("operator") == "==" and str(value) == str(requirement.get("value")):
-            passed = True
-        else:
-            return {**base, "status": "HOLD", "actual_value": value,
-                    "reason": "No se puede comparar el atributo como magnitud numérica."}
+    if actual_unit and required_unit:
+        try:
+            actual = convert_value(float(value), str(actual_unit), str(required_unit))
+            expected = float(requirement["value"])
+        except (TypeError, ValueError, KeyError, UnitConversionError) as exc:
+            return {
+                **base, "status": "HOLD", "actual_value": value,
+                "actual_unit": actual_unit,
+                "reason": f"No se puede convertir y comparar las unidades: {exc}",
+            }
     else:
-        operator = requirement.get("operator")
-        passed = {
-            ">=": actual >= expected,
-            "<=": actual <= expected,
-            ">": actual > expected,
-            "<": actual < expected,
-            "==": actual == expected,
-        }.get(operator)
-        if passed is None:
-            return {**base, "status": "HOLD", "actual_value": value,
-                    "reason": "Operador de comparación no reconocido."}
+        try:
+            actual = float(value)
+            expected = float(requirement["value"])
+        except (TypeError, ValueError, KeyError):
+            if requirement.get("operator") == "==" and str(value) == str(requirement.get("value")):
+                actual = value
+                expected = requirement.get("value")
+            else:
+                return {**base, "status": "HOLD", "actual_value": value,
+                        "reason": "No se puede comparar el atributo como magnitud numérica."}
+
+    operator = requirement.get("operator")
+    passed = {
+        ">=": actual >= expected,
+        "<=": actual <= expected,
+        ">": actual > expected,
+        "<": actual < expected,
+        "==": actual == expected,
+    }.get(operator)
+    if passed is None:
+        return {**base, "status": "HOLD", "actual_value": value,
+                "reason": "Operador de comparación no reconocido."}
 
     verification = attribute.get("verification_status", "UNKNOWN")
-    if verification not in {"OEM_VERIFIED", "VERIFIED_FROM_SOURCE", "MEASURED", "VERIFIED_EXPERIMENTALLY"}:
+    if verification not in VERIFIED_STATES:
         return {**base, "status": "HOLD", "actual_value": value,
                 "reason": "El valor existe, pero todavía no está verificado; no puede cerrar un requisito crítico."}
+
     return {
         **base,
         "status": "PASS" if passed else "FAIL",
         "actual_value": value,
+        "actual_unit": actual_unit,
+        "converted_value": actual,
+        "comparison_unit": required_unit or actual_unit,
         "reason": "Cumple el requisito." if passed else "Incumple el requisito.",
     }
