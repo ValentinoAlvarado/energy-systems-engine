@@ -106,13 +106,23 @@ def pv_array_isc(
     return int(parallel_string_count) * float(isc_stc_a) * correction
 
 
+def _positive_integer(name: str, value: int) -> None:
+    if isinstance(value, bool) or int(value) != value or int(value) < 1:
+        raise EquationInputError(f"{name} must be a positive integer")
+
+
 def pv_dc_power_estimate(
+    series_module_count: int,
+    parallel_string_count: int,
     maximum_power_w: float,
     irradiance_w_m2: float,
     gamma_pmax_per_k: float,
     cell_temperature_c: float,
     pv_loss_factor: float,
 ) -> float:
+    """Estimate total array DC power; Ns and Np are explicit project inputs."""
+    _positive_integer("series_module_count", series_module_count)
+    _positive_integer("parallel_string_count", parallel_string_count)
     _finite(
         maximum_power_w=maximum_power_w,
         irradiance_w_m2=irradiance_w_m2,
@@ -130,12 +140,71 @@ def pv_dc_power_estimate(
     )
     if temperature_factor <= 0:
         raise EquationInputError("Temperature correction produces non-positive power")
+    module_count = int(series_module_count) * int(parallel_string_count)
     return (
-        float(maximum_power_w)
+        module_count
+        * float(maximum_power_w)
         * (float(irradiance_w_m2) / 1000.0)
         * temperature_factor
         * float(pv_loss_factor)
     )
+
+
+def pv_string_vmp_hot(
+    series_module_count: int,
+    vmp_stc_v: float,
+    beta_vmp_per_k: float,
+    maximum_cell_temperature_c: float,
+) -> float:
+    _positive_integer("series_module_count", series_module_count)
+    _finite(
+        vmp_stc_v=vmp_stc_v,
+        beta_vmp_per_k=beta_vmp_per_k,
+        maximum_cell_temperature_c=maximum_cell_temperature_c,
+    )
+    _positive("vmp_stc_v", vmp_stc_v)
+    correction = 1.0 + float(beta_vmp_per_k) * (
+        float(maximum_cell_temperature_c) - 25.0
+    )
+    if correction <= 0:
+        raise EquationInputError("Temperature correction produces non-positive Vmp")
+    return int(series_module_count) * float(vmp_stc_v) * correction
+
+
+def pv_design_current_from_isc(array_isc_a: float, verified_standard_factor: float) -> float:
+    """Apply a source-resolved project/code factor; never embeds a statutory constant."""
+    _finite(array_isc_a=array_isc_a, verified_standard_factor=verified_standard_factor)
+    _positive("array_isc_a", array_isc_a)
+    _positive("verified_standard_factor", verified_standard_factor)
+    return float(array_isc_a) * float(verified_standard_factor)
+
+
+def normalize_pv_temperature_coefficient(
+    value: float,
+    source_unit: str,
+    *,
+    reference_value: float | None = None,
+) -> float:
+    """Convert a published relative or absolute coefficient to relative 1/K.
+
+    Absolute units (V/K, A/K, W/K) require the matching STC reference value.
+    Percentage units require division by 100. Unknown units are rejected.
+    """
+    _finite(value=value)
+    unit = source_unit.strip().replace(" ", "").replace("°C", "K").casefold()
+    if unit in {"1/k", "k^-1", "k-1"}:
+        return float(value)
+    if unit in {"%/k", "%k-1"}:
+        return float(value) / 100.0
+    absolute_reference_units = {
+        "v/k": "voltage",
+        "a/k": "current",
+        "w/k": "power",
+    }
+    if unit in absolute_reference_units:
+        _positive("reference_value", reference_value if reference_value is not None else 0.0)
+        return float(value) / float(reference_value)
+    raise EquationInputError(f"Unsupported temperature coefficient unit: {source_unit}")
 
 
 def evaluate_pv_equation(equation_id: str, values: dict[str, Any]) -> dict[str, Any]:
@@ -180,14 +249,32 @@ def evaluate_pv_equation(equation_id: str, values: dict[str, Any]) -> dict[str, 
             "array_isc_a",
         ),
         "EQ-PV-006": (
-            ("maximum_power_w", "irradiance_w_m2", "temperature_coefficient_pmax_per_k",
+            ("series_module_count", "parallel_string_count", "maximum_power_w",
+             "irradiance_w_m2", "temperature_coefficient_pmax_per_k",
              "cell_temperature_c", "pv_loss_factor"),
             lambda x: pv_dc_power_estimate(
+                x["series_module_count"], x["parallel_string_count"],
                 x["maximum_power_w"], x["irradiance_w_m2"],
                 x["temperature_coefficient_pmax_per_k"], x["cell_temperature_c"],
                 x["pv_loss_factor"],
             ),
             "pv_dc_power_estimate_w",
+        ),
+        "EQ-PV-007": (
+            ("series_module_count", "vmp_v", "temperature_coefficient_vmp_per_k",
+             "maximum_cell_temperature_c"),
+            lambda x: pv_string_vmp_hot(
+                x["series_module_count"], x["vmp_v"],
+                x["temperature_coefficient_vmp_per_k"], x["maximum_cell_temperature_c"],
+            ),
+            "string_vmp_hot_v",
+        ),
+        "EQ-PV-008": (
+            ("array_isc_a", "pv_circuit_design_factor"),
+            lambda x: pv_design_current_from_isc(
+                x["array_isc_a"], x["pv_circuit_design_factor"]
+            ),
+            "pv_design_current_a",
         ),
     }
     if equation_id not in equations:
