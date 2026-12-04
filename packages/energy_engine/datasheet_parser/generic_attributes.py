@@ -101,7 +101,14 @@ def _match_attribute(
     matches: list[tuple[int, dict[str, Any]]] = []
     for attribute in attributes:
         for alias in _attribute_aliases(attribute):
-            if len(alias) >= 4 and alias in normalized_label:
+            long_alias_match = len(alias) >= 4 and alias in normalized_label
+            short_code_match = (
+                len(alias) == 3
+                and re.search(rf"\b{re.escape(alias)}\b", normalized_label)
+                is not None
+            )
+            exact_alias_match = alias == normalized_label
+            if long_alias_match or short_code_match or exact_alias_match:
                 matches.append((len(alias), attribute))
                 break
     if not matches:
