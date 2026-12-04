@@ -10,14 +10,15 @@
         "vmp_v",
         "imp_a"
       ],
-      "output": "maximum_power_w",
+      "output": "maximum_power_calculated_w",
       "components": [
         "pv_module"
       ],
       "assumptions": [
         "Vmp e Imp corresponden al mismo modelo y condición de ensayo."
       ],
-      "notes": "Comprobación cruzada contra Pmax declarada por el fabricante."
+      "notes": "Comprobación cruzada contra Pmax declarada por el fabricante.",
+      "implementation_status": "IMPLEMENTED"
     },
     {
       "id": "EQ-PV-002",
@@ -39,7 +40,8 @@
         "Modelo empírico aproximado; comprobar la definición de NOCT/NMOT del fabricante.",
         "G en W/m² y temperaturas en °C."
       ],
-      "notes": "No sustituye una medición térmica ni un modelo térmico detallado."
+      "notes": "No sustituye una medición térmica ni un modelo térmico detallado.",
+      "implementation_status": "IMPLEMENTED"
     },
     {
       "id": "EQ-PV-003",
@@ -59,7 +61,8 @@
         "βVoc debe ser coeficiente relativo en 1/K, no porcentaje sin convertir.",
         "Usar temperatura de célula de diseño, no automáticamente temperatura ambiente."
       ],
-      "notes": "Si el coeficiente está expresado en %/°C, convertirlo a 1/K y conservar valor original."
+      "notes": "Si el coeficiente está expresado en %/°C, convertirlo a 1/K y conservar valor original.",
+      "implementation_status": "IMPLEMENTED"
     },
     {
       "id": "EQ-PV-004",
@@ -86,7 +89,8 @@
         "Usar temperatura mínima de célula de diseño; no sustituirla automáticamente por temperatura ambiente.",
         "Comparar por separado contra rating máximo del sistema del módulo, tensión DC absoluta del equipo y ventana MPPT."
       ],
-      "notes": "No confundir tensión máxima absoluta de entrada con ventana de seguimiento MPPT."
+      "notes": "No confundir tensión máxima absoluta de entrada con ventana de seguimiento MPPT.",
+      "implementation_status": "IMPLEMENTED"
     },
     {
       "id": "EQ-PV-005",
@@ -113,7 +117,8 @@
         "Isc y αIsc deben corresponder a la misma variante y condición OEM.",
         "Los factores normativos de dimensionamiento se aplican en una verificación separada."
       ],
-      "notes": "Resultado de corriente física del arreglo; no es automáticamente la corriente normativa de diseño del circuito."
+      "notes": "Resultado de corriente física del arreglo; no es automáticamente la corriente normativa de diseño del circuito.",
+      "implementation_status": "IMPLEMENTED"
     },
     {
       "id": "EQ-PV-006",
@@ -142,7 +147,8 @@
         "G y Tcell deben pertenecer al mismo escenario.",
         "Estimación cuasiestática; no sustituye curva I-V, simulación detallada ni garantía OEM."
       ],
-      "notes": "La potencia del arreglo incorpora el número de módulos. Distinguir potencia DC estimada de potencia de salida AC."
+      "notes": "La potencia del arreglo incorpora el número de módulos. Distinguir potencia DC estimada de potencia de salida AC.",
+      "implementation_status": "IMPLEMENTED"
     },
     {
       "id": "EQ-BAT-001",
@@ -161,7 +167,8 @@
       "assumptions": [
         "La capacidad Ah debe conservar régimen de descarga, temperatura y tensión final OEM."
       ],
-      "notes": "Si el OEM publica energía nominal en kWh, conservarla y usar la fórmula como comprobación."
+      "notes": "Si el OEM publica energía nominal en kWh, conservarla y usar la fórmula como comprobación.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
       "id": "EQ-BAT-002",
@@ -182,7 +189,8 @@
         "DoD y SOH se convierten de porcentaje a fracción.",
         "No incluye pérdidas del inversor, cableado, temperatura ni límites de potencia."
       ],
-      "notes": "No sustituye la ventana operativa indicada por fabricante/BMS."
+      "notes": "No sustituye la ventana operativa indicada por fabricante/BMS.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
       "id": "EQ-CONV-001",
@@ -207,7 +215,8 @@
         "η expresada como fracción, en el punto de operación correspondiente.",
         "Distinguir potencia nominal, potencia aparente, pico y derating."
       ],
-      "notes": "El rendimiento varía con carga, tensión, temperatura y modo de operación."
+      "notes": "El rendimiento varía con carga, tensión, temperatura y modo de operación.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
       "id": "EQ-AC-001",
@@ -231,7 +240,8 @@
         "En trifásico equilibrado, V es tensión línea-línea.",
         "PF debe corresponder a carga y condición declarada."
       ],
-      "notes": "No aplicar fórmula trifásica a sistemas desequilibrados sin análisis por fase."
+      "notes": "No aplicar fórmula trifásica a sistemas desequilibrados sin análisis por fase.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
       "id": "EQ-CABLE-001",
@@ -256,7 +266,8 @@
         "L es longitud de un solo trayecto; el factor 2 representa ida y retorno.",
         "Convertir sección mm² a m² y ajustar resistividad por temperatura cuando corresponda."
       ],
-      "notes": "La fórmula simplificada no sustituye ampacidad, caída AC con reactancia ni derating de instalación."
+      "notes": "La fórmula simplificada no sustituye ampacidad, caída AC con reactancia ni derating de instalación.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
       "id": "EQ-CABLE-002",
@@ -277,7 +288,8 @@
       "assumptions": [
         "R debe incluir longitud de circuito, temperatura y trayecto de retorno cuando corresponda."
       ],
-      "notes": "Las pérdidas térmicas y la ampacidad se comprueban separadamente."
+      "notes": "Las pérdidas térmicas y la ampacidad se comprueban separadamente.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
       "id": "EQ-LOAD-001",
@@ -297,7 +309,8 @@
         "Pout debe ser potencia mecánica; η expresada como fracción.",
         "No confundir potencia nominal mecánica y eléctrica de placa."
       ],
-      "notes": "La corriente de arranque requiere datos de arranque y no se deduce de la potencia nominal únicamente."
+      "notes": "La corriente de arranque requiere datos de arranque y no se deduce de la potencia nominal únicamente.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
       "id": "EQ-ECON-001",
@@ -324,7 +337,8 @@
         "Tasa, horizonte, calendario de reposiciones, inflación y valor residual deben definirse por proyecto.",
         "Usar flujos monetarios consistentes (reales o nominales)."
       ],
-      "notes": "No calcular si faltan supuestos críticos; distinguir coste observado y estimado."
+      "notes": "No calcular si faltan supuestos críticos; distinguir coste observado y estimado.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
       "id": "EQ-ECON-002",
@@ -349,7 +363,8 @@
         "Energía anual y degradación deben corresponder al mismo escenario y frontera del sistema.",
         "Definir si energía es generada, entregada o servida a carga."
       ],
-      "notes": "No comparar LCOE entre sistemas con fronteras energéticas diferentes."
+      "notes": "No comparar LCOE entre sistemas con fronteras energéticas diferentes.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
       "id": "EQ-FCST-001",
@@ -371,7 +386,8 @@
         "q0.1/q0.5/q0.9 deben venir del pronosticador versionado del proyecto.",
         "La suma de cuantiles marginales por intervalo es una envolvente aproximada; no equivale al cuantil de la energía total sin trayectorias conjuntas."
       ],
-      "notes": "Conservar issue time, planta, horizonte y disponibilidad temporal de covariables."
+      "notes": "Conservar issue time, planta, horizonte y disponibilidad temporal de covariables.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
       "id": "EQ-PV-007",
@@ -396,7 +412,8 @@
         "La temperatura es máxima de célula, no ambiente.",
         "Comparar el resultado con el límite inferior real de la ventana MPPT para la tensión de batería y condición correspondientes."
       ],
-      "notes": "Si βVmp no está disponible y no existe otro modelo OEM validado, mantener HOLD en la comprobación de ventana caliente."
+      "notes": "Si βVmp no está disponible y no existe otro modelo OEM validado, mantener HOLD en la comprobación de ventana caliente.",
+      "implementation_status": "IMPLEMENTED"
     },
     {
       "id": "EQ-PV-008",
@@ -420,7 +437,8 @@
         "No se codifica 1.25 ni 1.56 como factor universal.",
         "Evitar aplicar dos veces factores ya incluidos en la corriente de entrada."
       ],
-      "notes": "Pendiente de parametrización normativa verificada; no produce PASS con factor sin fuente."
+      "notes": "Pendiente de parametrización normativa verificada; no produce PASS con factor sin fuente.",
+      "implementation_status": "IMPLEMENTED_WITH_NORMATIVE_INPUT_GATE"
     },
     {
       "id": "EQ-CABLE-003",
@@ -443,7 +461,8 @@
         "Cada factor procede de una tabla/norma/condición aplicable y verificada.",
         "No asumir factores unitarios cuando falte la tabla o no se haya demostrado su aplicabilidad."
       ],
-      "notes": "Fórmula catalogada; pendiente de base normativa/tablas y motor de selección de sección."
+      "notes": "Fórmula catalogada; pendiente de base normativa/tablas y motor de selección de sección.",
+      "implementation_status": "CATALOGUED_PENDING_VERIFIED_NORMATIVE_DATA"
     },
     {
       "id": "EQ-CABLE-004",
@@ -466,7 +485,8 @@
         "Ik es corriente prospectiva en el punto y t es tiempo real de despeje de la protección.",
         "Verificar ámbito y límites de aplicación del método adiabático."
       ],
-      "notes": "Fórmula catalogada; no implementar K como constante universal ni emitir PASS sin tabla/curva verificada."
+      "notes": "Fórmula catalogada; no implementar K como constante universal ni emitir PASS sin tabla/curva verificada.",
+      "implementation_status": "CATALOGUED_PENDING_VERIFIED_NORMATIVE_DATA"
     }
   ]
 }
