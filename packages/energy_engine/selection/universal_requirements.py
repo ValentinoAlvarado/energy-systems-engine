@@ -25,6 +25,18 @@ def evaluate_requirement(component: dict[str, Any], requirement: dict[str, Any])
         return {**base, "status": "HOLD", "actual_value": None,
                 "reason": "El componente no tiene el atributo requerido."}
 
+    actual_unit = attribute.get("unit")
+    required_unit = requirement.get("unit")
+    if (actual_unit or required_unit) and (
+        not actual_unit or not required_unit
+        or str(actual_unit).strip().casefold() != str(required_unit).strip().casefold()
+    ):
+        return {
+            **base, "status": "HOLD", "actual_value": attribute.get("value"),
+            "actual_unit": actual_unit,
+            "reason": "Las unidades no coinciden o faltan; no se aplica una conversión implícita.",
+        }
+
     value = attribute.get("value")
     try:
         actual = float(value)
