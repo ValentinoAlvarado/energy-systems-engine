@@ -1,0 +1,2732 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Energy Systems Engine — Diccionario universal de atributos",
+  "conventions": {
+    "canonical_units": "Unidades SI o unidades de ingeniería explícitas. Conservar siempre valor, unidad y condición OEM originales junto con la normalización.",
+    "missing_values": "UNKNOWN no equivale a cero. NOT_PUBLISHED solo se asigna tras revisar la fuente.",
+    "provenance": "Cada valor debe conservar fuente, revisión, página/sección, evidencia, MPN/variante y estado de verificación.",
+    "repeated_values": "No sobrescribir condiciones distintas (STC/NOCT, continuo/pico, temperatura o régimen)."
+  },
+  "attributes": [
+    {
+      "id": "rated_power_w",
+      "label": "Potencia nominal",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia eléctrica nominal.",
+      "formula_refs": [
+        "EQ-PV-001",
+        "EQ-WIND-002",
+        "EQ-HYD-001",
+        "EQ-CONV-001"
+      ],
+      "aliases": [
+        "rated power",
+        "nominal power",
+        "potencia nominal",
+        "potencia de salida nominal",
+        "power rating"
+      ]
+    },
+    {
+      "id": "maximum_power_w",
+      "label": "Potencia máxima Pmax",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia FV máxima bajo condición de ensayo declarada.",
+      "formula_refs": [
+        "EQ-PV-001",
+        "EQ-PV-006"
+      ],
+      "aliases": [
+        "pv.maximum_power",
+        "maximum power",
+        "max power",
+        "pmax",
+        "potencia máxima",
+        "potencia pico"
+      ]
+    },
+    {
+      "id": "vmp_v",
+      "label": "Tensión en máxima potencia Vmp",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión en el punto de máxima potencia.",
+      "formula_refs": [
+        "EQ-PV-001"
+      ],
+      "aliases": [
+        "pv.maximum_power_voltage",
+        "voltage at maximum power",
+        "voltage at max power",
+        "tensión en máxima potencia",
+        "vmp"
+      ]
+    },
+    {
+      "id": "imp_a",
+      "label": "Corriente en máxima potencia Imp",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente en el punto de máxima potencia.",
+      "formula_refs": [
+        "EQ-PV-001"
+      ],
+      "aliases": [
+        "pv.maximum_power_current",
+        "current at maximum power",
+        "current at max power",
+        "corriente en máxima potencia",
+        "imp"
+      ]
+    },
+    {
+      "id": "voc_v",
+      "label": "Tensión de circuito abierto Voc",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión de circuito abierto.",
+      "formula_refs": [
+        "EQ-PV-003",
+        "EQ-PV-004"
+      ],
+      "aliases": [
+        "pv.open_circuit_voltage",
+        "open circuit voltage",
+        "open-circuit voltage",
+        "tensión de circuito abierto",
+        "voc"
+      ]
+    },
+    {
+      "id": "isc_a",
+      "label": "Corriente de cortocircuito Isc",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de cortocircuito.",
+      "formula_refs": [
+        "EQ-PV-005"
+      ],
+      "aliases": [
+        "pv.short_circuit_current",
+        "short circuit current",
+        "short-circuit current",
+        "corriente de cortocircuito",
+        "isc"
+      ]
+    },
+    {
+      "id": "power_tolerance_pct",
+      "label": "Tolerancia de potencia",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Tolerancia declarada por fabricante.",
+      "formula_refs": [],
+      "aliases": [
+        "pv.power_tolerance"
+      ]
+    },
+    {
+      "id": "module_efficiency_pct",
+      "label": "Eficiencia de módulo",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia de conversión del módulo.",
+      "formula_refs": [
+        "EQ-PV-006"
+      ],
+      "aliases": [
+        "pv.cell_efficiency"
+      ]
+    },
+    {
+      "id": "temperature_coefficient_voc_per_k",
+      "label": "Coeficiente térmico de Voc",
+      "unit": "1/K",
+      "dimension": "temperature_coefficient",
+      "value_type": "number",
+      "description": "Coeficiente relativo de Voc.",
+      "formula_refs": [
+        "EQ-PV-003",
+        "EQ-PV-004"
+      ],
+      "aliases": [
+        "pv.voc_temperature_coefficient"
+      ]
+    },
+    {
+      "id": "temperature_coefficient_pmax_per_k",
+      "label": "Coeficiente térmico de Pmax",
+      "unit": "1/K",
+      "dimension": "temperature_coefficient",
+      "value_type": "number",
+      "description": "Coeficiente relativo de Pmax.",
+      "formula_refs": [
+        "EQ-PV-006"
+      ],
+      "aliases": [
+        "pv.pmax_temperature_coefficient"
+      ]
+    },
+    {
+      "id": "temperature_coefficient_isc_per_k",
+      "label": "Coeficiente térmico de Isc",
+      "unit": "1/K",
+      "dimension": "temperature_coefficient",
+      "value_type": "number",
+      "description": "Coeficiente relativo de Isc.",
+      "formula_refs": [
+        "EQ-PV-005"
+      ],
+      "aliases": [
+        "pv.isc_temperature_coefficient"
+      ]
+    },
+    {
+      "id": "noct_c",
+      "label": "NOCT / NMOT",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura nominal de operación declarada.",
+      "formula_refs": [
+        "EQ-PV-002"
+      ],
+      "aliases": [
+        "pv.noct"
+      ]
+    },
+    {
+      "id": "cell_temperature_c",
+      "label": "Temperatura de célula",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura de operación estimada o medida.",
+      "formula_refs": [
+        "EQ-PV-002",
+        "EQ-PV-006"
+      ],
+      "aliases": [
+        "cell temperature",
+        "module temperature",
+        "panel temperature",
+        "temperatura de célula"
+      ]
+    },
+    {
+      "id": "ambient_temperature_c",
+      "label": "Temperatura ambiente",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura ambiente del sitio.",
+      "formula_refs": [
+        "EQ-PV-002"
+      ],
+      "aliases": [
+        "ambient temperature",
+        "ambient temp",
+        "air temperature",
+        "temperatura ambiente"
+      ]
+    },
+    {
+      "id": "minimum_ambient_temperature_c",
+      "label": "Temperatura ambiente mínima de diseño",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura mínima de diseño del sitio.",
+      "formula_refs": [
+        "EQ-PV-003",
+        "EQ-PV-004"
+      ],
+      "aliases": [
+        "minimum ambient temperature",
+        "lowest ambient temperature",
+        "minimum design temperature"
+      ]
+    },
+    {
+      "id": "irradiance_w_m2",
+      "label": "Irradiancia",
+      "unit": "W/m²",
+      "dimension": "irradiance",
+      "value_type": "number",
+      "description": "Irradiancia incidente.",
+      "formula_refs": [
+        "EQ-PV-002",
+        "EQ-PV-006"
+      ],
+      "aliases": [
+        "irradiance",
+        "plane of array irradiance",
+        "poa irradiance",
+        "solar irradiance",
+        "irradiancia"
+      ]
+    },
+    {
+      "id": "series_module_count",
+      "label": "Módulos en serie",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Cantidad de módulos conectados en serie.",
+      "formula_refs": [
+        "EQ-PV-004"
+      ],
+      "aliases": [
+        "modules in series",
+        "number of modules in series",
+        "modules per string",
+        "n series"
+      ]
+    },
+    {
+      "id": "parallel_string_count",
+      "label": "Strings en paralelo",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Cantidad de strings conectados en paralelo.",
+      "formula_refs": [
+        "EQ-PV-005"
+      ],
+      "aliases": [
+        "strings in parallel",
+        "number of parallel strings",
+        "parallel strings",
+        "n parallel"
+      ]
+    },
+    {
+      "id": "maximum_system_voltage_v",
+      "label": "Tensión máxima del sistema",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Rating máximo de tensión declarado.",
+      "formula_refs": [
+        "EQ-PV-004"
+      ],
+      "aliases": [
+        "pv.maximum_system_voltage"
+      ]
+    },
+    {
+      "id": "maximum_series_fuse_a",
+      "label": "Fusible máximo en serie",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Rating máximo de protección en serie OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "pv.maximum_series_fuse"
+      ]
+    },
+    {
+      "id": "module_area_m2",
+      "label": "Área del módulo",
+      "unit": "m²",
+      "dimension": "area",
+      "value_type": "number",
+      "description": "Área superficial del módulo.",
+      "formula_refs": [
+        "EQ-PV-006"
+      ],
+      "aliases": [
+        "module area",
+        "panel area",
+        "active area",
+        "module surface area"
+      ]
+    },
+    {
+      "id": "dimensions_mm",
+      "label": "Dimensiones exteriores",
+      "unit": "mm",
+      "dimension": "length",
+      "value_type": "text",
+      "description": "Largo × ancho × espesor.",
+      "formula_refs": [],
+      "aliases": [
+        "pv.dimensions",
+        "dimension",
+        "dimensions"
+      ]
+    },
+    {
+      "id": "weight_kg",
+      "label": "Masa",
+      "unit": "kg",
+      "dimension": "mass",
+      "value_type": "number",
+      "description": "Masa del componente.",
+      "formula_refs": [],
+      "aliases": [
+        "pv.weight",
+        "weight"
+      ]
+    },
+    {
+      "id": "cell_count",
+      "label": "Número de células",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Número de células por módulo.",
+      "formula_refs": [],
+      "aliases": [
+        "pv.cell_count"
+      ]
+    },
+    {
+      "id": "cell_technology",
+      "label": "Tecnología de célula",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Tecnología de fabricación.",
+      "formula_refs": [],
+      "aliases": [
+        "pv.cell_technology"
+      ]
+    },
+    {
+      "id": "fire_class",
+      "label": "Clase de fuego",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Clasificación declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "pv.fire_class"
+      ]
+    },
+    {
+      "id": "connector_type",
+      "label": "Tipo de conector",
+      "unit": "—",
+      "dimension": "interface",
+      "value_type": "text",
+      "description": "Familia y variante del conector.",
+      "formula_refs": [],
+      "aliases": [
+        "pv.connector_type"
+      ]
+    },
+    {
+      "id": "pv_input_voltage_max_v",
+      "label": "Tensión máxima de entrada FV",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Máximo absoluto o límite de entrada FV; distinguir del rango MPPT.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum pv input voltage",
+        "max pv voltage",
+        "maximum solar input voltage",
+        "tensión máxima de entrada fotovoltaica",
+        "max pv open circuit voltage",
+        "maximum pv open circuit voltage"
+      ]
+    },
+    {
+      "id": "mppt_voltage_min_v",
+      "label": "Tensión mínima de seguimiento MPPT",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior de ventana MPPT.",
+      "formula_refs": [],
+      "aliases": [
+        "mppt voltage range minimum",
+        "mppt min voltage",
+        "minimum mppt voltage",
+        "tensión mínima mppt"
+      ]
+    },
+    {
+      "id": "mppt_voltage_max_v",
+      "label": "Tensión máxima de seguimiento MPPT",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite superior de ventana MPPT.",
+      "formula_refs": [],
+      "aliases": [
+        "mppt voltage range maximum",
+        "mppt max voltage",
+        "maximum mppt voltage",
+        "tensión máxima mppt",
+        "mppt voltage range upper limit"
+      ]
+    },
+    {
+      "id": "pv_input_current_max_a",
+      "label": "Corriente máxima de entrada FV",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Límite de corriente de entrada; indicar por MPPT o total.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum pv input current",
+        "max pv input current",
+        "corriente máxima de entrada fv"
+      ]
+    },
+    {
+      "id": "pv_short_circuit_current_max_a",
+      "label": "Corriente de cortocircuito FV admisible",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Máxima Isc de arreglo admisible en la entrada.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum pv short circuit current",
+        "maximum pv isc",
+        "maximum solar short circuit current",
+        "isc máxima admisible"
+      ]
+    },
+    {
+      "id": "battery_voltage_nominal_v",
+      "label": "Tensión nominal de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión nominal del banco.",
+      "formula_refs": [
+        "EQ-BAT-001",
+        "EQ-BAT-002"
+      ],
+      "aliases": [
+        "nominal battery voltage",
+        "battery nominal voltage",
+        "tensión nominal de batería",
+        "voltage battery"
+      ]
+    },
+    {
+      "id": "battery_voltage_min_v",
+      "label": "Tensión mínima de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior de batería.",
+      "formula_refs": [],
+      "aliases": [
+        "minimum battery voltage",
+        "battery voltage min",
+        "tensión mínima de batería"
+      ]
+    },
+    {
+      "id": "battery_voltage_max_v",
+      "label": "Tensión máxima de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite superior de batería.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum battery voltage",
+        "battery voltage max",
+        "tensión máxima de batería"
+      ]
+    },
+    {
+      "id": "capacity_ah",
+      "label": "Capacidad nominal",
+      "unit": "Ah",
+      "dimension": "capacity",
+      "value_type": "number",
+      "description": "Capacidad a régimen y temperatura declarados.",
+      "formula_refs": [
+        "EQ-BAT-001"
+      ],
+      "aliases": [
+        "battery capacity",
+        "nominal capacity",
+        "capacity ah",
+        "capacidad nominal",
+        "capacidad de batería"
+      ]
+    },
+    {
+      "id": "nominal_energy_kwh",
+      "label": "Energía nominal",
+      "unit": "kWh",
+      "dimension": "energy",
+      "value_type": "number",
+      "description": "Energía nominal del almacenamiento.",
+      "formula_refs": [
+        "EQ-BAT-001",
+        "EQ-BAT-002"
+      ],
+      "aliases": [
+        "nominal energy",
+        "rated energy",
+        "energy capacity",
+        "energía nominal"
+      ]
+    },
+    {
+      "id": "depth_of_discharge_pct",
+      "label": "Profundidad de descarga DoD",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Profundidad de descarga operativa admisible.",
+      "formula_refs": [
+        "EQ-BAT-002"
+      ],
+      "aliases": [
+        "depth of discharge",
+        "maximum depth of discharge",
+        "recommended dod",
+        "dod"
+      ]
+    },
+    {
+      "id": "state_of_health_pct",
+      "label": "Estado de salud SOH",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Estado de salud de batería.",
+      "formula_refs": [
+        "EQ-BAT-002"
+      ],
+      "aliases": [
+        "state of health",
+        "soh"
+      ]
+    },
+    {
+      "id": "charge_current_max_a",
+      "label": "Corriente máxima de carga",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de carga admisible.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum charge current",
+        "max charging current",
+        "corriente máxima de carga",
+        "rated charge current",
+        "rated charging current",
+        "nominal charge current"
+      ]
+    },
+    {
+      "id": "discharge_current_max_a",
+      "label": "Corriente máxima de descarga",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de descarga admisible.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum discharge current",
+        "max discharging current",
+        "corriente máxima de descarga"
+      ]
+    },
+    {
+      "id": "round_trip_efficiency_pct",
+      "label": "Eficiencia round-trip",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia de ciclo completo.",
+      "formula_refs": [
+        "EQ-BAT-002"
+      ],
+      "aliases": [
+        "round trip efficiency",
+        "round-trip efficiency",
+        "cycle efficiency",
+        "energy efficiency round trip"
+      ]
+    },
+    {
+      "id": "cycle_life_cycles",
+      "label": "Vida cíclica",
+      "unit": "ciclos",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Ciclos a DoD, temperatura y criterio de fin de vida declarados.",
+      "formula_refs": [],
+      "aliases": [
+        "cycle life",
+        "number of cycles",
+        "cycles to 80 percent capacity",
+        "lifetime cycles"
+      ]
+    },
+    {
+      "id": "battery_chemistry",
+      "label": "Química de batería",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Química electroquímica.",
+      "formula_refs": [],
+      "aliases": [
+        "battery chemistry",
+        "cell chemistry",
+        "battery type",
+        "chemistry"
+      ]
+    },
+    {
+      "id": "cell_count_series",
+      "label": "Celdas en serie",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Número de celdas en serie.",
+      "formula_refs": [],
+      "aliases": [
+        "cells in series",
+        "number of cells in series",
+        "cell configuration",
+        "series cells"
+      ]
+    },
+    {
+      "id": "bms_charge_voltage_max_v",
+      "label": "Tensión máxima de carga BMS",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite de tensión de carga BMS.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum charge voltage",
+        "charge voltage limit",
+        "charge cutoff voltage",
+        "overvoltage protection threshold"
+      ]
+    },
+    {
+      "id": "bms_discharge_voltage_min_v",
+      "label": "Tensión mínima de descarga BMS",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior de descarga BMS.",
+      "formula_refs": [],
+      "aliases": [
+        "minimum discharge voltage",
+        "discharge cutoff voltage",
+        "low voltage disconnect",
+        "undervoltage protection threshold"
+      ]
+    },
+    {
+      "id": "bms_current_max_a",
+      "label": "Corriente máxima BMS",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente continua máxima BMS.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum continuous current bms",
+        "bms continuous current",
+        "maximum bms current"
+      ]
+    },
+    {
+      "id": "conversion_efficiency_pct",
+      "label": "Eficiencia de conversión",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia a carga, tensión y temperatura especificadas.",
+      "formula_refs": [
+        "EQ-CONV-001",
+        "EQ-WIND-002"
+      ],
+      "aliases": [
+        "conversion efficiency",
+        "maximum efficiency",
+        "peak efficiency",
+        "efficiency",
+        "eficiencia de conversión",
+        "eficiencia máxima"
+      ]
+    },
+    {
+      "id": "dc_input_voltage_min_v",
+      "label": "Tensión mínima de entrada DC",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior DC.",
+      "formula_refs": [
+        "EQ-CONV-001"
+      ],
+      "aliases": [
+        "dc input voltage minimum",
+        "minimum dc input voltage",
+        "min dc voltage"
+      ]
+    },
+    {
+      "id": "dc_input_voltage_max_v",
+      "label": "Tensión máxima de entrada DC",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite superior DC.",
+      "formula_refs": [
+        "EQ-CONV-001"
+      ],
+      "aliases": [
+        "dc input voltage maximum",
+        "maximum dc input voltage",
+        "max dc voltage"
+      ]
+    },
+    {
+      "id": "dc_output_voltage_v",
+      "label": "Tensión de salida DC",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión de salida.",
+      "formula_refs": [
+        "EQ-CONV-001"
+      ],
+      "aliases": [
+        "dc output voltage",
+        "nominal dc output voltage",
+        "output voltage dc"
+      ]
+    },
+    {
+      "id": "dc_output_current_max_a",
+      "label": "Corriente máxima de salida DC",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente máxima de salida.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum dc output current",
+        "dc output current",
+        "rated dc output current"
+      ]
+    },
+    {
+      "id": "ac_output_power_w",
+      "label": "Potencia activa AC de salida",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia activa nominal AC.",
+      "formula_refs": [
+        "EQ-CONV-001",
+        "EQ-AC-001"
+      ],
+      "aliases": [
+        "rated ac output power",
+        "nominal ac output power",
+        "potencia de salida ac"
+      ]
+    },
+    {
+      "id": "apparent_power_va",
+      "label": "Potencia aparente",
+      "unit": "VA",
+      "dimension": "apparent_power",
+      "value_type": "number",
+      "description": "Potencia aparente nominal.",
+      "formula_refs": [],
+      "aliases": [
+        "rated apparent power",
+        "nominal apparent power",
+        "output apparent power",
+        "rated va"
+      ]
+    },
+    {
+      "id": "ac_voltage_v",
+      "label": "Tensión nominal AC",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión AC; especificar línea-línea o línea-neutro.",
+      "formula_refs": [
+        "EQ-AC-001"
+      ],
+      "aliases": [
+        "ac output voltage",
+        "nominal ac voltage",
+        "tensión de salida ac"
+      ]
+    },
+    {
+      "id": "ac_frequency_hz",
+      "label": "Frecuencia AC",
+      "unit": "Hz",
+      "dimension": "frequency",
+      "value_type": "number",
+      "description": "Frecuencia nominal.",
+      "formula_refs": [],
+      "aliases": [
+        "rated frequency",
+        "nominal frequency",
+        "frecuencia nominal"
+      ]
+    },
+    {
+      "id": "phase_count",
+      "label": "Número de fases",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Número de fases AC.",
+      "formula_refs": [
+        "EQ-AC-001"
+      ],
+      "aliases": [
+        "number of phases",
+        "phase",
+        "single phase",
+        "three phase",
+        "3 phase",
+        "1 phase",
+        "3ph",
+        "1ph"
+      ]
+    },
+    {
+      "id": "power_factor",
+      "label": "Factor de potencia",
+      "unit": "—",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Factor de potencia declarado.",
+      "formula_refs": [
+        "EQ-AC-001"
+      ],
+      "aliases": [
+        "power factor",
+        "factor de potencia",
+        "cos phi"
+      ]
+    },
+    {
+      "id": "thd_pct",
+      "label": "Distorsión armónica total THD",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "THD de tensión o corriente; identificar magnitud.",
+      "formula_refs": [],
+      "aliases": [
+        "total harmonic distortion",
+        "voltage thd",
+        "current thd",
+        "thd"
+      ]
+    },
+    {
+      "id": "surge_power_w",
+      "label": "Potencia de pico/sobrecarga",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia y duración de sobrecarga.",
+      "formula_refs": [],
+      "aliases": [
+        "surge power",
+        "peak power",
+        "overload power",
+        "maximum instantaneous power"
+      ]
+    },
+    {
+      "id": "rated_wind_speed_m_s",
+      "label": "Velocidad nominal de viento",
+      "unit": "m/s",
+      "dimension": "velocity",
+      "value_type": "number",
+      "description": "Velocidad de viento a potencia nominal.",
+      "formula_refs": [
+        "EQ-WIND-002"
+      ],
+      "aliases": [
+        "rated wind speed",
+        "velocidad nominal del viento"
+      ]
+    },
+    {
+      "id": "cut_in_wind_speed_m_s",
+      "label": "Velocidad de arranque eólico",
+      "unit": "m/s",
+      "dimension": "velocity",
+      "value_type": "number",
+      "description": "Velocidad de inicio de generación.",
+      "formula_refs": [],
+      "aliases": [
+        "cut-in wind speed",
+        "starting wind speed",
+        "velocidad de arranque"
+      ]
+    },
+    {
+      "id": "cut_out_wind_speed_m_s",
+      "label": "Velocidad de corte eólico",
+      "unit": "m/s",
+      "dimension": "velocity",
+      "value_type": "number",
+      "description": "Velocidad de parada por protección.",
+      "formula_refs": [],
+      "aliases": [
+        "cut-out wind speed",
+        "shutdown wind speed",
+        "velocidad de corte"
+      ]
+    },
+    {
+      "id": "rotor_diameter_m",
+      "label": "Diámetro del rotor",
+      "unit": "m",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Diámetro del rotor.",
+      "formula_refs": [
+        "EQ-WIND-001"
+      ],
+      "aliases": [
+        "rotor diameter",
+        "diámetro del rotor"
+      ]
+    },
+    {
+      "id": "swept_area_m2",
+      "label": "Área barrida",
+      "unit": "m²",
+      "dimension": "area",
+      "value_type": "number",
+      "description": "Área barrida por rotor.",
+      "formula_refs": [
+        "EQ-WIND-001",
+        "EQ-WIND-002"
+      ],
+      "aliases": [
+        "swept area",
+        "área barrida"
+      ]
+    },
+    {
+      "id": "power_coefficient_cp",
+      "label": "Coeficiente de potencia Cp",
+      "unit": "—",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Coeficiente aerodinámico válido según régimen/curva OEM.",
+      "formula_refs": [
+        "EQ-WIND-002"
+      ],
+      "aliases": [
+        "power coefficient",
+        "coefficient of performance",
+        "coeficiente de potencia cp"
+      ]
+    },
+    {
+      "id": "air_density_kg_m3",
+      "label": "Densidad del aire",
+      "unit": "kg/m³",
+      "dimension": "density",
+      "value_type": "number",
+      "description": "Densidad del aire en condiciones de sitio.",
+      "formula_refs": [
+        "EQ-WIND-002"
+      ],
+      "aliases": [
+        "air density",
+        "density of air"
+      ]
+    },
+    {
+      "id": "water_flow_m3_s",
+      "label": "Caudal de agua",
+      "unit": "m³/s",
+      "dimension": "volumetric_flow",
+      "value_type": "number",
+      "description": "Caudal hidráulico.",
+      "formula_refs": [
+        "EQ-HYD-001"
+      ],
+      "aliases": [
+        "water flow",
+        "flow rate",
+        "discharge",
+        "caudal de agua",
+        "caudal nominal"
+      ]
+    },
+    {
+      "id": "net_head_m",
+      "label": "Altura neta",
+      "unit": "m",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Altura neta después de pérdidas.",
+      "formula_refs": [
+        "EQ-HYD-001"
+      ],
+      "aliases": [
+        "net head",
+        "net hydraulic head",
+        "altura neta",
+        "salto neto"
+      ]
+    },
+    {
+      "id": "hydraulic_efficiency_pct",
+      "label": "Eficiencia hidráulica",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia turbina/generador o etapa especificada.",
+      "formula_refs": [
+        "EQ-HYD-001"
+      ],
+      "aliases": [
+        "hydraulic efficiency",
+        "turbine efficiency",
+        "eficiencia hidráulica"
+      ]
+    },
+    {
+      "id": "fuel_type",
+      "label": "Tipo de combustible",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Diésel, gasolina, gas u otro.",
+      "formula_refs": [
+        "EQ-GEN-001"
+      ],
+      "aliases": [
+        "fuel type",
+        "fuel",
+        "fuel specification"
+      ]
+    },
+    {
+      "id": "fuel_consumption_l_h",
+      "label": "Consumo de combustible",
+      "unit": "L/h",
+      "dimension": "volumetric_flow",
+      "value_type": "number",
+      "description": "Consumo a carga definida.",
+      "formula_refs": [
+        "EQ-GEN-001"
+      ],
+      "aliases": [
+        "fuel consumption",
+        "fuel consumption rate",
+        "consumo de combustible"
+      ]
+    },
+    {
+      "id": "fuel_price_pen_l",
+      "label": "Precio combustible",
+      "unit": "PEN/L",
+      "dimension": "currency_per_volume",
+      "value_type": "number",
+      "description": "Precio local con fecha y fuente.",
+      "formula_refs": [
+        "EQ-GEN-001"
+      ]
+    },
+    {
+      "id": "rated_voltage_v",
+      "label": "Tensión nominal",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión asignada del componente.",
+      "formula_refs": [],
+      "aliases": [
+        "rated voltage",
+        "nominal voltage",
+        "tensión nominal",
+        "tension asignada"
+      ]
+    },
+    {
+      "id": "rated_current_a",
+      "label": "Corriente nominal",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente nominal.",
+      "formula_refs": [
+        "EQ-AC-001"
+      ],
+      "aliases": [
+        "rated current",
+        "nominal current",
+        "corriente nominal",
+        "corriente asignada"
+      ]
+    },
+    {
+      "id": "breaking_capacity_ka",
+      "label": "Poder de corte",
+      "unit": "kA",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Capacidad de interrupción a tensión y norma declaradas.",
+      "formula_refs": [],
+      "aliases": [
+        "breaking capacity",
+        "short circuit breaking capacity",
+        "interrupting capacity",
+        "poder de corte"
+      ]
+    },
+    {
+      "id": "pole_count",
+      "label": "Número de polos",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Cantidad de polos.",
+      "formula_refs": [],
+      "aliases": [
+        "number of poles",
+        "número de polos"
+      ]
+    },
+    {
+      "id": "trip_curve",
+      "label": "Curva de disparo",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Curva y norma del dispositivo.",
+      "formula_refs": [],
+      "aliases": [
+        "trip curve",
+        "tripping characteristic",
+        "curva de disparo"
+      ]
+    },
+    {
+      "id": "continuous_operating_voltage_uc_v",
+      "label": "Tensión máxima continua Uc",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión continua de operación SPD.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum continuous operating voltage",
+        "continuous operating voltage",
+        "uc voltage",
+        "mcov"
+      ]
+    },
+    {
+      "id": "surge_protection_voltage_up_v",
+      "label": "Nivel de protección Up",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Nivel de protección de tensión SPD.",
+      "formula_refs": [],
+      "aliases": [
+        "voltage protection level",
+        "protection level",
+        "up voltage",
+        "let-through voltage"
+      ]
+    },
+    {
+      "id": "residual_current_trip_ma",
+      "label": "Corriente diferencial residual",
+      "unit": "mA",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Sensibilidad de disparo RCD.",
+      "formula_refs": [],
+      "aliases": [
+        "rated residual operating current",
+        "residual current",
+        "trip current",
+        "i delta n",
+        "iΔn"
+      ]
+    },
+    {
+      "id": "conductor_material",
+      "label": "Material conductor",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Cobre, aluminio u otro.",
+      "formula_refs": [
+        "EQ-CABLE-001"
+      ],
+      "aliases": [
+        "conductor material",
+        "conductor type",
+        "copper conductor",
+        "aluminium conductor",
+        "aluminum conductor"
+      ]
+    },
+    {
+      "id": "conductor_cross_section_mm2",
+      "label": "Sección del conductor",
+      "unit": "mm²",
+      "dimension": "area",
+      "value_type": "number",
+      "description": "Sección nominal.",
+      "formula_refs": [
+        "EQ-CABLE-001"
+      ],
+      "aliases": [
+        "conductor cross section",
+        "cross-sectional area",
+        "conductor section",
+        "sección del conductor",
+        "sección nominal"
+      ]
+    },
+    {
+      "id": "cable_length_m",
+      "label": "Longitud de cable",
+      "unit": "m",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Longitud de un trayecto.",
+      "formula_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-002"
+      ],
+      "aliases": [
+        "cable length",
+        "conductor length",
+        "circuit length"
+      ]
+    },
+    {
+      "id": "conductor_resistivity_ohm_m",
+      "label": "Resistividad del conductor",
+      "unit": "Ω·m",
+      "dimension": "resistivity",
+      "value_type": "number",
+      "description": "Resistividad a temperatura declarada.",
+      "formula_refs": [
+        "EQ-CABLE-001"
+      ],
+      "aliases": [
+        "electrical resistivity",
+        "resistivity of copper",
+        "resistivity of aluminium",
+        "resistivity of aluminum"
+      ]
+    },
+    {
+      "id": "resistance_per_km_ohm",
+      "label": "Resistencia por kilómetro",
+      "unit": "Ω/km",
+      "dimension": "resistance_per_length",
+      "value_type": "number",
+      "description": "Resistencia por unidad de longitud.",
+      "formula_refs": [
+        "EQ-CABLE-002"
+      ],
+      "aliases": [
+        "resistance per km",
+        "conductor resistance per kilometre",
+        "resistencia por km"
+      ]
+    },
+    {
+      "id": "cable_ampacity_a",
+      "label": "Capacidad de corriente del cable",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Ampacidad según instalación, agrupamiento y temperatura.",
+      "formula_refs": [],
+      "aliases": [
+        "current carrying capacity",
+        "ampacity",
+        "maximum conductor current",
+        "capacidad de corriente del cable"
+      ]
+    },
+    {
+      "id": "voltage_drop_allowable_pct",
+      "label": "Caída de tensión admisible",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Criterio de diseño del proyecto.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum voltage drop",
+        "allowable voltage drop",
+        "voltage drop limit"
+      ]
+    },
+    {
+      "id": "meter_accuracy_class",
+      "label": "Clase de precisión",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Clase de exactitud del medidor.",
+      "formula_refs": [],
+      "aliases": [
+        "accuracy class",
+        "measurement class",
+        "class of accuracy"
+      ]
+    },
+    {
+      "id": "measurement_range_min",
+      "label": "Límite inferior de medición",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "number",
+      "description": "Límite inferior con magnitud/unidad asociada.",
+      "formula_refs": [],
+      "aliases": [
+        "measurement range minimum",
+        "lower measurement range",
+        "minimum measuring range",
+        "measuring range min"
+      ]
+    },
+    {
+      "id": "measurement_range_max",
+      "label": "Límite superior de medición",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "number",
+      "description": "Límite superior con magnitud/unidad asociada.",
+      "formula_refs": [],
+      "aliases": [
+        "measurement range maximum",
+        "upper measurement range",
+        "maximum measuring range",
+        "measuring range max"
+      ]
+    },
+    {
+      "id": "sampling_rate_hz",
+      "label": "Frecuencia de muestreo",
+      "unit": "Hz",
+      "dimension": "frequency",
+      "value_type": "number",
+      "description": "Frecuencia de adquisición.",
+      "formula_refs": [],
+      "aliases": [
+        "sampling rate",
+        "sample frequency",
+        "frecuencia de muestreo"
+      ]
+    },
+    {
+      "id": "communication_protocol",
+      "label": "Protocolo de comunicación",
+      "unit": "—",
+      "dimension": "interface",
+      "value_type": "text",
+      "description": "Modbus, CAN, UART, Ethernet u otro.",
+      "formula_refs": [],
+      "aliases": [
+        "communication protocol",
+        "protocol",
+        "communication interface",
+        "protocolo de comunicación"
+      ]
+    },
+    {
+      "id": "measurement_accuracy_pct",
+      "label": "Exactitud de medición",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Exactitud/error declarado.",
+      "formula_refs": [],
+      "aliases": [
+        "measurement accuracy",
+        "accuracy",
+        "accuracy class",
+        "exactitud de medición"
+      ]
+    },
+    {
+      "id": "motor_rated_power_w",
+      "label": "Potencia nominal de motor",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia nominal; aclarar mecánica o eléctrica.",
+      "formula_refs": [
+        "EQ-LOAD-001"
+      ],
+      "aliases": [
+        "motor rated power",
+        "rated motor output",
+        "potencia nominal del motor"
+      ]
+    },
+    {
+      "id": "motor_efficiency_pct",
+      "label": "Eficiencia de motor",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia nominal.",
+      "formula_refs": [
+        "EQ-LOAD-001"
+      ],
+      "aliases": [
+        "motor efficiency",
+        "efficiency class",
+        "eficiencia del motor"
+      ]
+    },
+    {
+      "id": "starting_current_a",
+      "label": "Corriente de arranque",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de arranque y método.",
+      "formula_refs": [],
+      "aliases": [
+        "starting current",
+        "inrush current",
+        "locked rotor current",
+        "corriente de arranque"
+      ]
+    },
+    {
+      "id": "pump_flow_m3_h",
+      "label": "Caudal nominal de bomba",
+      "unit": "m³/h",
+      "dimension": "volumetric_flow",
+      "value_type": "number",
+      "description": "Caudal a altura/velocidad especificadas.",
+      "formula_refs": [],
+      "aliases": [
+        "pump flow",
+        "rated flow",
+        "nominal flow",
+        "caudal nominal de bomba"
+      ]
+    },
+    {
+      "id": "pump_head_m",
+      "label": "Altura manométrica de bomba",
+      "unit": "m",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Altura a caudal especificado.",
+      "formula_refs": [],
+      "aliases": [
+        "pump head",
+        "total head",
+        "head",
+        "altura manométrica"
+      ]
+    },
+    {
+      "id": "service_life_years",
+      "label": "Vida útil declarada",
+      "unit": "años",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Vida de servicio declarada.",
+      "formula_refs": [
+        "EQ-ECON-001"
+      ],
+      "aliases": [
+        "service life",
+        "design life",
+        "operating life",
+        "useful life"
+      ]
+    },
+    {
+      "id": "warranty_years",
+      "label": "Garantía",
+      "unit": "años",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Garantía comercial, no vida útil.",
+      "formula_refs": [],
+      "aliases": [
+        "warranty period",
+        "product warranty",
+        "manufacturer warranty",
+        "warranty"
+      ]
+    },
+    {
+      "id": "capex_pen",
+      "label": "Precio de adquisición",
+      "unit": "PEN",
+      "dimension": "currency",
+      "value_type": "number",
+      "description": "Precio fechado con vendedor e impuestos/flete identificados.",
+      "formula_refs": [
+        "EQ-ECON-001",
+        "EQ-ECON-002"
+      ]
+    },
+    {
+      "id": "opex_pen_year",
+      "label": "Coste operativo anual",
+      "unit": "PEN/año",
+      "dimension": "currency_per_time",
+      "value_type": "number",
+      "description": "Coste recurrente.",
+      "formula_refs": [
+        "EQ-ECON-001",
+        "EQ-ECON-002"
+      ]
+    },
+    {
+      "id": "maintenance_pen_year",
+      "label": "Mantenimiento anual",
+      "unit": "PEN/año",
+      "dimension": "currency_per_time",
+      "value_type": "number",
+      "description": "Mantenimiento anual.",
+      "formula_refs": [
+        "EQ-ECON-001",
+        "EQ-ECON-002"
+      ]
+    },
+    {
+      "id": "discount_rate_pct",
+      "label": "Tasa de descuento",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Tasa configurada para el proyecto.",
+      "formula_refs": [
+        "EQ-ECON-001",
+        "EQ-ECON-002"
+      ]
+    },
+    {
+      "id": "analysis_horizon_years",
+      "label": "Horizonte de análisis",
+      "unit": "años",
+      "dimension": "time",
+      "value_type": "integer",
+      "description": "Horizonte configurado.",
+      "formula_refs": [
+        "EQ-ECON-001",
+        "EQ-ECON-002"
+      ]
+    },
+    {
+      "id": "annual_energy_kwh",
+      "label": "Energía anual",
+      "unit": "kWh/año",
+      "dimension": "energy",
+      "value_type": "number",
+      "description": "Energía estimada o medida bajo escenario.",
+      "formula_refs": [
+        "EQ-ECON-002"
+      ]
+    },
+    {
+      "id": "replacement_cost_pen",
+      "label": "Coste de reposición",
+      "unit": "PEN",
+      "dimension": "currency",
+      "value_type": "number",
+      "description": "Coste de reemplazo fechado.",
+      "formula_refs": [
+        "EQ-ECON-001"
+      ]
+    },
+    {
+      "id": "degradation_rate_pct_year",
+      "label": "Degradación anual",
+      "unit": "%/año",
+      "dimension": "rate",
+      "value_type": "number",
+      "description": "Tasa bajo fuente declarada.",
+      "formula_refs": [
+        "EQ-ECON-002"
+      ]
+    },
+    {
+      "id": "operating_temperature_min_c",
+      "label": "Temperatura mínima de operación",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Límite ambiental inferior.",
+      "formula_refs": [],
+      "aliases": [
+        "minimum operating temperature",
+        "operating temperature minimum",
+        "min ambient operating temperature"
+      ]
+    },
+    {
+      "id": "operating_temperature_max_c",
+      "label": "Temperatura máxima de operación",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Límite ambiental superior.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum operating temperature",
+        "operating temperature maximum",
+        "max ambient operating temperature"
+      ]
+    },
+    {
+      "id": "ingress_protection_ip",
+      "label": "Grado de protección IP",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Código IP declarado.",
+      "formula_refs": [],
+      "aliases": [
+        "ingress protection",
+        "ip rating",
+        "degree of protection",
+        "protection class ip",
+        "enclosure",
+        "protection class"
+      ]
+    },
+    {
+      "id": "service_factor",
+      "label": "Factor de servicio",
+      "unit": "—",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Factor declarado.",
+      "formula_refs": [],
+      "aliases": [
+        "service factor",
+        "sf"
+      ]
+    },
+    {
+      "id": "design_cell_temperature_c",
+      "label": "Temperatura mínima de célula de diseño",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura de célula usada para el diseño en frío.",
+      "formula_refs": [
+        "EQ-PV-003"
+      ]
+    },
+    {
+      "id": "operating_cell_temperature_c",
+      "label": "Temperatura de célula en operación",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura de célula del escenario operativo.",
+      "formula_refs": [
+        "EQ-PV-005"
+      ]
+    },
+    {
+      "id": "wind_speed_m_s",
+      "label": "Velocidad de viento del escenario",
+      "unit": "m/s",
+      "dimension": "velocity",
+      "value_type": "number",
+      "description": "Velocidad efectiva de viento para el escenario.",
+      "formula_refs": [
+        "EQ-WIND-002"
+      ]
+    },
+    {
+      "id": "design_current_a",
+      "label": "Corriente de diseño",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de diseño del circuito.",
+      "formula_refs": [
+        "EQ-CABLE-001"
+      ]
+    },
+    {
+      "id": "operating_current_a",
+      "label": "Corriente de operación",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente efectiva en operación.",
+      "formula_refs": [
+        "EQ-CABLE-002"
+      ]
+    },
+    {
+      "id": "water_density_kg_m3",
+      "label": "Densidad del agua",
+      "unit": "kg/m³",
+      "dimension": "density",
+      "value_type": "number",
+      "description": "Densidad del fluido para el escenario hidráulico.",
+      "formula_refs": [
+        "EQ-HYD-001"
+      ]
+    },
+    {
+      "id": "gravity_m_s2",
+      "label": "Aceleración gravitacional",
+      "unit": "m/s²",
+      "dimension": "acceleration",
+      "value_type": "number",
+      "description": "Constante gravitacional local/configurada.",
+      "formula_refs": [
+        "EQ-HYD-001"
+      ]
+    },
+    {
+      "id": "coil_voltage_v",
+      "label": "Tensión de bobina",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión nominal de bobina de contactor/relé.",
+      "formula_refs": []
+    },
+    {
+      "id": "loss_factor_fraction",
+      "label": "Factor agregado de pérdidas",
+      "unit": "—",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Factor multiplicador agregado de pérdidas; declarar composición y método.",
+      "formula_refs": []
+    },
+    {
+      "id": "residual_value_pen",
+      "label": "Valor residual",
+      "unit": "PEN",
+      "dimension": "currency",
+      "value_type": "number",
+      "description": "Valor residual al final del horizonte.",
+      "formula_refs": [
+        "EQ-ECON-001"
+      ]
+    },
+    {
+      "id": "voc_v_at_temperature",
+      "label": "Voc corregida por temperatura",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Resultado calculado de corrección térmica.",
+      "formula_refs": [
+        "EQ-PV-003"
+      ]
+    },
+    {
+      "id": "string_voc_cold_v",
+      "label": "Voc de string en frío",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Resultado calculado de tensión de string en frío.",
+      "formula_refs": [
+        "EQ-PV-004"
+      ]
+    },
+    {
+      "id": "array_isc_a",
+      "label": "Isc de arreglo",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Resultado calculado de corriente de cortocircuito del arreglo.",
+      "formula_refs": [
+        "EQ-PV-005"
+      ]
+    },
+    {
+      "id": "pv_dc_power_estimate_w",
+      "label": "Potencia DC FV estimada",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Resultado de modelo físico cuasiestático.",
+      "formula_refs": [
+        "EQ-PV-006"
+      ]
+    },
+    {
+      "id": "usable_energy_kwh",
+      "label": "Energía DC utilizable",
+      "unit": "kWh",
+      "dimension": "energy",
+      "value_type": "number",
+      "description": "Energía utilizable aproximada antes de pérdidas de conversión.",
+      "formula_refs": [
+        "EQ-BAT-002"
+      ]
+    },
+    {
+      "id": "converter_power_balance",
+      "label": "Balance de potencia de convertidor",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Resultado de balance de potencia entrada/salida.",
+      "formula_refs": [
+        "EQ-CONV-001"
+      ]
+    },
+    {
+      "id": "ac_active_power_w",
+      "label": "Potencia activa AC calculada",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia activa calculada desde tensión, corriente, fases y PF.",
+      "formula_refs": [
+        "EQ-AC-001"
+      ]
+    },
+    {
+      "id": "dc_voltage_drop_v",
+      "label": "Caída de tensión DC",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Caída de tensión calculada en conductor ida/retorno.",
+      "formula_refs": [
+        "EQ-CABLE-001"
+      ]
+    },
+    {
+      "id": "cable_loss_w",
+      "label": "Pérdida resistiva de cable",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Pérdida por efecto Joule.",
+      "formula_refs": [
+        "EQ-CABLE-002"
+      ]
+    },
+    {
+      "id": "wind_power_estimate_w",
+      "label": "Potencia eólica estimada",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Estimación aerodinámica previa a limitación por curva OEM.",
+      "formula_refs": [
+        "EQ-WIND-002"
+      ]
+    },
+    {
+      "id": "hydro_power_estimate_w",
+      "label": "Potencia hidráulica estimada",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia hidráulica eléctrica aproximada.",
+      "formula_refs": [
+        "EQ-HYD-001"
+      ]
+    },
+    {
+      "id": "fuel_cost_pen_h",
+      "label": "Coste horario de combustible",
+      "unit": "PEN/h",
+      "dimension": "currency_per_time",
+      "value_type": "number",
+      "description": "Coste de combustible por hora.",
+      "formula_refs": [
+        "EQ-GEN-001"
+      ]
+    },
+    {
+      "id": "motor_input_power_w",
+      "label": "Potencia eléctrica de entrada a motor",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia de entrada aproximada desde potencia mecánica y eficiencia.",
+      "formula_refs": [
+        "EQ-LOAD-001"
+      ]
+    },
+    {
+      "id": "net_present_cost_pen",
+      "label": "Coste presente neto",
+      "unit": "PEN",
+      "dimension": "currency",
+      "value_type": "number",
+      "description": "Coste de ciclo de vida descontado.",
+      "formula_refs": [
+        "EQ-ECON-001"
+      ]
+    },
+    {
+      "id": "lcoe_pen_kwh",
+      "label": "Coste nivelado de energía",
+      "unit": "PEN/kWh",
+      "dimension": "currency_per_energy",
+      "value_type": "number",
+      "description": "Coste nivelado según frontera energética definida.",
+      "formula_refs": [
+        "EQ-ECON-002"
+      ]
+    },
+    {
+      "id": "forecast_q10_w",
+      "label": "Pronóstico FV q0.1",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Cuantil inferior del pronóstico fotovoltaico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_q50_w",
+      "label": "Pronóstico FV q0.5",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Mediana del pronóstico fotovoltaico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_q90_w",
+      "label": "Pronóstico FV q0.9",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Cuantil superior del pronóstico fotovoltaico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_interval_hours",
+      "label": "Duración del intervalo de pronóstico",
+      "unit": "h",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Duración de cada paso temporal del pronóstico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_energy_quantile_envelope_kwh",
+      "label": "Envolvente marginal de energía pronosticada",
+      "unit": "kWh",
+      "dimension": "energy",
+      "value_type": "number",
+      "description": "Suma por cuantiles horarios; no es cuantil agregado conjunto.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "primary_voltage_v",
+      "label": "Tensión primaria",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión nominal primaria del transformador.",
+      "formula_refs": []
+    },
+    {
+      "id": "secondary_voltage_v",
+      "label": "Tensión secundaria",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión nominal secundaria del transformador.",
+      "formula_refs": []
+    },
+    {
+      "id": "transformer_impedance_pct",
+      "label": "Impedancia de transformador",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Impedancia porcentual declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "impedance voltage",
+        "short circuit impedance",
+        "percent impedance",
+        "uk percent"
+      ]
+    },
+    {
+      "id": "forecast_model_version",
+      "label": "Versión del modelo de pronóstico",
+      "unit": "—",
+      "dimension": "identifier",
+      "value_type": "text",
+      "description": "Versión/hash del artefacto de pronóstico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_issue_time_utc",
+      "label": "Fecha/hora de emisión del pronóstico",
+      "unit": "UTC",
+      "dimension": "datetime",
+      "value_type": "text",
+      "description": "Instante de emisión del pronóstico.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ]
+    },
+    {
+      "id": "forecast_horizon_hours",
+      "label": "Horizonte de pronóstico",
+      "unit": "h",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Horizonte futuro cubierto.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ],
+      "aliases": [
+        "forecast horizon",
+        "prediction horizon",
+        "forecast length"
+      ]
+    },
+    {
+      "id": "forecast_resolution_minutes",
+      "label": "Resolución del pronóstico",
+      "unit": "min",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Duración de cada paso temporal.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ],
+      "aliases": [
+        "forecast resolution",
+        "prediction interval",
+        "time step minutes"
+      ]
+    },
+    {
+      "id": "forecast_plant_id",
+      "label": "Identificador de planta",
+      "unit": "—",
+      "dimension": "identifier",
+      "value_type": "text",
+      "description": "Identificador estable de planta/sitio.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ],
+      "aliases": [
+        "plant identifier",
+        "site id",
+        "plant id"
+      ]
+    },
+    {
+      "id": "forecast_covariate_source",
+      "label": "Fuente de covariables",
+      "unit": "—",
+      "dimension": "source",
+      "value_type": "text",
+      "description": "Fuente y versión de las covariables disponibles al emitir.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ],
+      "aliases": [
+        "weather covariate source",
+        "exogenous data source",
+        "covariate source"
+      ]
+    },
+    {
+      "id": "forecast_backtest_windows",
+      "label": "Ventanas de backtesting",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Número de ventanas de evaluación temporal.",
+      "formula_refs": [
+        "EQ-FCST-001"
+      ],
+      "aliases": [
+        "backtest windows",
+        "number of backtesting windows",
+        "walk forward windows"
+      ]
+    },
+    {
+      "id": "primary_current_a",
+      "label": "Corriente primaria",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente nominal primaria del transformador de corriente.",
+      "formula_refs": []
+    },
+    {
+      "id": "secondary_current_a",
+      "label": "Corriente secundaria",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente nominal secundaria del transformador de corriente.",
+      "formula_refs": []
+    },
+    {
+      "id": "rated_discharge_current_a",
+      "label": "Corriente nominal de descarga",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente nominal de descarga del controlador.",
+      "formula_refs": [],
+      "aliases": [
+        "rated discharge current",
+        "discharge current",
+        "nominal discharge current"
+      ]
+    },
+    {
+      "id": "system_nominal_voltage_options",
+      "label": "Opciones de tensión nominal del sistema",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Opciones de tensión del sistema y comportamiento de detección automática.",
+      "formula_refs": [],
+      "aliases": [
+        "system nominal voltage",
+        "nominal system voltage",
+        "system voltage"
+      ]
+    },
+    {
+      "id": "battery_voltage_range_min_v",
+      "label": "Límite inferior del rango de tensión de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior del rango de tensión de batería aceptado por el controlador.",
+      "formula_refs": [],
+      "aliases": [
+        "battery voltage range",
+        "battery voltage range minimum",
+        "battery voltage range lower"
+      ]
+    },
+    {
+      "id": "battery_voltage_range_max_v",
+      "label": "Límite superior del rango de tensión de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite superior del rango de tensión de batería aceptado por el controlador.",
+      "formula_refs": [],
+      "aliases": [
+        "battery voltage range",
+        "battery voltage range maximum",
+        "battery voltage range upper"
+      ]
+    },
+    {
+      "id": "mppt_voltage_min_battery_offset_v",
+      "label": "Margen mínimo MPPT sobre tensión de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "El límite inferior de MPPT se define como tensión de batería más este margen.",
+      "formula_refs": [],
+      "aliases": [
+        "mppt voltage range",
+        "battery voltage plus",
+        "mppt voltage range lower offset"
+      ]
+    },
+    {
+      "id": "max_pv_input_power_by_battery_voltage",
+      "label": "Potencia FV máxima según tensión de batería",
+      "unit": "W",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Pares potencia/tensión de batería declarados por OEM, por ejemplo 260W a 12V y 520W a 24V.",
+      "formula_refs": [],
+      "aliases": [
+        "max pv input power",
+        "maximum pv input power",
+        "pv input power"
+      ]
+    },
+    {
+      "id": "pv_input_voltage_max_v_at_25c",
+      "label": "Tensión máxima FV en condición de 25 °C",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite de Voc FV a 25 °C indicado en nota OEM; conservar separado del límite a temperatura mínima.",
+      "formula_refs": [],
+      "aliases": [
+        "max pv open circuit voltage at 25c",
+        "pv open circuit voltage at 25 c"
+      ]
+    },
+    {
+      "id": "self_consumption_by_system_voltage",
+      "label": "Autoconsumo según tensión de sistema",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Consumo propio del controlador condicionado por la tensión del sistema.",
+      "formula_refs": [],
+      "aliases": [
+        "self consumption",
+        "self-consumption"
+      ]
+    },
+    {
+      "id": "discharge_circuit_voltage_drop_max_v",
+      "label": "Caída máxima de tensión del circuito de descarga",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Caída máxima declarada por OEM en el circuito de descarga.",
+      "formula_refs": [],
+      "aliases": [
+        "discharge circuit voltage drop",
+        "voltage drop of discharge circuit"
+      ]
+    },
+    {
+      "id": "temperature_compensation_coefficient",
+      "label": "Coeficiente de compensación de temperatura",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Coeficiente OEM con su base de tensión y condición; conservar expresión original.",
+      "formula_refs": [],
+      "aliases": [
+        "temperature compensate coefficient",
+        "temperature compensation coefficient"
+      ]
+    },
+    {
+      "id": "grounding_system",
+      "label": "Sistema de puesta a tierra",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Esquema de puesta a tierra declarado por fabricante.",
+      "formula_refs": [],
+      "aliases": [
+        "grounding",
+        "grounding system"
+      ]
+    },
+    {
+      "id": "rs485_interface_specification",
+      "label": "Especificación de interfaz RS485",
+      "unit": "—",
+      "dimension": "interface",
+      "value_type": "text",
+      "description": "Conector físico e interfaz de comunicación RS485 declarados.",
+      "formula_refs": [],
+      "aliases": [
+        "rs485 interface",
+        "rs485 communication interface"
+      ]
+    },
+    {
+      "id": "rs485_aux_output_voltage_v",
+      "label": "Tensión auxiliar de salida en RS485",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión auxiliar disponible en el puerto RS485; no implica que sea adecuada para alimentar otros equipos.",
+      "formula_refs": [],
+      "aliases": [
+        "rs485 auxiliary output voltage",
+        "rs485 5v output",
+        "rs485 auxiliary voltage",
+        "rs485 interface auxiliary output voltage"
+      ]
+    },
+    {
+      "id": "rs485_aux_output_current_ma",
+      "label": "Corriente auxiliar máxima de salida RS485",
+      "unit": "mA",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente máxima declarada de la salida auxiliar RS485.",
+      "formula_refs": [],
+      "aliases": [
+        "rs485 auxiliary output current",
+        "rs485 200ma output",
+        "rs485 auxiliary current",
+        "rs485 interface auxiliary output current"
+      ]
+    },
+    {
+      "id": "lcd_backlight_time_s",
+      "label": "Tiempo de retroiluminación LCD",
+      "unit": "s",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Tiempo por defecto de retroiluminación del LCD.",
+      "formula_refs": [],
+      "aliases": [
+        "lcd backlight time",
+        "backlight time"
+      ]
+    },
+    {
+      "id": "storage_temperature_min_c",
+      "label": "Temperatura mínima de almacenamiento",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Límite inferior de temperatura de almacenamiento.",
+      "formula_refs": [],
+      "aliases": [
+        "storage temperature range",
+        "storage temperature minimum",
+        "storage temperature range lower"
+      ]
+    },
+    {
+      "id": "storage_temperature_max_c",
+      "label": "Temperatura máxima de almacenamiento",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Límite superior de temperatura de almacenamiento.",
+      "formula_refs": [],
+      "aliases": [
+        "storage temperature range",
+        "storage temperature maximum",
+        "storage temperature range upper"
+      ]
+    },
+    {
+      "id": "relative_humidity_max_pct",
+      "label": "Humedad relativa máxima",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Humedad relativa máxima declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "relative humidity",
+        "maximum relative humidity"
+      ]
+    },
+    {
+      "id": "pollution_degree",
+      "label": "Grado de contaminación",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Grado de contaminación ambiental declarado.",
+      "formula_refs": [],
+      "aliases": [
+        "pollution degree"
+      ]
+    },
+    {
+      "id": "mounting_dimensions_mm",
+      "label": "Dimensiones de montaje",
+      "unit": "mm",
+      "dimension": "length",
+      "value_type": "text",
+      "description": "Distancias de montaje o fijación según plano OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "mounting dimension",
+        "mounting dimensions"
+      ]
+    },
+    {
+      "id": "mounting_hole_diameter_mm",
+      "label": "Diámetro del orificio de montaje",
+      "unit": "mm",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Diámetro del orificio de montaje.",
+      "formula_refs": [],
+      "aliases": [
+        "mounting hole size",
+        "mounting hole diameter"
+      ]
+    },
+    {
+      "id": "terminal_specification",
+      "label": "Especificación de terminal/conductor",
+      "unit": "—",
+      "dimension": "interface",
+      "value_type": "text",
+      "description": "Calibre AWG y sección de conductor admitida por el terminal OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "terminal",
+        "terminal size",
+        "terminal wire"
+      ]
+    },
+    {
+      "id": "recommended_cable_specification",
+      "label": "Especificación de cable recomendado",
+      "unit": "—",
+      "dimension": "interface",
+      "value_type": "text",
+      "description": "Calibre y sección de cable recomendados por OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "recommended cable",
+        "recommended wire"
+      ]
+    },
+    {
+      "id": "working_environment_temperature_range_by_display",
+      "label": "Rango ambiental de trabajo según pantalla",
+      "unit": "°C",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Rango de temperatura de trabajo condicionado por pantalla LCD o ausencia de LCD.",
+      "formula_refs": [],
+      "aliases": [
+        "working environment temperature",
+        "working temperature range",
+        "working environment temperature range"
+      ]
+    },
+    {
+      "id": "safety_certification",
+      "label": "Certificación de seguridad",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Norma de seguridad declarada por OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "safety",
+        "safety certification"
+      ]
+    },
+    {
+      "id": "emc_standard",
+      "label": "Norma EMC",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Norma de compatibilidad electromagnética.",
+      "formula_refs": [],
+      "aliases": [
+        "emc",
+        "emc emission immunity"
+      ]
+    },
+    {
+      "id": "performance_standard",
+      "label": "Norma de desempeño y funcionalidad",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Norma de desempeño/función declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "performance function",
+        "performance and function"
+      ]
+    },
+    {
+      "id": "fcc_certification",
+      "label": "Certificación FCC",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Referencia de certificación FCC.",
+      "formula_refs": [],
+      "aliases": [
+        "fcc"
+      ]
+    },
+    {
+      "id": "rohs_standard",
+      "label": "Norma RoHS",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Referencia de conformidad RoHS.",
+      "formula_refs": [],
+      "aliases": [
+        "rohs"
+      ]
+    },
+    {
+      "id": "mppt_tracking_efficiency_pct",
+      "label": "Eficiencia de seguimiento MPPT",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia de seguimiento/seguimiento del punto de máxima potencia declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "tracking efficiency",
+        "mppt tracking efficiency"
+      ]
+    },
+    {
+      "id": "full_load_transfer_efficiency_pct",
+      "label": "Eficiencia de transferencia a plena carga",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia de transferencia DC/DC a plena carga declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "full load transfer efficiency",
+        "full load efficiency"
+      ]
+    },
+    {
+      "id": "max_dc_dc_transfer_efficiency_pct",
+      "label": "Eficiencia máxima de transferencia DC/DC",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia máxima de transferencia DC/DC declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum dc dc transfer efficiency",
+        "dc dc transfer efficiency"
+      ]
+    },
+    {
+      "id": "mppt_tracking_speed_pct",
+      "label": "Velocidad de seguimiento MPPT declarada",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Valor porcentual descrito por el fabricante como tracking speed; no reinterpretar automáticamente como eficiencia de seguimiento.",
+      "formula_refs": [],
+      "aliases": [
+        "tracking speed",
+        "mppt tracking speed"
+      ]
+    },
+    {
+      "id": "equalization_voltage_profile",
+      "label": "Tensión de ecualización según química",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Perfiles de tensión de ecualización por tipo de batería indicados por OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "equalization voltage"
+      ]
+    },
+    {
+      "id": "boost_voltage_profile",
+      "label": "Tensión de absorción/boost según química",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Perfiles de tensión boost por tipo de batería indicados por OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "boost voltage"
+      ]
+    },
+    {
+      "id": "float_voltage_profile",
+      "label": "Tensión de flotación según química",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Perfiles de tensión float por tipo de batería indicados por OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "float voltage"
+      ]
+    },
+    {
+      "id": "low_voltage_reconnect_profile",
+      "label": "Tensión de reconexión por baja tensión",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Perfiles de reconexión de carga por batería.",
+      "formula_refs": [],
+      "aliases": [
+        "low voltage reconnect voltage"
+      ]
+    },
+    {
+      "id": "low_voltage_disconnect_profile",
+      "label": "Tensión de desconexión por baja tensión",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Perfiles de desconexión de carga por batería.",
+      "formula_refs": [],
+      "aliases": [
+        "low voltage disconnect voltage"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "schema_version": "1.0.0",
+  "formulas": [
+    {
+      "id": "EQ-PV-001",
+      "title": "Potencia en el punto de máxima potencia",
+      "domain": "Fotovoltaico",
+      "equation": "P_{mpp}=V_{mp}\\,I_{mp}",
+      "inputs": [
+        "vmp_v",
+        "imp_a"
+      ],
+      "output": "maximum_power_w",
+      "components": [
+        "pv_module"
+      ],
+      "assumptions": [
+        "Vmp e Imp corresponden al mismo modelo y condición de ensayo."
+      ],
+      "notes": "Comprobación cruzada contra Pmax declarada por el fabricante."
+    },
+    {
+      "id": "EQ-PV-002",
+      "title": "Estimación de temperatura de célula mediante NOCT",
+      "domain": "Fotovoltaico",
+      "equation": "T_{cell}=T_{amb}+\\frac{NOCT-20}{800}\\,G",
+      "inputs": [
+        "ambient_temperature_c",
+        "noct_c",
+        "irradiance_w_m2"
+      ],
+      "output": "cell_temperature_c",
+      "components": [
+        "pv_module",
+        "temperature_sensor",
+        "irradiance_sensor"
+      ],
+      "assumptions": [
+        "Modelo empírico aproximado; comprobar la definición de NOCT/NMOT del fabricante.",
+        "G en W/m² y temperaturas en °C."
+      ],
+      "notes": "No sustituye una medición térmica ni un modelo térmico detallado."
+    },
+    {
+      "id": "EQ-PV-003",
+      "title": "Corrección térmica de tensión de circuito abierto",
+      "domain": "Fotovoltaico",
+      "equation": "V_{oc}(T)=V_{oc,STC}\\,[1+\\beta_{Voc}(T-25^\\circ C)]",
+      "inputs": [
+        "voc_v",
+        "temperature_coefficient_voc_per_k",
+        "design_cell_temperature_c"
+      ],
+      "output": "voc_v_at_temperature",
+      "components": [
+        "pv_module"
+      ],
+      "assumptions": [
+        "βVoc debe ser coeficiente relativo en 1/K, no porcentaje sin convertir.",
+        "Usar temperatura de célula de diseño, no automáticamente temperatura ambiente."
+      ],
+      "notes": "Si el coeficiente está expresado en %/°C, convertirlo a 1/K y conservar valor original."
+    },
+    {
+      "id": "EQ-PV-004",
+      "title": "Tensión máxima de un string en frío",
+      "domain": "Fotovoltaico",
+      "equation": "V_{oc,string}=N_s\\,V_{oc}(T_{min})",
+      "inputs": [
+        "series_module_count",
+        "voc_v",
+        "temperature_coefficient_voc_per_k",
+        "minimum_ambient_temperature_c"
+      ],
+      "output": "string_voc_cold_v",
+      "components": [
+        "pv_module",
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "dc_fuse",
+        "disconnect_switch"
+      ],
+      "assumptions": [
+        "Módulos idénticos en serie y misma condición térmica.",
+        "Comparar por separado contra el rating máximo del módulo, tensión DC absoluta del equipo y rango MPPT."
+      ],
+      "notes": "No confundir tensión máxima absoluta de entrada con ventana de seguimiento MPPT."
+    },
+    {
+      "id": "EQ-PV-005",
+      "title": "Corriente de cortocircuito de un arreglo FV",
+      "domain": "Fotovoltaico",
+      "equation": "I_{sc,array}\\approx N_p\\,I_{sc,STC}\\,[1+\\alpha_{Isc}(T-25^\\circ C)]",
+      "inputs": [
+        "parallel_string_count",
+        "isc_a",
+        "temperature_coefficient_isc_per_k",
+        "operating_cell_temperature_c"
+      ],
+      "output": "array_isc_a",
+      "components": [
+        "pv_module",
+        "mppt_controller",
+        "combiner_box",
+        "dc_fuse",
+        "cable"
+      ],
+      "assumptions": [
+        "Strings idénticos en paralelo.",
+        "Aplicar factores normativos y condiciones de diseño por separado; no inventarlos en esta fórmula."
+      ],
+      "notes": "La Isc del módulo no es la corriente total del arreglo ni la corriente de carga de batería."
+    },
+    {
+      "id": "EQ-PV-006",
+      "title": "Estimación de potencia DC FV por irradiancia y temperatura",
+      "domain": "Fotovoltaico",
+      "equation": "P_{dc}\\approx P_{mpp,STC}\\,\\frac{G}{1000}\\,[1+\\gamma_{Pmax}(T_{cell}-25^\\circ C)]\\,f_{loss}",
+      "inputs": [
+        "maximum_power_w",
+        "irradiance_w_m2",
+        "temperature_coefficient_pmax_per_k",
+        "cell_temperature_c"
+      ],
+      "output": "pv_dc_power_estimate_w",
+      "components": [
+        "pv_module",
+        "irradiance_sensor",
+        "temperature_sensor"
+      ],
+      "assumptions": [
+        "f_loss debe definirse por pérdidas explícitas; no asumirlo sin datos.",
+        "Estimación cuasiestática, no simulación eléctrica ni garantía OEM."
+      ],
+      "notes": "El pronóstico AutoGluon del proyecto es una fuente temporal distinta; no mezclar predicción con potencia medida o cálculo físico."
+    },
+    {
+      "id": "EQ-BAT-001",
+      "title": "Energía nominal aproximada de batería",
+      "domain": "Almacenamiento",
+      "equation": "E_{nom}[kWh]=\\frac{V_{nom}[V]\\,C[Ah]}{1000}",
+      "inputs": [
+        "battery_voltage_nominal_v",
+        "capacity_ah"
+      ],
+      "output": "nominal_energy_kwh",
+      "components": [
+        "battery",
+        "bms"
+      ],
+      "assumptions": [
+        "La capacidad Ah debe conservar régimen de descarga, temperatura y tensión final OEM."
+      ],
+      "notes": "Si el OEM publica energía nominal en kWh, conservarla y usar la fórmula como comprobación."
+    },
+    {
+      "id": "EQ-BAT-002",
+      "title": "Energía DC utilizable aproximada",
+      "domain": "Almacenamiento",
+      "equation": "E_{usable,DC}=E_{nom}\\,DoD\\,SOH",
+      "inputs": [
+        "nominal_energy_kwh",
+        "depth_of_discharge_pct",
+        "state_of_health_pct"
+      ],
+      "output": "usable_energy_kwh",
+      "components": [
+        "battery",
+        "bms"
+      ],
+      "assumptions": [
+        "DoD y SOH se convierten de porcentaje a fracción.",
+        "No incluye pérdidas del inversor, cableado, temperatura ni límites de potencia."
+      ],
+      "notes": "No sustituye la ventana operativa indicada por fabricante/BMS."
+    },
+    {
+      "id": "EQ-CONV-001",
+      "title": "Balance de potencia de un convertidor",
+      "domain": "Conversión",
+      "equation": "P_{out}=\\eta\\,P_{in}\\qquad P_{in}=\\frac{P_{out}}{\\eta}",
+      "inputs": [
+        "conversion_efficiency_pct",
+        "rated_power_w",
+        "dc_input_voltage_min_v",
+        "dc_input_voltage_max_v"
+      ],
+      "output": "converter_power_balance",
+      "components": [
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "dc_dc_converter",
+        "ac_dc_charger"
+      ],
+      "assumptions": [
+        "η expresada como fracción, en el punto de operación correspondiente.",
+        "Distinguir potencia nominal, potencia aparente, pico y derating."
+      ],
+      "notes": "El rendimiento varía con carga, tensión, temperatura y modo de operación."
+    },
+    {
+      "id": "EQ-AC-001",
+      "title": "Potencia activa AC monofásica y trifásica equilibrada",
+      "domain": "Distribución AC",
+      "equation": "P_{1\\phi}=V I PF\\qquad P_{3\\phi}=\\sqrt{3}\\,V_{LL}I_L PF",
+      "inputs": [
+        "ac_voltage_v",
+        "rated_current_a",
+        "power_factor",
+        "phase_count"
+      ],
+      "output": "ac_active_power_w",
+      "components": [
+        "inverter",
+        "hybrid_inverter",
+        "genset",
+        "ac_meter",
+        "ac_motor"
+      ],
+      "assumptions": [
+        "En trifásico equilibrado, V es tensión línea-línea.",
+        "PF debe corresponder a carga y condición declarada."
+      ],
+      "notes": "No aplicar fórmula trifásica a sistemas desequilibrados sin análisis por fase."
+    },
+    {
+      "id": "EQ-CABLE-001",
+      "title": "Resistencia y caída de tensión DC en ida y retorno",
+      "domain": "Conductores",
+      "equation": "R=\\rho\\frac{2L}{A}\\qquad \\Delta V=IR=2LI\\frac{\\rho}{A}",
+      "inputs": [
+        "conductor_resistivity_ohm_m",
+        "cable_length_m",
+        "conductor_cross_section_mm2",
+        "design_current_a"
+      ],
+      "output": "dc_voltage_drop_v",
+      "components": [
+        "cable",
+        "connector",
+        "combiner_box",
+        "dc_fuse",
+        "disconnect_switch"
+      ],
+      "assumptions": [
+        "L es longitud de un solo trayecto; el factor 2 representa ida y retorno.",
+        "Convertir sección mm² a m² y ajustar resistividad por temperatura cuando corresponda."
+      ],
+      "notes": "La fórmula simplificada no sustituye ampacidad, caída AC con reactancia ni derating de instalación."
+    },
+    {
+      "id": "EQ-CABLE-002",
+      "title": "Pérdidas resistivas en conductor",
+      "domain": "Conductores",
+      "equation": "P_{loss}=I^2R",
+      "inputs": [
+        "operating_current_a",
+        "resistance_per_km_ohm",
+        "cable_length_m"
+      ],
+      "output": "cable_loss_w",
+      "components": [
+        "cable",
+        "connector",
+        "busbar"
+      ],
+      "assumptions": [
+        "R debe incluir longitud de circuito, temperatura y trayecto de retorno cuando corresponda."
+      ],
+      "notes": "Las pérdidas térmicas y la ampacidad se comprueban separadamente."
+    },
+    {
+      "id": "EQ-WIND-001",
+      "title": "Área barrida del rotor eólico",
+      "domain": "Eólico",
+      "equation": "A=\\pi\\frac{D^2}{4}",
+      "inputs": [
+        "rotor_diameter_m"
+      ],
+      "output": "swept_area_m2",
+      "components": [
+        "wind_turbine"
+      ],
+      "assumptions": [
+        "Rotor circular de eje horizontal; adaptar geometría para otros tipos."
+      ],
+      "notes": "Usar área OEM si la geometría no es circular."
+    },
+    {
+      "id": "EQ-WIND-002",
+      "title": "Potencia aerodinámica disponible en viento",
+      "domain": "Eólico",
+      "equation": "P_{wind}=\\frac{1}{2}\\rho A v^3 C_p\\eta",
+      "inputs": [
+        "air_density_kg_m3",
+        "swept_area_m2",
+        "wind_speed_m_s",
+        "power_coefficient_cp",
+        "conversion_efficiency_pct"
+      ],
+      "output": "wind_power_estimate_w",
+      "components": [
+        "wind_turbine",
+        "anemometer"
+      ],
+      "assumptions": [
+        "Estimación en régimen; Cp y η dependen de velocidad y punto operativo.",
+        "La curva de potencia OEM, límites cut-in/rated/cut-out y potencia nominal gobiernan la selección."
+      ],
+      "notes": "No extrapolar como potencia nominal constante ni superar límites físicos/OEM."
+    },
+    {
+      "id": "EQ-HYD-001",
+      "title": "Potencia eléctrica hidráulica estimada",
+      "domain": "Hidráulico",
+      "equation": "P=\\rho_w g Q H_{net}\\eta",
+      "inputs": [
+        "water_flow_m3_s",
+        "net_head_m",
+        "hydraulic_efficiency_pct",
+        "water_density_kg_m3",
+        "gravity_m_s2"
+      ],
+      "output": "hydro_power_estimate_w",
+      "components": [
+        "hydro_turbine",
+        "flow_meter"
+      ],
+      "assumptions": [
+        "ρw en kg/m³, g en m/s², Q en m³/s y Hnet en m.",
+        "η total debe incluir las etapas definidas (turbina/generador/convertidor)."
+      ],
+      "notes": "El caudal y la altura neta deben corresponder al mismo escenario operativo."
+    },
+    {
+      "id": "EQ-GEN-001",
+      "title": "Coste horario de combustible",
+      "domain": "Generación térmica",
+      "equation": "C_{fuel,h}=q_{fuel}[L/h]\\,p_{fuel}[PEN/L]",
+      "inputs": [
+        "fuel_consumption_l_h",
+        "fuel_price_pen_l"
+      ],
+      "output": "fuel_cost_pen_h",
+      "components": [
+        "genset"
+      ],
+      "assumptions": [
+        "Consumo y precio deben estar vinculados a carga, combustible, fecha y ubicación."
+      ],
+      "notes": "Para coste por kWh dividir por energía eléctrica útil en el mismo intervalo."
+    },
+    {
+      "id": "EQ-LOAD-001",
+      "title": "Potencia eléctrica de entrada a una carga motriz",
+      "domain": "Cargas",
+      "equation": "P_{in} = \\frac{P_{out}}{\\eta_{motor}}",
+      "inputs": [
+        "motor_rated_power_w",
+        "motor_efficiency_pct"
+      ],
+      "output": "motor_input_power_w",
+      "components": [
+        "ac_motor",
+        "pump"
+      ],
+      "assumptions": [
+        "Pout debe ser potencia mecánica; η expresada como fracción.",
+        "No confundir potencia nominal mecánica y eléctrica de placa."
+      ],
+      "notes": "La corriente de arranque requiere datos de arranque y no se deduce de la potencia nominal únicamente."
+    },
+    {
+      "id": "EQ-ECON-001",
+      "title": "Coste presente neto del ciclo de vida",
+      "domain": "Economía",
+      "equation": "NPC=C_0+\\sum_{t=1}^{N}\\frac{C_{O\\&M,t}+C_{fuel,t}+C_{repl,t}}{(1+r)^t}-\\frac{V_{residual,N}}{(1+r)^N}",
+      "inputs": [
+        "capex_pen",
+        "opex_pen_year",
+        "maintenance_pen_year",
+        "replacement_cost_pen",
+        "discount_rate_pct",
+        "analysis_horizon_years",
+        "residual_value_pen"
+      ],
+      "output": "net_present_cost_pen",
+      "components": [
+        "pv_module",
+        "wind_turbine",
+        "hydro_turbine",
+        "genset",
+        "inverter",
+        "battery",
+        "mppt_controller"
+      ],
+      "assumptions": [
+        "Tasa, horizonte, calendario de reposiciones, inflación y valor residual deben definirse por proyecto.",
+        "Usar flujos monetarios consistentes (reales o nominales)."
+      ],
+      "notes": "No calcular si faltan supuestos críticos; distinguir coste observado y estimado."
+    },
+    {
+      "id": "EQ-ECON-002",
+      "title": "Coste nivelado de energía (LCOE)",
+      "domain": "Economía",
+      "equation": "LCOE=\\frac{NPC}{\\sum_{t=1}^{N}\\frac{E_t}{(1+r)^t}}",
+      "inputs": [
+        "capex_pen",
+        "opex_pen_year",
+        "maintenance_pen_year",
+        "annual_energy_kwh",
+        "discount_rate_pct",
+        "analysis_horizon_years",
+        "degradation_rate_pct_year"
+      ],
+      "output": "lcoe_pen_kwh",
+      "components": [
+        "pv_module",
+        "wind_turbine",
+        "hydro_turbine",
+        "genset",
+        "battery"
+      ],
+      "assumptions": [
+        "Energía anual y degradación deben corresponder al mismo escenario y frontera del sistema.",
+        "Definir si energía es generada, entregada o servida a carga."
+      ],
+      "notes": "No comparar LCOE entre sistemas con fronteras energéticas diferentes."
+    },
+    {
+      "id": "EQ-FCST-001",
+      "title": "Energía a partir de pronóstico probabilístico FV",
+      "domain": "Pronóstico fotovoltaico",
+      "equation": "E_q^{marginal}=\\sum_{t=1}^{T}P_{q,t}\\,\\Delta t",
+      "inputs": [
+        "forecast_q10_w",
+        "forecast_q50_w",
+        "forecast_q90_w",
+        "forecast_interval_hours"
+      ],
+      "output": "forecast_energy_quantile_envelope_kwh",
+      "components": [
+        "pv_module",
+        "pv_forecast_model"
+      ],
+      "assumptions": [
+        "q0.1/q0.5/q0.9 deben venir del pronosticador versionado del proyecto.",
+        "La suma de cuantiles marginales por intervalo es una envolvente aproximada; no equivale al cuantil de la energía total sin trayectorias conjuntas."
+      ],
+      "notes": "Conservar issue time, planta, horizonte y disponibilidad temporal de covariables."
+    }
+  ]
+}
