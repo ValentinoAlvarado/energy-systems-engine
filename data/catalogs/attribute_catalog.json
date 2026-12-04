@@ -2216,6 +2216,423 @@
       "value_type": "number",
       "description": "Corriente nominal secundaria del transformador de corriente.",
       "formula_refs": []
+    },
+    {
+      "id": "rated_discharge_current_a",
+      "label": "Corriente nominal de descarga",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente nominal de descarga del controlador.",
+      "formula_refs": [],
+      "aliases": [
+        "rated discharge current",
+        "rated discharge current",
+        "discharge current"
+      ]
+    },
+    {
+      "id": "system_nominal_voltage_options",
+      "label": "Opciones de tensión nominal del sistema",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Opciones de tensión del sistema y comportamiento de detección automática.",
+      "formula_refs": [],
+      "aliases": [
+        "system nominal voltage",
+        "nominal system voltage",
+        "system voltage"
+      ]
+    },
+    {
+      "id": "battery_voltage_range_min_v",
+      "label": "Límite inferior del rango de tensión de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior del rango de tensión de batería aceptado por el controlador.",
+      "formula_refs": [],
+      "aliases": [
+        "battery voltage range",
+        "battery voltage range minimum"
+      ]
+    },
+    {
+      "id": "battery_voltage_range_max_v",
+      "label": "Límite superior del rango de tensión de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite superior del rango de tensión de batería aceptado por el controlador.",
+      "formula_refs": [],
+      "aliases": [
+        "battery voltage range",
+        "battery voltage range maximum"
+      ]
+    },
+    {
+      "id": "mppt_voltage_min_battery_offset_v",
+      "label": "Margen mínimo MPPT sobre tensión de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "El límite inferior de MPPT se define como tensión de batería más este margen.",
+      "formula_refs": [],
+      "aliases": [
+        "mppt voltage range",
+        "battery voltage plus"
+      ]
+    },
+    {
+      "id": "max_pv_input_power_by_battery_voltage",
+      "label": "Potencia FV máxima según tensión de batería",
+      "unit": "W",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Pares potencia/tensión de batería declarados por OEM, por ejemplo 260W a 12V y 520W a 24V.",
+      "formula_refs": [],
+      "aliases": [
+        "max pv input power",
+        "maximum pv input power",
+        "pv input power"
+      ]
+    },
+    {
+      "id": "pv_input_voltage_max_v_at_25c",
+      "label": "Tensión máxima FV en condición de 25 °C",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite de Voc FV a 25 °C indicado en nota OEM; conservar separado del límite a temperatura mínima.",
+      "formula_refs": [],
+      "aliases": [
+        "max pv open circuit voltage at 25c",
+        "pv open circuit voltage at 25 c"
+      ]
+    },
+    {
+      "id": "self_consumption_by_system_voltage",
+      "label": "Autoconsumo según tensión de sistema",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Consumo propio del controlador condicionado por la tensión del sistema.",
+      "formula_refs": [],
+      "aliases": [
+        "self consumption",
+        "self-consumption"
+      ]
+    },
+    {
+      "id": "discharge_circuit_voltage_drop_max_v",
+      "label": "Caída máxima de tensión del circuito de descarga",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Caída máxima declarada por OEM en el circuito de descarga.",
+      "formula_refs": [],
+      "aliases": [
+        "discharge circuit voltage drop",
+        "voltage drop of discharge circuit"
+      ]
+    },
+    {
+      "id": "temperature_compensation_coefficient",
+      "label": "Coeficiente de compensación de temperatura",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Coeficiente OEM con su base de tensión y condición; conservar expresión original.",
+      "formula_refs": [],
+      "aliases": [
+        "temperature compensate coefficient",
+        "temperature compensation coefficient"
+      ]
+    },
+    {
+      "id": "grounding_system",
+      "label": "Sistema de puesta a tierra",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Esquema de puesta a tierra declarado por fabricante.",
+      "formula_refs": [],
+      "aliases": [
+        "grounding",
+        "grounding system"
+      ]
+    },
+    {
+      "id": "rs485_interface_specification",
+      "label": "Especificación de interfaz RS485",
+      "unit": "—",
+      "dimension": "interface",
+      "value_type": "text",
+      "description": "Conector físico e interfaz de comunicación RS485 declarados.",
+      "formula_refs": [],
+      "aliases": [
+        "rs485 interface",
+        "rs485 communication interface"
+      ]
+    },
+    {
+      "id": "rs485_aux_output_voltage_v",
+      "label": "Tensión auxiliar de salida en RS485",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión auxiliar disponible en el puerto RS485; no implica que sea adecuada para alimentar otros equipos.",
+      "formula_refs": [],
+      "aliases": [
+        "rs485 auxiliary output voltage",
+        "rs485 5v output"
+      ]
+    },
+    {
+      "id": "rs485_aux_output_current_ma",
+      "label": "Corriente auxiliar máxima de salida RS485",
+      "unit": "mA",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente máxima declarada de la salida auxiliar RS485.",
+      "formula_refs": [],
+      "aliases": [
+        "rs485 auxiliary output current",
+        "rs485 200ma output"
+      ]
+    },
+    {
+      "id": "lcd_backlight_time_s",
+      "label": "Tiempo de retroiluminación LCD",
+      "unit": "s",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Tiempo por defecto de retroiluminación del LCD.",
+      "formula_refs": [],
+      "aliases": [
+        "lcd backlight time",
+        "backlight time"
+      ]
+    },
+    {
+      "id": "storage_temperature_min_c",
+      "label": "Temperatura mínima de almacenamiento",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Límite inferior de temperatura de almacenamiento.",
+      "formula_refs": [],
+      "aliases": [
+        "storage temperature range",
+        "storage temperature minimum"
+      ]
+    },
+    {
+      "id": "storage_temperature_max_c",
+      "label": "Temperatura máxima de almacenamiento",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Límite superior de temperatura de almacenamiento.",
+      "formula_refs": [],
+      "aliases": [
+        "storage temperature range",
+        "storage temperature maximum"
+      ]
+    },
+    {
+      "id": "relative_humidity_max_pct",
+      "label": "Humedad relativa máxima",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Humedad relativa máxima declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "relative humidity",
+        "maximum relative humidity"
+      ]
+    },
+    {
+      "id": "pollution_degree",
+      "label": "Grado de contaminación",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Grado de contaminación ambiental declarado.",
+      "formula_refs": [],
+      "aliases": [
+        "pollution degree"
+      ]
+    },
+    {
+      "id": "mounting_dimensions_mm",
+      "label": "Dimensiones de montaje",
+      "unit": "mm",
+      "dimension": "length",
+      "value_type": "text",
+      "description": "Distancias de montaje o fijación según plano OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "mounting dimension",
+        "mounting dimensions"
+      ]
+    },
+    {
+      "id": "mounting_hole_diameter_mm",
+      "label": "Diámetro del orificio de montaje",
+      "unit": "mm",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Diámetro del orificio de montaje.",
+      "formula_refs": [],
+      "aliases": [
+        "mounting hole size",
+        "mounting hole diameter"
+      ]
+    },
+    {
+      "id": "terminal_specification",
+      "label": "Especificación de terminal/conductor",
+      "unit": "—",
+      "dimension": "interface",
+      "value_type": "text",
+      "description": "Calibre AWG y sección de conductor admitida por el terminal OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "terminal",
+        "terminal size",
+        "terminal wire"
+      ]
+    },
+    {
+      "id": "recommended_cable_specification",
+      "label": "Especificación de cable recomendado",
+      "unit": "—",
+      "dimension": "interface",
+      "value_type": "text",
+      "description": "Calibre y sección de cable recomendados por OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "recommended cable",
+        "recommended wire"
+      ]
+    },
+    {
+      "id": "working_environment_temperature_range_by_display",
+      "label": "Rango ambiental de trabajo según pantalla",
+      "unit": "°C",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Rango de temperatura de trabajo condicionado por pantalla LCD o ausencia de LCD.",
+      "formula_refs": [],
+      "aliases": [
+        "working environment temperature",
+        "working temperature range"
+      ]
+    },
+    {
+      "id": "safety_certification",
+      "label": "Certificación de seguridad",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Norma de seguridad declarada por OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "safety",
+        "safety certification"
+      ]
+    },
+    {
+      "id": "emc_standard",
+      "label": "Norma EMC",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Norma de compatibilidad electromagnética.",
+      "formula_refs": [],
+      "aliases": [
+        "emc",
+        "emc emission immunity"
+      ]
+    },
+    {
+      "id": "performance_standard",
+      "label": "Norma de desempeño y funcionalidad",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Norma de desempeño/función declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "performance function",
+        "performance and function"
+      ]
+    },
+    {
+      "id": "fcc_certification",
+      "label": "Certificación FCC",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Referencia de certificación FCC.",
+      "formula_refs": [],
+      "aliases": [
+        "fcc"
+      ]
+    },
+    {
+      "id": "rohs_standard",
+      "label": "Norma RoHS",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Referencia de conformidad RoHS.",
+      "formula_refs": [],
+      "aliases": [
+        "rohs"
+      ]
+    },
+    {
+      "id": "mppt_tracking_efficiency_pct",
+      "label": "Eficiencia de seguimiento MPPT",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia de seguimiento/seguimiento del punto de máxima potencia declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "tracking efficiency",
+        "mppt tracking efficiency"
+      ]
+    },
+    {
+      "id": "full_load_transfer_efficiency_pct",
+      "label": "Eficiencia de transferencia a plena carga",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia de transferencia DC/DC a plena carga declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "full load transfer efficiency",
+        "full load efficiency"
+      ]
+    },
+    {
+      "id": "max_dc_dc_transfer_efficiency_pct",
+      "label": "Eficiencia máxima de transferencia DC/DC",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia máxima de transferencia DC/DC declarada.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum dc dc transfer efficiency",
+        "dc dc transfer efficiency"
+      ]
     }
   ]
 }
