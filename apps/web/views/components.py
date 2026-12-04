@@ -202,10 +202,51 @@ def render_components_page(repository_root: Path) -> None:
                 hide_index=True,
             )
         elif table_count:
-            st.info(
-                "Se recuperaron tablas, pero no se reconocieron atributos de esta "
-                "familia. Completa los campos manualmente y conserva las referencias."
+            if not detected_model_headers:
+                st.warning(
+                    "Se recuperaron tablas, pero no se localizaron encabezados de "
+                    "modelo XTRA. La selección de columna todavía no se puede "
+                    "considerar segura."
+                )
+            else:
+                st.warning(
+                    "Se detectaron modelos, pero ninguna fila produjo un atributo "
+                    "candidato. No rellenes los campos a mano todavía: revisa el "
+                    "diagnóstico de tablas para corregir el parser."
+                )
+
+        with st.expander(
+            "Diagnóstico de extracción · tablas originales recuperadas",
+            expanded=not bool(generic_candidates),
+        ):
+            st.write(
+                {
+                    "Archivo": datasheet_upload.name,
+                    "SHA-256": file_hash,
+                    "Páginas": len(pages),
+                    "Tablas": table_count,
+                    "MPN objetivo": target_model_hint.strip() or "No seleccionado",
+                    "Modelos detectados": detected_model_headers,
+                    "Candidatos producidos": len(generic_candidates),
+                }
             )
+            for page in pages:
+                for table in page.get("tables", []):
+                    st.markdown(
+                        f"**Página {page.get('page_number')} · "
+                        f"{table.get('table_name', 'Tabla')}**"
+                    )
+                    st.dataframe(
+                        table.get("rows", []),
+                        use_container_width=True,
+                        hide_index=True,
+                    )
+                if not page.get("tables") and page.get("text"):
+                    with st.expander(
+                        f"Texto extraído de página {page.get('page_number')}",
+                        expanded=False,
+                    ):
+                        st.text(page["text"][:6000])
 
     existing_candidates = (
         (datasheet_record or {}).get("attribute_candidates", [])
