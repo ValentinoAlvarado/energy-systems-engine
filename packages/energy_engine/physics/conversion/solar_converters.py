@@ -144,3 +144,76 @@ def evaluate_mppt_battery_charge_limit(
         "missing": [],
         "checks": checks,
     }
+
+def evaluate_conversion_equation(equation_id: str, values: dict) -> dict:
+    """Execute solar converter equations and limit checks without hidden defaults."""
+    numeric_equations = {
+        "EQ-MPPT-001": (
+            ("pv_dc_power_estimate_w", "mppt_efficiency_pct", "battery_charge_voltage_target_v"),
+            lambda x: mppt_battery_charge_current_a(
+                x["pv_dc_power_estimate_w"], x["mppt_efficiency_pct"],
+                x["battery_charge_voltage_target_v"],
+            ),
+            "mppt_battery_charge_current_a",
+        ),
+        "EQ-INV-001": (
+            ("inverter_continuous_power_w", "inverter_efficiency_pct", "dc_input_voltage_min_v"),
+            lambda x: inverter_dc_current_continuous_a(
+                x["inverter_continuous_power_w"], x["inverter_efficiency_pct"],
+                x["dc_input_voltage_min_v"],
+            ),
+            "inverter_dc_current_continuous_a",
+        ),
+        "EQ-INV-002": (
+            ("inverter_surge_power_w", "inverter_surge_efficiency_pct", "dc_input_voltage_min_v"),
+            lambda x: inverter_dc_current_surge_a(
+                x["inverter_surge_power_w"], x["inverter_surge_efficiency_pct"],
+                x["dc_input_voltage_min_v"],
+            ),
+            "inverter_dc_current_surge_a",
+        ),
+    }
+    if equation_id in numeric_equations:
+        required, function, output_id = numeric_equations[equation_id]
+        missing = [name for name in required if name not in values or values[name] is None]
+        if missing:
+            return {"equation_id": equation_id, "status": "HOLD",
+                    "missing": missing, "output": output_id, "value": None}
+        return {
+            "equation_id": equation_id,
+            "status": "PASS",
+            "missing": [],
+            "output": output_id,
+            "value": float(function(values)),
+            "inputs": {name: values[name] for name in required},
+        }
+
+    if equation_id == "EQ-MPPT-002":
+        required = (
+            "mppt_battery_charge_current_a",
+            "mppt_charge_current_max_a",
+            "battery_charge_current_max_a",
+        )
+        missing = [name for name in required if name not in values or values[name] is None]
+        if missing:
+            return {"equation_id": equation_id, "status": "HOLD",
+                    "missing": missing, "output": "mppt_battery_charge_limit_status"}
+        report = evaluate_mppt_battery_charge_limit(*(values[name] for name in required))
+        return {"equation_id": equation_id, **report,
+                "output": "mppt_battery_charge_limit_status"}
+
+    if equation_id == "EQ-INV-003":
+        required = (
+            "inverter_dc_current_surge_a", "inverter_surge_duration_s",
+            "bms_peak_discharge_current_a", "bms_peak_duration_s",
+        )
+        missing = [name for name in required if name not in values or values[name] is None]
+        if missing:
+            return {"equation_id": equation_id, "status": "HOLD",
+                    "missing": missing, "output": "inverter_bms_surge_coordination_status"}
+        report = evaluate_bms_inverter_surge_coordination(*(values[name] for name in required))
+        return {"equation_id": equation_id, **report,
+                "output": "inverter_bms_surge_coordination_status"}
+
+    raise KeyError(f"Solar conversion equation is not implemented: {equation_id}")
+
