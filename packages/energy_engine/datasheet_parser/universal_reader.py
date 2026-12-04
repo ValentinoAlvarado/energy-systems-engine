@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -65,18 +66,26 @@ def _number(raw: str) -> float:
     return float(token)
 
 
+def _normalise_attribute_label(value: str) -> str:
+    text = unicodedata.normalize("NFKD", str(value))
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+
+
 def _map_attribute(label: str) -> dict[str, Any] | None:
+    """Map only exact normalized catalogue labels/aliases; never fuzzy-guess."""
     try:
-        from energy_engine.catalog.registry import get_attribute
-        candidates = [
-            label.strip(),
-            label.strip().casefold(),
-            re.sub(r"[^a-z0-9]+", "_", label.casefold()).strip("_"),
-        ]
-        for candidate in candidates:
-            match = get_attribute(candidate)
-            if match:
-                return match
+        from energy_engine.catalog.registry import get_attributes
+
+        target = _normalise_attribute_label(label)
+        for attribute in get_attributes():
+            aliases = [
+                attribute.get("id", ""),
+                attribute.get("label", ""),
+                *attribute.get("aliases", []),
+            ]
+            if any(_normalise_attribute_label(alias) == target for alias in aliases if alias):
+                return attribute
     except (ImportError, KeyError, ValueError):
         return None
     return None
