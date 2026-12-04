@@ -490,3 +490,14 @@ def test_unit_parser_recognizes_units_adjacent_to_numeric_values():
     assert _extract_unit("1000mV") == "mV"
     assert _extract_unit("200mA") == "mA"
     assert _extract_unit("0.96kg") == "kg"
+
+
+
+def test_short_standard_acronym_labels_match_component_attributes():
+    attributes = get_component_attributes("mppt_controller")
+
+    fcc = _match_attribute("FCC", attributes)
+    emc = _match_attribute("EMC(Emission immunity)", attributes)
+
+    assert fcc is not None and fcc["id"] == "fcc_certification"
+    assert emc is not None and emc["id"] == "emc_standard"
