@@ -15,6 +15,7 @@ def test_port_accepts_user_defined_medium_and_attributes():
     )
     assert port.medium == "hydrogen_gas"
     assert port.attributes["pressure_max_bar"] == 30
+    assert port.verification_status == "UNVERIFIED"
 
 
 def test_port_rejects_inverted_voltage_range():
@@ -25,4 +26,14 @@ def test_port_rejects_inverted_voltage_range():
             medium="dc_power",
             voltage_min_v=48,
             voltage_max_v=12,
+        )
+
+
+def test_port_verification_requires_valid_status_vocabulary():
+    with pytest.raises(ValidationError):
+        Port(
+            port_id="p-1",
+            name="port",
+            medium="dc_power",
+            verification_status="PASSED",
         )
