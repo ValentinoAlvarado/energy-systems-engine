@@ -183,11 +183,34 @@ def read_universal_document(filename: str, content: bytes) -> dict[str, Any]:
         except ImportError as exc:
             raise RuntimeError("Instala PyMuPDF para leer PDF.") from exc
         document = fitz.open(stream=content, filetype="pdf")
-        for index, page in enumerate(document, start=1):
-            text = page.get_text("text") or ""
-            records.append({"location": f"Página {index}", "text": text, "tables": []})
-            if len(text.strip()) < 20 and page.get_images():
-                warnings.append(f"Página {index}: posible contenido escaneado; OCR pendiente.")
+        try:
+            for index, page in enumerate(document, start=1):
+                text = page.get_text("text") or ""
+                tables: list[dict[str, Any]] = []
+                try:
+                    finder = page.find_tables()
+                    for table_index, table in enumerate(finder.tables, start=1):
+                        rows = table.extract() or []
+                        if rows:
+                            tables.append({
+                                "table": f"Página {index}, tabla {table_index}",
+                                "table_number": table_index,
+                                "rows": rows,
+                                "bbox": list(getattr(table, "bbox", ()) or ()),
+                            })
+                except (AttributeError, RuntimeError, ValueError) as exc:
+                    warnings.append(
+                        f"Página {index}: no se pudieron detectar tablas ({type(exc).__name__}: {exc})."
+                    )
+                records.append({
+                    "location": f"Página {index}",
+                    "text": text,
+                    "tables": tables,
+                })
+                if len(text.strip()) < 20 and page.get_images():
+                    warnings.append(f"Página {index}: posible contenido escaneado; OCR pendiente.")
+        finally:
+            document.close()
     elif suffix == ".docx":
         from docx import Document
         document = Document(io.BytesIO(content))
@@ -200,10 +223,23 @@ def read_universal_document(filename: str, content: bytes) -> dict[str, Any]:
     elif suffix in {".xlsx", ".xlsm"}:
         from openpyxl import load_workbook
         workbook = load_workbook(io.BytesIO(content), read_only=True, data_only=True)
-        for sheet in workbook.worksheets:
-            rows = [[cell for cell in row] for row in sheet.iter_rows(values_only=True)]
-            clean_rows = [[None if value is None else str(value) for value in row] for row in rows]
-            records.append({"location": f"Hoja {sheet.title}", "text": "", "tables": [{"table": sheet.title, "rows": clean_rows}]})
+        try:
+            for sheet in workbook.worksheets:
+                rows = []
+                for row_index, row in enumerate(sheet.iter_rows(values_only=True), start=1):
+                    rows.append([None if value is None else str(value) for value in row])
+                    if row_index >= 10_000:
+                        warnings.append(
+                            f"Hoja {sheet.title}: lectura limitada a las primeras 10 000 filas."
+                        )
+                        break
+                records.append({
+                    "location": f"Hoja {sheet.title}",
+                    "text": "",
+                    "tables": [{"table": sheet.title, "rows": rows}],
+                })
+        finally:
+            workbook.close()
     elif suffix == ".csv":
         text = content.decode("utf-8-sig", errors="replace")
         rows = list(csv.reader(io.StringIO(text)))
