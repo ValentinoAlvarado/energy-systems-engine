@@ -85,6 +85,10 @@ def _attrs(components: dict[str, dict[str, Any]], component_id: str | None) -> l
     )
     condition_required = {
         "capacity_ah",
+        "conductor_resistivity_ohm_m",
+        "conductor_temperature_coefficient_per_k",
+        "conductor_resistivity_reference_temperature_c",
+        "reactance_ohm_per_km",
         "depth_of_discharge_max_pct",
         "battery_charge_voltage_max_v",
         "mppt_battery_voltage_max_v",
