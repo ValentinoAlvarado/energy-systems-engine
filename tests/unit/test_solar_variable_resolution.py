@@ -116,3 +116,71 @@ def test_conductor_section_requires_user_selection_even_when_datasheet_candidate
     )
     assert report["inputs"]["conductor_cross_section_mm2"]["value"] == 6.0
     assert report["inputs"]["conductor_cross_section_mm2"]["datasheet_candidate"] == 10.0
+
+
+def test_six_class_catalog_marks_user_design_and_oem_parameters_separately():
+    from energy_engine.physics.pv.variable_catalog import get_solar_variable
+
+    ns = get_solar_variable("series_module_count")
+    voc = get_solar_variable("voc_v")
+    norm_factor = get_solar_variable("pv_circuit_design_factor")
+    assert ns["variable_class"] == "A"
+    assert ns["extract_from_datasheet"] is False
+    assert voc["variable_class"] == "B"
+    assert voc["extract_from_datasheet"] is True
+    assert norm_factor["variable_class"] == "F"
+    assert norm_factor["extract_from_datasheet"] is False
+
+
+def test_normative_factor_requires_jurisdiction_edition_clause_and_source():
+    missing_source = resolve_equation_inputs(
+        "EQ-PV-008",
+        derived_values={"array_isc_a": 12.0},
+        normative_values={"pv_circuit_design_factor": {"value": 1.25}},
+    )
+    assert missing_source["status"] == "HOLD"
+    assert "pv_circuit_design_factor" in missing_source["unverified"]
+
+    verified_source = resolve_equation_inputs(
+        "EQ-PV-008",
+        derived_values={"array_isc_a": 12.0},
+        normative_values={
+            "pv_circuit_design_factor": {
+                "value": 1.25,
+                "unit": "1",
+                "jurisdiction": "EXAMPLE-JURISDICTION",
+                "standard_id": "EXAMPLE-STD",
+                "edition": "EXAMPLE-EDITION",
+                "clause_or_table": "EXAMPLE-CLAUSE",
+                "source_document": "verified-standard.pdf",
+                "page": "123",
+                "verification_status": "VERIFIED_NORMATIVE_SOURCE",
+            }
+        },
+    )
+    assert verified_source["status"] == "READY"
+    assert verified_source["inputs"]["pv_circuit_design_factor"]["provenance"]["edition"] == "EXAMPLE-EDITION"
+
+
+def test_calculated_cell_temperature_can_be_supplied_by_measurement_without_relabeling_source():
+    report = resolve_equation_inputs(
+        "EQ-PV-006",
+        design_inputs={
+            "series_module_count": 2,
+            "parallel_string_count": 3,
+            "pv_loss_factor": 0.9,
+        },
+        site_conditions={"irradiance_w_m2": 800.0},
+        component_attributes=[
+            {"name": "maximum_power_w", "value": 165.0, "unit": "W",
+             "verification_status": "VERIFIED_FROM_SOURCE"},
+            {"name": "temperature_coefficient_pmax_per_k", "value": -0.004, "unit": "1/K",
+             "verification_status": "VERIFIED_FROM_SOURCE"},
+        ],
+        measurements={"cell_temperature_measured_c": {
+            "value": 45.0, "unit": "°C", "provenance": {"sensor": "T-01", "timestamp": "2026-12-04T12:00:00-05:00"}
+        }},
+    )
+    assert report["status"] == "READY"
+    assert report["inputs"]["cell_temperature_c"]["value"] == 45.0
+    assert report["inputs"]["cell_temperature_c"]["provenance"]["sensor"] == "T-01"
