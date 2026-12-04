@@ -131,7 +131,9 @@
         "boost_voltage_profile",
         "float_voltage_profile",
         "low_voltage_reconnect_profile",
-        "low_voltage_disconnect_profile"
+        "low_voltage_disconnect_profile",
+        "mppt_efficiency_pct",
+        "mppt_charge_current_max_a"
       ],
       "ports": [
         "FV+/-",
@@ -157,7 +159,12 @@
         "power_factor",
         "conversion_efficiency_pct",
         "thd_pct",
-        "ac_output_power_w"
+        "ac_output_power_w",
+        "inverter_continuous_power_w",
+        "inverter_surge_power_w",
+        "inverter_surge_efficiency_pct",
+        "inverter_surge_duration_s",
+        "inverter_efficiency_pct"
       ],
       "ports": [
         "DC+/-",
@@ -189,7 +196,12 @@
         "ac_frequency_hz",
         "phase_count",
         "conversion_efficiency_pct",
-        "ac_output_power_w"
+        "ac_output_power_w",
+        "inverter_continuous_power_w",
+        "inverter_surge_power_w",
+        "inverter_surge_efficiency_pct",
+        "inverter_surge_duration_s",
+        "inverter_efficiency_pct"
       ],
       "ports": [
         "FV+/-",
@@ -218,7 +230,8 @@
         "discharge_current_max_a",
         "round_trip_efficiency_pct",
         "cycle_life_cycles",
-        "weight_kg"
+        "weight_kg",
+        "battery_charge_current_max_a"
       ],
       "ports": [
         "DC+/-",
@@ -665,7 +678,8 @@
         "discharge_current_max_a",
         "round_trip_efficiency_pct",
         "cycle_life_cycles",
-        "weight_kg"
+        "weight_kg",
+        "battery_charge_current_max_a"
       ],
       "ports": [
         "DC+/-",
