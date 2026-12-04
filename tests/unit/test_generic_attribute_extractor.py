@@ -3,6 +3,7 @@ from energy_engine.datasheet_parser.generic_attributes import (
     model_matches,
     _match_attribute,
     _parse_attribute_value,
+    _extract_unit,
 )
 from energy_engine.catalog.registry import get_component_attributes
 
@@ -481,3 +482,11 @@ def test_range_parser_keeps_temperature_storage_endpoints_separate():
 
     assert by_id["storage_temperature_min_c"]["value"] == -20.0
     assert by_id["storage_temperature_max_c"]["value"] == 70.0
+
+
+
+def test_unit_parser_recognizes_units_adjacent_to_numeric_values():
+    assert _extract_unit("-20°C") == "°C"
+    assert _extract_unit("1000mV") == "mV"
+    assert _extract_unit("200mA") == "mA"
+    assert _extract_unit("0.96kg") == "kg"
