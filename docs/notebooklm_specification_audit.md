@@ -57,12 +57,19 @@ Se incorporaron y probaron en el núcleo Python:
 - Corriente DC continua y pico de inversor con eficiencias separadas.
 - Verificación tri-estado de límite de corriente MPPT/batería y coordinación de corriente/duración surge inversor/BMS.
 
-Estas rutinas están disponibles en `physics/storage/battery_equations.py` y `physics/conversion/solar_converters.py`. La interfaz de Streamlit todavía no expone todos esos cálculos en un flujo integrado.
+Estas rutinas están disponibles en `physics/storage/battery_equations.py` y `physics/conversion/solar_converters.py`. La vista Streamlit `Almacenamiento y conversión` ya integra EQ-BAT-001/002/003/004, EQ-MPPT-001/002 y EQ-INV-001/002/003, enlazando únicamente una potencia FV calculada y vigente por EQ-PV-006. La interfaz conserva estados HOLD ante atributos OEM faltantes o no verificados.
 
 ## Siguiente secuencia de implementación
 
 1. Completar caída de tensión DC/AC con paralelismo, conversión Ω/km y geometría de circuito explícita.
 2. Completar ampacidad, derating, cortocircuito y selección de fusible/interruptor con tablas normativas exactas, curvas OEM, I²t y poder de corte.
-3. Integrar límites absolutos/MPPT/arranque y datos de batería/inversor en una evaluación de topología de sistema completa.
+3. Ampliar la evaluación de topología para restricciones de rango MPPT, arranque, simultaneidad, perfiles temporales y condiciones térmicas verificadas.
 4. Construir optimización discreta/MINLP con variables de selección reales, restricciones verificadas y función TCO con perfiles de energía/carga.
 5. Añadir persistencia PostgreSQL multiusuario y extracción semántica/OCR con revisión humana y procedencia.
+
+
+## Integración de interfaz completada después de esta auditoría
+
+La vista `Almacenamiento y conversión` conecta los cálculos del núcleo con componentes registrados del proyecto. La potencia FV de entrada se transfiere desde EQ-PV-006; no se introduce manualmente en la pantalla BESS. La topología de batería, DoD, SOH, carga AC y setpoint de tensión se capturan como variables de diseño/medición. Los límites de DoD y tensión de carga se modelan con IDs OEM distintos de las elecciones del usuario, y las restricciones de corriente y duración mantienen procedencia por equipo.
+
+Esta integración no cierra el dimensionador de conductores, protecciones, el estudio de cortocircuito ni el optimizador MINLP/TCO.
