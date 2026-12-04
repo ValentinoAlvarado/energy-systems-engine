@@ -2626,7 +2626,9 @@
       "formula_refs": [],
       "aliases": [
         "tracking efficiency",
-        "mppt tracking efficiency"
+        "mppt tracking efficiency",
+        "tracking speed",
+        "mppt tracking speed"
       ]
     },
     {
