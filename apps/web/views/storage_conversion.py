@@ -8,7 +8,7 @@ import streamlit as st
 from energy_engine.physics.conversion.solar_converters import (
     evaluate_conversion_equation,
 )
-from energy_engine.physics.pv.variable_catalog import resolve_equation_inputs
+from energy_engine.physics.pv.variable_catalog import get_solar_variable, resolve_equation_inputs
 from energy_engine.physics.storage.battery_equations import evaluate_battery_equation
 
 _VERIFIED_STATES = {
@@ -81,6 +81,30 @@ def _attrs(components: dict[str, dict[str, Any]], component_id: str | None) -> l
     return list(components.get(component_id, {}).get("attributes", []))
 
 
+def _validate_attribute_units(attributes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Keep equation inputs on HOLD when the stored unit is not the catalog unit."""
+    validated = []
+    for original in attributes:
+        item = dict(original)
+        name = item.get("name") or item.get("attribute_id")
+        definition = get_solar_variable(name) if name else None
+        expected_unit = definition.get("unit") if definition else None
+        observed_unit = item.get("unit")
+        if expected_unit and observed_unit != expected_unit:
+            provenance = item.get("provenance")
+            if not isinstance(provenance, dict):
+                provenance = {"source_detail": provenance}
+            provenance["unit_validation"] = {
+                "status": "HOLD",
+                "expected_unit": expected_unit,
+                "observed_unit": observed_unit,
+            }
+            item["provenance"] = provenance
+            item["verification_status"] = "UNVERIFIED_CANDIDATE"
+        validated.append(item)
+    return validated
+
+
 def _combine_limit_attributes(
     base_attributes: list[dict[str, Any]],
     additional_attributes: list[dict[str, Any]],
@@ -102,8 +126,10 @@ def _combine_limit_attributes(
         ]
         verified = []
         invalid_verified = []
+        unverified_candidates = []
         for item in candidates:
             if item.get("verification_status") not in _VERIFIED_STATES:
+                unverified_candidates.append(item)
                 continue
             try:
                 numeric_value = float(item["value"])
@@ -117,6 +143,9 @@ def _combine_limit_attributes(
         if invalid_verified:
             # A verified but malformed limit must block the equation, not be silently ignored.
             merged[name] = dict(invalid_verified[-1])
+        elif unverified_candidates:
+            # A second selected safety limit that is still a candidate also blocks PASS.
+            merged[name] = dict(unverified_candidates[-1])
         elif verified:
             limiting_value, limiting = min(verified, key=lambda pair: pair[0])
             merged[name] = {
@@ -291,10 +320,10 @@ def render_storage_conversion_page() -> None:
         except ValueError as exc:
             st.error(str(exc))
 
-    battery_attributes = _attrs(components, battery_id)
-    bms_attributes = _attrs(components, bms_id)
-    mppt_attributes = _attrs(components, mppt_id)
-    inverter_attributes = _attrs(components, inverter_id)
+    battery_attributes = _validate_attribute_units(_attrs(components, battery_id))
+    bms_attributes = _validate_attribute_units(_attrs(components, bms_id))
+    mppt_attributes = _validate_attribute_units(_attrs(components, mppt_id))
+    inverter_attributes = _validate_attribute_units(_attrs(components, inverter_id))
 
     battery_and_bms = _combine_limit_attributes(
         battery_attributes,
