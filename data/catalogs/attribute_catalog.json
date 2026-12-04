@@ -3127,6 +3127,59 @@
         "EQ-PV-007"
       ],
       "aliases": []
+    },
+    {
+      "id": "depth_of_discharge_max_pct",
+      "label": "DoD máxima permitida por OEM/BMS",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Límite máximo OEM/BMS de profundidad de descarga; debe conservar química, temperatura y condiciones de garantía.",
+      "formula_refs": [
+        "EQ-BAT-002"
+      ],
+      "aliases": [
+        "maximum depth of discharge",
+        "max dod",
+        "maximum dod",
+        "dod max",
+        "profundidad máxima de descarga",
+        "dod máxima"
+      ]
+    },
+    {
+      "id": "battery_charge_voltage_max_v",
+      "label": "Tensión máxima de carga de batería/BMS",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Máxima tensión de carga permitida por la batería/BMS para la variante exacta.",
+      "formula_refs": [
+        "EQ-MPPT-001"
+      ],
+      "aliases": [
+        "maximum battery charge voltage",
+        "max charge voltage battery",
+        "battery charge voltage max",
+        "tensión máxima de carga de batería"
+      ]
+    },
+    {
+      "id": "mppt_battery_voltage_max_v",
+      "label": "Tensión máxima de batería admitida por MPPT",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Máxima tensión de batería/carga admitida por el controlador MPPT.",
+      "formula_refs": [
+        "EQ-MPPT-001"
+      ],
+      "aliases": [
+        "maximum battery voltage mppt",
+        "mppt battery voltage max",
+        "maximum battery charging voltage mppt",
+        "tensión máxima de batería MPPT"
+      ]
     }
   ]
 }
