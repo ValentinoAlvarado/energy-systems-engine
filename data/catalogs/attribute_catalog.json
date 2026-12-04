@@ -2732,6 +2732,21 @@
         "minimum short circuit conductor area",
         "adiabatic minimum cross section"
       ]
+    },
+    {
+      "id": "cell_temperature_measured_c",
+      "label": "Temperatura de célula medida",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura de célula medida por sensor con identificación del instrumento, incertidumbre y timestamp.",
+      "formula_refs": [
+        "EQ-PV-006"
+      ],
+      "aliases": [
+        "measured cell temperature",
+        "cell temperature sensor reading"
+      ]
     }
   ]
 }
