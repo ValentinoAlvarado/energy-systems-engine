@@ -962,182 +962,6 @@
       ]
     },
     {
-      "id": "rated_wind_speed_m_s",
-      "label": "Velocidad nominal de viento",
-      "unit": "m/s",
-      "dimension": "velocity",
-      "value_type": "number",
-      "description": "Velocidad de viento a potencia nominal.",
-      "formula_refs": [],
-      "aliases": [
-        "rated wind speed",
-        "velocidad nominal del viento"
-      ]
-    },
-    {
-      "id": "cut_in_wind_speed_m_s",
-      "label": "Velocidad de arranque eólico",
-      "unit": "m/s",
-      "dimension": "velocity",
-      "value_type": "number",
-      "description": "Velocidad de inicio de generación.",
-      "formula_refs": [],
-      "aliases": [
-        "cut-in wind speed",
-        "starting wind speed",
-        "velocidad de arranque"
-      ]
-    },
-    {
-      "id": "cut_out_wind_speed_m_s",
-      "label": "Velocidad de corte eólico",
-      "unit": "m/s",
-      "dimension": "velocity",
-      "value_type": "number",
-      "description": "Velocidad de parada por protección.",
-      "formula_refs": [],
-      "aliases": [
-        "cut-out wind speed",
-        "shutdown wind speed",
-        "velocidad de corte"
-      ]
-    },
-    {
-      "id": "rotor_diameter_m",
-      "label": "Diámetro del rotor",
-      "unit": "m",
-      "dimension": "length",
-      "value_type": "number",
-      "description": "Diámetro del rotor.",
-      "formula_refs": [],
-      "aliases": [
-        "rotor diameter",
-        "diámetro del rotor"
-      ]
-    },
-    {
-      "id": "swept_area_m2",
-      "label": "Área barrida",
-      "unit": "m²",
-      "dimension": "area",
-      "value_type": "number",
-      "description": "Área barrida por rotor.",
-      "formula_refs": [],
-      "aliases": [
-        "swept area",
-        "área barrida"
-      ]
-    },
-    {
-      "id": "power_coefficient_cp",
-      "label": "Coeficiente de potencia Cp",
-      "unit": "—",
-      "dimension": "dimensionless",
-      "value_type": "number",
-      "description": "Coeficiente aerodinámico válido según régimen/curva OEM.",
-      "formula_refs": [],
-      "aliases": [
-        "power coefficient",
-        "coefficient of performance",
-        "coeficiente de potencia cp"
-      ]
-    },
-    {
-      "id": "air_density_kg_m3",
-      "label": "Densidad del aire",
-      "unit": "kg/m³",
-      "dimension": "density",
-      "value_type": "number",
-      "description": "Densidad del aire en condiciones de sitio.",
-      "formula_refs": [],
-      "aliases": [
-        "air density",
-        "density of air"
-      ]
-    },
-    {
-      "id": "water_flow_m3_s",
-      "label": "Caudal de agua",
-      "unit": "m³/s",
-      "dimension": "volumetric_flow",
-      "value_type": "number",
-      "description": "Caudal hidráulico.",
-      "formula_refs": [],
-      "aliases": [
-        "water flow",
-        "flow rate",
-        "discharge",
-        "caudal de agua",
-        "caudal nominal"
-      ]
-    },
-    {
-      "id": "net_head_m",
-      "label": "Altura neta",
-      "unit": "m",
-      "dimension": "length",
-      "value_type": "number",
-      "description": "Altura neta después de pérdidas.",
-      "formula_refs": [],
-      "aliases": [
-        "net head",
-        "net hydraulic head",
-        "altura neta",
-        "salto neto"
-      ]
-    },
-    {
-      "id": "hydraulic_efficiency_pct",
-      "label": "Eficiencia hidráulica",
-      "unit": "%",
-      "dimension": "dimensionless",
-      "value_type": "number",
-      "description": "Eficiencia turbina/generador o etapa especificada.",
-      "formula_refs": [],
-      "aliases": [
-        "hydraulic efficiency",
-        "turbine efficiency",
-        "eficiencia hidráulica"
-      ]
-    },
-    {
-      "id": "fuel_type",
-      "label": "Tipo de combustible",
-      "unit": "—",
-      "dimension": "classification",
-      "value_type": "text",
-      "description": "Diésel, gasolina, gas u otro.",
-      "formula_refs": [],
-      "aliases": [
-        "fuel type",
-        "fuel",
-        "fuel specification"
-      ]
-    },
-    {
-      "id": "fuel_consumption_l_h",
-      "label": "Consumo de combustible",
-      "unit": "L/h",
-      "dimension": "volumetric_flow",
-      "value_type": "number",
-      "description": "Consumo a carga definida.",
-      "formula_refs": [],
-      "aliases": [
-        "fuel consumption",
-        "fuel consumption rate",
-        "consumo de combustible"
-      ]
-    },
-    {
-      "id": "fuel_price_pen_l",
-      "label": "Precio combustible",
-      "unit": "PEN/L",
-      "dimension": "currency_per_volume",
-      "value_type": "number",
-      "description": "Precio local con fecha y fuente.",
-      "formula_refs": []
-    },
-    {
       "id": "rated_voltage_v",
       "label": "Tensión nominal",
       "unit": "V",
@@ -1749,15 +1573,6 @@
       ]
     },
     {
-      "id": "wind_speed_m_s",
-      "label": "Velocidad de viento del escenario",
-      "unit": "m/s",
-      "dimension": "velocity",
-      "value_type": "number",
-      "description": "Velocidad efectiva de viento para el escenario.",
-      "formula_refs": []
-    },
-    {
       "id": "design_current_a",
       "label": "Corriente de diseño",
       "unit": "A",
@@ -1778,24 +1593,6 @@
       "formula_refs": [
         "EQ-CABLE-002"
       ]
-    },
-    {
-      "id": "water_density_kg_m3",
-      "label": "Densidad del agua",
-      "unit": "kg/m³",
-      "dimension": "density",
-      "value_type": "number",
-      "description": "Densidad del fluido para el escenario hidráulico.",
-      "formula_refs": []
-    },
-    {
-      "id": "gravity_m_s2",
-      "label": "Aceleración gravitacional",
-      "unit": "m/s²",
-      "dimension": "acceleration",
-      "value_type": "number",
-      "description": "Constante gravitacional local/configurada.",
-      "formula_refs": []
     },
     {
       "id": "coil_voltage_v",
@@ -1924,33 +1721,6 @@
       "formula_refs": [
         "EQ-CABLE-002"
       ]
-    },
-    {
-      "id": "wind_power_estimate_w",
-      "label": "Potencia eólica estimada",
-      "unit": "W",
-      "dimension": "power",
-      "value_type": "number",
-      "description": "Estimación aerodinámica previa a limitación por curva OEM.",
-      "formula_refs": []
-    },
-    {
-      "id": "hydro_power_estimate_w",
-      "label": "Potencia hidráulica estimada",
-      "unit": "W",
-      "dimension": "power",
-      "value_type": "number",
-      "description": "Potencia hidráulica eléctrica aproximada.",
-      "formula_refs": []
-    },
-    {
-      "id": "fuel_cost_pen_h",
-      "label": "Coste horario de combustible",
-      "unit": "PEN/h",
-      "dimension": "currency_per_time",
-      "value_type": "number",
-      "description": "Coste de combustible por hora.",
-      "formula_refs": []
     },
     {
       "id": "motor_input_power_w",
