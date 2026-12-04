@@ -218,6 +218,16 @@ def render_components_page(repository_root: Path) -> None:
             "automáticamente: " + ", ".join(ambiguous_attributes)
         )
 
+    unambiguous_candidates = {
+        attribute_id: matches[0]
+        for attribute_id, matches in candidates_by_attribute.items()
+        if matches
+        and len({
+            (str(item.get("value")), str(item.get("unit")))
+            for item in matches
+        }) == 1
+    }
+
     with st.form(f"external-component-form-{component_type_id}"):
         st.markdown("**Identificación comercial**")
         c1, c2, c3 = st.columns(3)
@@ -307,16 +317,7 @@ def render_components_page(repository_root: Path) -> None:
                         key = attribute["id"]
                         unit = attribute.get("unit", "—")
                         label = f"{attribute['label']} ({unit})"
-                        matches = candidates_by_attribute.get(key, [])
-                        candidate_signatures = {
-                            (str(item.get("value")), str(item.get("unit")))
-                            for item in matches
-                        }
-                        unique_candidate = (
-                            matches[0]
-                            if matches and len(candidate_signatures) == 1
-                            else None
-                        )
+                        unique_candidate = unambiguous_candidates.get(key)
                         initial_value = (
                             str(unique_candidate.get("value"))
                             if unique_candidate is not None
@@ -378,9 +379,9 @@ def render_components_page(repository_root: Path) -> None:
                         "UNVERIFIED_CANDIDATE"
                         if (
                             parsed_value is not None
-                            and len(candidates_by_attribute.get(attribute_id, [])) == 1
+                            and attribute_id in unambiguous_candidates
                             and str(parsed_value)
-                            == str(candidates_by_attribute[attribute_id][0].get("value"))
+                            == str(unambiguous_candidates[attribute_id].get("value"))
                         )
                         else ("UNVERIFIED_MANUAL" if parsed_value is not None else "UNKNOWN")
                     ),
@@ -392,22 +393,13 @@ def render_components_page(repository_root: Path) -> None:
                     "source_revision": source_revision.strip() or None,
                     "page_or_section": page.strip() or None,
                     "evidence_text": (
-                        candidates_by_attribute[attribute_id][0].get("evidence_text")
-                        if len(candidates_by_attribute.get(attribute_id, [])) == 1
+                        unambiguous_candidates[attribute_id].get("evidence_text")
+                        if attribute_id in unambiguous_candidates
                         else None
                     ),
                     "provenance": (
-                        candidates_by_attribute[attribute_id][0].get("provenance")
-                        if (
-                            candidates_by_attribute.get(attribute_id)
-                            and len({
-                                (
-                                    str(item.get("value")),
-                                    str(item.get("unit")),
-                                )
-                                for item in candidates_by_attribute[attribute_id]
-                            }) == 1
-                        )
+                        unambiguous_candidates[attribute_id].get("provenance")
+                        if attribute_id in unambiguous_candidates
                         else {
                             "source_reference": (
                         source_reference.strip()
