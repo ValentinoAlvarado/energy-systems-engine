@@ -135,6 +135,8 @@ def resolve_equation_inputs(
     measured = measurements or {}
     derived = derived_values or {}
     scenario = scenario_values or {}
+    measured_or_derived = dict(derived)
+    measured_or_derived.update(measured)
 
     role_to_source = {
         "project_design_choice": design,
@@ -146,7 +148,7 @@ def resolve_equation_inputs(
         "operating_condition": scenario or site,
         "site_condition": site,
         "measured_state": measured,
-        "measured_or_derived": measured,
+        "measured_or_derived": measured_or_derived,
         "measured_or_calculated_operating_value": measured,
         "derived_or_oem_crosscheck": derived,
         "derived_or_measured_energy": derived,
