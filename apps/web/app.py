@@ -10,13 +10,13 @@ if repository_root_string not in sys.path:
 
 import streamlit as st
 
-from apps.web.pages.catalogs import (
+from apps.web.views.catalogs import (
     render_attribute_catalog_page,
     render_formula_page,
 )
-from apps.web.pages.comparison import render_comparison_page
-from apps.web.pages.components import render_components_page
-from apps.web.pages.products import render_products_page
+from apps.web.views.comparison import render_comparison_page
+from apps.web.views.components import render_components_page
+from apps.web.views.products import render_products_page
 from energy_engine.catalog.registry import (
     get_attributes,
     get_component_types,
