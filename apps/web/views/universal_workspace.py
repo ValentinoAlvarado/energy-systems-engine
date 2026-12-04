@@ -337,42 +337,57 @@ def render_architecture_page() -> None:
     if len(components) < 2:
         st.info("Registra al menos dos equipos para definir una conexión.")
         return
+
     ids = list(components)
     labels = {key: _component_label(value) for key, value in components.items()}
+    c1, c2 = st.columns(2)
+    source_id = c1.selectbox("Equipo origen", ids, format_func=lambda value: labels[value], key="ese-edge-source")
+    target_id = c2.selectbox("Equipo destino", ids, format_func=lambda value: labels[value], key="ese-edge-target")
+
+    source_ports = components[source_id]["ports"]
+    target_ports = components[target_id]["ports"]
+    if not source_ports or not target_ports:
+        st.warning("Ambos equipos deben tener puertos registrados antes de conectarlos.")
+        return
+
+    p1, p2 = st.columns(2)
+    source_port_id = p1.selectbox(
+        "Puerto de origen",
+        [p["port_id"] for p in source_ports],
+        format_func=lambda value: next(p["name"] for p in source_ports if p["port_id"] == value),
+        key=f"ese-edge-source-port-{source_id}",
+    )
+    target_port_id = p2.selectbox(
+        "Puerto de destino",
+        [p["port_id"] for p in target_ports],
+        format_func=lambda value: next(p["name"] for p in target_ports if p["port_id"] == value),
+        key=f"ese-edge-target-port-{target_id}",
+    )
+
     with st.form("ese-add-connection"):
-        c1, c2 = st.columns(2)
-        source_id = c1.selectbox("Equipo origen", ids, format_func=lambda value: labels[value])
-        target_id = c2.selectbox("Equipo destino", ids, format_func=lambda value: labels[value])
-        source_ports = components[source_id]["ports"]
-        target_ports = components[target_id]["ports"]
-        if not source_ports or not target_ports:
-            st.warning("Ambos equipos deben tener puertos registrados antes de conectarlos.")
-            source_port_id = None
-            target_port_id = None
-        else:
-            source_port_id = st.selectbox("Puerto de salida", [p["port_id"] for p in source_ports],
-                                          format_func=lambda value: next(p["name"] for p in source_ports if p["port_id"] == value))
-            target_port_id = st.selectbox("Puerto de entrada", [p["port_id"] for p in target_ports],
-                                          format_func=lambda value: next(p["name"] for p in target_ports if p["port_id"] == value))
         c3, c4, c5 = st.columns(3)
         design_voltage = c3.text_input("Tensión de diseño (V)")
         design_current = c4.text_input("Corriente de diseño (A)")
         design_power = c5.text_input("Potencia de diseño (W)")
         design_label = st.text_input("Identificador / descripción del tramo")
-        submitted = st.form_submit_button("Añadir conexión", type="primary", disabled=not source_ports or not target_ports)
-    if submitted and source_port_id and target_port_id:
+        submitted = st.form_submit_button("Añadir conexión", type="primary")
+
+    if submitted:
         st.session_state["ese_connections"].append({
             "connection_id": str(uuid.uuid4()),
             "source_component_id": source_id,
             "source_port_id": source_port_id,
             "target_component_id": target_id,
             "target_port_id": target_port_id,
-            "design_point": {"voltage_v": _parse_optional_float(design_voltage),
-                             "current_a": _parse_optional_float(design_current),
-                             "power_w": _parse_optional_float(design_power)},
+            "design_point": {
+                "voltage_v": _parse_optional_float(design_voltage),
+                "current_a": _parse_optional_float(design_current),
+                "power_w": _parse_optional_float(design_power),
+            },
             "label": design_label.strip() or None,
         })
         st.success("Conexión registrada. Su compatibilidad todavía debe evaluarse.")
+
     rows = []
     for edge in st.session_state["ese_connections"]:
         src = components.get(edge["source_component_id"])
@@ -381,16 +396,23 @@ def render_architecture_page() -> None:
             continue
         src_port = next((p for p in src["ports"] if p["port_id"] == edge["source_port_id"]), {})
         dst_port = next((p for p in dst["ports"] if p["port_id"] == edge["target_port_id"]), {})
-        rows.append({"Conexión": edge.get("label") or edge["connection_id"],
-                     "Origen": f"{labels[src['component_id']]} · {src_port.get('name')}",
-                     "Destino": f"{labels[dst['component_id']]} · {dst_port.get('name')}",
-                     "V diseño": edge["design_point"].get("voltage_v"),
-                     "I diseño": edge["design_point"].get("current_a")})
+        rows.append({
+            "Conexión": edge.get("label") or edge["connection_id"],
+            "Origen": f"{labels[src['component_id']]} · {src_port.get('name')}",
+            "Destino": f"{labels[dst['component_id']]} · {dst_port.get('name')}",
+            "V diseño": edge["design_point"].get("voltage_v"),
+            "I diseño": edge["design_point"].get("current_a"),
+            "P diseño": edge["design_point"].get("power_w"),
+        })
     if rows:
         st.dataframe(rows, use_container_width=True, hide_index=True)
-        remove_id = st.selectbox("Conexión que se retirará", [e["connection_id"] for e in st.session_state["ese_connections"]])
+        connection_ids = [edge["connection_id"] for edge in st.session_state["ese_connections"]]
+        remove_id = st.selectbox("Conexión que se retirará", connection_ids, key="ese-remove-edge")
         if st.button("Retirar conexión"):
-            st.session_state["ese_connections"] = [e for e in st.session_state["ese_connections"] if e["connection_id"] != remove_id]
+            st.session_state["ese_connections"] = [
+                edge for edge in st.session_state["ese_connections"]
+                if edge["connection_id"] != remove_id
+            ]
             st.rerun()
 
 
