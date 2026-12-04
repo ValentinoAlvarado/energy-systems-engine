@@ -25,6 +25,8 @@ from energy_engine.catalog.registry import (
 )
 
 
+APP_BUILD_ID = "ESE-2026.12.04-EPEVER-DIAGNOSTICS-01"
+
 st.set_page_config(
     page_title="Energy Systems Engine",
     page_icon="⚡",
@@ -115,6 +117,10 @@ header_left, header_right = st.columns([4, 1])
 with header_left:
     st.title("Energy Systems Engine")
     st.caption("Selección técnica y económica de equipos y componentes energéticos")
+    st.caption(
+        f"Build {APP_BUILD_ID} · 37 tipos de componentes · "
+        f"{len(get_attributes())} atributos · {len(get_formulas())} fórmulas"
+    )
 with header_right:
     st.markdown(
         f"<div style='text-align:right;padding-top:1.1rem;color:#667085;font-size:0.85rem'>"
