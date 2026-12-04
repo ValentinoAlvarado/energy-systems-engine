@@ -1,4 +1,5 @@
 from apps.web.views.storage_conversion import (
+    _attrs,
     _combine_limit_attributes,
     _validate_attribute_units,
 )
@@ -76,3 +77,55 @@ def test_unverified_bms_candidate_blocks_use_of_verified_battery_limit():
     limit = next(item for item in merged if item["name"] == "depth_of_discharge_max_pct")
     assert limit["value"] == 75
     assert limit["verification_status"] == "UNVERIFIED_CANDIDATE"
+
+
+
+def test_missing_component_identity_blocks_verified_attributes():
+    records = _attrs(
+        {
+            "battery-1": {
+                "manufacturer": "",
+                "model": "LP-100",
+                "attributes": [
+                    {
+                        "name": "battery_voltage_nominal_v",
+                        "value": 12.8,
+                        "unit": "V",
+                        "verification_status": "VERIFIED_FROM_SOURCE",
+                    }
+                ],
+            }
+        },
+        "battery-1",
+    )
+    assert records[0]["verification_status"] == "UNVERIFIED_CANDIDATE"
+    assert "fabricante y modelo/MPN exactos" in records[0]["provenance"]["calculation_gate"][0]
+
+
+def test_condition_dependent_oem_attribute_requires_published_operating_condition():
+    records = _attrs(
+        {
+            "battery-1": {
+                "manufacturer": "Example OEM",
+                "model": "Example Battery 100Ah",
+                "attributes": [
+                    {
+                        "name": "capacity_ah",
+                        "value": 100,
+                        "unit": "Ah",
+                        "verification_status": "VERIFIED_FROM_SOURCE",
+                        "condition": "",
+                    },
+                    {
+                        "name": "battery_voltage_nominal_v",
+                        "value": 12.8,
+                        "unit": "V",
+                        "verification_status": "VERIFIED_FROM_SOURCE",
+                    },
+                ],
+            }
+        },
+        "battery-1",
+    )
+    assert records[0]["verification_status"] == "UNVERIFIED_CANDIDATE"
+    assert records[1]["verification_status"] == "VERIFIED_FROM_SOURCE"
