@@ -77,6 +77,9 @@ def render_pv_design_page() -> None:
 
     project = st.session_state.setdefault("ese_project", {})
     design = project.setdefault("solar_design_inputs", {})
+    calculated_outputs = project.setdefault("calculated_outputs", {})
+    # Never let a prior successful run survive a changed or incomplete PV configuration.
+    calculated_outputs.pop("pv_dc_power_estimate_w", None)
 
     st.subheader("1. Variables que controla el diseñador")
     st.caption(
@@ -268,6 +271,16 @@ def render_pv_design_page() -> None:
                     "unit": "°C",
                     "provenance": "CALCULATED_BY_EQ-PV-002",
                 }
+            if equation_id == "EQ-PV-006":
+                calculated_outputs["pv_dc_power_estimate_w"] = {
+                    "value": calculated["value"],
+                    "unit": "W",
+                    "provenance": "EQ-PV-006",
+                    "component_id": selected_module_id,
+                    "component_label": _component_label(module),
+                }
+                project["calculated_outputs"] = calculated_outputs
+                st.session_state["ese_project"] = project
             results.append({
                 "Ecuación": equation_id,
                 "Cálculo": label,
