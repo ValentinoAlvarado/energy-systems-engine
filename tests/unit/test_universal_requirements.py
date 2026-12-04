@@ -83,3 +83,40 @@ def test_celsius_and_kelvin_convert_for_absolute_temperature():
     })
     assert result["status"] == "PASS"
     assert abs(result["converted_value"] - 298.15) < 1e-9
+
+def test_unitless_numeric_attribute_cannot_pass_a_numeric_requirement():
+    component = {
+        "component_id": "c-1",
+        "attributes": [{
+            "name": "rated_power",
+            "value": 5000,
+            "unit": None,
+            "verification_status": "VERIFIED_FROM_SOURCE",
+        }],
+    }
+    result = evaluate_requirement(component, {
+        "attribute": "rated_power", "operator": ">=", "value": 4000, "unit": None
+    })
+    assert result["status"] == "HOLD"
+    assert "unidades" in result["reason"].lower()
+
+
+def test_unitless_categorical_attribute_can_be_compared_by_exact_equality():
+    component = {
+        "component_id": "c-1",
+        "attributes": [{
+            "name": "battery_chemistry",
+            "value": "LiFePO4",
+            "unit": None,
+            "verification_status": "VERIFIED_FROM_SOURCE",
+        }],
+    }
+    result = evaluate_requirement(component, {
+        "attribute": "battery_chemistry",
+        "operator": "==",
+        "value": "LiFePO4",
+        "unit": None,
+    })
+    assert result["status"] == "PASS"
+    assert result["actual_value"] == "LiFePO4"
+
