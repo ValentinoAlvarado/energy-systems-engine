@@ -31,3 +31,20 @@ def test_verified_requirement_passes():
         "attribute": "rated_power", "operator": ">=", "value": 4000, "unit": "W"
     })
     assert result["status"] == "PASS"
+
+
+def test_mismatched_units_do_not_produce_false_pass():
+    component = {
+        "component_id": "c-1",
+        "attributes": [{
+            "name": "rated_power",
+            "value": 5,
+            "unit": "kW",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+        }],
+    }
+    result = evaluate_requirement(component, {
+        "attribute": "rated_power", "operator": ">=", "value": 4000, "unit": "W"
+    })
+    assert result["status"] == "HOLD"
+    assert "unidades" in result["reason"].lower()
