@@ -198,8 +198,14 @@ def normalize_pv_temperature_coefficient(
         return float(value) / 100.0
     absolute_reference_units = {
         "v/k": "voltage",
+        "v/°c": "voltage",
+        "v/ºc": "voltage",
         "a/k": "current",
+        "a/°c": "current",
+        "a/ºc": "current",
         "w/k": "power",
+        "w/°c": "power",
+        "w/ºc": "power",
     }
     if unit in absolute_reference_units:
         _positive("reference_value", reference_value if reference_value is not None else 0.0)
