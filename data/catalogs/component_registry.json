@@ -193,7 +193,8 @@
         "max_dc_dc_transfer_efficiency_pct",
         "ingress_protection_ip",
         "dimensions_mm",
-        "weight_kg"
+        "weight_kg",
+        "communication_protocol"
       ],
       "ports": [
         "FV+/-",
