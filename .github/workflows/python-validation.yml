@@ -14,8 +14,8 @@ permissions:
 
 jobs:
   test:
-    name: Python 3.13 - \${{ matrix.os }}
-    runs-on: \${{ matrix.os }}
+    name: Python 3.13 - ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
