@@ -130,7 +130,16 @@ def _extract_candidates(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
             if found:
                 item = _candidate(found.group("label"), found.group("raw"), location, line)
                 if item:
-                    key = (item["label_original"].casefold(), str(item["value"]), str(item["unit_original"]))
+                    key = (
+                        item["label_original"].casefold(),
+                        str(item["value"]),
+                        str(item["unit_original"]),
+                        str(item.get("location") or ""),
+                        str(item.get("row_index") or ""),
+                        str(item.get("column_index") or ""),
+                        str(item.get("model_header") or ""),
+                        str(item.get("evidence_text") or ""),
+                    )
                     if key not in seen:
                         candidates.append(item)
                         seen.add(key)
@@ -157,7 +166,16 @@ def _extract_candidates(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
                         header=header[column_index - 1] if column_index - 1 < len(header) else None,
                     )
                     if item:
-                        key = (item["label_original"].casefold(), str(item["value"]), str(item["unit_original"]))
+                        key = (
+                        item["label_original"].casefold(),
+                        str(item["value"]),
+                        str(item["unit_original"]),
+                        str(item.get("location") or ""),
+                        str(item.get("row_index") or ""),
+                        str(item.get("column_index") or ""),
+                        str(item.get("model_header") or ""),
+                        str(item.get("evidence_text") or ""),
+                    )
                         if key not in seen:
                             candidates.append(item)
                             seen.add(key)
