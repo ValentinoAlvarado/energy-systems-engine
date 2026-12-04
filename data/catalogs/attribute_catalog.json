@@ -26,7 +26,8 @@
         "nominal power",
         "potencia nominal",
         "potencia de salida nominal",
-        "power rating"
+        "power rating",
+        "max pv input power"
       ]
     },
     {
@@ -362,7 +363,9 @@
       "description": "Largo × ancho × espesor.",
       "formula_refs": [],
       "aliases": [
-        "pv.dimensions"
+        "pv.dimensions",
+        "dimension",
+        "dimensions"
       ]
     },
     {
@@ -374,7 +377,8 @@
       "description": "Masa del componente.",
       "formula_refs": [],
       "aliases": [
-        "pv.weight"
+        "pv.weight",
+        "weight"
       ]
     },
     {
@@ -437,7 +441,9 @@
         "maximum pv input voltage",
         "max pv voltage",
         "maximum solar input voltage",
-        "tensión máxima de entrada fotovoltaica"
+        "tensión máxima de entrada fotovoltaica",
+        "max pv open circuit voltage",
+        "maximum pv open circuit voltage"
       ]
     },
     {
@@ -467,7 +473,8 @@
         "mppt voltage range maximum",
         "mppt max voltage",
         "maximum mppt voltage",
-        "tensión máxima mppt"
+        "tensión máxima mppt",
+        "mppt voltage range upper limit"
       ]
     },
     {
@@ -624,7 +631,10 @@
       "aliases": [
         "maximum charge current",
         "max charging current",
-        "corriente máxima de carga"
+        "corriente máxima de carga",
+        "rated charge current",
+        "rated charging current",
+        "nominal charge current"
       ]
     },
     {
@@ -1722,7 +1732,9 @@
         "ingress protection",
         "ip rating",
         "degree of protection",
-        "protection class ip"
+        "protection class ip",
+        "enclosure",
+        "protection class"
       ]
     },
     {
@@ -2227,8 +2239,8 @@
       "formula_refs": [],
       "aliases": [
         "rated discharge current",
-        "rated discharge current",
-        "discharge current"
+        "discharge current",
+        "nominal discharge current"
       ]
     },
     {
@@ -2255,7 +2267,8 @@
       "formula_refs": [],
       "aliases": [
         "battery voltage range",
-        "battery voltage range minimum"
+        "battery voltage range minimum",
+        "battery voltage range lower"
       ]
     },
     {
@@ -2268,7 +2281,8 @@
       "formula_refs": [],
       "aliases": [
         "battery voltage range",
-        "battery voltage range maximum"
+        "battery voltage range maximum",
+        "battery voltage range upper"
       ]
     },
     {
@@ -2281,7 +2295,8 @@
       "formula_refs": [],
       "aliases": [
         "mppt voltage range",
-        "battery voltage plus"
+        "battery voltage plus",
+        "mppt voltage range lower offset"
       ]
     },
     {
@@ -2386,7 +2401,9 @@
       "formula_refs": [],
       "aliases": [
         "rs485 auxiliary output voltage",
-        "rs485 5v output"
+        "rs485 5v output",
+        "rs485 auxiliary voltage",
+        "rs485 interface auxiliary output voltage"
       ]
     },
     {
@@ -2399,7 +2416,9 @@
       "formula_refs": [],
       "aliases": [
         "rs485 auxiliary output current",
-        "rs485 200ma output"
+        "rs485 200ma output",
+        "rs485 auxiliary current",
+        "rs485 interface auxiliary output current"
       ]
     },
     {
@@ -2425,7 +2444,8 @@
       "formula_refs": [],
       "aliases": [
         "storage temperature range",
-        "storage temperature minimum"
+        "storage temperature minimum",
+        "storage temperature range lower"
       ]
     },
     {
@@ -2438,7 +2458,8 @@
       "formula_refs": [],
       "aliases": [
         "storage temperature range",
-        "storage temperature maximum"
+        "storage temperature maximum",
+        "storage temperature range upper"
       ]
     },
     {
@@ -2529,7 +2550,8 @@
       "formula_refs": [],
       "aliases": [
         "working environment temperature",
-        "working temperature range"
+        "working temperature range",
+        "working environment temperature range"
       ]
     },
     {
