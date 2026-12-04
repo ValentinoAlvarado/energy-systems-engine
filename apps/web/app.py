@@ -82,6 +82,7 @@ page_options = [
     "Modelos y ecuaciones",
     "Catálogo de atributos",
     "Análisis fotovoltaico",
+    "Comparación fotovoltaica",
 ]
 
 with st.sidebar:
@@ -136,6 +137,8 @@ elif selected_page == "Catálogo de atributos":
     render_attribute_catalog_page()
 elif selected_page == "Análisis fotovoltaico":
     render_products_page(REPOSITORY_ROOT)
+elif selected_page == "Comparación fotovoltaica":
+    render_comparison_page()
 
 st.divider()
 st.caption(
