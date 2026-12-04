@@ -160,7 +160,13 @@
         "EQ-PV-004"
       ],
       "aliases": [
-        "pv.voc_temperature_coefficient"
+        "pv.voc_temperature_coefficient",
+        "temperature coefficient of voc",
+        "temperature coefficient voc",
+        "voc temperature coefficient",
+        "βvoc",
+        "beta voc",
+        "coefficient of voc versus temperature"
       ]
     },
     {
@@ -174,7 +180,13 @@
         "EQ-PV-006"
       ],
       "aliases": [
-        "pv.pmax_temperature_coefficient"
+        "pv.pmax_temperature_coefficient",
+        "temperature coefficient of pmax",
+        "temperature coefficient pmax",
+        "pmax temperature coefficient",
+        "γpmax",
+        "gamma pmax",
+        "power temperature coefficient"
       ]
     },
     {
@@ -188,7 +200,13 @@
         "EQ-PV-005"
       ],
       "aliases": [
-        "pv.isc_temperature_coefficient"
+        "pv.isc_temperature_coefficient",
+        "temperature coefficient of isc",
+        "temperature coefficient isc",
+        "isc temperature coefficient",
+        "αisc",
+        "alpha isc",
+        "coefficient of isc versus temperature"
       ]
     },
     {
@@ -2507,7 +2525,8 @@
         "beta vmp",
         "βvmp",
         "temperature coefficient of vmp",
-        "vmp temperature coefficient"
+        "vmp temperature coefficient",
+        "temperature coefficient vmp"
       ]
     },
     {
