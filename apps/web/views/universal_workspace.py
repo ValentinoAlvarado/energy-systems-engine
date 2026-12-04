@@ -384,10 +384,27 @@ def render_universal_catalog_page() -> None:
                 p14, p15 = st.columns(2)
                 baud = p14.text_input("Baud rate")
                 terminal = p15.text_input("Conector / terminal / interfaz física")
+                port_verification = st.selectbox(
+                    "Verificación del puerto",
+                    ["UNVERIFIED", "USER_DECLARED", "VERIFIED_FROM_SOURCE", "VERIFIED_EXPERIMENTALLY"],
+                )
+                source_ref = st.text_input("Fuente OEM / informe de ensayo")
+                srev, sloc = st.columns(2)
+                source_revision = srev.text_input("Revisión de la fuente")
+                source_location = sloc.text_input("Página / sección / tabla / ubicación")
+                evidence_text = st.text_area("Fragmento de evidencia / resultado de ensayo", height=70)
                 add_port = st.form_submit_button("Añadir puerto")
             if add_port:
                 if not port_name.strip():
                     st.error("El nombre del puerto es obligatorio.")
+                elif port_verification == "VERIFIED_FROM_SOURCE" and not (
+                    source_ref.strip() and source_location.strip() and evidence_text.strip()
+                ):
+                    st.error("Para marcar un puerto como verificado por fuente OEM, indica fuente, ubicación y fragmento de evidencia.")
+                elif port_verification == "VERIFIED_EXPERIMENTALLY" and not (
+                    source_ref.strip() and evidence_text.strip()
+                ):
+                    st.error("Para marcar un puerto como verificado experimentalmente, indica el informe/ensayo y su evidencia.")
                 else:
                     try:
                         port = {
@@ -408,6 +425,11 @@ def render_universal_catalog_page() -> None:
                             "protocol": protocol.strip() or None,
                             "baud_rate": int(baud) if baud.strip() else None,
                             "terminal_specification": terminal.strip() or None,
+                            "verification_status": port_verification,
+                            "source_reference": source_ref.strip() or None,
+                            "source_revision": source_revision.strip() or None,
+                            "source_location": source_location.strip() or None,
+                            "evidence_text": evidence_text.strip() or None,
                         }
                         from energy_engine.domain.models.port import Port
                         port = Port(**port).model_dump(exclude_none=True)
