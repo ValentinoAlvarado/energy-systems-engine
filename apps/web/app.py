@@ -12,6 +12,7 @@ import streamlit as st
 
 from apps.web.views.catalogs import render_attribute_catalog_page, render_formula_page
 from apps.web.views.comparison import render_comparison_page
+from apps.web.views.conductor_design import render_conductor_design_page
 from apps.web.views.products import render_products_page
 from apps.web.views.pv_design import render_pv_design_page
 from apps.web.views.storage_conversion import render_storage_conversion_page
@@ -77,6 +78,7 @@ page_options = [
     "Proyecto solar",
     "Configuración FV",
     "Almacenamiento y conversión",
+    "Conductores · caída de tensión",
     "Catálogo de componentes",
     "Documentación solar",
     "Arquitectura",
@@ -125,6 +127,8 @@ elif selected_page == "Configuración FV":
     render_pv_design_page()
 elif selected_page == "Almacenamiento y conversión":
     render_storage_conversion_page()
+elif selected_page == "Conductores · caída de tensión":
+    render_conductor_design_page()
 elif selected_page == "Catálogo de componentes":
     render_universal_catalog_page()
 elif selected_page == "Documentación solar":
