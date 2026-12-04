@@ -35,7 +35,7 @@ def test_verified_requirement_passes():
     assert result["status"] == "PASS"
 
 
-def test_mismatched_units_do_not_produce_false_pass():
+def test_convertible_engineering_units_are_normalized_before_comparison():
     component = {
         "component_id": "c-1",
         "attributes": [{
@@ -48,5 +48,38 @@ def test_mismatched_units_do_not_produce_false_pass():
     result = evaluate_requirement(component, {
         "attribute": "rated_power", "operator": ">=", "value": 4000, "unit": "W"
     })
+    assert result["status"] == "PASS"
+    assert result["converted_value"] == 5000
+
+
+def test_incompatible_dimensions_stay_hold():
+    component = {
+        "component_id": "c-1",
+        "attributes": [{
+            "name": "rated_power",
+            "value": 5,
+            "unit": "kW",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+        }],
+    }
+    result = evaluate_requirement(component, {
+        "attribute": "rated_power", "operator": ">=", "value": 12, "unit": "V"
+    })
     assert result["status"] == "HOLD"
-    assert "unidades" in result["reason"].lower()
+
+
+def test_celsius_and_kelvin_convert_for_absolute_temperature():
+    component = {
+        "component_id": "c-1",
+        "attributes": [{
+            "name": "cell_temperature",
+            "value": 25,
+            "unit": "°C",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+        }],
+    }
+    result = evaluate_requirement(component, {
+        "attribute": "cell_temperature", "operator": ">=", "value": 298, "unit": "K"
+    })
+    assert result["status"] == "PASS"
+    assert abs(result["converted_value"] - 298.15) < 1e-9
