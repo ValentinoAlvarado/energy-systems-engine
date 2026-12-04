@@ -13,6 +13,7 @@ from energy_engine.compatibility.universal import evaluate_connection
 from energy_engine.datasheet_parser.universal_reader import read_universal_document
 from energy_engine.selection.universal_requirements import evaluate_requirement
 from energy_engine.physics.pv.variable_catalog import filter_datasheet_candidates
+from energy_engine.catalog.registry import get_component_types
 
 
 def _initialise() -> None:
@@ -196,6 +197,39 @@ def render_documents_page() -> None:
                         format_func=lambda value: _component_label(components[value]),
                         key=f"ese-doc-component-{document_id}",
                     )
+                    component_type_id = components[selected_component_id].get("component_type_id")
+                    if component_type_id:
+                        compatible_candidates = filter_datasheet_candidates(
+                            [item for _, item in visible_candidates],
+                            component_type_id=component_type_id,
+                        )
+                        allowed = {
+                            (
+                                item.get("attribute_id"),
+                                item.get("label_original"),
+                                str(item.get("value")),
+                                item.get("location"),
+                                item.get("column_index"),
+                                item.get("model_header"),
+                            )
+                            for item in compatible_candidates
+                        }
+                        visible_candidates = [
+                            (index, item) for index, item in visible_candidates
+                            if (
+                                item.get("attribute_id"),
+                                item.get("label_original"),
+                                str(item.get("value")),
+                                item.get("location"),
+                                item.get("column_index"),
+                                item.get("model_header"),
+                            ) in allowed
+                        ]
+                        if not visible_candidates:
+                            st.info("Este documento no contiene candidatos vinculados a ecuaciones para el tipo técnico seleccionado.")
+                            continue
+                    else:
+                        st.warning("El componente es personalizado y no tiene tipo técnico base; revisa manualmente que cada atributo corresponda a ese equipo.")
                     candidate_indices = [index for index, _ in visible_candidates]
                     candidate_index = st.selectbox(
                         "Parámetro candidato",
@@ -292,13 +326,23 @@ def render_universal_catalog_page() -> None:
     st.caption("Registra cualquier equipo, componente, material o subsistema. Categoría, marca, modelo, atributos y tipos de puerto son extensibles y no dependen de listas de fabricantes.")
     components = _components()
     tabs = st.tabs(["Registrar equipo", "Atributos", "Puertos e interfaces", "Inventario"])
+    component_types = get_component_types()
+    component_type_options = {"Tipo personalizado": None} | {
+        item["label"]: item["id"] for item in component_types
+    }
 
     with tabs[0]:
         with st.form("ese-create-component"):
             c1, c2, c3 = st.columns(3)
-            category = c1.text_input("Categoría *", placeholder="Ej. generación, almacenamiento, protección, turbina, sensor…")
+            category = c1.text_input("Categoría *", placeholder="Ej. módulo FV, MPPT, batería, inversor, cable, fusible…")
             manufacturer = c2.text_input("Fabricante", placeholder="Opcional")
             model = c3.text_input("Modelo / referencia", placeholder="Opcional")
+            component_type_label = st.selectbox(
+                "Tipo técnico base para filtrar parámetros de datasheet",
+                list(component_type_options),
+                help="El tipo técnico restringe qué parámetros de ecuación pueden asignarse a este equipo. Usa Tipo personalizado si el componente no figura en el catálogo.",
+            )
+            component_type_id = component_type_options[component_type_label]
             c4, c5, c6 = st.columns(3)
             technology = c4.text_input("Tecnología", placeholder="Ej. LiFePO4, PMSG, síncrona, alcalina…")
             quantity = c5.number_input("Cantidad", min_value=1, value=1, step=1)
@@ -313,6 +357,7 @@ def render_universal_catalog_page() -> None:
                 record = {
                     "component_id": component_id,
                     "category": category.strip(),
+                    "component_type_id": component_type_id,
                     "technology": technology.strip() or None,
                     "manufacturer": manufacturer.strip() or None,
                     "model": model.strip() or None,
