@@ -487,6 +487,175 @@
       ],
       "notes": "Fórmula catalogada; no implementar K como constante universal ni emitir PASS sin tabla/curva verificada.",
       "implementation_status": "CATALOGUED_PENDING_VERIFIED_NORMATIVE_DATA"
+    },
+    {
+      "id": "EQ-BAT-003",
+      "title": "Energía nominal de banco BESS serie/paralelo",
+      "domain": "Almacenamiento",
+      "equation": "E_{bank,nom}=N_{s,bat}N_{p,bat}V_{nom,module}C_{Ah,module}/1000",
+      "inputs": [
+        "battery_modules_series_count",
+        "battery_strings_parallel_count",
+        "battery_voltage_nominal_v",
+        "capacity_ah"
+      ],
+      "output": "battery_bank_nominal_energy_kwh",
+      "components": [
+        "battery",
+        "battery_rack"
+      ],
+      "assumptions": [
+        "Módulos idénticos, misma química, tensión y capacidad por unidad.",
+        "La conexión en serie suma tensión; ramas paralelas suman capacidad.",
+        "Capacidad Ah conserva régimen C, temperatura y tensión final OEM."
+      ],
+      "notes": "No usar un único número total de baterías sin distinguir cantidad en serie y strings en paralelo.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-BAT-004",
+      "title": "Autonomía aproximada de carga AC",
+      "domain": "Almacenamiento",
+      "equation": "t_{aut}=E_{usable}1000\\eta_{inv}/P_{AC,load}",
+      "inputs": [
+        "usable_energy_kwh",
+        "inverter_efficiency_pct",
+        "ac_load_power_w"
+      ],
+      "output": "battery_autonomy_hours",
+      "components": [
+        "battery",
+        "inverter",
+        "electrical_load"
+      ],
+      "assumptions": [
+        "Eusable ya incorpora DoD y SOH como fracciones.",
+        "La eficiencia es la correspondiente al punto de carga/tensión del inversor.",
+        "Modelo aproximado de carga constante; no incluye otros consumos, límites de potencia o variación de perfil."
+      ],
+      "notes": "Para energía y perfiles variables se requiere integración temporal, no una única división.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-MPPT-001",
+      "title": "Corriente de carga suministrada por MPPT",
+      "domain": "Conversión solar",
+      "equation": "I_{ch,MPPT}=P_{PV,available}\\eta_{MPPT}/V_{charge,target}",
+      "inputs": [
+        "pv_dc_power_estimate_w",
+        "mppt_efficiency_pct",
+        "battery_charge_voltage_target_v"
+      ],
+      "output": "mppt_battery_charge_current_a",
+      "components": [
+        "mppt_controller",
+        "battery",
+        "bms"
+      ],
+      "assumptions": [
+        "Potencia FV disponible y eficiencia pertenecen al mismo escenario/punto operativo.",
+        "La tensión objetivo es el setpoint del proyecto, limitada por batería/BMS y MPPT.",
+        "No equivale automáticamente a corriente de carga permitida por batería."
+      ],
+      "notes": "Después se compara por separado con los límites OEM de carga del MPPT y batería/BMS.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-MPPT-002",
+      "title": "Límite de corriente de carga MPPT y batería",
+      "domain": "Conversión solar",
+      "equation": "I_{ch,MPPT}\\leq\\min(I_{ch,max,MPPT},I_{ch,max,battery})",
+      "inputs": [
+        "mppt_battery_charge_current_a",
+        "mppt_charge_current_max_a",
+        "battery_charge_current_max_a"
+      ],
+      "output": "mppt_battery_charge_limit_status",
+      "components": [
+        "mppt_controller",
+        "battery",
+        "bms"
+      ],
+      "assumptions": [
+        "Los tres valores corresponden a la misma dirección de potencia y condición térmica.",
+        "Los límites máximos están verificados para la variante exacta."
+      ],
+      "notes": "Regla de compatibilidad tri-estado; la falta de cualquiera de los límites produce HOLD.",
+      "implementation_status": "IMPLEMENTED_AS_CONSTRAINT"
+    },
+    {
+      "id": "EQ-INV-001",
+      "title": "Corriente DC continua de entrada del inversor",
+      "domain": "Conversión DC/AC",
+      "equation": "I_{dc,cont}=P_{AC,cont}/(\\eta_{inv,cont}V_{dc,min})",
+      "inputs": [
+        "inverter_continuous_power_w",
+        "inverter_efficiency_pct",
+        "dc_input_voltage_min_v"
+      ],
+      "output": "inverter_dc_current_continuous_a",
+      "components": [
+        "inverter",
+        "hybrid_inverter",
+        "battery",
+        "cable"
+      ],
+      "assumptions": [
+        "La potencia es salida activa continua, no VA.",
+        "La eficiencia corresponde al punto operativo usado.",
+        "La tensión es el mínimo DC permitido del equipo/banco en el escenario."
+      ],
+      "notes": "No sustituir eficiencia de carga nominal por eficiencia pico.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-INV-002",
+      "title": "Corriente DC pico de entrada del inversor",
+      "domain": "Conversión DC/AC",
+      "equation": "I_{dc,surge}=P_{surge}/(\\eta_{inv,surge}V_{dc,min})",
+      "inputs": [
+        "inverter_surge_power_w",
+        "inverter_surge_efficiency_pct",
+        "dc_input_voltage_min_v"
+      ],
+      "output": "inverter_dc_current_surge_a",
+      "components": [
+        "inverter",
+        "hybrid_inverter",
+        "battery",
+        "bms",
+        "cable"
+      ],
+      "assumptions": [
+        "Potencia pico, eficiencia pico, duración y tensión pertenecen a la misma condición OEM.",
+        "Si la eficiencia en surge no se publica, no asumir la eficiencia nominal."
+      ],
+      "notes": "La duración de surge se comprueba por separado contra límites temporales de batería/BMS.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-INV-003",
+      "title": "Coordinación temporal y de corriente de surge inversor–BMS",
+      "domain": "Conversión DC/AC",
+      "equation": "I_{dc,surge}\\leq I_{dis,peak,BMS}\\quad\\land\\quad t_{surge,inv}\\leq t_{peak,BMS}",
+      "inputs": [
+        "inverter_dc_current_surge_a",
+        "inverter_surge_duration_s",
+        "bms_peak_discharge_current_a",
+        "bms_peak_duration_s"
+      ],
+      "output": "inverter_bms_surge_coordination_status",
+      "components": [
+        "inverter",
+        "battery",
+        "bms"
+      ],
+      "assumptions": [
+        "Corriente pico y duración máxima deben ser válidas al SOC y temperatura evaluados.",
+        "La comparación debe conservar unidades y perfiles temporales OEM."
+      ],
+      "notes": "Incumplimiento demostrado produce FAIL; falta de curva/tiempo/valor produce HOLD.",
+      "implementation_status": "IMPLEMENTED_AS_CONSTRAINT"
     }
   ]
 }
