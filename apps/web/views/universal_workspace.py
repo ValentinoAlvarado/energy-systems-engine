@@ -227,84 +227,84 @@ def render_documents_page() -> None:
                         ]
                         if not visible_candidates:
                             st.info("Este documento no contiene candidatos vinculados a ecuaciones para el tipo técnico seleccionado.")
-                            continue
                     else:
                         st.warning("El componente es personalizado y no tiene tipo técnico base; revisa manualmente que cada atributo corresponda a ese equipo.")
-                    candidate_indices = [index for index, _ in visible_candidates]
-                    candidate_index = st.selectbox(
-                        "Parámetro candidato",
-                        candidate_indices,
-                        format_func=lambda value: (
-                            f"{value + 1}. {candidates[value]['label_original']} = "
-                            f"{candidates[value]['value']} {candidates[value].get('unit_original') or ''} "
-                            f"· {candidates[value]['location']} "
-                            f"· {candidates[value].get('model_header') or 'sin variante'}"
-                        ),
-                        key=f"ese-doc-candidate-{document_id}",
-                    )
-                    candidate = candidates[candidate_index]
-                    suggested_name = (
-                        candidate.get("attribute_id")
-                        or re.sub(r"[^a-z0-9]+", "_", candidate["label_original"].casefold()).strip("_")
-                    )
-                    if selected_header == "Todas las columnas" and len(headers) > 1:
-                        st.error("No se permite asignar un candidato mientras se muestran todas las variantes. Selecciona una columna de modelo.")
-                    else:
-                        with st.form(f"ese-assign-candidate-{document_id}-{candidate_index}-{selected_component_id}"):
-                            canonical_name = st.text_input(
-                                "Nombre del atributo en el componente",
-                                value=suggested_name,
-                            )
-                            reviewed = st.checkbox(
-                                "He revisado el documento original, la variante, la condición y la evidencia de este valor.",
-                                value=False,
-                            )
-                            assigned = st.form_submit_button("Asignar parámetro al componente", type="primary")
-                        if assigned:
-                            if not canonical_name.strip():
-                                st.error("El nombre del atributo no puede estar vacío.")
-                            else:
-                                target_component = components[selected_component_id]
-                                candidate_ref = f"{document_id}:{candidate_index}"
-                                already_added = any(
-                                    item.get("candidate_ref") == candidate_ref
-                                    for item in target_component.get("attributes", [])
+                    if visible_candidates:
+                        candidate_indices = [index for index, _ in visible_candidates]
+                        candidate_index = st.selectbox(
+                            "Parámetro candidato",
+                            candidate_indices,
+                            format_func=lambda value: (
+                                f"{value + 1}. {candidates[value]['label_original']} = "
+                                f"{candidates[value]['value']} {candidates[value].get('unit_original') or ''} "
+                                f"· {candidates[value]['location']} "
+                                f"· {candidates[value].get('model_header') or 'sin variante'}"
+                            ),
+                            key=f"ese-doc-candidate-{document_id}",
+                        )
+                        candidate = candidates[candidate_index]
+                        suggested_name = (
+                            candidate.get("attribute_id")
+                            or re.sub(r"[^a-z0-9]+", "_", candidate["label_original"].casefold()).strip("_")
+                        )
+                        if selected_header == "Todas las columnas" and len(headers) > 1:
+                            st.error("No se permite asignar un candidato mientras se muestran todas las variantes. Selecciona una columna de modelo.")
+                        else:
+                            with st.form(f"ese-assign-candidate-{document_id}-{candidate_index}-{selected_component_id}"):
+                                canonical_name = st.text_input(
+                                    "Nombre del atributo en el componente",
+                                    value=suggested_name,
                                 )
-                                if already_added:
-                                    st.warning("Este candidato ya está asignado a ese componente.")
+                                reviewed = st.checkbox(
+                                    "He revisado el documento original, la variante, la condición y la evidencia de este valor.",
+                                    value=False,
+                                )
+                                assigned = st.form_submit_button("Asignar parámetro al componente", type="primary")
+                            if assigned:
+                                if not canonical_name.strip():
+                                    st.error("El nombre del atributo no puede estar vacío.")
                                 else:
-                                    use_si = candidate.get("value_si") is not None and candidate.get("unit_si") is not None
-                                    target_component.setdefault("attributes", []).append({
-                                        "name": canonical_name.strip(),
-                                        "value": candidate["value_si"] if use_si else candidate["value"],
-                                        "original_value": candidate["value"],
-                                        "original_unit": candidate.get("unit_original"),
-                                        "unit": candidate.get("unit_si") if use_si else candidate.get("unit_original"),
-                                        "condition": None,
-                                        "model_header": candidate.get("model_header"),
-                                        "verification_status": "VERIFIED_FROM_SOURCE" if reviewed else "UNVERIFIED_CANDIDATE",
-                                        "candidate_ref": candidate_ref,
-                                        "provenance": {
-                                            "document_id": document_id,
-                                            "file_name": document["file_name"],
-                                            "sha256": document["sha256"],
-                                            "location": candidate["location"],
-                                            "row_index": candidate.get("row_index"),
-                                            "column_index": candidate.get("column_index"),
-                                            "model_header": candidate.get("model_header"),
-                                            "evidence_text": candidate.get("evidence_text"),
-                                            "extraction_method": "universal_document_candidate",
-                                            "reviewed_by_user": bool(reviewed),
-                                        },
-                                    })
-                                    target_component.setdefault("document_ids", [])
-                                    if document_id not in target_component["document_ids"]:
-                                        target_component["document_ids"].append(document_id)
-                                    st.success(
-                                        "Parámetro asignado. Estado: "
-                                        + ("VERIFIED_FROM_SOURCE" if reviewed else "UNVERIFIED_CANDIDATE")
+                                    target_component = components[selected_component_id]
+                                    candidate_ref = f"{document_id}:{candidate_index}"
+                                    already_added = any(
+                                        item.get("candidate_ref") == candidate_ref
+                                        for item in target_component.get("attributes", [])
                                     )
-                                    st.rerun()
+                                    if already_added:
+                                        st.warning("Este candidato ya está asignado a ese componente.")
+                                    else:
+                                        use_si = candidate.get("value_si") is not None and candidate.get("unit_si") is not None
+                                        target_component.setdefault("attributes", []).append({
+                                            "name": canonical_name.strip(),
+                                            "value": candidate["value_si"] if use_si else candidate["value"],
+                                            "original_value": candidate["value"],
+                                            "original_unit": candidate.get("unit_original"),
+                                            "unit": candidate.get("unit_si") if use_si else candidate.get("unit_original"),
+                                            "condition": None,
+                                            "model_header": candidate.get("model_header"),
+                                            "verification_status": "VERIFIED_FROM_SOURCE" if reviewed else "UNVERIFIED_CANDIDATE",
+                                            "candidate_ref": candidate_ref,
+                                            "provenance": {
+                                                "document_id": document_id,
+                                                "file_name": document["file_name"],
+                                                "sha256": document["sha256"],
+                                                "location": candidate["location"],
+                                                "row_index": candidate.get("row_index"),
+                                                "column_index": candidate.get("column_index"),
+                                                "model_header": candidate.get("model_header"),
+                                                "evidence_text": candidate.get("evidence_text"),
+                                                "extraction_method": "universal_document_candidate",
+                                                "reviewed_by_user": bool(reviewed),
+                                            },
+                                        })
+                                        target_component.setdefault("document_ids", [])
+                                        if document_id not in target_component["document_ids"]:
+                                            target_component["document_ids"].append(document_id)
+                                        st.success(
+                                            "Parámetro asignado. Estado: "
+                                            + ("VERIFIED_FROM_SOURCE" if reviewed else "UNVERIFIED_CANDIDATE")
+                                        )
+                                        st.rerun()
                 elif not components:
                     st.info("Registra primero un equipo en Catálogo universal para asignarle parámetros documentales.")
 
