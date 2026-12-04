@@ -950,7 +950,9 @@
       "value_type": "number",
       "description": "Factor de potencia declarado.",
       "formula_refs": [
-        "EQ-AC-001"
+        "EQ-AC-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
       ],
       "aliases": [
         "power factor",
