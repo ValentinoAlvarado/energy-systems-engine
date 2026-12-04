@@ -1,0 +1,113 @@
+from energy_engine.physics.pv.variable_catalog import (
+    filter_datasheet_candidates,
+    resolve_equation_inputs,
+    validate_solar_variable_catalog,
+)
+
+
+def test_all_solar_formula_inputs_have_source_policies():
+    assert validate_solar_variable_catalog() == []
+
+
+def test_series_and_parallel_counts_are_project_choices_not_datasheet_values():
+    candidates = [
+        {"attribute_id": "series_module_count", "value": 12},
+        {"attribute_id": "parallel_string_count", "value": 3},
+        {"attribute_id": "voc_v", "value": 22.8},
+        {"attribute_id": "isc_a", "value": 9.2},
+    ]
+    filtered = filter_datasheet_candidates(candidates)
+    assert {item["attribute_id"] for item in filtered} == {"voc_v", "isc_a"}
+
+
+def test_pdf_datasheet_candidates_are_filtered_to_equation_inputs():
+    candidates = [
+        {"attribute_id": "voc_v", "value": 22.8},
+        {"attribute_id": "module_efficiency_pct", "value": 19.0},
+        {"attribute_id": "random_unmapped_value", "value": 42},
+    ]
+    filtered = filter_datasheet_candidates(candidates, component_type_id="pv_module")
+    assert [item["attribute_id"] for item in filtered] == ["voc_v"]
+    assert filtered[0]["candidate_usage"] == "REQUIRES_EXPLICIT_SOURCE"
+
+
+def test_equation_input_resolver_uses_project_values_for_string_design():
+    report = resolve_equation_inputs(
+        "EQ-PV-004",
+        design_inputs={"series_module_count": 10, "design_cell_temperature_c": -10.0},
+        component_attributes=[
+            {
+                "name": "voc_v",
+                "value": 22.8,
+                "unit": "V",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {"file": "module.pdf", "page": 2},
+            },
+            {
+                "name": "temperature_coefficient_voc_per_k",
+                "value": -0.003,
+                "unit": "1/K",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {"file": "module.pdf", "page": 2},
+            },
+        ],
+    )
+    assert report["status"] == "READY"
+    assert report["inputs"]["series_module_count"]["source_role"] == "project_design_choice"
+    assert report["inputs"]["series_module_count"]["value"] == 10
+    assert report["inputs"]["voc_v"]["source_role"] == "datasheet_parameter"
+
+
+def test_unverified_datasheet_parameter_keeps_equation_on_hold():
+    report = resolve_equation_inputs(
+        "EQ-PV-004",
+        design_inputs={"series_module_count": 10, "design_cell_temperature_c": -10.0},
+        component_attributes=[
+            {"name": "voc_v", "value": 22.8, "unit": "V",
+             "verification_status": "UNVERIFIED_CANDIDATE"},
+            {"name": "temperature_coefficient_voc_per_k", "value": -0.003, "unit": "1/K",
+             "verification_status": "VERIFIED_FROM_SOURCE"},
+        ],
+    )
+    assert report["status"] == "HOLD"
+    assert report["unverified"] == ["voc_v"]
+
+
+def test_design_depth_of_discharge_is_checked_against_verified_oem_ceiling():
+    base = {
+        "design_inputs": {"depth_of_discharge_pct": 80},
+        "component_attributes": [{
+            "name": "depth_of_discharge_pct", "value": 90, "unit": "%",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+        }],
+    }
+    valid = resolve_equation_inputs("EQ-BAT-002", **base,
+        derived_values={"nominal_energy_kwh": 1.28},
+        measurements={"state_of_health_pct": 100},
+    )
+    assert valid["status"] == "READY"
+    assert valid["inputs"]["depth_of_discharge_pct"]["value"] == 80
+
+    invalid = resolve_equation_inputs("EQ-BAT-002",
+        design_inputs={"depth_of_discharge_pct": 95},
+        component_attributes=base["component_attributes"],
+        derived_values={"nominal_energy_kwh": 1.28},
+        measurements={"state_of_health_pct": 100},
+    )
+    assert invalid["status"] == "FAIL"
+    assert invalid["failed"] == ["depth_of_discharge_pct"]
+
+
+def test_conductor_section_requires_user_selection_even_when_datasheet_candidate_exists():
+    report = resolve_equation_inputs(
+        "EQ-CABLE-001",
+        design_inputs={"cable_length_m": 5.0, "conductor_cross_section_mm2": 6.0,
+                       "design_current_a": 12.0},
+        component_attributes=[{
+            "name": "conductor_cross_section_mm2", "value": 10.0, "unit": "mm²",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+        }],
+        scenario_values={"conductor_resistivity_ohm_m": 1.724e-8},
+    )
+    assert report["inputs"]["conductor_cross_section_mm2"]["value"] == 6.0
+    assert report["inputs"]["conductor_cross_section_mm2"]["datasheet_candidate"] == 10.0
