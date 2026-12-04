@@ -24,7 +24,13 @@ def _positive(name: str, value: float) -> None:
 
 
 def _positive_integer(name: str, value: int) -> None:
-    if isinstance(value, bool) or int(value) != value or int(value) < 1:
+    if isinstance(value, bool):
+        raise ConductorCalculationError(f"{name} must be a positive integer")
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError) as exc:
+        raise ConductorCalculationError(f"{name} must be a positive integer") from exc
+    if not math.isfinite(numeric) or not numeric.is_integer() or numeric < 1:
         raise ConductorCalculationError(f"{name} must be a positive integer")
 
 
