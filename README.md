@@ -6,18 +6,18 @@ Aplicación de ingeniería para diseñar, dimensionar, seleccionar, verificar y 
 
 Cada variable posee una clase primaria:
 
-- **A — Diseño/usuario:** Nₛ, Nₚ, topología, longitud de ruta, sección final seleccionada, temperatura de diseño, perfil de carga, DoD elegida y supuestos explícitos.
+- **A — Diseño/usuario:** Nₛ, Nₚ, topología, longitud de ruta, sección final seleccionada, condiciones de diseño, perfil de carga, DoD elegida y supuestos explícitos.
 - **B — OEM/datasheet:** Voc, Isc, Vmp, Imp, Pmax, coeficientes térmicos, NOCT/NMOT, límites MPPT, ratings de batería/BMS e inversor, curvas y propiedades de cables/protecciones.
 - **C — Sitio/escenario:** temperatura ambiente y de célula del escenario, irradiancia, método de instalación, agrupamiento y condiciones ambientales.
-- **D — Medición:** datos de campo con instrumento, incertidumbre, resolución y timestamp.
-- **E — Calculada:** salidas de ecuaciones y modelos versionados.
+- **D — Medición:** lecturas con instrumento, incertidumbre, resolución y timestamp.
+- **E — Calculada:** salidas reproducibles de ecuaciones y modelos versionados.
 - **F — Normativa/tabla:** factores y límites con jurisdicción, norma, edición, cláusula/tabla, documento y página.
 
-Nₛ y Nₚ son decisiones del usuario y nunca se extraen de la ficha del módulo. Una sección comercial detectada en un datasheet es una alternativa candidata, no la sección seleccionada. Los límites OEM que acotan una decisión (por ejemplo, DoD) se conservan como evidencia secundaria.
+Nₛ y Nₚ son decisiones del usuario y nunca se extraen de la ficha de un módulo. Una sección comercial detectada en un datasheet es una alternativa candidata, no la sección seleccionada. Los límites OEM que acotan una decisión (por ejemplo, DoD) se conservan como evidencia secundaria.
 
 ## Regla de trazabilidad
 
-Todo parámetro OEM debe conservar fabricante, MPN/variante, condición de ensayo, unidad original y normalizada, documento, revisión, página/tabla, fragmento de evidencia y estado de verificación. Todo factor normativo debe conservar además jurisdicción y edición exacta. Un candidato no verificado no puede cerrar un cálculo crítico.
+Todo parámetro OEM conserva fabricante, MPN/variante, condición de ensayo, unidad original y normalizada, documento, revisión, página/tabla, fragmento de evidencia y estado de verificación. Todo factor normativo conserva jurisdicción y edición exacta. Un candidato no verificado no puede cerrar un cálculo crítico.
 
 ## Inicio local (Windows / PyCharm)
 
@@ -36,11 +36,16 @@ Todo parámetro OEM debe conservar fabricante, MPN/variante, condición de ensay
 5. Arquitectura y compatibilidad eléctrica: conexiones entre puertos y puntos de diseño.
 6. Requisitos, auditoría y BOM: estados PASS/FAIL/HOLD y exportación JSON/CSV.
 
-## Ecuaciones
+## Ecuaciones implementadas
 
-EQ-PV-001 a EQ-PV-007 se ejecutan de forma determinista. EQ-PV-006 calcula potencia del arreglo incluyendo Nₛ×Nₚ. EQ-PV-007 evalúa Vmp caliente con βVmp específico. EQ-PV-008 aplica un factor normativo proporcionado con procedencia verificada; sin esa fuente permanece HOLD.
+- **Fotovoltaica:** EQ-PV-001 a EQ-PV-007. Incluyen Vmp×Imp separado de Pmax OEM, corrección fría de Voc, Isc caliente, potencia de arreglo Nₛ×Nₚ y chequeo caliente de Vmp con βVmp específico.
+- **Corriente normativa FV:** EQ-PV-008 calcula con el factor proporcionado, pero el resolver exige una fuente normativa verificada; sin ella permanece HOLD.
+- **Baterías:** EQ-BAT-001 a EQ-BAT-004 para energía nominal por unidad, energía utilizable, banco serie/paralelo y autonomía aproximada con carga AC constante.
+- **MPPT e inversor:** EQ-MPPT-001/002 para corriente de carga y límites MPPT/BMS; EQ-INV-001/002/003 para corrientes DC continua/pico y coordinación de corriente/duración surge con BMS.
 
-EQ-CABLE-003 (ampacidad corregida) y EQ-CABLE-004 (soportabilidad térmica de cortocircuito) están catalogadas, pero todavía no se habilitan como dimensionamiento PASS porque requieren tablas, factores, condiciones y curvas verificadas.
+## Ecuaciones de conductores catalogadas
+
+EQ-CABLE-001/002 calculan caída DC simplificada y pérdidas resistivas. EQ-CABLE-003/004 registran ampacidad corregida y soportabilidad adiabática ante cortocircuito, pero requieren tablas, factores, curvas y condiciones verificadas; no son todavía un dimensionador normativo integral ni producen PASS de instalación.
 
 ## Estados
 
@@ -52,19 +57,21 @@ PASS de una ecuación aislada no certifica instalación, seguridad ni coordinaci
 
 ## Brechas conocidas
 
-- Cerrar ampacidad, derating, caída AC trifásica, cortocircuito, capacidad de interrupción y coordinación de protecciones con tablas exactas.
-- Implementar modelos completos de banco BESS, MPPT, inversor continuo/pico y compatibilidad temporal BMS.
-- Implementar optimizador solar con solver, restricciones eléctricas verificadas y función TCO reproducible.
+- Integrar ampacidad, derating, caída AC monofásica/trifásica, cortocircuito, capacidad de interrupción y coordinación con tablas y curvas verificadas.
+- Incorporar límites absolutos, ventanas MPPT y condiciones específicas de carga/descarga en la vista integrada de selección.
+- Implementar optimizador solar con solver, variables discretas reales, restricciones eléctricas verificadas y función TCO reproducible.
 - Incorporar persistencia compartida y multiusuario.
 - Completar extracción semántica OEM general y OCR.
+- Completar UI de ejecución del flujo BESS/MPPT/inversor; los cálculos y reglas principales ya están en el núcleo Python.
 
 ## Archivos de referencia
 
-- \`data/catalogs/solar_variable_catalog.json\`: taxonomía A–F y reglas de resolución.
-- \`data/catalogs/solar_standards_catalog.json\`: normas citadas y afirmaciones bloqueadas por falta de fuente.
-- \`docs/notebooklm_specification_audit.md\`: auditoría técnica de la respuesta NotebookLM.
-- \`docs/formula-library.md\`: biblioteca de ecuaciones y límites.
+- `data/catalogs/solar_variable_catalog.json`: taxonomía A–F y reglas de resolución.
+- `data/catalogs/solar_standards_catalog.json`: normas citadas y afirmaciones bloqueadas por falta de fuente.
+- `data/catalogs/solar_rule_catalog.json`: reglas de coordinación y estado de implementación.
+- `docs/notebooklm_specification_audit.md`: auditoría técnica de la respuesta NotebookLM.
+- `docs/formula-library.md`: biblioteca de ecuaciones y límites.
 
 ## Despliegue
 
-Punto de entrada Streamlit: \`apps/web/app.py\`. El workspace actual usa estado de sesión y exportación/importación JSON; no es persistencia multiusuario.
+Punto de entrada Streamlit: `apps/web/app.py`. El workspace actual usa estado de sesión y exportación/importación JSON; no es persistencia multiusuario.
