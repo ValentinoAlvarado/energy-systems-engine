@@ -2,13 +2,10 @@ name: Python validation
 
 on:
   push:
-    branches:
-      - feat/pv-parameter-extraction-v0.1
-      - feat/universal-engineering-v1
-      - feat/universal-engineering-mainline-v1
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
