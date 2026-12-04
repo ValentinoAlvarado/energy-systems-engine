@@ -30,6 +30,16 @@ def _fraction_from_percent(name: str, value: float) -> float:
     return float(value) / 100.0
 
 
+def battery_module_nominal_energy_kwh(
+    nominal_voltage_v: float,
+    capacity_ah: float,
+) -> float:
+    _finite(nominal_voltage_v=nominal_voltage_v, capacity_ah=capacity_ah)
+    _positive("nominal_voltage_v", nominal_voltage_v)
+    _positive("capacity_ah", capacity_ah)
+    return float(nominal_voltage_v) * float(capacity_ah) / 1000.0
+
+
 def battery_bank_nominal_energy_kwh(
     modules_series_count: int,
     strings_parallel_count: int,
@@ -82,6 +92,21 @@ def battery_autonomy_hours(
 
 def evaluate_battery_equation(equation_id: str, values: dict) -> dict:
     equations = {
+        "EQ-BAT-001": (
+            ("battery_voltage_nominal_v", "capacity_ah"),
+            lambda x: battery_module_nominal_energy_kwh(
+                x["battery_voltage_nominal_v"], x["capacity_ah"]
+            ),
+            "nominal_energy_kwh",
+        ),
+        "EQ-BAT-002": (
+            ("nominal_energy_kwh", "depth_of_discharge_pct", "state_of_health_pct"),
+            lambda x: battery_usable_energy_kwh(
+                x["nominal_energy_kwh"], x["depth_of_discharge_pct"],
+                x["state_of_health_pct"],
+            ),
+            "usable_energy_kwh",
+        ),
         "EQ-BAT-003": (
             (
                 "battery_modules_series_count",
