@@ -25,7 +25,7 @@ from energy_engine.catalog.registry import (
 )
 
 
-APP_BUILD_ID = "ESE-2026.12.04-EPEVER-DIAGNOSTICS-01"
+APP_BUILD_ID = "ESE-2026.12.04-EPEVER-CELL-GEOMETRY-02"
 
 st.set_page_config(
     page_title="Energy Systems Engine",
