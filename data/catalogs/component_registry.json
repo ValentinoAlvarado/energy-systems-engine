@@ -195,7 +195,12 @@
         "dimensions_mm",
         "weight_kg",
         "communication_protocol",
-        "mppt_tracking_speed_pct"
+        "mppt_tracking_speed_pct",
+        "equalization_voltage_profile",
+        "boost_voltage_profile",
+        "float_voltage_profile",
+        "low_voltage_reconnect_profile",
+        "low_voltage_disconnect_profile"
       ],
       "ports": [
         "FV+/-",
