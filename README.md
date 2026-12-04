@@ -1,16 +1,17 @@
 # Energy Systems Engine
 
-Motor extensible para ingesta de datasheets, normalización de atributos, validación físico-técnica, compatibilidad, instrumentación, simulación y optimización de sistemas energéticos.
+Plataforma extensible para registrar, modelar, dimensionar, comparar y auditar sistemas energéticos. El producto es agnóstico a fabricantes, marcas, modelos, potencias, tensiones y topologías. NG-DEMO-165 es únicamente un caso de validación.
 
 ## Principios
 
-1. La IA interpreta documentos y propone datos estructurados; no decide compatibilidad ni dimensiona equipos.
-2. El motor determinista valida unidades, procedencia, límites, ecuaciones y restricciones.
-3. Los datos desconocidos permanecen desconocidos: nunca se sustituyen silenciosamente por cero ni por valores inventados.
-4. Los casos experimentales (por ejemplo NG-DEMO-165, panel CSUN165-36M de 165 W) son escenarios de validación, no límites de la arquitectura.
-5. La aplicación web permite cargar varios datasheets desde la misma página.
+1. No existen listas blancas de fabricantes. El usuario puede registrar equipos y categorías nuevos.
+2. Los documentos producen evidencia y candidatos; no certifican por sí mismos los datos.
+3. Los datos desconocidos permanecen desconocidos. No se sustituyen por cero ni por valores asumidos.
+4. La compatibilidad se evalúa sobre puertos, condiciones de operación, parámetros y reglas del dominio; nunca por coincidencia de marca.
+5. PASS requiere evidencia suficiente, FAIL una incompatibilidad demostrada y HOLD información insuficiente o reglas pendientes.
+6. Los modelos físicos se habilitan solo cuando sus parámetros, condiciones de uso y validación están definidos.
 
-## Inicio en Windows / PyCharm
+## Inicio local (Windows / PyCharm)
 
     py -3.13 -m venv .venv
     .\.venv\Scripts\Activate.ps1
@@ -18,30 +19,46 @@ Motor extensible para ingesta de datasheets, normalización de atributos, valida
     pip install -e ".[dev]"
     streamlit run apps/web/app.py
 
-La primera vertical funcional acepta varios PDF en la misma sesión, extrae texto por página y marca las páginas que requieren OCR. Para documentos fotovoltaicos, identifica candidatos iniciales (Pmax, Voc, Isc, Vmp, Imp y coeficientes térmicos) cuando la etiqueta, el valor y la unidad aparecen de forma reconocible en una misma línea. Cada candidato conserva la evidencia y la página de origen y permanece UNVERIFIED_CANDIDATE; la extracción no equivale a validación de ingeniería.
+## Flujo de aplicación
 
-Los PDF escaneados, tablas complejas y parámetros no reconocidos requieren procesamiento adicional. Los archivos originales se guardan en data/inbox/datasheets/ (ignorados por Git).
+- **Proyecto:** define objetivo, jurisdicción y topología libre.
+- **Catálogo universal:** registra categorías, tecnologías, marcas, modelos, atributos y puertos personalizados.
+- **Documentación:** procesa PDF, DOCX, XLSX, XLSM, CSV, TXT y Markdown para recuperar evidencia textual/tabular.
+- **Arquitectura:** define conexiones entre puertos concretos y puntos de diseño.
+- **Compatibilidad:** aplica comprobaciones genéricas de medios, direccionalidad, señal, rangos eléctricos y parámetros de comunicación.
+- **Requisitos y selección:** evalúa límites definidos por el usuario contra atributos de componentes.
+- **Auditoría y BOM:** exporta el espacio de trabajo, la matriz de compatibilidad y la lista de materiales en JSON/CSV.
+- **Modelos y ecuaciones / atributos:** consulta el catálogo técnico existente.
+- **Análisis fotovoltaico:** vertical especializada de módulos FV; no limita el resto de la plataforma.
 
-## Estructura
+## Estados
+
+- PASS: todas las reglas implementadas evaluadas en esa interfaz tienen datos suficientes y cumplen.
+- FAIL: al menos una condición evaluada demuestra una incompatibilidad.
+- HOLD: falta un dato crítico, existe solapamiento parcial o todavía no hay una regla de dominio implementada.
+
+Un resultado PASS de una conexión no certifica el sistema completo, la seguridad reglamentaria, la coordinación de protecciones ni la instalación física.
+
+## Documentación
+
+El lector documental conserva páginas/hojas/tablas y recupera contenido bruto. El mapeo semántico de tablas a parámetros canónicos todavía requiere revisión humana; OCR, interpretación semántica general y validación OEM automatizada no están implementados. Los valores manuales o extraídos permanecen sin verificar hasta contrastarse con su fuente.
+
+## Arquitectura
 
 - apps/: interfaces y API.
-- packages/energy_engine/: núcleo Python instalable y desacoplado de la interfaz.
-- data/: esquemas, catálogos y casos de referencia.
-- tests/: pruebas unitarias, integración y ensayos de ingeniería.
-- docs/: arquitectura, modelo universal y ADR.
+- packages/energy_engine/domain/: entidades, atributos, puertos y procedencia.
+- packages/energy_engine/datasheet_parser/: lectores y extracción documental.
+- packages/energy_engine/compatibility/: reglas y evaluadores de conexión.
+- packages/energy_engine/physics/: modelos físicos.
+- packages/energy_engine/selection/: requisitos y selección.
+- packages/energy_engine/optimization/: formulación y adaptadores de solver.
+- data/: catálogos, esquemas y casos de referencia.
+- tests/: pruebas unitarias, integración y casos de ingeniería.
 
-## Estado
+## Limitaciones conocidas de esta versión
 
-Bootstrap arquitectónico y primera extracción PV determinista por etiquetas. El parser IA, OCR, reconocimiento avanzado de tablas, compatibilidad integral, modelos físicos calibrados y optimización todavía deben implementarse y validarse progresivamente.
-## Despliegue web
+La ingesta extrae evidencia genérica, pero aún no asigna de manera fiable todos los atributos a todos los dominios. Las reglas de conexión implementadas cubren comprobaciones base para DC, AC y comunicación; otros dominios permanecen HOLD hasta incorporar reglas especializadas. El optimizador no debe presentarse como operativo ni óptimo mientras no exista solver configurado y probado. La persistencia actual es de sesión con exportación/importación JSON; no es una base multiusuario persistente.
 
-La interfaz Streamlit se publica desde `apps/web/app.py`. Para desplegarla en Streamlit Community Cloud:
+## Despliegue
 
-1. Conectar GitHub a Streamlit Community Cloud y autorizar el acceso al repositorio privado.
-2. Crear una aplicación existente con este repositorio, la rama de despliegue y el archivo `apps/web/app.py`.
-3. Seleccionar Python 3.13 en Advanced settings para mantener la misma versión usada en desarrollo.
-4. Definir la visibilidad de la aplicación según el público previsto.
-
-El archivo `requirements.txt` instala el paquete local y sus dependencias declaradas en `pyproject.toml`. El límite de carga está fijado en 50 MB, en concordancia con el servicio de ingesta.
-
-**Limitación de persistencia:** esta versión guarda los PDF dentro del filesystem local de la instancia. En Community Cloud, los archivos generados durante la ejecución no están garantizados entre sesiones o reinicios. No utilizar esta versión como repositorio documental persistente ni para información confidencial. Para producción se debe incorporar almacenamiento externo privado y persistente.
+Punto de entrada Streamlit: apps/web/app.py. En Streamlit Community Cloud seleccionar ese archivo y la rama de despliegue. Los archivos cargados y datos de sesión no son almacenamiento documental persistente ni deben utilizarse como repositorio confidencial.
