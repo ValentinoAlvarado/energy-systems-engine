@@ -418,7 +418,7 @@ def test_epever_xtra_datasheet_extracts_selected_xtra2210n_xds2_values():
     assert by_id["rs485_aux_output_current_ma"][0]["value"] == 200.0
     assert by_id["lcd_backlight_time_s"][0]["value"] == 60.0
 
-    assert by_id["mppt_tracking_efficiency_pct"][0]["value"] == 99.5
+    assert by_id["mppt_tracking_speed_pct"][0]["value"] == 99.5
     assert by_id["max_dc_dc_transfer_efficiency_pct"][0]["value"] == 98.0
     assert by_id["full_load_transfer_efficiency_pct"][0]["value"] == 97.4
     assert {item["value"] for item in by_id["ingress_protection_ip"]} == {
