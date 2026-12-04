@@ -168,7 +168,7 @@
         "La capacidad Ah debe conservar régimen de descarga, temperatura y tensión final OEM."
       ],
       "notes": "Si el OEM publica energía nominal en kWh, conservarla y usar la fórmula como comprobación.",
-      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
+      "implementation_status": "IMPLEMENTED"
     },
     {
       "id": "EQ-BAT-002",
@@ -190,7 +190,7 @@
         "No incluye pérdidas del inversor, cableado, temperatura ni límites de potencia."
       ],
       "notes": "No sustituye la ventana operativa indicada por fabricante/BMS.",
-      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
+      "implementation_status": "IMPLEMENTED"
     },
     {
       "id": "EQ-CONV-001",
