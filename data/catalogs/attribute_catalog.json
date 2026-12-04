@@ -3059,6 +3059,55 @@
         "backup time",
         "autonomy hours"
       ]
+    },
+    {
+      "id": "temperature_coefficient_voc_absolute_v_per_k",
+      "label": "Coeficiente absoluto de Voc",
+      "unit": "V/K",
+      "dimension": "voltage_temperature_coefficient",
+      "value_type": "number",
+      "description": "Coeficiente térmico OEM absoluto; convertir a coeficiente relativo solo con el valor STC de referencia correspondiente.",
+      "formula_refs": [
+        "EQ-PV-003",
+        "EQ-PV-004"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "temperature_coefficient_isc_absolute_a_per_k",
+      "label": "Coeficiente absoluto de Isc",
+      "unit": "A/K",
+      "dimension": "current_temperature_coefficient",
+      "value_type": "number",
+      "description": "Coeficiente térmico OEM absoluto; convertir a coeficiente relativo solo con el valor STC de referencia correspondiente.",
+      "formula_refs": [
+        "EQ-PV-005"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "temperature_coefficient_pmax_absolute_w_per_k",
+      "label": "Coeficiente absoluto de Pmax",
+      "unit": "W/K",
+      "dimension": "power_temperature_coefficient",
+      "value_type": "number",
+      "description": "Coeficiente térmico OEM absoluto; convertir a coeficiente relativo solo con el valor STC de referencia correspondiente.",
+      "formula_refs": [
+        "EQ-PV-006"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "temperature_coefficient_vmp_absolute_v_per_k",
+      "label": "Coeficiente absoluto de Vmp",
+      "unit": "V/K",
+      "dimension": "voltage_temperature_coefficient",
+      "value_type": "number",
+      "description": "Coeficiente térmico OEM absoluto; convertir a coeficiente relativo solo con el valor STC de referencia correspondiente.",
+      "formula_refs": [
+        "EQ-PV-007"
+      ],
+      "aliases": []
     }
   ]
 }
