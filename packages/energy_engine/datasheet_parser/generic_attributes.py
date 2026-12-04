@@ -46,6 +46,14 @@ _SPECIAL_ROWS = {
         ("storage_temperature_min_c", "storage_temperature_max_c"),
         "range",
     ),
+    "rs485 interface": (
+        (
+            "rs485_interface_specification",
+            "rs485_aux_output_voltage_v",
+            "rs485_aux_output_current_ma",
+        ),
+        "rs485_specification",
+    ),
 }
 
 
@@ -330,7 +338,48 @@ class GenericAttributeExtractor:
                         definitions = [ordinary_attribute]  # type: ignore[list-item]
 
                     extracted_values: list[tuple[dict[str, Any], Any, str | None, str, str | None]] = []
-                    if mode in {"range", "mppt_offset_range", "pv_voltage_temperature_pair"}:
+                    if mode == "rs485_specification":
+                        interface_definition, voltage_definition, current_definition = definitions
+                        extracted_values.append(
+                            (
+                                interface_definition,
+                                cell_text,
+                                interface_definition.get("unit"),
+                                "text_cell",
+                                None,
+                            )
+                        )
+                        voltage_match = re.search(
+                            r"(\d+(?:[.,]\d+)?)\s*V(?:DC)?",
+                            cell_text,
+                            re.IGNORECASE,
+                        )
+                        current_match = re.search(
+                            r"(\d+(?:[.,]\d+)?)\s*mA",
+                            cell_text,
+                            re.IGNORECASE,
+                        )
+                        if voltage_match:
+                            extracted_values.append(
+                                (
+                                    voltage_definition,
+                                    float(voltage_match.group(1).replace(",", ".")),
+                                    voltage_definition.get("unit"),
+                                    "explicit_cell_unit",
+                                    "Auxiliary voltage on RS485 connector",
+                                )
+                            )
+                        if current_match:
+                            extracted_values.append(
+                                (
+                                    current_definition,
+                                    float(current_match.group(1).replace(",", ".")),
+                                    current_definition.get("unit"),
+                                    "explicit_cell_unit",
+                                    "Maximum auxiliary current on RS485 connector",
+                                )
+                            )
+                    elif mode in {"range", "mppt_offset_range", "pv_voltage_temperature_pair"}:
                         numeric_values = [
                             float(match.group(0).replace(",", "."))
                             for match in _VALUE_RE.finditer(cell_text)
@@ -444,5 +493,55 @@ class GenericAttributeExtractor:
                                 },
                             }
                         )
+
+        # Datasheet feature paragraphs often hold efficiency, interface and
+        # enclosure facts that are not repeated in the specification tables.
+        for page in pages:
+            page_text = str(page.get("text") or "")
+            for line_number, line in enumerate(page_text.splitlines(), start=1):
+                for clause in re.split(r"[,;]", line):
+                    clause = clause.strip(" •·\t")
+                    if not clause:
+                        continue
+                    attribute = _match_attribute(clause, attributes)
+                    if attribute is None:
+                        continue
+
+                    if attribute["id"] == "ingress_protection_ip":
+                        ip_match = re.search(r"\bIP\s*(\d{2})\b", clause, re.I)
+                        if not ip_match:
+                            continue
+                        value: Any = f"IP{ip_match.group(1)}"
+                        unit = attribute.get("unit")
+                        unit_basis = "explicit_text_code"
+                    else:
+                        parsed = _parse_attribute_value(clause, line, attribute)
+                        if parsed is None:
+                            continue
+                        value, unit, unit_basis = parsed
+
+                    candidates.append(
+                        {
+                            "attribute_id": attribute["id"],
+                            "label": attribute["label"],
+                            "value": value,
+                            "unit": unit,
+                            "original_value": clause,
+                            "unit_basis": unit_basis,
+                            "reference_condition": page_condition
+                            if "page_condition" in locals()
+                            else None,
+                            "verification_status": "UNVERIFIED_CANDIDATE",
+                            "evidence_text": line.strip(),
+                            "provenance": {
+                                "source_file": source_file,
+                                "page_number": page.get("page_number"),
+                                "section": "PDF selectable text",
+                                "line_number": line_number,
+                                "extraction_method": "catalog_label_pdf_text",
+                                "parser_version": self.parser_version,
+                            },
+                        }
+                    )
 
         return candidates
