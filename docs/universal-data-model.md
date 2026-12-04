@@ -1,7 +1,11 @@
-# Modelo de datos universal — criterios
+# Modelo de datos universal
 
-Cada atributo debe almacenar: nombre canónico, valor, unidad SI, valor textual original, incertidumbre, condición de referencia, estado de verificación y procedencia exacta (archivo, revisión, página, sección/tabla y método de extracción).
+Cada atributo técnico registra nombre canónico o nombre libre, valor numérico/textual, unidad, valor original, condición de referencia, incertidumbre cuando se conozca, estado de verificación y procedencia (documento, revisión, página, hoja, sección, tabla y evidencia).
 
-Desconocido no significa cero. Diferenciar al menos: declarado por fabricante, extraído sin verificar, verificado contra fuente, medido experimentalmente, calculado e inferido. Los datos inferidos no satisfacen restricciones críticas salvo que exista una regla explícita y una política de incertidumbre aprobada.
+Fabricante, marca, modelo, categoría, tecnología, medios y tipos de puerto son metadatos libres; nunca se usan para decidir compatibilidad por sí solos.
 
-Los componentes se describen mediante atributos y puertos tipados. Las relaciones se modelan separadamente: conexión, compatibilidad, cobertura de requisitos y contribución a observabilidad.
+Un componente contiene una colección de atributos y puertos. Un puerto define dirección, medio físico, señal, rango de tensión, límites de corriente/potencia, frecuencia/fases, protocolo/capa física y metadatos de terminal cuando correspondan. Los atributos adicionales permanecen disponibles para nuevos dominios.
+
+Las conexiones se modelan independientemente de los componentes y enlazan un puerto origen con un puerto destino más un punto de operación de diseño. Los requisitos del proyecto son objetos independientes que comparan atributos de cualquier componente.
+
+Desconocido no significa cero. Los candidatos documentales y valores manuales permanecen sin verificar. Solo valores contrastados con una fuente OEM trazable o una medición válida pueden cerrar restricciones críticas. Una regla no implementada o una magnitud ausente produce HOLD.
