@@ -123,8 +123,10 @@ def evaluate_mppt_battery_charge_limit(
     if missing:
         return {"status": "HOLD", "missing": missing, "checks": []}
     _finite(**values)
-    for name, value in values.items():
-        _positive(name, value)
+    if float(charge_current_a) < 0:
+        raise ConversionEquationError("charge_current_a cannot be negative")
+    _positive("mppt_charge_current_max_a", mppt_charge_current_max_a)
+    _positive("battery_charge_current_max_a", battery_charge_current_max_a)
     checks = [
         {
             "criterion": "mppt_charge_current",
