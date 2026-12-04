@@ -108,15 +108,19 @@ def render_components_page(repository_root: Path) -> None:
             "se registra como dato del puerto; no se utiliza para alimentar "
             "la ESP32 DevKit."
         )
+    target_model_default = (
+        "XTRA2210N-XDS2" if component_type_id == "mppt_controller" else ""
+    )
     target_model_hint = st.text_input(
-        "Modelo / MPN para seleccionar columna (si la ficha contiene variantes)",
+        "Modelo / MPN exacto para seleccionar la columna",
+        value=target_model_default,
         placeholder="Ej. XTRA2210N-XDS2",
         help=(
-            "Introduce el MPN completo. En el datasheet XTRA las columnas pueden "
-            "mostrar solo el modelo base XTRA2210N; el sufijo XDS2 identifica "
-            "la unidad de pantalla y se admite automáticamente."
+            "Para NG-DEMO-165 se propone XTRA2210N-XDS2. El datasheet muestra "
+            "la columna base XTRA2210N; el parser reconoce esa coincidencia y "
+            "mantiene el sufijo de variante en el registro comercial."
         ),
-        key=f"external-target-model-{component_type_id}",
+        key=f"external-target-model-v2-{component_type_id}",
     )
     datasheet_upload = st.file_uploader(
         "Datasheet / manual del componente (PDF)",
