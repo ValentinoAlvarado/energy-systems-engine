@@ -204,21 +204,27 @@ def calculate_ac_voltage_change(
     pf = float(power_factor)
     sin_phi = math.sqrt(max(0.0, 1.0 - pf * pf))
     reactive_sign = 1.0 if power_factor_characteristic == "LAGGING" else -1.0
-    impedance_drop_term_ohm_per_km = (
-        resistance_phase_ohm_km * pf
-        + float(reactance_ohm_per_km) * sin_phi * reactive_sign
+    reactive_term = (
+        float(reactance_ohm_per_km) * sin_phi * reactive_sign
     )
     length_km = float(length_one_way_m) / 1000.0
 
     if system == "SINGLE_PHASE":
-        # Reactance is already the complete line/return loop value.
-        resistance_circuit_ohm = 2.0 * resistance_phase_ohm_km * length_km
+        # The resistance term includes line and return; X is supplied as loop X.
+        resistance_loop_ohm_km = 2.0 * resistance_phase_ohm_km
+        impedance_drop_term_ohm_per_km = (
+            resistance_loop_ohm_km * pf + reactive_term
+        )
+        resistance_circuit_ohm = resistance_loop_ohm_km * length_km
         voltage_change = (
             float(current_a) * length_km * impedance_drop_term_ohm_per_km
         )
         resistive_losses = float(current_a) ** 2 * resistance_circuit_ohm
     else:
         # Balanced three-phase: nominal_voltage_v is line-to-line voltage.
+        impedance_drop_term_ohm_per_km = (
+            resistance_phase_ohm_km * pf + reactive_term
+        )
         resistance_circuit_ohm = resistance_phase_ohm_km * length_km
         voltage_change = (
             math.sqrt(3.0)
