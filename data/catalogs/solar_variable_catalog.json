@@ -147,7 +147,7 @@
         "EQ-PV-004"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
-      "description": "Coeficiente βVoc con signo, unidad y base confirmadas.",
+      "description": "Coeficiente βVoc con signo, unidad y base confirmadas. Admitir porcentajes relativos /K o /°C; si OEM entrega unidades absolutas, conservarlas en atributo absoluto separado y normalizar con referencia STC verificada.",
       "variable_class": "B",
       "class_label": "OEM / datasheet"
     },
@@ -235,7 +235,7 @@
         "EQ-PV-005"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
-      "description": "Coeficiente térmico de Isc con signo y unidad confirmados.",
+      "description": "Coeficiente térmico de Isc con signo y unidad confirmados. Admitir porcentajes relativos /K o /°C; si OEM entrega unidades absolutas, conservarlas en atributo absoluto separado y normalizar con referencia STC verificada.",
       "variable_class": "B",
       "class_label": "OEM / datasheet"
     },
@@ -285,7 +285,7 @@
         "EQ-PV-006"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
-      "description": "Coeficiente térmico de Pmax; no intercambiar con βVoc o αIsc.",
+      "description": "Coeficiente térmico de Pmax; no intercambiar con βVoc o αIsc. Admitir porcentajes relativos /K o /°C; si OEM entrega unidades absolutas, conservarlas en atributo absoluto separado y normalizar con referencia STC verificada.",
       "variable_class": "B",
       "class_label": "OEM / datasheet"
     },
@@ -989,7 +989,7 @@
         "EQ-PV-007"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
-      "description": "Coeficiente térmico relativo de Vmp, con signo y unidad OEM.",
+      "description": "Coeficiente térmico relativo de Vmp, con signo y unidad OEM. Admitir porcentajes relativos /K o /°C; si OEM entrega unidades absolutas, conservarlas en atributo absoluto separado y normalizar con referencia STC verificada.",
       "variable_class": "B",
       "class_label": "OEM / datasheet"
     },
@@ -1823,6 +1823,83 @@
       "variable_class": "E",
       "class_label": "Calculada",
       "is_formula_output": true
+    },
+    {
+      "id": "temperature_coefficient_voc_absolute_v_per_k",
+      "label": "Coeficiente absoluto de Voc",
+      "unit": "V/K",
+      "source_role": "datasheet_parameter_absolute_temperature_coefficient",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-003",
+        "EQ-PV-004"
+      ],
+      "reference_attribute_id": "voc_v",
+      "resolution_policy": "NORMALIZE_WITH_VERIFIED_STC_REFERENCE",
+      "description": "Coeficiente absoluto OEM; se conserva como valor original y se convierte a relativo solo con el valor STC de referencia verificado.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "temperature_coefficient_isc_absolute_a_per_k",
+      "label": "Coeficiente absoluto de Isc",
+      "unit": "A/K",
+      "source_role": "datasheet_parameter_absolute_temperature_coefficient",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-005"
+      ],
+      "reference_attribute_id": "isc_a",
+      "resolution_policy": "NORMALIZE_WITH_VERIFIED_STC_REFERENCE",
+      "description": "Coeficiente absoluto OEM; se conserva como valor original y se convierte a relativo solo con el valor STC de referencia verificado.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "temperature_coefficient_pmax_absolute_w_per_k",
+      "label": "Coeficiente absoluto de Pmax",
+      "unit": "W/K",
+      "source_role": "datasheet_parameter_absolute_temperature_coefficient",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-006"
+      ],
+      "reference_attribute_id": "maximum_power_w",
+      "resolution_policy": "NORMALIZE_WITH_VERIFIED_STC_REFERENCE",
+      "description": "Coeficiente absoluto OEM; se conserva como valor original y se convierte a relativo solo con el valor STC de referencia verificado.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "temperature_coefficient_vmp_absolute_v_per_k",
+      "label": "Coeficiente absoluto de Vmp",
+      "unit": "V/K",
+      "source_role": "datasheet_parameter_absolute_temperature_coefficient",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-007"
+      ],
+      "reference_attribute_id": "vmp_v",
+      "resolution_policy": "NORMALIZE_WITH_VERIFIED_STC_REFERENCE",
+      "description": "Coeficiente absoluto OEM; se conserva como valor original y se convierte a relativo solo con el valor STC de referencia verificado.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
     }
   ],
   "classification": {
