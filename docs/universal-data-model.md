@@ -1,26 +1,32 @@
 # Modelo de datos del proyecto solar
 
-El proyecto separa cuatro niveles que no deben mezclarse:
+El modelo separa seis clases primarias de variables y mantiene procedencia secundaria cuando una decisión se limita mediante un parámetro OEM.
 
-1. **Proyecto y decisiones de diseño:** topología solar, módulos en serie (Nₛ), strings en paralelo (Nₚ), longitudes reales, secciones seleccionadas, límites de DoD, escenarios y supuestos explícitos.
-2. **Componentes y datos OEM:** fabricante, MPN/variante, atributos de ficha, límites, tolerancias, condiciones de ensayo, puertos y evidencia documental.
-3. **Condiciones de sitio y operación:** temperatura ambiente/célula, irradiancia, perfiles de carga, corrientes y mediciones.
-4. **Resultados calculados:** salidas de ecuaciones y verificaciones derivadas, siempre con referencia a entradas y versión del modelo.
+## Clases A–F
+
+- **A — Diseño/usuario:** topología, Nₛ, Nₚ, longitud real, sección seleccionada, condiciones de diseño, perfil de carga, DoD elegida y supuestos explícitos.
+- **B — OEM/datasheet:** valores de placa, límites, coeficientes, curvas, eficiencias y ratings específicos de la variante.
+- **C — Sitio/escenario:** temperatura ambiente/célula del escenario, irradiancia, instalación, agrupamiento y condiciones ambientales.
+- **D — Medición:** lecturas con instrumento, incertidumbre, resolución y timestamp.
+- **E — Calculada:** resultados reproducibles enlazados a ecuación, versión y entradas.
+- **F — Normativa/tabla:** valores de códigos y tablas con jurisdicción, edición, cláusula/tabla, documento y página.
+
+El catálogo \`data/catalogs/solar_variable_catalog.json\` asigna una clase primaria a cada variable y define sus ecuaciones, unidad, rol, componente, posibilidad de extracción y política de resolución.
+
+## Reglas clave de asignación
+
+Nₛ y Nₚ son Clase A; nunca se extraen de la ficha de un módulo. La longitud de ruta y sección final del cable también son decisiones del proyecto. Una sección comercial que aparezca en el datasheet del cable se conserva como alternativa OEM candidata, no como sección seleccionada.
+
+Voc, Isc, Vmp, Imp, Pmax, coeficientes térmicos, NOCT/NMOT y ratings OEM son Clase B. La temperatura ambiente y la irradiancia de escenario son Clase C. Las temperaturas medidas son Clase D; las temperaturas calculadas por NOCT son Clase E. Pmax OEM y Vmp×Imp calculado se registran por separado.
+
+DoD seleccionada es Clase A, limitada por un valor máximo OEM/BMS Clase B verificado. Los factores de ampacidad, corriente normativa, caída máxima y constante térmica son Clase F; no se aceptan sin jurisdicción, edición, cláusula/tabla, documento y página.
 
 ## Procedencia y verificación
 
-Cada atributo conserva valor original, unidad original, unidad normalizada, condición de operación, documento, revisión, página/hoja/tabla, fragmento de evidencia y estado. Los candidatos extraídos son UNVERIFIED_CANDIDATE; no se usan en cálculos críticos hasta su revisión.
+Cada valor conserva valor y unidad original, unidad normalizada, condición de operación, fabricante, MPN/variante, documento, revisión, página/hoja/tabla, fragmento de evidencia y estado. Los candidatos extraídos son \`UNVERIFIED_CANDIDATE\`; no entran en cálculos críticos hasta revisión.
 
-## Reglas de resolución de variables
+## Resolución de entradas
 
-El catálogo data/catalogs/solar_variable_catalog.json declara para cada entrada:
-- ecuaciones en las que participa;
-- rol de origen (diseño, OEM, sitio, medición o derivado);
-- si puede extraerse desde un datasheet;
-- si es editable por el usuario;
-- tipos de componente pertinentes;
-- política para utilizar la variable.
+Las variables A se solicitan al proyecto; B se extraen como candidatos de la variante exacta; C se asignan al escenario; D se registran desde medición; E se calculan desde ecuaciones previas; F se resuelven con una fuente normativa exacta y verificada. Si falta una variable, unidad, variante, condición o fuente, estado HOLD. FAIL requiere incumplimiento demostrado.
 
-Nₛ y Nₚ son decisiones del proyecto y no se extraen del datasheet del módulo. Voc, Isc, Vmp, Imp, Pmax, coeficientes térmicos, NOCT/NMOT y ratings de equipo se extraen como candidatos OEM. Irradiancia y temperatura operativa pertenecen al escenario o a mediciones. Las salidas derivadas se resuelven desde ecuaciones anteriores.
-
-Un dato desconocido no equivale a cero. Si falta una entrada requerida, si hay discrepancia de variante/condición o si la procedencia no está verificada, el estado es HOLD. Los resultados PASS de ecuaciones aisladas no certifican la instalación completa.
+Los factores normativos citados pero no respaldados por edición/cláusula se mantienen inhabilitados en \`data/catalogs/solar_standards_catalog.json\`. La presencia de un número en un notebook no lo convierte en constante de cálculo del motor.
