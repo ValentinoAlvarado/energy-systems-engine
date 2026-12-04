@@ -127,6 +127,35 @@ def _match_attribute(
     return matches[0][1]
 
 
+
+def _match_attribute_in_text(
+    text: str,
+    attributes: list[dict[str, Any]],
+) -> dict[str, Any] | None:
+    """Find a specific attribute phrase inside descriptive prose."""
+    normalized_text = _normalize(text)
+    matches: list[tuple[int, dict[str, Any]]] = []
+    for attribute in attributes:
+        best_length = 0
+        for alias in _attribute_aliases(attribute):
+            if not alias:
+                continue
+            phrase_match = re.search(
+                rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])",
+                normalized_text,
+            )
+            if phrase_match:
+                best_length = max(best_length, len(alias))
+        if best_length:
+            matches.append((best_length, attribute))
+    if not matches:
+        return None
+    matches.sort(key=lambda item: item[0], reverse=True)
+    if len(matches) > 1 and matches[0][0] == matches[1][0]:
+        return None
+    return matches[0][1]
+
+
 def _cell_text(cell: dict[str, Any] | None) -> str:
     return str(cell.get("text") or "").strip() if cell else ""
 
@@ -597,7 +626,7 @@ class GenericAttributeExtractor:
                     clause = clause.strip(" •·\t")
                     if not clause:
                         continue
-                    attribute = _match_attribute(clause, attributes)
+                    attribute = _match_attribute_in_text(clause, attributes)
                     if attribute is None:
                         continue
 
