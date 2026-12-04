@@ -37,3 +37,10 @@ Los factores normativos citados pero no respaldados por edición/cláusula se ma
 La vista **Almacenamiento y conversión** enlaza el resultado DC FV vigente de EQ-PV-006 con los modelos EQ-BAT-001 a EQ-BAT-004, EQ-MPPT-001/002 y EQ-INV-001/002/003. Las topologías de batería en serie/paralelo son decisiones de usuario; SOH se registra como medición con fuente/método/fecha. Los límites OEM de DoD, tensión de carga, corriente MPPT/batería y surge BMS se conservan separados y deben estar verificados.
 
 La interfaz agrega con criterio conservador los límites duplicados publicados por batería y BMS: para límites máximos utiliza el menor valor verificable. No transforma candidatos no verificados en datos válidos. La salida FV anterior se invalida al volver a ejecutar Configuración FV para evitar reutilizar un resultado obsoleto.
+
+
+## Variables para modelos físicos de conductores
+
+EQ-CABLE-001, EQ-CABLE-005 y EQ-CABLE-006 distinguen decisiones A (longitud, sección elegida, paralelismo, tensión nominal), condiciones C (temperatura de operación), parámetros B (resistividad y coeficiente térmico a temperatura de referencia, reactancia efectiva AC) y entradas de operación (corriente y factor de potencia). La reactancia AC conserva una condición que identifica si corresponde al lazo monofásico o a una fase trifásica y a la geometría instalada.
+
+La vista **Conductores · caída de tensión** ejecuta solo modelos resistivos/fasoriales físicos. No adopta límites porcentuales normativos ni sustituye ampacidad, cálculo de cortocircuito o selección de protecciones.
