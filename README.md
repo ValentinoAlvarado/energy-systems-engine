@@ -30,11 +30,12 @@ Todo parámetro OEM conserva fabricante, MPN/variante, condición de ensayo, uni
 ## Flujo principal
 
 1. Proyecto solar: objetivo, jurisdicción y topología (aislado, conectado a red o híbrido).
-2. Configuración FV: Nₛ, Nₚ, temperaturas de diseño, irradiancia, factor de pérdidas y opciones de conductor.
-3. Catálogo solar: módulos, MPPT, inversores, baterías/BMS, cables, protecciones, barras, cargas e instrumentos.
-4. Documentación: extraer candidatos pertinentes a ecuaciones; identificar MPN y revisar evidencia.
-5. Arquitectura y compatibilidad eléctrica: conexiones entre puertos y puntos de diseño.
-6. Requisitos, auditoría y BOM: estados PASS/FAIL/HOLD y exportación JSON/CSV.
+2. Configuración FV: Nₛ, Nₚ, temperaturas de diseño, irradiancia y presupuesto explícito de pérdidas.
+3. Almacenamiento y conversión: seleccionar batería/BMS, MPPT e inversor; definir serie/paralelo, DoD, SOH medido, carga y tensión objetivo. El flujo consume la potencia FV calculada por EQ-PV-006.
+4. Catálogo solar: módulos, MPPT, inversores, baterías/BMS, cables, protecciones, barras, cargas e instrumentos.
+5. Documentación: extraer candidatos pertinentes a ecuaciones; identificar MPN y revisar evidencia.
+6. Arquitectura y compatibilidad eléctrica: conexiones entre puertos y puntos de diseño.
+7. Requisitos, auditoría y BOM: estados PASS/FAIL/HOLD y exportación JSON/CSV.
 
 ## Ecuaciones implementadas
 
@@ -62,7 +63,7 @@ PASS de una ecuación aislada no certifica instalación, seguridad ni coordinaci
 - Implementar optimizador solar con solver, variables discretas reales, restricciones eléctricas verificadas y función TCO reproducible.
 - Incorporar persistencia compartida y multiusuario.
 - Completar extracción semántica OEM general y OCR.
-- Completar UI de ejecución del flujo BESS/MPPT/inversor; los cálculos y reglas principales ya están en el núcleo Python.
+- Completar la integración de restricciones globales de topología, ventanas de operación y perfiles temporales entre todos los subsistemas.
 
 ## Archivos de referencia
 
@@ -75,3 +76,6 @@ PASS de una ecuación aislada no certifica instalación, seguridad ni coordinaci
 ## Despliegue
 
 Punto de entrada Streamlit: `apps/web/app.py`. El workspace actual usa estado de sesión y exportación/importación JSON; no es persistencia multiusuario.
+
+
+La vista **Almacenamiento y conversión** está integrada con EQ-PV-006 y con los modelos BESS/MPPT/inversor/BMS. Los setpoints del usuario se contrastan con límites OEM independientes y verificados; no se utilizan eficiencias, SOH, DoD ni límites de tensión predeterminados.
