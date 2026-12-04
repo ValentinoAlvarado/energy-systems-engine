@@ -3043,6 +3043,22 @@
       "aliases": [
         "inverter BMS surge coordination status"
       ]
+    },
+    {
+      "id": "battery_autonomy_hours",
+      "label": "Autonomía estimada de batería",
+      "unit": "h",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Autonomía aproximada de carga AC constante considerando energía útil y eficiencia del inversor.",
+      "formula_refs": [
+        "EQ-BAT-004"
+      ],
+      "aliases": [
+        "battery autonomy",
+        "backup time",
+        "autonomy hours"
+      ]
     }
   ]
 }
