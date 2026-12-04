@@ -103,11 +103,16 @@ def test_conductor_section_requires_user_selection_even_when_datasheet_candidate
         "EQ-CABLE-001",
         design_inputs={"cable_length_m": 5.0, "conductor_cross_section_mm2": 6.0,
                        "design_current_a": 12.0},
-        component_attributes=[{
-            "name": "conductor_cross_section_mm2", "value": 10.0, "unit": "mm²",
-            "verification_status": "VERIFIED_FROM_SOURCE",
-        }],
-        scenario_values={"conductor_resistivity_ohm_m": 1.724e-8},
+        component_attributes=[
+            {
+                "name": "conductor_cross_section_mm2", "value": 10.0, "unit": "mm²",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+            },
+            {
+                "name": "conductor_resistivity_ohm_m", "value": 1.724e-8, "unit": "Ω·m",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+            },
+        ],
     )
     assert report["inputs"]["conductor_cross_section_mm2"]["value"] == 6.0
     assert report["inputs"]["conductor_cross_section_mm2"]["datasheet_candidate"] == 10.0
