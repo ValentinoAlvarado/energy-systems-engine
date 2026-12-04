@@ -32,10 +32,11 @@ Todo parámetro OEM conserva fabricante, MPN/variante, condición de ensayo, uni
 1. Proyecto solar: objetivo, jurisdicción y topología (aislado, conectado a red o híbrido).
 2. Configuración FV: Nₛ, Nₚ, temperaturas de diseño, irradiancia y presupuesto explícito de pérdidas.
 3. Almacenamiento y conversión: seleccionar batería/BMS, MPPT e inversor; definir serie/paralelo, DoD, SOH medido, carga y tensión objetivo. El flujo consume la potencia FV calculada por EQ-PV-006.
-4. Catálogo solar: módulos, MPPT, inversores, baterías/BMS, cables, protecciones, barras, cargas e instrumentos.
-5. Documentación: extraer candidatos pertinentes a ecuaciones; identificar MPN y revisar evidencia.
-6. Arquitectura y compatibilidad eléctrica: conexiones entre puertos y puntos de diseño.
-7. Requisitos, auditoría y BOM: estados PASS/FAIL/HOLD y exportación JSON/CSV.
+4. Conductores: calcular variación de tensión y pérdidas para DC, AC monofásica o AC trifásica equilibrada a partir de material, geometría y escenario explícitos.
+5. Catálogo solar: módulos, MPPT, inversores, baterías/BMS, cables, protecciones, barras, cargas e instrumentos.
+6. Documentación: extraer candidatos pertinentes a ecuaciones; identificar MPN y revisar evidencia.
+7. Arquitectura y compatibilidad eléctrica: conexiones entre puertos y puntos de diseño.
+8. Requisitos, auditoría y BOM: estados PASS/FAIL/HOLD y exportación JSON/CSV.
 
 ## Ecuaciones implementadas
 
@@ -46,7 +47,7 @@ Todo parámetro OEM conserva fabricante, MPN/variante, condición de ensayo, uni
 
 ## Ecuaciones de conductores catalogadas
 
-EQ-CABLE-001/002 calculan caída DC simplificada y pérdidas resistivas. EQ-CABLE-003/004 registran ampacidad corregida y soportabilidad adiabática ante cortocircuito, pero requieren tablas, factores, curvas y condiciones verificadas; no son todavía un dimensionador normativo integral ni producen PASS de instalación.
+EQ-CABLE-001 calcula caída resistiva DC de ida-retorno con corrección térmica y paralelismo. EQ-CABLE-005 calcula variación AC monofásica con reactancia efectiva de lazo. EQ-CABLE-006 calcula variación AC trifásica equilibrada con reactancia efectiva por fase. La vista **Conductores · caída de tensión** ejecuta estos modelos con variables explícitas. EQ-CABLE-003/004 siguen pendientes de tablas/factores y curvas verificadas; ampacidad, cortocircuito, sección normativa, protecciones y coordinación no están implementados como dimensionador integral.
 
 ## Estados
 
@@ -58,7 +59,7 @@ PASS de una ecuación aislada no certifica instalación, seguridad ni coordinaci
 
 ## Brechas conocidas
 
-- Integrar ampacidad, derating, caída AC monofásica/trifásica, cortocircuito, capacidad de interrupción y coordinación con tablas y curvas verificadas.
+- Integrar ampacidad/derating, cortocircuito, capacidad de interrupción y coordinación de protecciones con tablas y curvas verificadas; validar las propiedades OEM de cable y reactancia con casos reales.
 - Incorporar límites absolutos, ventanas MPPT y condiciones específicas de carga/descarga en la vista integrada de selección.
 - Implementar optimizador solar con solver, variables discretas reales, restricciones eléctricas verificadas y función TCO reproducible.
 - Incorporar persistencia compartida y multiusuario.
