@@ -11,7 +11,7 @@ from typing import Any
 SUPPORTED_FORMATS = {".pdf", ".docx", ".xlsx", ".xlsm", ".csv", ".txt", ".md"}
 VALUE_UNIT = re.compile(
     r"^\s*(?P<value>[-+]?\d[\d.,]*(?:[eE][-+]?\d+)?)\s*(?P<unit>"
-    r"kW|MW|mW|W|kVA|MVA|VA|kV|V|mV|kA|A|mA|Ah|kAh|Wh|kWh|MWh|"
+    r"MW|kW|mW|W|MVA|kVA|VA|MV|kV|mV|V|MA|kA|mA|A|kAh|mAh|Ah|MWh|kWh|Wh|"
     r"Hz|kHz|MHz|s|ms|min|h|d|°C|degC|K|bar|kPa|MPa|Pa|"
     r"m/s|km/h|m3/s|m³/s|m3/h|m³/h|L/h|kg|g|mm|cm|m|mm2|mm²|cm2|cm²|m2|m²|"
     r"W/m2|W/m²|%|rpm|ohm|Ω|mΩ|F|mF|uF|µF|H|mH|dB|Nm|N|"
@@ -30,7 +30,7 @@ UNIT_TO_SI: dict[str, tuple[str, float, float]] = {
     "mV": ("V", 0.001, 0.0), "V": ("V", 1.0, 0.0),
     "MA": ("A", 1_000_000.0, 0.0), "kA": ("A", 1_000.0, 0.0),
     "mA": ("A", 0.001, 0.0), "A": ("A", 1.0, 0.0),
-    "kAh": ("Ah", 1_000.0, 0.0), "Ah": ("Ah", 1.0, 0.0),
+    "kAh": ("Ah", 1_000.0, 0.0), "mAh": ("Ah", 0.001, 0.0), "Ah": ("Ah", 1.0, 0.0),
     "MWh": ("Wh", 1_000_000.0, 0.0), "kWh": ("Wh", 1_000.0, 0.0), "Wh": ("Wh", 1.0, 0.0),
     "MHz": ("Hz", 1_000_000.0, 0.0), "kHz": ("Hz", 1_000.0, 0.0), "Hz": ("Hz", 1.0, 0.0),
     "ms": ("s", 0.001, 0.0), "min": ("s", 60.0, 0.0),
