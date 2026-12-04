@@ -1,0 +1,23 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "solar_photovoltaic_systems_only",
+  "principle": "No extraer ni resolver variables indiscriminadamente. Cada variable se incorpora únicamente cuando es entrada de una ecuación solar registrada. Una variable de diseño pertenece al proyecto, no al datasheet de un equipo. Un candidato OEM extraído conserva estado UNVERIFIED_CANDIDATE y nunca se usa automáticamente en un cálculo.",
+  "roles": {
+    "project_design_choice": "Decisión controlada por el diseñador (p. ej., módulos en serie y strings en paralelo).",
+    "datasheet_parameter": "Parámetro publicado por el fabricante para una variante/MPN y condición concretos.",
+    "site_condition": "Condición del sitio/escenario, medida, suministrada o importada de una fuente meteorológica.",
+    "measured_state": "Estado observado del equipo en operación.",
+    "derived_or_oem_crosscheck": "Resultado calculado; el dato OEM equivalente sirve como contraste independiente.",
+    "project_design_assumption": "Supuesto/decisión del proyecto que exige justificación explícita y no admite valor por defecto."
+  },
+  "resolution_rules": [
+    "Resolver cada variable por ID canónico y equation_refs; no inferir por etiqueta parecida.",
+    "Las variables project_design_choice nunca se rellenan automáticamente desde datasheets.",
+    "Los datasheets solo generan candidatos para variables con extract_from_datasheet=true y componente compatible; no se verifica automáticamente.",
+    "Las variables de sitio y medición se toman del escenario/telemetría, no del datasheet del módulo, salvo que el documento declare explícitamente una condición de ensayo que se conserva como tal.",
+    "Las variables derivadas se calculan a partir de las ecuaciones previas; los datos OEM equivalentes se conservan como contraste, no reemplazan el resultado.",
+    "Si falta un dato, no se sustituye por cero, promedio, eficiencia genérica ni valor supuesto: estado HOLD.",
+    "No mezclar MPN/variante, STC/NOCT/NMOT, condiciones térmicas, continuo/pico, entrada/salida ni puntos de operación."
+  ],
+  "variables": []
+}
