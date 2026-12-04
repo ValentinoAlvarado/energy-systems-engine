@@ -74,76 +74,6 @@
       ]
     },
     {
-      "id": "wind_turbine",
-      "label": "Aerogenerador",
-      "family": "generation",
-      "description": "Turbina eólica con generador y curva de potencia OEM.",
-      "attribute_ids": [
-        "rated_power_w",
-        "rated_wind_speed_m_s",
-        "cut_in_wind_speed_m_s",
-        "cut_out_wind_speed_m_s",
-        "rotor_diameter_m",
-        "swept_area_m2",
-        "power_coefficient_cp",
-        "air_density_kg_m3",
-        "conversion_efficiency_pct",
-        "weight_kg",
-        "operating_temperature_min_c",
-        "operating_temperature_max_c"
-      ],
-      "ports": [
-        "salida AC/DC",
-        "PE",
-        "control/comunicación"
-      ]
-    },
-    {
-      "id": "hydro_turbine",
-      "label": "Turbina hidráulica y generador",
-      "family": "generation",
-      "description": "Conversión de energía hidráulica a electricidad.",
-      "attribute_ids": [
-        "rated_power_w",
-        "water_flow_m3_s",
-        "net_head_m",
-        "hydraulic_efficiency_pct",
-        "ac_voltage_v",
-        "ac_frequency_hz",
-        "phase_count",
-        "weight_kg"
-      ],
-      "ports": [
-        "entrada agua",
-        "salida agua",
-        "salida eléctrica",
-        "PE"
-      ]
-    },
-    {
-      "id": "genset",
-      "label": "Grupo electrógeno",
-      "family": "generation",
-      "description": "Motor primario y alternador; requiere curva de consumo por carga.",
-      "attribute_ids": [
-        "rated_power_w",
-        "ac_voltage_v",
-        "ac_frequency_hz",
-        "phase_count",
-        "power_factor",
-        "fuel_type",
-        "fuel_consumption_l_h",
-        "weight_kg"
-      ],
-      "ports": [
-        "AC L1/L2/L3/N",
-        "combustible",
-        "escape",
-        "PE",
-        "arranque/parada"
-      ]
-    },
-    {
       "id": "mppt_controller",
       "label": "Controlador MPPT",
       "family": "conversion",
@@ -577,40 +507,6 @@
       ],
       "ports": [
         "sensor",
-        "señal/alimentación"
-      ]
-    },
-    {
-      "id": "anemometer",
-      "label": "Anemómetro",
-      "family": "instrumentation",
-      "description": "Medición de velocidad de viento.",
-      "attribute_ids": [
-        "measurement_range_min",
-        "measurement_range_max",
-        "measurement_accuracy_pct",
-        "sampling_rate_hz",
-        "communication_protocol"
-      ],
-      "ports": [
-        "sensor",
-        "señal/alimentación"
-      ]
-    },
-    {
-      "id": "flow_meter",
-      "label": "Caudalímetro",
-      "family": "instrumentation",
-      "description": "Medición de caudal volumétrico.",
-      "attribute_ids": [
-        "measurement_range_min",
-        "measurement_range_max",
-        "measurement_accuracy_pct",
-        "sampling_rate_hz",
-        "communication_protocol"
-      ],
-      "ports": [
-        "conexión fluido",
         "señal/alimentación"
       ]
     },
