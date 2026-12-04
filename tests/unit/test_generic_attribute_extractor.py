@@ -501,3 +501,142 @@ def test_short_standard_acronym_labels_match_component_attributes():
 
     assert fcc is not None and fcc["id"] == "fcc_certification"
     assert emc is not None and emc["id"] == "emc_standard"
+
+
+
+def test_epever_mechanical_labels_are_not_collapsed_into_dimensions():
+    attributes = get_component_attributes("mppt_controller")
+
+    external = _match_attribute("Dimension(mm)", attributes)
+    mounting = _match_attribute("Mounting dimension(mm)", attributes)
+    terminal = _match_attribute("Terminal", attributes)
+    cable = _match_attribute("Recommended cable", attributes)
+
+    assert external is not None and external["id"] == "dimensions_mm"
+    assert mounting is not None and mounting["id"] == "mounting_dimensions_mm"
+    assert terminal is not None and terminal["id"] == "terminal_specification"
+    assert cable is not None and cable["id"] == "recommended_cable_specification"
+
+
+def _cell(text, x0, y0, x1, y1):
+    return {"text": text, "bbox": [x0, y0, x1, y1]}
+
+
+def test_epever_selected_model_uses_cell_geometry_not_merged_row_text():
+    table_rows = [
+        ["Item", "XTRA 2206N", "XTRA 2210N"],
+        ["Rated Charge Current", "20A", "20A"],
+        ["Dimension(mm)", "217×158×56.5", "217×158×56.5"],
+        ["Mounting dimension(mm)", "160×149", "160×149"],
+        ["Terminal", "6AWG(16mm2)", "6AWG(16mm2)"],
+        ["Recommended cable", "10AWG(6mm2)", "10AWG(6mm2)"],
+        ["Weight", "0.96kg", "0.96kg"],
+    ]
+    geometry = [
+        [
+            _cell("Item", 0, 0, 100, 20),
+            _cell("XTRA 2206N", 100, 0, 200, 20),
+            _cell("XTRA 2210N", 200, 0, 300, 20),
+        ],
+        [
+            _cell("Rated Charge Current", 0, 20, 100, 40),
+            _cell("20A", 100, 20, 200, 40),
+            _cell("20A", 200, 20, 300, 40),
+        ],
+        [
+            _cell("Dimension(mm)", 0, 40, 100, 60),
+            _cell("217×158×56.5", 100, 40, 200, 60),
+            _cell("217×158×56.5", 200, 40, 300, 60),
+        ],
+        [
+            _cell("Mounting dimension(mm)", 0, 60, 100, 80),
+            _cell("160×149", 100, 60, 200, 80),
+            _cell("160×149", 200, 60, 300, 80),
+        ],
+        [
+            _cell("Terminal", 0, 80, 100, 100),
+            _cell("6AWG(16mm2)", 100, 80, 200, 100),
+            _cell("6AWG(16mm2)", 200, 80, 300, 100),
+        ],
+        [
+            _cell("Recommended cable", 0, 100, 100, 120),
+            _cell("10AWG(6mm2)", 100, 100, 200, 120),
+            _cell("10AWG(6mm2)", 200, 100, 300, 120),
+        ],
+        [
+            _cell("Weight", 0, 120, 100, 140),
+            _cell("0.96kg", 100, 120, 200, 140),
+            _cell("0.96kg", 200, 120, 300, 140),
+        ],
+    ]
+    pages = [
+        {
+            "page_number": 3,
+            "text": "Mechanical specifications",
+            "tables": [
+                {
+                    "table_number": 1,
+                    "table_name": "Mechanical specifications",
+                    "rows": table_rows,
+                    "cell_grid": geometry,
+                }
+            ],
+        }
+    ]
+
+    candidates = GenericAttributeExtractor().extract(
+        pages=pages,
+        component_type_id="mppt_controller",
+        source_file="EPEVER-Datasheet-XTRA.pdf",
+        target_model="XTRA2210N-XDS2",
+    )
+    by_id = {item["attribute_id"]: item for item in candidates}
+
+    assert by_id["charge_current_max_a"]["value"] == 20.0
+    assert by_id["dimensions_mm"]["value"] == "217×158×56.5"
+    assert by_id["mounting_dimensions_mm"]["value"] == "160×149"
+    assert by_id["terminal_specification"]["value"] == "6AWG(16mm2)"
+    assert by_id["recommended_cable_specification"]["value"] == "10AWG(6mm2)"
+    assert by_id["weight_kg"]["value"] == 0.96
+
+
+def test_epever_merged_cell_is_shared_with_selected_model_using_bbox():
+    geometry = [
+        [
+            _cell("Item", 0, 0, 100, 20),
+            _cell("XTRA 1206N", 100, 0, 200, 20),
+            _cell("XTRA 2210N", 200, 0, 300, 20),
+        ],
+        [
+            _cell("Battery Voltage Range", 0, 20, 100, 40),
+            _cell("8～32V", 100, 20, 300, 40),
+        ],
+    ]
+    pages = [
+        {
+            "page_number": 2,
+            "text": "Electrical specifications",
+            "tables": [
+                {
+                    "table_number": 1,
+                    "table_name": "Electrical specifications",
+                    "rows": [
+                        ["Item", "XTRA 1206N", "XTRA 2210N"],
+                        ["Battery Voltage Range", "8～32V", ""],
+                    ],
+                    "cell_grid": geometry,
+                }
+            ],
+        }
+    ]
+
+    candidates = GenericAttributeExtractor().extract(
+        pages=pages,
+        component_type_id="mppt_controller",
+        source_file="EPEVER-Datasheet-XTRA.pdf",
+        target_model="XTRA2210N-XDS2",
+    )
+    by_id = {item["attribute_id"]: item for item in candidates}
+
+    assert by_id["battery_voltage_range_min_v"]["value"] == 8.0
+    assert by_id["battery_voltage_range_max_v"]["value"] == 32.0
