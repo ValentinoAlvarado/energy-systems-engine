@@ -577,7 +577,9 @@
         "hybrid_inverter"
       ],
       "equation_refs": [
-        "EQ-AC-001"
+        "EQ-AC-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
       "description": "Factor de potencia del equipo/carga en el punto de operación.",
@@ -617,7 +619,9 @@
         "cable"
       ],
       "equation_refs": [
-        "EQ-CABLE-001"
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
       "description": "Resistividad del material y temperatura de referencia.",
@@ -636,7 +640,9 @@
       ],
       "equation_refs": [
         "EQ-CABLE-001",
-        "EQ-CABLE-002"
+        "EQ-CABLE-002",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
       "description": "Longitud real de un solo trayecto; la fórmula DC contempla ida y retorno.",
@@ -654,7 +660,9 @@
         "cable"
       ],
       "equation_refs": [
-        "EQ-CABLE-001"
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
       ],
       "resolution_policy": "USER_SELECTS; OEM ALTERNATIVES REMAIN CANDIDATES",
       "description": "Sección instalada elegida por el diseñador; secciones OEM son alternativas, no auto-selección.",
@@ -673,7 +681,9 @@
         "cable"
       ],
       "equation_refs": [
-        "EQ-CABLE-001"
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
       "description": "Corriente del circuito para el escenario de diseño, calculada desde cargas/arreglo o declarada explícitamente.",
@@ -1223,7 +1233,11 @@
       "component_types": [
         "cable"
       ],
-      "equation_refs": [],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
       "description": "Número de conductores paralelos por polo definido en el diseño.",
       "variable_class": "A",
@@ -1965,6 +1979,128 @@
       "description": "Límite máximo de tensión de batería/carga admitido por el controlador MPPT para la variante exacta.",
       "variable_class": "B",
       "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "conductor_temperature_coefficient_per_k",
+      "label": "Coeficiente térmico de resistividad del conductor",
+      "unit": "1/K",
+      "source_role": "material_reference_or_cable_datasheet",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Coeficiente lineal de resistividad del material alrededor de la temperatura de referencia declarada.",
+      "variable_class": "B",
+      "class_label": "OEM / material"
+    },
+    {
+      "id": "conductor_resistivity_reference_temperature_c",
+      "label": "Temperatura de referencia de resistividad",
+      "unit": "°C",
+      "source_role": "material_reference_or_cable_datasheet",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Temperatura a la que corresponde la resistividad suministrada por la fuente del material/conductor.",
+      "variable_class": "B",
+      "class_label": "OEM / material"
+    },
+    {
+      "id": "conductor_operating_temperature_c",
+      "label": "Temperatura de operación del conductor",
+      "unit": "°C",
+      "source_role": "design_operating_condition",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Temperatura estimada o medida del conductor para el escenario; no tiene un valor predeterminado.",
+      "variable_class": "C",
+      "class_label": "Sitio / escenario"
+    },
+    {
+      "id": "circuit_nominal_voltage_v",
+      "label": "Tensión nominal del circuito",
+      "unit": "V",
+      "source_role": "project_design_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Tensión nominal del circuito para expresar la variación calculada en porcentaje. En trifásico es tensión línea-línea.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "reactance_ohm_per_km",
+      "label": "Reactancia efectiva del circuito por kilómetro",
+      "unit": "Ω/km",
+      "source_role": "material_reference_or_cable_datasheet",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Reactancia efectiva asociada a la geometría instalada. Para monofásico es lazo ida-retorno; para trifásico equilibrado es por fase. Debe conservar configuración, espaciamiento y paralelismo.",
+      "variable_class": "B",
+      "class_label": "OEM / configuración"
+    },
+    {
+      "id": "power_factor_characteristic",
+      "label": "Carácter del factor de potencia",
+      "unit": "—",
+      "source_role": "project_design_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "electrical_load",
+        "ac_motor",
+        "inverter",
+        "hybrid_inverter",
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Indicar LAGGING (inductivo) o LEADING (capacitivo) para el signo del término reactivo.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
     }
   ],
   "classification": {
