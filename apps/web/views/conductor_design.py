@@ -59,6 +59,7 @@ def render_conductor_design_page() -> None:
 
     st.subheader("1. Geometría, corriente y temperatura del escenario")
     system_options = {
+        "Seleccionar sistema": None,
         "DC · ida y retorno": "DC",
         "AC · monofásico": "SINGLE_PHASE",
         "AC · trifásico equilibrado": "THREE_PHASE_BALANCED",
@@ -66,6 +67,7 @@ def render_conductor_design_page() -> None:
     system_label = st.selectbox(
         "Sistema eléctrico",
         list(system_options),
+        index=0,
         key="conductor-design-system",
     )
     system = system_options[system_label]
@@ -98,18 +100,21 @@ def render_conductor_design_page() -> None:
             value=str(saved.get("conductor_operating_temperature_c", "")),
         )
 
-        if system != "DC":
+        if system in {"SINGLE_PHASE", "THREE_PHASE_BALANCED"}:
             st.markdown("**Condiciones AC**")
             c7, c8 = st.columns(2)
             pf_raw = c7.text_input(
                 "Factor de potencia (0–1]",
                 value=str(saved.get("power_factor", "")),
             )
+            pf_options = ["Seleccionar", "LAGGING", "LEADING"]
+            saved_pf_characteristic = saved.get("power_factor_characteristic")
+            pf_index = pf_options.index(saved_pf_characteristic) if saved_pf_characteristic in {"LAGGING", "LEADING"} else 0
             pf_characteristic = c8.selectbox(
                 "Carácter del factor de potencia",
-                ["LAGGING", "LEADING"],
-                index=0 if saved.get("power_factor_characteristic", "LAGGING") == "LAGGING" else 1,
-                help="LAGGING = inductivo; LEADING = capacitivo.",
+                pf_options,
+                index=pf_index,
+                help="LAGGING = inductivo; LEADING = capacitivo. Debes seleccionar el carácter real del escenario.",
             )
             pf_source = st.text_input(
                 "Fuente / condición del factor de potencia",
@@ -145,8 +150,12 @@ def render_conductor_design_page() -> None:
                 raise ValueError("La corriente de diseño no puede ser negativa.")
             if design["circuit_nominal_voltage_v"] <= 0:
                 raise ValueError("La tensión nominal debe ser mayor que cero.")
-            if system != "DC":
+            if system is None:
+                raise ValueError("Selecciona el sistema DC, AC monofásico o AC trifásico equilibrado.")
+            if system in {"SINGLE_PHASE", "THREE_PHASE_BALANCED"}:
                 power_factor = _number(pf_raw, "factor de potencia")
+                if pf_characteristic not in {"LAGGING", "LEADING"}:
+                    raise ValueError("Selecciona LAGGING o LEADING según el comportamiento de la carga.")
                 if not 0 < power_factor <= 1:
                     raise ValueError("El factor de potencia debe estar en el intervalo (0, 1].")
                 if not pf_source.strip():
@@ -166,7 +175,7 @@ def render_conductor_design_page() -> None:
                 "THREE_PHASE_BALANCED": "EQ-CABLE-006",
             }[system]
             resolution_design = dict(design)
-            if system != "DC":
+            if system in {"SINGLE_PHASE", "THREE_PHASE_BALANCED"}:
                 resolution_design["power_factor"] = {
                     "value": design["power_factor"],
                     "unit": "—",
