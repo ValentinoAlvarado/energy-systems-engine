@@ -102,6 +102,12 @@ def render_components_page(repository_root: Path) -> None:
         "Puertos e interfaces esperados: "
         + " · ".join(component_type.get("ports", []))
     )
+    if component_type_id == "mppt_controller":
+        st.caption(
+            "Para este proyecto, la salida auxiliar de 5 V/200 mA del RJ45 "
+            "se registra como dato del puerto; no se utiliza para alimentar "
+            "la ESP32 DevKit."
+        )
     target_model_hint = st.text_input(
         "Modelo / MPN para seleccionar columna (si la ficha contiene variantes)",
         placeholder="Ej. XTRA2210N-XDS2",
@@ -231,8 +237,18 @@ def render_components_page(repository_root: Path) -> None:
     with st.form(f"external-component-form-{component_type_id}"):
         st.markdown("**Identificación comercial**")
         c1, c2, c3 = st.columns(3)
-        manufacturer = c1.text_input("Fabricante")
-        brand = c2.text_input("Marca")
+        is_epever_xtra_datasheet = (
+            "epever" in datasheet_upload.name.casefold()
+            and "xtra" in datasheet_upload.name.casefold()
+        )
+        manufacturer = c1.text_input(
+            "Fabricante",
+            value="EPEVER" if is_epever_xtra_datasheet else "",
+        )
+        brand = c2.text_input(
+            "Marca",
+            value="EPEVER" if is_epever_xtra_datasheet else "",
+        )
         model = c3.text_input(
             "Modelo / MPN",
             value=target_model_hint.strip(),
@@ -243,7 +259,15 @@ def render_components_page(repository_root: Path) -> None:
 
         st.markdown("**Fuente técnica y oferta**")
         s1, s2, s3 = st.columns(3)
-        source_reference = s1.text_input("Datasheet / URL / documento")
+        source_reference_default = (
+            "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf"
+            if is_epever_xtra_datasheet
+            else datasheet_upload.name if datasheet_upload is not None else ""
+        )
+        source_reference = s1.text_input(
+            "Datasheet / URL / documento",
+            value=source_reference_default,
+        )
         source_revision = s2.text_input("Revisión del documento")
         price_pen = s3.number_input("Precio unitario (PEN)", min_value=0.0, value=0.0, step=10.0)
         p1, p2 = st.columns(2)
