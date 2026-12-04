@@ -60,3 +60,12 @@ def test_pdf_reader_extracts_table_candidates_from_datasheet(tmp_path):
     assert candidate["row_index"] == 2
     assert candidate["verification_status"] == "UNVERIFIED_CANDIDATE"
 
+def test_repeated_identical_table_values_keep_distinct_row_provenance():
+    result = read_universal_document(
+        "repeated-values.csv",
+        b"Parameter,Value\nRated voltage,48 V\nRated voltage,48 V\n",
+    )
+    candidates = result["attribute_candidates"]
+    assert len(candidates) == 2
+    assert [item["row_index"] for item in candidates] == [2, 3]
+
