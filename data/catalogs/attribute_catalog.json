@@ -2667,6 +2667,66 @@
         "tracking speed",
         "mppt tracking speed"
       ]
+    },
+    {
+      "id": "equalization_voltage_profile",
+      "label": "Tensión de ecualización según química",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Perfiles de tensión de ecualización por tipo de batería indicados por OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "equalization voltage"
+      ]
+    },
+    {
+      "id": "boost_voltage_profile",
+      "label": "Tensión de absorción/boost según química",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Perfiles de tensión boost por tipo de batería indicados por OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "boost voltage"
+      ]
+    },
+    {
+      "id": "float_voltage_profile",
+      "label": "Tensión de flotación según química",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Perfiles de tensión float por tipo de batería indicados por OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "float voltage"
+      ]
+    },
+    {
+      "id": "low_voltage_reconnect_profile",
+      "label": "Tensión de reconexión por baja tensión",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Perfiles de reconexión de carga por batería.",
+      "formula_refs": [],
+      "aliases": [
+        "low voltage reconnect voltage"
+      ]
+    },
+    {
+      "id": "low_voltage_disconnect_profile",
+      "label": "Tensión de desconexión por baja tensión",
+      "unit": "—",
+      "dimension": "mixed",
+      "value_type": "text",
+      "description": "Perfiles de desconexión de carga por batería.",
+      "formula_refs": [],
+      "aliases": [
+        "low voltage disconnect voltage"
+      ]
     }
   ]
 }
