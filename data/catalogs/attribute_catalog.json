@@ -2626,9 +2626,7 @@
       "formula_refs": [],
       "aliases": [
         "tracking efficiency",
-        "mppt tracking efficiency",
-        "tracking speed",
-        "mppt tracking speed"
+        "mppt tracking efficiency"
       ]
     },
     {
@@ -2655,6 +2653,19 @@
       "aliases": [
         "maximum dc dc transfer efficiency",
         "dc dc transfer efficiency"
+      ]
+    },
+    {
+      "id": "mppt_tracking_speed_pct",
+      "label": "Velocidad de seguimiento MPPT declarada",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Valor porcentual descrito por el fabricante como tracking speed; no reinterpretar automáticamente como eficiencia de seguimiento.",
+      "formula_refs": [],
+      "aliases": [
+        "tracking speed",
+        "mppt tracking speed"
       ]
     }
   ]
