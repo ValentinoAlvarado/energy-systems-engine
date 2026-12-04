@@ -418,6 +418,66 @@ def resolve_equation_inputs(
             "datasheet_or_system_configuration",
         }:
             item = attributes.get(variable_id)
+            absolute_coefficient_sources = {
+                "temperature_coefficient_voc_per_k": ("temperature_coefficient_voc_absolute_v_per_k", "voc_v"),
+                "temperature_coefficient_isc_per_k": ("temperature_coefficient_isc_absolute_a_per_k", "isc_a"),
+                "temperature_coefficient_pmax_per_k": ("temperature_coefficient_pmax_absolute_w_per_k", "maximum_power_w"),
+                "temperature_coefficient_vmp_per_k": ("temperature_coefficient_vmp_absolute_v_per_k", "vmp_v"),
+            }
+            if (item is None or item.get("value") is None) and variable_id in absolute_coefficient_sources:
+                absolute_id, reference_id = absolute_coefficient_sources[variable_id]
+                absolute_item = attributes.get(absolute_id)
+                reference_item = attributes.get(reference_id)
+                if absolute_item is not None and absolute_item.get("value") is not None:
+                    absolute_verification = absolute_item.get("verification_status", "UNVERIFIED_CANDIDATE")
+                    reference_verification = (
+                        reference_item.get("verification_status", "UNVERIFIED_CANDIDATE")
+                        if reference_item is not None else "UNKNOWN"
+                    )
+                    if absolute_verification not in _VERIFIED_STATES or reference_verification not in _VERIFIED_STATES:
+                        output[variable_id] = {
+                            "status": "HOLD",
+                            "source_role": role,
+                            "value": absolute_item.get("value"),
+                            "unit": absolute_item.get("unit"),
+                            "verification_status": absolute_verification,
+                            "reason": "El coeficiente OEM absoluto o su referencia STC no está verificado.",
+                        }
+                        unverified.append(variable_id)
+                        continue
+                    from energy_engine.physics.pv.solar_equations import normalize_pv_temperature_coefficient
+                    try:
+                        relative_value = normalize_pv_temperature_coefficient(
+                            float(absolute_item["value"]),
+                            str(absolute_item.get("unit") or ""),
+                            reference_value=float(reference_item["value"]),
+                        )
+                    except (TypeError, ValueError) as exc:
+                        output[variable_id] = {
+                            "status": "HOLD",
+                            "source_role": role,
+                            "value": absolute_item.get("value"),
+                            "unit": absolute_item.get("unit"),
+                            "reason": f"No se pudo normalizar el coeficiente OEM absoluto: {exc}",
+                        }
+                        unverified.append(variable_id)
+                        continue
+                    output[variable_id] = {
+                        "status": "READY",
+                        "source_role": role,
+                        "value": relative_value,
+                        "unit": "1/K",
+                        "source_value": absolute_item.get("value"),
+                        "source_unit": absolute_item.get("unit"),
+                        "reference_attribute": reference_id,
+                        "reference_value": reference_item.get("value"),
+                        "verification_status": "VERIFIED_FROM_SOURCE",
+                        "provenance": {
+                            "coefficient": absolute_item.get("provenance") or absolute_item.get("source_reference"),
+                            "reference": reference_item.get("provenance") or reference_item.get("source_reference"),
+                        },
+                    }
+                    continue
             if item is None or item.get("value") is None:
                 output[variable_id] = {
                     "status": "HOLD",
