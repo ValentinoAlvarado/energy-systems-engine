@@ -16,6 +16,7 @@ def dc_port(name, direction, polarity, vmin=10.0, vmax=15.0, imax=10.0):
         "voltage_min_v": vmin,
         "voltage_max_v": vmax,
         "current_max_a": imax,
+        "terminal_specification": "M6 stud terminal",
     }
 
 
