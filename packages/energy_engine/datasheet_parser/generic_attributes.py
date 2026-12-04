@@ -498,6 +498,13 @@ class GenericAttributeExtractor:
         # enclosure facts that are not repeated in the specification tables.
         for page in pages:
             page_text = str(page.get("text") or "")
+            text_conditions = {
+                match.group(1).upper()
+                for match in _CONDITION_RE.finditer(page_text)
+            }
+            text_page_condition = (
+                next(iter(text_conditions)) if len(text_conditions) == 1 else None
+            )
             for line_number, line in enumerate(page_text.splitlines(), start=1):
                 for clause in re.split(r"[,;]", line):
                     clause = clause.strip(" •·\t")
@@ -528,9 +535,7 @@ class GenericAttributeExtractor:
                             "unit": unit,
                             "original_value": clause,
                             "unit_basis": unit_basis,
-                            "reference_condition": page_condition
-                            if "page_condition" in locals()
-                            else None,
+                            "reference_condition": text_page_condition,
                             "verification_status": "UNVERIFIED_CANDIDATE",
                             "evidence_text": line.strip(),
                             "provenance": {
