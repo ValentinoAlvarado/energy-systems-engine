@@ -1,5 +1,6 @@
 from energy_engine.datasheet_parser.generic_attributes import (
     GenericAttributeExtractor,
+    model_matches,
     _match_attribute,
     _parse_attribute_value,
 )
