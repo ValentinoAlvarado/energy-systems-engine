@@ -136,6 +136,20 @@ def evaluate_connection(
                              "Falta el tipo de señal en uno o ambos puertos."))
 
     if source_medium in {"dc_power", "ac_power"} and target_medium == source_medium:
+        source_terminal = source_port.get("terminal_specification")
+        target_terminal = target_port.get("terminal_specification")
+        if not source_terminal or not target_terminal:
+            checks.append(_check("PORT-TERMINAL", "Interfaz física de terminal", "HOLD",
+                                 "Falta identificar el terminal/conector de uno o ambos puertos."))
+        elif str(source_terminal).strip().casefold() == str(target_terminal).strip().casefold():
+            checks.append(_check("PORT-TERMINAL", "Interfaz física de terminal", "PASS",
+                                 "Los terminales declaran la misma interfaz.",
+                                 terminal=source_terminal))
+        else:
+            checks.append(_check("PORT-TERMINAL", "Interfaz física de terminal", "HOLD",
+                                 "Las interfaces de terminal difieren; debe especificarse el conductor, terminal o adaptador de transición.",
+                                 source=source_terminal, target=target_terminal))
+
         checks.append(_range_check(
             source_port.get("voltage_min_v"), source_port.get("voltage_max_v"),
             target_port.get("voltage_min_v"), target_port.get("voltage_max_v"),
