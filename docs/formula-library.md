@@ -75,11 +75,75 @@ kPV es clase F y se resuelve solo desde la fuente normativa aplicable, edición,
 
 ## Almacenamiento, conversión y salida AC
 
-EQ-BAT-001 calcula energía nominal de una unidad a partir de tensión nominal y capacidad Ah. EQ-BAT-002 estima energía DC utilizable a partir de energía nominal, DoD y SOH. DoD es decisión del proyecto limitada por un máximo OEM/BMS verificado; SOH debe ser medido.
+### EQ-BAT-001 — Energía nominal de una unidad
 
-EQ-CONV-001 relaciona potencia de entrada/salida con eficiencia en el punto de operación. EQ-AC-001 calcula potencia activa monofásica o trifásica equilibrada. La eficiencia pico no se aplica automáticamente a otras condiciones.
+\[
+E_{nom,module}=V_{nom}C_{Ah}/1000
+\]
 
-Estas formulaciones están catalogadas; la ejecución integral de banco BESS, corriente MPPT, corriente DC continua/pico de inversor y ventana temporal BMS sigue pendiente.
+Entradas OEM: tensión nominal y capacidad Ah con régimen C, temperatura y tensión final de descarga declarados.
+
+### EQ-BAT-002 — Energía DC utilizable
+
+\[
+E_{usable}=E_{nom}\,(DoD/100)\,(SOH/100)
+\]
+
+DoD es decisión de proyecto limitada por el máximo OEM/BMS verificado. SOH es un estado medido, no una propiedad nominal de la ficha.
+
+### EQ-BAT-003 — Energía nominal del banco serie/paralelo
+
+\[
+E_{bank,nom}=N_{s,bat}N_{p,bat}V_{nom,module}C_{Ah,module}/1000
+\]
+
+Las cantidades en serie y paralelo son variables de diseño distintas. La ecuación presupone módulos iguales y compatibles.
+
+### EQ-BAT-004 — Autonomía aproximada de una carga AC constante
+
+\[
+t_{aut}=E_{usable}\,1000\,\eta_{inv}/P_{AC,load}
+\]
+
+Entradas: energía utilizable, eficiencia del inversor en el punto de operación y potencia AC constante. No equivale a simulación con perfil temporal variable y no incorpora pérdidas no modeladas.
+
+### EQ-MPPT-001 — Corriente de carga hacia batería
+
+\[
+I_{ch,MPPT}=P_{PV,available}\,\eta_{MPPT}/V_{charge,target}
+\]
+
+La potencia FV, eficiencia MPPT y setpoint de carga deben pertenecer al mismo escenario. El setpoint del usuario está limitado por las ventanas OEM/BMS.
+
+### EQ-MPPT-002 — Límite MPPT/batería
+
+\[
+I_{ch,MPPT}\leq\min(I_{ch,max,MPPT},I_{ch,max,battery})
+\]
+
+Comprobación tri-estado: límites OEM ausentes o no verificados producen HOLD.
+
+### EQ-INV-001/002 — Corriente DC continua y pico del inversor
+
+\[
+I_{dc,cont}=P_{AC,cont}/(\eta_{inv,cont}V_{dc,min})
+\]
+
+\[
+I_{dc,surge}=P_{surge}/(\eta_{inv,surge}V_{dc,min})
+\]
+
+La eficiencia pico debe estar disponible para el punto surge; no se sustituye por la eficiencia nominal. Usar tensión mínima real del bus/equipo.
+
+### EQ-INV-003 — Coordinación de surge inversor–BMS
+
+\[
+I_{dc,surge}\leq I_{BMS,peak}\quad\land\quad t_{surge,inv}\leq t_{peak,BMS}
+\]
+
+Corriente y duración se comparan por separado. Incumplimiento demostrado produce FAIL; falta de curva/tiempo produce HOLD.
+
+EQ-CONV-001 relaciona potencia de entrada/salida con eficiencia en el punto de operación. EQ-AC-001 calcula potencia activa monofásica o trifásica equilibrada. Las curvas OEM y condiciones de carga deben conservarse.
 
 ## Conductores
 
@@ -126,4 +190,6 @@ La selección de fusible gPV, interruptor, seccionador, SPD, RCD y puesta a tier
 - EQ-PV-001 a EQ-PV-007: ejecutables.
 - EQ-PV-008: operación matemática disponible, pero factor F bloqueado sin fuente normativa verificada.
 - EQ-CABLE-003 y EQ-CABLE-004: catalogadas; no habilitadas como dimensionador PASS.
-- Batería, MPPT, inversor, protecciones y optimización integral: pendientes de implementación y validación.
+- EQ-BAT-001 a EQ-BAT-004: ejecutables.
+- EQ-MPPT-001/002 y EQ-INV-001/002/003: ejecutables como cálculo o regla tri-estado con límites OEM suministrados y verificados.
+- EQ-CONV-001, EQ-AC-001 y la coordinación completa de protecciones/optimización permanecen catalogadas o parciales.
