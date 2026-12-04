@@ -10,7 +10,10 @@ import pandas as pd
 import streamlit as st
 
 from energy_engine.datasheet_parser.pdf_reader import PDFReader
-from energy_engine.datasheet_parser.generic_attributes import GenericAttributeExtractor
+from energy_engine.datasheet_parser.generic_attributes import (
+    GenericAttributeExtractor,
+    model_matches,
+)
 from energy_engine.catalog.registry import (
     get_attributes,
     get_component_attributes,
@@ -101,7 +104,12 @@ def render_components_page(repository_root: Path) -> None:
     )
     target_model_hint = st.text_input(
         "Modelo / MPN para seleccionar columna (si la ficha contiene variantes)",
-        placeholder="Ej. XTR-2210N",
+        placeholder="Ej. XTRA2210N-XDS2",
+        help=(
+            "Introduce el MPN completo. En el datasheet XTRA las columnas pueden "
+            "mostrar solo el modelo base XTRA2210N; el sufijo XDS2 identifica "
+            "la unidad de pantalla y se admite automáticamente."
+        ),
         key=f"external-target-model-{component_type_id}",
     )
     datasheet_upload = st.file_uploader(
@@ -124,7 +132,27 @@ def render_components_page(repository_root: Path) -> None:
             pdf_path.write_bytes(file_bytes)
         pages = PDFReader().read(pdf_path)
         table_count = sum(len(page.get("tables", [])) for page in pages)
-        generic_candidates = GenericAttributeExtractor().extract(
+        generic_extractor = GenericAttributeExtractor()
+        detected_model_headers = generic_extractor.find_models(pages)
+        if detected_model_headers:
+            st.caption(
+                "Modelos base encontrados en las tablas: "
+                + " · ".join(detected_model_headers)
+            )
+        if (
+            target_model_hint.strip()
+            and detected_model_headers
+            and not any(
+                model_matches(target_model_hint, model)
+                for model in detected_model_headers
+            )
+        ):
+            st.warning(
+                f"El MPN «{target_model_hint}» no coincide con los encabezados "
+                "de modelo detectados. Para tu equipo del proyecto utiliza "
+                "XTRA2210N-XDS2; la tabla OEM lo identifica como XTRA 2210N."
+            )
+        generic_candidates = generic_extractor.extract(
             pages=pages,
             component_type_id=component_type_id,
             source_file=datasheet_upload.name,
