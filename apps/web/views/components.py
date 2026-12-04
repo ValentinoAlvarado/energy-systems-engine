@@ -123,8 +123,9 @@ def render_components_page(repository_root: Path) -> None:
         type=["pdf"],
         key=f"external-datasheet-{component_type_id}",
         help=(
-            "El archivo se adjunta al registro y se extraen texto/tablas para revisión. "
-            "La extracción semántica automática aún no está habilitada para esta familia."
+            "El archivo se adjunta al registro. ESE extrae texto y tablas y aplica "
+            "el extractor genérico del catálogo cuando las etiquetas y unidades "
+            "son reconocibles. Cada valor sigue siendo un candidato sin verificar."
         ),
     )
     datasheet_record = None
