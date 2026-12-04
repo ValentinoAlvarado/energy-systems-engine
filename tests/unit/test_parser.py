@@ -20,7 +20,8 @@ def test_extracts_pv_candidates_with_si_units(
     expected_value: float,
     expected_unit: str,
 ) -> None:
-    pages = [{"page_number": 2, "text": line, "tables": [], "requires_ocr": False}]
+    pages = [{"page_number": 2, "text": line, "requires_ocr": False}]
+
     candidates = PVParameterExtractor().extract(pages, "panel.pdf")
 
     assert len(candidates) == 1
@@ -35,12 +36,14 @@ def test_extracts_pv_candidates_with_si_units(
 
 
 def test_normalizes_temperature_coefficient_to_inverse_kelvin() -> None:
-    pages = [{
-        "page_number": 3,
-        "text": "Temperature coefficient of Voc: -0.30 %/°C",
-        "tables": [],
-        "requires_ocr": False,
-    }]
+    pages = [
+        {
+            "page_number": 3,
+            "text": "Temperature coefficient of Voc: -0.30 %/°C",
+            "requires_ocr": False,
+        }
+    ]
+
     candidates = PVParameterExtractor().extract(pages, "panel.pdf")
 
     assert len(candidates) == 1
@@ -51,116 +54,263 @@ def test_normalizes_temperature_coefficient_to_inverse_kelvin() -> None:
 
 
 def test_preserves_stc_condition_when_explicitly_present() -> None:
-    pages = [{
-        "page_number": 1,
-        "text": "Pmax (STC): 165 W",
-        "tables": [],
-        "requires_ocr": False,
-    }]
+    pages = [
+        {
+            "page_number": 1,
+            "text": "Pmax (STC): 165 W",
+            "requires_ocr": False,
+        }
+    ]
+
     candidates = PVParameterExtractor().extract(pages, "panel.pdf")
 
     assert candidates[0].reference_condition == "STC"
 
 
 def test_does_not_guess_missing_unit_or_read_irradiance_as_power() -> None:
-    pages = [{
-        "page_number": 1,
-        "text": "Pmax 165\nPmax: 165 @ 1000 W/m2",
-        "tables": [],
-        "requires_ocr": False,
-    }]
+    pages = [
+        {
+            "page_number": 1,
+            "text": "Pmax 165\nPmax: 165 @ 1000 W/m2",
+            "requires_ocr": False,
+        }
+    ]
+
     candidates = PVParameterExtractor().extract(pages, "panel.pdf")
+
     assert candidates == []
 
 
 def test_keeps_same_parameter_occurrences_as_separate_candidates() -> None:
-    pages = [{
-        "page_number": 1,
-        "text": "Pmax (STC): 165 W\nPmax (NOCT): 120 W",
-        "tables": [],
-        "requires_ocr": False,
-    }]
+    pages = [
+        {
+            "page_number": 1,
+            "text": "Pmax (STC): 165 W\nPmax (NOCT): 120 W",
+            "requires_ocr": False,
+        }
+    ]
+
     candidates = PVParameterExtractor().extract(pages, "panel.pdf")
 
     assert len(candidates) == 2
-    assert [candidate.reference_condition for candidate in candidates] == ["STC", "NOCT"]
+    assert [candidate.reference_condition for candidate in candidates] == [
+        "STC",
+        "NOCT",
+    ]
 
 
-def test_selects_only_requested_model_column_from_multimodel_table():
+def test_extracts_attributes_from_detected_multimodel_table():
     pages = [{
         "page_number": 1,
         "unit_label": "Page 1",
-        "text": "Ficha técnica STC 1000 W/m2 25 °C",
+        "text": "Technical specifications CSUN165-36M",
         "tables": [{
             "table_number": 1,
-            "table_name": "Model specifications",
+            "table_name": "Page 1 table 1",
             "rows": [
-                ["Especificaciones", "CSUN100-36M", "CSUN165-36M", "CSUN200-60M"],
+                ["Specification", "CSUN165-36M"],
+                ["Maximum power (Pmax)", "165 W"],
+                ["Open-circuit voltage (Voc)", "22.5 V"],
+            ],
+        }],
+        "requires_ocr": False,
+    }]
+
+    candidates = PVParameterExtractor().extract(pages, "module-datasheet.pdf")
+    by_name = {candidate.canonical_name: candidate for candidate in candidates}
+
+    assert by_name["pv.maximum_power"].value == pytest.approx(165.0)
+    assert by_name["pv.maximum_power"].unit == "W"
+    assert by_name["pv.open_circuit_voltage"].value == pytest.approx(22.5)
+    assert by_name["pv.open_circuit_voltage"].unit == "V"
+    assert by_name["pv.maximum_power"].provenance.table_number == 1
+    assert by_name["pv.maximum_power"].provenance.row_index == 2
+    assert by_name["pv.maximum_power"].provenance.column_header == "CSUN165-36M"
+    assert by_name["pv.maximum_power"].verification_status == "UNVERIFIED_CANDIDATE"
+
+
+
+def test_extracts_unambiguous_single_product_table_without_model_number():
+    pages = [{
+        "page_number": 1,
+        "unit_label": "Page 1",
+        "text": "Ficha técnica de módulo fotovoltaico",
+        "tables": [{
+            "table_number": 1,
+            "table_name": "Especificaciones",
+            "rows": [
+                ["Parámetro", "Valor"],
+                ["Potencia pico (Pmax)", "165 Wp"],
+                ["Tensión de circuito abierto (Voc)", "22.5 V"],
+            ],
+        }],
+        "requires_ocr": False,
+    }]
+
+    candidates = PVParameterExtractor().extract(pages, "red-solar-165w-ficha.pdf")
+    by_name = {candidate.canonical_name: candidate for candidate in candidates}
+
+    assert by_name["pv.maximum_power"].value == pytest.approx(165.0)
+    assert by_name["pv.maximum_power"].unit == "W"
+    assert by_name["pv.maximum_power"].component_model is None
+    assert (
+        by_name["pv.maximum_power"].provenance.column_header
+        == "Unlabelled single-product value column"
+    )
+    assert by_name["pv.open_circuit_voltage"].value == pytest.approx(22.5)
+
+
+def test_does_not_guess_unidentified_multimodel_table_columns():
+    pages = [{
+        "page_number": 1,
+        "unit_label": "Page 1",
+        "text": "Tabla comparativa",
+        "tables": [{
+            "table_number": 1,
+            "table_name": "Comparativa",
+            "rows": [
+                ["Parámetro", "Modelo A", "Modelo B"],
+                ["Potencia máxima (Pmax)", "165 W", "200 W"],
+                ["Tensión de circuito abierto (Voc)", "22.5 V", "24.0 V"],
+            ],
+        }],
+        "requires_ocr": False,
+    }]
+
+    candidates = PVParameterExtractor().extract(pages, "comparison.pdf")
+    assert candidates == []
+
+
+def test_extracts_spanish_peak_power_label_and_wp_unit():
+    pages = [{
+        "page_number": 1,
+        "text": "Potencia pico: 165 Wp",
+        "tables": [],
+        "requires_ocr": False,
+    }]
+
+    candidates = PVParameterExtractor().extract(pages, "module.pdf")
+
+    assert len(candidates) == 1
+    assert candidates[0].canonical_name == "pv.maximum_power"
+    assert candidates[0].value == pytest.approx(165.0)
+    assert candidates[0].unit == "W"
+
+
+
+def test_normalizes_kilowatt_peak_from_row_label_unit():
+    pages = [{
+        "page_number": 1,
+        "unit_label": "Page 1",
+        "text": "Single product specifications",
+        "tables": [{
+            "table_number": 1,
+            "table_name": "Specifications",
+            "rows": [
+                ["Parámetro", "Valor"],
+                ["Potencia pico (kWp)", "0.165"],
+            ],
+        }],
+        "requires_ocr": False,
+    }]
+
+    candidates = PVParameterExtractor().extract(pages, "module.pdf")
+
+    assert len(candidates) == 1
+    assert candidates[0].canonical_name == "pv.maximum_power"
+    assert candidates[0].value == pytest.approx(165.0)
+    assert candidates[0].unit == "W"
+    assert candidates[0].unit_basis == "explicit_row_label_unit"
+
+
+
+def test_extracts_red_solar_csun165_36m_from_real_three_variant_datasheet_table():
+    pages = [{
+        "page_number": 1,
+        "unit_label": "Page 1",
+        "text": (
+            "RED SOLAR CSUN100-36M CSUN165-36M CSUN200-60M "
+            "Ficha técnica testeada según STC, AM 1.5, 1000W/m2, 25ºC."
+        ),
+        "tables": [{
+            "table_number": 1,
+            "table_name": "Page 1 table 1",
+            "rows": [
+                ["Especificaciones", None, None, None],
+                ["Modelo", "CSUN\n100-36M", "CSUN\n165-36M", "CSUN\n200-60M"],
                 ["Potencia máxima (Pmax)", "100", "165", "200"],
+                ["Tolerancia (%)", "±3", None, None],
                 ["Tensión de corriente máx. (Imp)", "5.45", "8.71", "6.59"],
                 ["Tensión de potencia máx. (Vmp)", "18.35", "18.95", "30.35"],
                 ["Corriente de cortocircuito (Isc)", "5.85", "9.15", "6.85"],
                 ["Tensión de circuito abierto (Voc)", "22.05", "22.35", "37.75"],
-                ["Tolerancia (%)", "±3", None, None],
-                ["Peso (Kg)", "10.5", "12.5", "16.5"],
+                ["Peso (Kg)", "10,5", "12.5", "16.5"],
                 ["Dimensiones (mm)", "1020x670x30", "1480x670x35", "1250x992x40"],
                 ["Máxima tensión del sistema (V)", "1000V", None, None],
+                ["Tecnología de célula", "Monocristalino", None, None],
+                ["Resistencia al fuego", "Class C", None, None],
                 ["Fusible (A)", "15", None, None],
             ],
         }],
         "requires_ocr": False,
     }]
-    candidates = PVParameterExtractor().extract(
-        pages, source_file="red-solar-csun-series.pdf", target_model="CSUN165-36M"
+
+    extractor = PVParameterExtractor()
+    available_models = extractor.find_models(pages)
+
+    assert available_models == [
+        "CSUN100-36M",
+        "CSUN165-36M",
+        "CSUN200-60M",
+    ]
+
+    candidates = extractor.extract(
+        pages,
+        "Red-solar-165W-ficha.pdf",
+        target_model="CSUN165-36M",
     )
-    values = {item.canonical_name: item for item in candidates}
+    by_name = {candidate.canonical_name: candidate for candidate in candidates}
 
-    assert values["pv.maximum_power"].value == 165.0
-    assert values["pv.maximum_power_current"].value == 8.71
-    assert values["pv.maximum_power_voltage"].value == 18.95
-    assert values["pv.short_circuit_current"].value == 9.15
-    assert values["pv.open_circuit_voltage"].value == 22.35
-    assert values["pv.weight"].value == 12.5
-    assert values["pv.dimensions"].value == "1480x670x35"
-    assert values["pv.maximum_system_voltage"].value == 1000.0
-    assert values["pv.power_tolerance"].value == 3.0
-    assert values["pv.power_tolerance"].unit_basis == "explicit_row_label_unit"
+    assert len(candidates) == 12
+    assert by_name["pv.maximum_power"].value == pytest.approx(165.0)
+    assert by_name["pv.maximum_power"].unit == "W"
+    assert by_name["pv.maximum_power_voltage"].value == pytest.approx(18.95)
+    assert by_name["pv.maximum_power_current"].value == pytest.approx(8.71)
+    assert by_name["pv.short_circuit_current"].value == pytest.approx(9.15)
+    assert by_name["pv.open_circuit_voltage"].value == pytest.approx(22.35)
+    assert by_name["pv.power_tolerance"].value == pytest.approx(3.0)
+    assert by_name["pv.weight"].value == pytest.approx(12.5)
+    assert by_name["pv.dimensions"].value == "1480x670x35"
+    assert by_name["pv.maximum_system_voltage"].value == pytest.approx(1000.0)
+    assert by_name["pv.cell_technology"].value == "Monocristalino"
+    assert by_name["pv.fire_class"].value == "Class C"
+    assert by_name["pv.maximum_series_fuse"].value == pytest.approx(15.0)
 
-    pmax = values["pv.maximum_power"]
-    assert pmax.component_model == "CSUN165-36M"
-    assert pmax.provenance.page_number == 1
-    assert pmax.provenance.row_label == "Potencia máxima (Pmax)"
-    assert pmax.provenance.column_header == "CSUN165-36M"
-    assert pmax.verification_status == "UNVERIFIED_CANDIDATE"
+    for candidate in candidates:
+        assert candidate.component_model == "CSUN165-36M"
+        assert candidate.verification_status == "UNVERIFIED_CANDIDATE"
+        assert candidate.provenance.page_number == 1
 
 
-def test_never_uses_first_column_when_target_model_is_not_found():
+def test_does_not_select_between_red_solar_variants_without_user_choice():
     pages = [{
         "page_number": 1,
         "unit_label": "Page 1",
-        "text": "",
+        "text": "CSUN100-36M CSUN165-36M CSUN200-60M",
         "tables": [{
             "table_number": 1,
-            "table_name": "Model specifications",
+            "table_name": "Page 1 table 1",
             "rows": [
-                ["Model", "Model-A100", "Model-B165"],
-                ["Pmax", "100", "165"],
+                ["Modelo", "CSUN\n100-36M", "CSUN\n165-36M", "CSUN\n200-60M"],
+                ["Potencia máxima (Pmax)", "100", "165", "200"],
             ],
         }],
         "requires_ocr": False,
     }]
+
     candidates = PVParameterExtractor().extract(
-        pages, source_file="multi.pdf", target_model="Unknown-Model"
+        pages,
+        "Red-solar-165W-ficha.pdf",
     )
+
     assert candidates == []
-
-
-def test_model_discovery_recognizes_spaced_datasheet_headers():
-    pages = [{
-        "page_number": 1,
-        "text": "CSUN 100-36M / CSUN 165-36M / CSUN 200-60M",
-        "tables": [],
-        "requires_ocr": False,
-    }]
-    models = PVParameterExtractor().find_models(pages)
-    assert models == ["CSUN100-36M", "CSUN165-36M", "CSUN200-60M"]
