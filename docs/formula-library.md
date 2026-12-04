@@ -149,19 +149,41 @@ EQ-CONV-001 relaciona potencia de entrada/salida con eficiencia en el punto de o
 
 ### EQ-CABLE-001 — Resistencia y caída de tensión DC
 
-\[
-R=\rho\frac{2L}{A}\qquad \Delta V=IR
-\]
+\\[
+\\rho(T)=\\rho_{ref}[1+\\alpha_\\rho(T-T_{ref})]
+\\qquad
+R_{loop}=\\frac{2L\\rho(T)}{A n_p}
+\\qquad
+\\Delta V=I R_{loop}
+\\]
 
-L es un trayecto; el factor 2 incluye ida y retorno. A se selecciona en el proyecto. Convertir mm² a m² y ajustar resistividad por temperatura. La fórmula no incluye todavía todos los casos de paralelismo, terminales ni caída AC trifásica.
+L es longitud física de un trayecto; A es la sección por conductor y nₚ el número de conductores paralelos por polo con reparto uniforme. La resistividad y su coeficiente térmico deben proceder de una fuente de material/cable, con temperatura de referencia explícita. T es la temperatura de operación del conductor del escenario. Se calculan también variación porcentual y pérdidas I²R. No se asignan propiedades de cobre/aluminio por defecto.
+
+### EQ-CABLE-005 — Variación de tensión AC monofásica
+
+\\[
+\\Delta V_{1\\phi}=I\\frac{L}{1000}
+\\left(2R_{ph}\\cos\\varphi+X_{loop}\\sin\\varphi\\right)
+\\]
+
+L es longitud de un trayecto. Rph se corrige por temperatura y por número de conductores paralelos con reparto uniforme. Xloop es la reactancia efectiva de ida y retorno por kilómetro para la geometría instalada; no se divide automáticamente por el número de cables en paralelo. LAGGING/LEADING define el signo del término reactivo. El modelo entrega variación de tensión con signo y pérdidas I²R.
+
+### EQ-CABLE-006 — Variación de tensión AC trifásica equilibrada
+
+\\[
+\\Delta V_{LL}=\\sqrt{3}I\\frac{L}{1000}
+\\left(R_{ph}\\cos\\varphi+X_{ph}\\sin\\varphi\\right)
+\\]
+
+La tensión declarada es línea-línea, I es corriente RMS de línea y el sistema debe estar equilibrado. Xph es la reactancia efectiva por fase y por kilómetro para la configuración instalada, incluyendo el efecto de geometría y acoplamiento mutuo. No se aplica a sistemas desequilibrados o con distorsión armónica significativa.
 
 ### EQ-CABLE-002 — Pérdidas resistivas
 
-\[
+\\[
 P_{loss}=I^2R
-\]
+\\]
 
-R debe corresponder al trayecto completo, material, sección y temperatura del escenario.
+La salida de EQ-CABLE-001/005/006 ya incorpora las pérdidas I²R del trayecto o fases modeladas. EQ-CABLE-002 permanece catalogada para escenarios genéricos de resistencia equivalente.
 
 ### EQ-CABLE-003 — Ampacidad corregida
 
@@ -189,7 +211,7 @@ La selección de fusible gPV, interruptor, seccionador, SPD, RCD y puesta a tier
 
 - EQ-PV-001 a EQ-PV-007: ejecutables.
 - EQ-PV-008: operación matemática disponible, pero factor F bloqueado sin fuente normativa verificada.
-- EQ-CABLE-003 y EQ-CABLE-004: catalogadas; no habilitadas como dimensionador PASS.
+- EQ-CABLE-001, EQ-CABLE-005 y EQ-CABLE-006: ejecutables para caída DC, AC monofásica y AC trifásica equilibrada con propiedades de material y geometría explícitas. No dimensionan ampacidad ni límites normativos.\n- EQ-CABLE-003 y EQ-CABLE-004: catalogadas; no habilitadas como dimensionador PASS.
 - EQ-BAT-001 a EQ-BAT-004: ejecutables.
 - EQ-MPPT-001/002 y EQ-INV-001/002/003: ejecutables como cálculo o regla tri-estado con límites OEM suministrados y verificados.
 - EQ-CONV-001, EQ-AC-001 y la coordinación completa de protecciones/optimización permanecen catalogadas o parciales.
