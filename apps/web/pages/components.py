@@ -308,7 +308,15 @@ def render_components_page(repository_root: Path) -> None:
                         unit = attribute.get("unit", "—")
                         label = f"{attribute['label']} ({unit})"
                         matches = candidates_by_attribute.get(key, [])
-                        unique_candidate = matches[0] if len(matches) == 1 else None
+                        candidate_signatures = {
+                            (str(item.get("value")), str(item.get("unit")))
+                            for item in matches
+                        }
+                        unique_candidate = (
+                            matches[0]
+                            if matches and len(candidate_signatures) == 1
+                            else None
+                        )
                         initial_value = (
                             str(unique_candidate.get("value"))
                             if unique_candidate is not None
@@ -390,7 +398,16 @@ def render_components_page(repository_root: Path) -> None:
                     ),
                     "provenance": (
                         candidates_by_attribute[attribute_id][0].get("provenance")
-                        if len(candidates_by_attribute.get(attribute_id, [])) == 1
+                        if (
+                            candidates_by_attribute.get(attribute_id)
+                            and len({
+                                (
+                                    str(item.get("value")),
+                                    str(item.get("unit")),
+                                )
+                                for item in candidates_by_attribute[attribute_id]
+                            }) == 1
+                        )
                         else {
                             "source_reference": (
                         source_reference.strip()
