@@ -1,15 +1,19 @@
-# Energy Systems Engine
+# Solar Energy Systems Engine
 
-Plataforma extensible para registrar, modelar, dimensionar, comparar y auditar sistemas energéticos. El producto es agnóstico a fabricantes, marcas, modelos, potencias, tensiones y topologías. NG-DEMO-165 es únicamente un caso de validación.
+Aplicación de ingeniería para diseñar, dimensionar, seleccionar, verificar y auditar sistemas fotovoltaicos. El alcance del producto es solar: módulos FV, strings, MPPT, baterías/BMS, inversores, conversión DC/DC, distribución DC/AC, conductores, conexiones, protecciones, cargas e instrumentación.
 
-## Principios
+La plataforma es independiente de fabricante, marca y modelo dentro de ese alcance. El demostrador NG-DEMO-165 es un caso de validación, no una plantilla que limite la potencia, tensión o arquitectura de los proyectos.
 
-1. No existen listas blancas de fabricantes. El usuario puede registrar equipos y categorías nuevos.
-2. Los documentos producen evidencia y candidatos; no certifican por sí mismos los datos.
-3. Los datos desconocidos permanecen desconocidos. No se sustituyen por cero ni por valores asumidos.
-4. La compatibilidad se evalúa sobre puertos, condiciones de operación, parámetros y reglas del dominio; nunca por coincidencia de marca.
-5. PASS requiere evidencia suficiente, FAIL una incompatibilidad demostrada y HOLD información insuficiente o reglas pendientes.
-6. Los modelos físicos se habilitan solo cuando sus parámetros, condiciones de uso y validación están definidos.
+## Principio de variables
+
+El motor distingue explícitamente:
+
+- **Decisiones de diseño:** el usuario controla, por ejemplo, módulos en serie (Nₛ), strings en paralelo (Nₚ), longitud de tendido, sección seleccionada, límites de diseño y condiciones del escenario. No se extraen automáticamente de un datasheet.
+- **Parámetros OEM:** Voc, Isc, Vmp, Imp, Pmax, coeficientes térmicos, NOCT/NMOT, límites de MPPT, ratings de batería/BMS e inversor, resistencias de cable, entre otros. Se extraen como candidatos ligados al MPN, revisión, condición y ubicación documental.
+- **Condiciones de sitio y operación:** temperatura ambiente/célula, irradiancia, cargas y corrientes del escenario. Proceden de mediciones, fuentes ambientales o entradas explícitas del proyecto.
+- **Variables calculadas:** resultados derivados de ecuaciones previas. No se sustituyen por valores OEM equivalentes; estos últimos se conservan como comprobación independiente.
+
+Un candidato extraído no es un dato verificado. Si falta evidencia, unidad, variante o condición de operación, la ecuación permanece en HOLD. No hay valores cero, promedios ni eficiencias genéricas implícitas.
 
 ## Inicio local (Windows / PyCharm)
 
@@ -19,46 +23,50 @@ Plataforma extensible para registrar, modelar, dimensionar, comparar y auditar s
     pip install -e ".[dev]"
     streamlit run apps/web/app.py
 
-## Flujo de aplicación
+## Flujo principal
 
-- **Proyecto:** define objetivo, jurisdicción y topología libre.
-- **Catálogo universal:** registra categorías, tecnologías, marcas, modelos, atributos y puertos personalizados.
-- **Documentación:** procesa PDF, DOCX, XLSX, XLSM, CSV, TXT y Markdown para recuperar evidencia textual/tabular.
-- **Arquitectura:** define conexiones entre puertos concretos y puntos de diseño.
-- **Compatibilidad:** aplica comprobaciones genéricas de medios, direccionalidad, señal, rangos eléctricos y parámetros de comunicación.
-- **Requisitos y selección:** evalúa límites definidos por el usuario contra atributos de componentes.
-- **Auditoría y BOM:** exporta el espacio de trabajo, la matriz de compatibilidad y la lista de materiales en JSON/CSV.
-- **Modelos y ecuaciones / atributos:** consulta el catálogo técnico existente.
-- **Análisis fotovoltaico:** vertical especializada de módulos FV; no limita el resto de la plataforma.
+1. **Proyecto solar:** objetivo, jurisdicción y topología (aislado, conectado a red o híbrido).
+2. **Configuración FV:** Nₛ, Nₚ, condiciones de sitio, temperatura de diseño, presupuesto de pérdidas y opciones de conductor.
+3. **Catálogo de componentes:** módulos, MPPT, inversores, baterías/BMS, cables, terminales, protecciones, barras, cargas e instrumentos.
+4. **Documentación solar:** extracción de texto/tablas y candidatos pertinentes a las ecuaciones solares. La variante y la evidencia se revisan antes de verificar.
+5. **Arquitectura y compatibilidad eléctrica:** conexiones dirigidas entre puertos y puntos de diseño.
+6. **Requisitos, auditoría y BOM:** evaluación PASS/FAIL/HOLD, exportación JSON/CSV e historial de procedencia de la sesión.
+7. **Modelos y ecuaciones:** catálogo de ecuaciones y variables de entrada.
+
+## Ecuaciones FV ejecutables
+
+EQ-PV-001 a EQ-PV-006 están implementadas en packages/energy_engine/physics/pv/solar_equations.py, con validación de entradas y sin valores predeterminados ocultos. La página Configuración FV resuelve las variables desde el proyecto y el componente elegido y ejecuta las ecuaciones cuando sus entradas están listas.
+
+Las ecuaciones de batería, convertidores, AC, conductores y economía permanecen registradas como relaciones y dependencias; no todas cuentan todavía con un dimensionador integral ejecutable.
 
 ## Estados
 
-- PASS: todas las reglas implementadas evaluadas en esa interfaz tienen datos suficientes y cumplen.
-- FAIL: al menos una condición evaluada demuestra una incompatibilidad.
-- HOLD: falta un dato crítico, existe solapamiento parcial o todavía no hay una regla de dominio implementada.
+- **PASS:** ecuación o regla ejecutada con entradas suficientes y verificadas.
+- **FAIL:** incumplimiento demostrado o selección que contradice un límite OEM verificado.
+- **HOLD:** datos ausentes, candidatos sin verificar, ambigüedad de unidad/condición o regla todavía no implementada.
 
-Un resultado PASS de una conexión no certifica el sistema completo, la seguridad reglamentaria, la coordinación de protecciones ni la instalación física.
+PASS de una ecuación aislada no certifica el sistema, la seguridad, la coordinación de protecciones ni la instalación física.
 
-## Documentación
+## Estado y brechas conocidas
 
-El lector documental conserva páginas/hojas/tablas y recupera contenido bruto. El mapeo semántico de tablas a parámetros canónicos todavía requiere revisión humana; OCR, interpretación semántica general y validación OEM automatizada no están implementados. Los valores manuales o extraídos permanecen sin verificar hasta contrastarse con su fuente.
+- El dimensionamiento de conductores requiere completar ampacidad, factores de corrección, instalación, temperatura, agrupamiento, cortocircuito y coordinación de protecciones.
+- El optimizador de configuración/coste todavía no cuenta con backend de solver ejecutable ni validación de optimalidad.
+- La persistencia actual es de sesión con exportación/importación JSON; no es multiusuario ni una base persistente compartida.
+- La ingesta documental conserva texto, tablas y evidencia. La extracción semántica completa de cualquier disposición OEM y el OCR todavía requieren implementación.
+- Los valores de cable, protecciones y baterías no se consideran aprobados únicamente por coincidencia de tensión/corriente nominal.
 
 ## Arquitectura
 
-- apps/: interfaces y API.
+- apps/web/: interfaz Streamlit y vistas.
 - packages/energy_engine/domain/: entidades, atributos, puertos y procedencia.
-- packages/energy_engine/datasheet_parser/: lectores y extracción documental.
-- packages/energy_engine/compatibility/: reglas y evaluadores de conexión.
-- packages/energy_engine/physics/: modelos físicos.
+- packages/energy_engine/datasheet_parser/: lectura documental y candidatos.
+- packages/energy_engine/physics/pv/: ecuaciones y resolución de variables FV.
+- packages/energy_engine/compatibility/: reglas de conexión.
 - packages/energy_engine/selection/: requisitos y selección.
-- packages/energy_engine/optimization/: formulación y adaptadores de solver.
-- data/: catálogos, esquemas y casos de referencia.
-- tests/: pruebas unitarias, integración y casos de ingeniería.
-
-## Limitaciones conocidas de esta versión
-
-La ingesta extrae evidencia genérica, pero aún no asigna de manera fiable todos los atributos a todos los dominios. Las reglas de conexión implementadas cubren comprobaciones base para DC, AC y comunicación; otros dominios permanecen HOLD hasta incorporar reglas especializadas. El optimizador no debe presentarse como operativo ni óptimo mientras no exista solver configurado y probado. La persistencia actual es de sesión con exportación/importación JSON; no es una base multiusuario persistente.
+- packages/energy_engine/optimization/: interfaz de optimización aún sin solver operativo.
+- data/catalogs/: componentes, atributos, fórmulas y solar_variable_catalog.json.
+- tests/: pruebas unitarias, integración y caso NG-DEMO-165.
 
 ## Despliegue
 
-Punto de entrada Streamlit: apps/web/app.py. En Streamlit Community Cloud seleccionar ese archivo y la rama de despliegue. Los archivos cargados y datos de sesión no son almacenamiento documental persistente ni deben utilizarse como repositorio confidencial.
+Punto de entrada Streamlit: apps/web/app.py. En Streamlit Community Cloud se selecciona el repositorio, la rama y ese archivo. Los archivos y datos de sesión no constituyen almacenamiento documental persistente ni deben considerarse repositorio confidencial.
