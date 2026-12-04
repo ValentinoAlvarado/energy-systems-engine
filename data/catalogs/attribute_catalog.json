@@ -56,7 +56,8 @@
       "value_type": "number",
       "description": "Tensión en el punto de máxima potencia.",
       "formula_refs": [
-        "EQ-PV-001"
+        "EQ-PV-001",
+        "EQ-PV-007"
       ],
       "aliases": [
         "pv.maximum_power_voltage",
@@ -513,7 +514,8 @@
       "description": "Tensión nominal del banco.",
       "formula_refs": [
         "EQ-BAT-001",
-        "EQ-BAT-002"
+        "EQ-BAT-002",
+        "EQ-BAT-003"
       ],
       "aliases": [
         "nominal battery voltage",
@@ -558,7 +560,8 @@
       "value_type": "number",
       "description": "Capacidad a régimen y temperatura declarados.",
       "formula_refs": [
-        "EQ-BAT-001"
+        "EQ-BAT-001",
+        "EQ-BAT-003"
       ],
       "aliases": [
         "battery capacity",
@@ -782,7 +785,9 @@
       "value_type": "number",
       "description": "Límite inferior DC.",
       "formula_refs": [
-        "EQ-CONV-001"
+        "EQ-CONV-001",
+        "EQ-INV-001",
+        "EQ-INV-002"
       ],
       "aliases": [
         "dc input voltage minimum",
@@ -1657,7 +1662,8 @@
       "value_type": "number",
       "description": "Resultado calculado de corriente de cortocircuito del arreglo.",
       "formula_refs": [
-        "EQ-PV-008"
+        "EQ-PV-008",
+        "EQ-PV-005"
       ]
     },
     {
@@ -1668,7 +1674,8 @@
       "value_type": "number",
       "description": "Resultado de modelo físico cuasiestático.",
       "formula_refs": [
-        "EQ-PV-006"
+        "EQ-PV-006",
+        "EQ-MPPT-001"
       ]
     },
     {
@@ -1679,7 +1686,8 @@
       "value_type": "number",
       "description": "Energía utilizable aproximada antes de pérdidas de conversión.",
       "formula_refs": [
-        "EQ-BAT-002"
+        "EQ-BAT-002",
+        "EQ-BAT-004"
       ]
     },
     {
@@ -2746,6 +2754,266 @@
       "aliases": [
         "measured cell temperature",
         "cell temperature sensor reading"
+      ]
+    },
+    {
+      "id": "battery_modules_series_count",
+      "label": "Módulos de batería en serie",
+      "unit": "1",
+      "dimension": "count",
+      "value_type": "number",
+      "description": "Cantidad de unidades de batería conectadas en serie; decisión de configuración del banco.",
+      "formula_refs": [
+        "EQ-BAT-003"
+      ],
+      "aliases": [
+        "battery modules in series",
+        "battery series count"
+      ]
+    },
+    {
+      "id": "battery_strings_parallel_count",
+      "label": "Strings de batería en paralelo",
+      "unit": "1",
+      "dimension": "count",
+      "value_type": "number",
+      "description": "Cantidad de ramas de batería conectadas en paralelo; decisión de configuración del banco.",
+      "formula_refs": [
+        "EQ-BAT-003"
+      ],
+      "aliases": [
+        "battery strings in parallel",
+        "battery parallel count"
+      ]
+    },
+    {
+      "id": "battery_bank_nominal_energy_kwh",
+      "label": "Energía nominal del banco",
+      "unit": "kWh",
+      "dimension": "energy",
+      "value_type": "number",
+      "description": "Energía nominal calculada del banco con configuración serie/paralelo explícita.",
+      "formula_refs": [
+        "EQ-BAT-003"
+      ],
+      "aliases": [
+        "battery bank nominal energy"
+      ]
+    },
+    {
+      "id": "ac_load_power_w",
+      "label": "Potencia AC de carga",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia AC demandada del escenario de carga; indicar régimen y perfil.",
+      "formula_refs": [
+        "EQ-BAT-004"
+      ],
+      "aliases": [
+        "ac load power",
+        "load active power"
+      ]
+    },
+    {
+      "id": "inverter_efficiency_pct",
+      "label": "Eficiencia del inversor en el punto operativo",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia del inversor para la tensión y potencia de operación declaradas.",
+      "formula_refs": [
+        "EQ-BAT-004",
+        "EQ-INV-001"
+      ],
+      "aliases": [
+        "inverter efficiency at operating point"
+      ]
+    },
+    {
+      "id": "battery_charge_voltage_target_v",
+      "label": "Tensión objetivo de carga de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Setpoint de carga del proyecto, limitado por los valores permitidos por batería/BMS.",
+      "formula_refs": [
+        "EQ-MPPT-001"
+      ],
+      "aliases": [
+        "battery boost voltage target",
+        "charge voltage setpoint"
+      ]
+    },
+    {
+      "id": "mppt_efficiency_pct",
+      "label": "Eficiencia del MPPT en punto operativo",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia MPPT/transferencia en el punto de tensión, potencia y temperatura correspondiente.",
+      "formula_refs": [
+        "EQ-MPPT-001"
+      ],
+      "aliases": [
+        "mppt efficiency at operating point"
+      ]
+    },
+    {
+      "id": "mppt_charge_current_max_a",
+      "label": "Corriente máxima de carga del MPPT",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Límite OEM de corriente de carga de batería del controlador MPPT.",
+      "formula_refs": [
+        "EQ-MPPT-002"
+      ],
+      "aliases": [
+        "maximum mppt charge current"
+      ]
+    },
+    {
+      "id": "battery_charge_current_max_a",
+      "label": "Corriente máxima de carga de batería/BMS",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Límite OEM/BMS de corriente de carga para la batería y condición indicadas.",
+      "formula_refs": [
+        "EQ-MPPT-002"
+      ],
+      "aliases": [
+        "maximum battery charge current"
+      ]
+    },
+    {
+      "id": "mppt_battery_charge_current_a",
+      "label": "Corriente calculada de carga MPPT a batería",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente calculada a partir de potencia FV disponible, eficiencia MPPT y tensión de carga.",
+      "formula_refs": [
+        "EQ-MPPT-001",
+        "EQ-MPPT-002"
+      ],
+      "aliases": [
+        "calculated mppt battery charge current"
+      ]
+    },
+    {
+      "id": "inverter_continuous_power_w",
+      "label": "Potencia continua de salida del inversor",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia activa continua OEM, diferenciada de VA y potencia de sobrecarga.",
+      "formula_refs": [
+        "EQ-INV-001"
+      ],
+      "aliases": [
+        "continuous inverter output power"
+      ]
+    },
+    {
+      "id": "inverter_surge_power_w",
+      "label": "Potencia pico/surge del inversor",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia de sobrecarga OEM asociada a duración y condición específicas.",
+      "formula_refs": [
+        "EQ-INV-002"
+      ],
+      "aliases": [
+        "inverter surge power",
+        "peak inverter power"
+      ]
+    },
+    {
+      "id": "inverter_surge_efficiency_pct",
+      "label": "Eficiencia del inversor durante sobrecarga",
+      "unit": "%",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Eficiencia en el punto de sobrecarga; si OEM no la publica no sustituir por eficiencia nominal.",
+      "formula_refs": [
+        "EQ-INV-002"
+      ],
+      "aliases": [
+        "surge efficiency"
+      ]
+    },
+    {
+      "id": "inverter_dc_current_continuous_a",
+      "label": "Corriente DC continua calculada del inversor",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente DC estimada a potencia continua, eficiencia del punto operativo y tensión mínima del bus.",
+      "formula_refs": [
+        "EQ-INV-001"
+      ],
+      "aliases": [
+        "inverter continuous dc current"
+      ]
+    },
+    {
+      "id": "inverter_dc_current_surge_a",
+      "label": "Corriente DC pico calculada del inversor",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente DC pico estimada con potencia, eficiencia de sobrecarga y tensión mínima del bus.",
+      "formula_refs": [
+        "EQ-INV-002",
+        "EQ-INV-003"
+      ],
+      "aliases": [
+        "inverter surge dc current"
+      ]
+    },
+    {
+      "id": "inverter_surge_duration_s",
+      "label": "Duración de sobrecarga del inversor",
+      "unit": "s",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Duración OEM de la potencia pico bajo condición/temperatura especificada.",
+      "formula_refs": [
+        "EQ-INV-003"
+      ],
+      "aliases": [
+        "inverter surge duration"
+      ]
+    },
+    {
+      "id": "bms_peak_discharge_current_a",
+      "label": "Corriente pico de descarga permitida por BMS",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente pico permitida por BMS con duración, temperatura y SOC definidos.",
+      "formula_refs": [
+        "EQ-INV-003"
+      ],
+      "aliases": [
+        "bms peak discharge current"
+      ]
+    },
+    {
+      "id": "bms_peak_duration_s",
+      "label": "Duración máxima de corriente pico BMS",
+      "unit": "s",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Ventana temporal OEM/BMS asociada a la corriente pico permitida.",
+      "formula_refs": [
+        "EQ-INV-003"
+      ],
+      "aliases": [
+        "bms peak duration"
       ]
     }
   ]
