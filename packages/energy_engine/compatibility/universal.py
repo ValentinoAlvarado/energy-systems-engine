@@ -128,8 +128,8 @@ def evaluate_connection(
             checks.append(_check("PORT-SIGNAL", "Tipo de señal", "PASS",
                                  "Los tipos de señal coinciden.", signal=source_signal))
         else:
-            checks.append(_check("PORT-SIGNAL", "Tipo de señal", "FAIL",
-                                 "Los tipos de señal declarados son diferentes.",
+            checks.append(_check("PORT-SIGNAL", "Tipo de señal", "HOLD",
+                                 "Las etiquetas de señal difieren; hace falta normalizar sus definiciones antes de declarar incompatibilidad.",
                                  source=source_signal, target=target_signal))
     else:
         checks.append(_check("PORT-SIGNAL", "Tipo de señal", "HOLD",
@@ -164,6 +164,26 @@ def evaluate_connection(
         else:
             checks.append(_check("ELEC-CURRENT", "Corriente de diseño", "HOLD",
                                  "No se declaró corriente de diseño para esta conexión."))
+
+        if design.get("power_w") is not None:
+            design_power = float(design["power_w"])
+            limits = {
+                "design_power_w": design_power,
+                "source_power_max_w": source_port.get("power_max_w"),
+                "target_power_max_w": target_port.get("power_max_w"),
+            }
+            if source_port.get("power_max_w") is None or target_port.get("power_max_w") is None:
+                checks.append(_check("ELEC-POWER", "Potencia de diseño", "HOLD",
+                                     "Falta la capacidad de potencia de uno de los puertos.", **limits))
+            elif design_power < 0:
+                checks.append(_check("ELEC-POWER", "Potencia de diseño", "FAIL",
+                                     "La potencia de diseño no puede ser negativa.", **limits))
+            elif design_power <= min(float(source_port["power_max_w"]), float(target_port["power_max_w"])):
+                checks.append(_check("ELEC-POWER", "Potencia de diseño", "PASS",
+                                     "La potencia de diseño no supera la capacidad declarada de ambos puertos.", **limits))
+            else:
+                checks.append(_check("ELEC-POWER", "Potencia de diseño", "FAIL",
+                                     "La potencia de diseño supera la capacidad de al menos un puerto.", **limits))
 
         if design.get("voltage_v") is not None:
             voltage = float(design["voltage_v"])
