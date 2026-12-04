@@ -77,6 +77,21 @@ def _range_check(
     return _check(rule_id, title, "HOLD", "Los rangos se solapan parcialmente; hace falta un punto de operación o una condición de diseño.", **evidence)
 
 
+
+_VERIFIED_PORT_STATES = {"VERIFIED_FROM_SOURCE", "VERIFIED_EXPERIMENTALLY"}
+
+
+def _port_evidence_verified(port: dict[str, Any]) -> bool:
+    status = port.get("verification_status", "UNVERIFIED")
+    source = str(port.get("source_reference") or "").strip()
+    location = str(port.get("source_location") or "").strip()
+    evidence = str(port.get("evidence_text") or "").strip()
+    if status == "VERIFIED_FROM_SOURCE":
+        return bool(source and location and evidence)
+    if status == "VERIFIED_EXPERIMENTALLY":
+        return bool(source and evidence)
+    return False
+
 def evaluate_connection(
     source_component: dict[str, Any],
     source_port: dict[str, Any],
@@ -287,6 +302,30 @@ def evaluate_connection(
                              "No existe todavía un conjunto de reglas físicas especializado para este medio. "
                              "La similitud de puertos no basta para aprobar la conexión.",
                              medium=source_medium or target_medium))
+
+    source_evidence_verified = _port_evidence_verified(source_port)
+    target_evidence_verified = _port_evidence_verified(target_port)
+    if not (source_evidence_verified and target_evidence_verified):
+        # Unverified declarations may reveal a possible conflict, but they cannot
+        # establish a definitive FAIL or PASS for a critical connection.
+        for check in checks:
+            if check.status == "FAIL":
+                check.status = "HOLD"
+                check.message = (
+                    "Posible incompatibilidad detectada, pero no puede declararse FAIL "
+                    "hasta verificar las especificaciones de ambos puertos. " + check.message
+                )
+        checks.append(_check(
+            "PORT-EVIDENCE",
+            "Procedencia y verificación de puertos",
+            "HOLD",
+            "Ambos puertos requieren evidencia verificada: fuente, ubicación y fragmento OEM, "
+            "o referencia y evidencia de ensayo.",
+            source_status=source_port.get("verification_status", "UNVERIFIED"),
+            target_status=target_port.get("verification_status", "UNVERIFIED"),
+            source_reference=source_port.get("source_reference"),
+            target_reference=target_port.get("source_reference"),
+        ))
 
     statuses = {item.status for item in checks}
     final_status: Status = "FAIL" if "FAIL" in statuses else ("HOLD" if "HOLD" in statuses else "PASS")
