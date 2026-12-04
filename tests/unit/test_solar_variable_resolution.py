@@ -1,3 +1,5 @@
+import pytest
+
 from energy_engine.physics.pv.variable_catalog import (
     filter_datasheet_candidates,
     resolve_equation_inputs,
@@ -184,3 +186,38 @@ def test_calculated_cell_temperature_can_be_supplied_by_measurement_without_rela
     assert report["status"] == "READY"
     assert report["inputs"]["cell_temperature_c"]["value"] == 45.0
     assert report["inputs"]["cell_temperature_c"]["provenance"]["sensor"] == "T-01"
+
+
+def test_absolute_oem_voc_coefficient_is_normalized_only_with_verified_voc_reference():
+    report = resolve_equation_inputs(
+        "EQ-PV-004",
+        design_inputs={"series_module_count": 10, "design_cell_temperature_c": -10.0},
+        component_attributes=[
+            {"name": "voc_v", "value": 22.8, "unit": "V",
+             "verification_status": "VERIFIED_FROM_SOURCE",
+             "provenance": {"file": "module-ds.pdf", "page": 2}},
+            {"name": "temperature_coefficient_voc_absolute_v_per_k", "value": -0.07, "unit": "V/K",
+             "verification_status": "VERIFIED_FROM_SOURCE",
+             "provenance": {"file": "module-ds.pdf", "page": 2}},
+        ],
+    )
+    assert report["status"] == "READY"
+    coefficient = report["inputs"]["temperature_coefficient_voc_per_k"]
+    assert coefficient["value"] == pytest.approx(-0.07 / 22.8)
+    assert coefficient["unit"] == "1/K"
+    assert coefficient["source_unit"] == "V/K"
+
+
+def test_absolute_oem_coefficient_without_verified_stc_reference_stays_hold():
+    report = resolve_equation_inputs(
+        "EQ-PV-004",
+        design_inputs={"series_module_count": 10, "design_cell_temperature_c": -10.0},
+        component_attributes=[
+            {"name": "voc_v", "value": 22.8, "unit": "V",
+             "verification_status": "UNVERIFIED_CANDIDATE"},
+            {"name": "temperature_coefficient_voc_absolute_v_per_k", "value": -0.07, "unit": "V/K",
+             "verification_status": "VERIFIED_FROM_SOURCE"},
+        ],
+    )
+    assert report["status"] == "HOLD"
+    assert "temperature_coefficient_voc_per_k" in report["unverified"]
