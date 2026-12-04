@@ -276,6 +276,30 @@ def test_epever_xtra_datasheet_extracts_selected_xtra2210n_xds2_values():
                             "IP33",
                             None,
                         ],
+                        [
+                            "Pollution degree",
+                            None,
+                            None,
+                            None,
+                            "PD2",
+                            None,
+                        ],
+                        [
+                            "Working environment temperature",
+                            None,
+                            None,
+                            None,
+                            "-25°C~+50°C (LCD); -30°C~+50°C (No LCD)",
+                            None,
+                        ],
+                        [
+                            "Relative humidity",
+                            None,
+                            None,
+                            None,
+                            "≤95%, N.C.",
+                            None,
+                        ],
                     ],
                 }
             ],
@@ -329,6 +353,30 @@ def test_epever_xtra_datasheet_extracts_selected_xtra2210n_xds2_values():
                             "0.57kg",
                             "0.96kg",
                             "1.31kg",
+                        ],
+                        [
+                            "Storage temp. range",
+                            "-20°C~+70°C",
+                        ],
+                        [
+                            "Safety",
+                            "EN/IEC62109-1",
+                        ],
+                        [
+                            "EMC(Emission immunity)",
+                            "EN61000-6-3/EN61000-6-1",
+                        ],
+                        [
+                            "FCC",
+                            "47 CFR Part 15, Subpart B",
+                        ],
+                        [
+                            "Performance &function",
+                            "IEC62509",
+                        ],
+                        [
+                            "ROHS",
+                            "IEC62321-3-1",
                         ],
                     ],
                 }
@@ -387,6 +435,16 @@ def test_epever_xtra_datasheet_extracts_selected_xtra2210n_xds2_values():
     assert by_id["terminal_specification"][0]["value"] == "6AWG(16mm2)"
     assert by_id["recommended_cable_specification"][0]["value"] == "10AWG(6mm2)"
     assert by_id["weight_kg"][0]["value"] == 0.96
+    assert by_id["working_environment_temperature_range_by_display"][0]["value"] == (
+        "-25°C~+50°C (LCD); -30°C~+50°C (No LCD)"
+    )
+    assert by_id["relative_humidity_max_pct"][0]["value"] == 95.0
+    assert by_id["pollution_degree"][0]["value"] == "PD2"
+    assert by_id["safety_certification"][0]["value"] == "EN/IEC62109-1"
+    assert by_id["emc_standard"][0]["value"] == "EN61000-6-3/EN61000-6-1"
+    assert by_id["fcc_certification"][0]["value"] == "47 CFR Part 15, Subpart B"
+    assert by_id["performance_standard"][0]["value"] == "IEC62509"
+    assert by_id["rohs_standard"][0]["value"] == "IEC62321-3-1"
 
 
 def test_epever_model_suffix_is_removed_only_for_column_matching():
