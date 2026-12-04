@@ -98,3 +98,9 @@ def test_conversion_dispatcher_runs_inverter_current_and_bms_timing_checks():
         "bms_peak_duration_s": 3.0,
     })
     assert surge["status"] == "FAIL"
+
+
+def test_zero_mppt_charge_current_is_valid_when_limits_are_known():
+    result = evaluate_mppt_battery_charge_limit(0.0, 100.0, 80.0)
+    assert result["status"] == "PASS"
+    assert all(item["actual"] == 0.0 for item in result["checks"])
