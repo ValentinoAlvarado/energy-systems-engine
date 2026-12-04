@@ -1,105 +1,85 @@
 # Solar Energy Systems Engine — Biblioteca de fórmulas
 
-La biblioteca se limita a sistemas fotovoltaicos y su infraestructura eléctrica asociada. Las ecuaciones se seleccionan según el subsistema, la topología y las variables disponibles. No se extrapolan a generación eólica, hidráulica ni térmica.
+La biblioteca se limita a sistemas fotovoltaicos y su infraestructura eléctrica asociada. Las ecuaciones y sus entradas se registran en \`data/catalogs/formula_catalog.json\`; la clase y política de resolución de cada variable están en \`data/catalogs/solar_variable_catalog.json\`.
 
 ## Política de entradas
 
-Cada entrada está registrada en data/catalogs/solar_variable_catalog.json y clasificada como decisión de proyecto, parámetro OEM, condición de sitio/operación, medición, supuesto explícito o resultado derivado.
-
-- project_design_choice: Nₛ y Nₚ. Los controla el diseñador y no se leen del datasheet del módulo.
-- datasheet_parameter: dato de placa/curva OEM. Se extrae como candidato, asociado a fabricante, MPN/variante, revisión, condición y página/tabla.
-- site_condition: temperatura e irradiancia del escenario.
-- measured_state: magnitud observada del equipo.
-- derived: salida de una ecuación anterior; no debe reemplazarse silenciosamente por un parámetro OEM.
-- project_design_assumption: hipótesis explícita del proyecto, como el factor agregado de pérdidas FV.
-
-Un valor candidato no puede cerrar una regla. La unidad, el MPN, la condición de ensayo y la evidencia deben verificarse. Los datos desconocidos permanecen HOLD; nunca se rellenan con cero o valores genéricos.
+A = decisión del usuario; B = parámetro OEM; C = sitio/escenario; D = medición; E = calculada; F = normativa/tabla. Nₛ, Nₚ, longitud de cable y sección final seleccionada son decisiones de proyecto. Una alternativa encontrada en un datasheet no se aplica automáticamente. Los parámetros extraídos permanecen como candidatos hasta verificar variante, condición, unidad y evidencia. Las variables F exigen jurisdicción, edición, cláusula/tabla, documento y página.
 
 ## Fotovoltaico
 
-### EQ-PV-001 — Potencia en el punto de máxima potencia
+### EQ-PV-001 — Potencia MPP del módulo
 
 \[
-P_{mpp}=V_{mp}\,I_{mp}
+P_{mpp,module}=V_{mp}I_{mp}
 \]
 
-Entradas: vmp_v (V), imp_a (A). Salida: maximum_power_w calculada. Contrastar con Pmax OEM, conservando cualquier tolerancia y condición de ensayo. Vmp e Imp deben pertenecer a la misma variante y condición.
+Entradas OEM: Vmp e Imp de la misma variante y condición. Salida calculada: \`maximum_power_calculated_w\`. Se conserva separada de la Pmax OEM para comprobación cruzada.
 
-### EQ-PV-002 — Temperatura de célula mediante NOCT/NMOT
+### EQ-PV-002 — Temperatura de célula por NOCT/NMOT
 
 \[
-T_{cell}=T_{amb}+\frac{NOCT-20}{800}\,G
+T_{cell}=T_{amb}+\frac{NOCT-20}{800}G
 \]
 
-Entradas: ambient_temperature_c (°C), noct_c (°C), irradiance_w_m2 (W/m²). Salida: cell_temperature_c calculada. Es una aproximación empírica; confirmar la definición de NOCT/NMOT OEM. No equivale a una medición térmica.
+Aproximación empírica. Entradas: temperatura ambiente, NOCT/NMOT e irradiancia del mismo escenario. Verificar definición OEM y límites del modelo; no equivale a medición.
 
 ### EQ-PV-003 — Corrección térmica de Voc
 
 \[
-V_{oc}(T)=V_{oc,STC}\,[1+\beta_{Voc}(T-25^\circ C)]
+V_{oc}(T)=V_{oc,STC}[1+\beta_{Voc}(T-25^\circ C)]
 \]
 
-Entradas: voc_v (V), temperature_coefficient_voc_per_k (1/K) y design_cell_temperature_c (°C). Salida: voc_v_at_temperature. Usar el coeficiente relativo firmado y conservar su unidad/base original.
+La temperatura usada es de célula. Normalizar βVoc a 1/K solo después de interpretar correctamente la unidad y base publicada.
 
 ### EQ-PV-004 — Voc de string en frío
 
 \[
-V_{oc,string}=N_s\,V_{oc}(T_{cell,min})
+V_{oc,string}=N_sV_{oc}(T_{cell,min})
 \]
 
-Entradas: series_module_count (decisión de diseño), Voc y βVoc OEM, y temperatura mínima de célula de diseño. Salida: string_voc_cold_v. No sustituir la temperatura de célula por la temperatura ambiente sin un modelo/hipótesis explícita. Comparar separadamente con tensión máxima de sistema del módulo, tensión DC absoluta admisible del equipo y ventana MPPT.
+Nₛ y temperatura mínima de célula de diseño son entradas del proyecto; Voc y βVoc son OEM. Comparar por separado con tensión máxima de sistema del módulo, tensión DC absoluta admisible de cada equipo y rango MPPT. La temperatura ambiente mínima no se sustituye directamente por temperatura de célula.
 
-### EQ-PV-005 — Isc del arreglo
+### EQ-PV-005 — Isc del arreglo en escenario caliente
 
 \[
-I_{sc,array}\approx N_p\,I_{sc,STC}\,[1+\alpha_{Isc}(T_{cell}-25^\circ C)]
+I_{sc,array,hot}=N_pI_{sc,STC}[1+\alpha_{Isc}(T_{cell,max}-25^\circ C)]
 \]
 
-Entradas: parallel_string_count (decisión de diseño), Isc y αIsc OEM y temperatura de célula del escenario. Salida: array_isc_a. Los factores normativos de diseño se determinan aparte; no están ocultos en esta ecuación.
+Nₚ es decisión del usuario. Usar temperatura máxima de célula, no temperatura ambiente máxima. Esta ecuación da la corriente física del arreglo, no la corriente normativa final del circuito.
 
-### EQ-PV-006 — Potencia DC FV estimada
+### EQ-PV-006 — Potencia DC estimada del arreglo
 
 \[
-P_{dc}\approx P_{mpp,STC}\,\frac{G}{1000}\,[1+\gamma_{Pmax}(T_{cell}-25^\circ C)]\,f_{loss}
+P_{dc,array}\approx N_sN_pP_{max,STC}\frac{G}{1000}
+[1+\gamma_{Pmax}(T_{cell}-25^\circ C)]f_{loss}
 \]
 
-Entradas: Pmax OEM, irradiancia y temperatura del escenario, γPmax OEM y pv_loss_factor. El factor de pérdidas debe calcularse desde un presupuesto explícito; es obligatorio y no tiene valor predeterminado. La salida es una estimación cuasiestática, no una garantía OEM.
+Pmax y γPmax son OEM; Nₛ, Nₚ y el factor de pérdidas explícito son variables del proyecto; G y Tcell pertenecen al mismo escenario. f_loss debe proceder de un presupuesto explícito y no tiene valor predeterminado.
 
-## Almacenamiento
-
-### EQ-BAT-001 — Energía nominal aproximada
+### EQ-PV-007 — Vmp del string en caliente
 
 \[
-E_{nom}[kWh]=\frac{V_{nom}[V]\,C[Ah]}{1000}
+V_{mpp,string,hot}=N_sV_{mpp,STC}[1+\beta_{Vmp}(T_{cell,max}-25^\circ C)]
 \]
 
-Entradas: tensión nominal y capacidad OEM. Conservar química, configuración, régimen C, temperatura y tensión final. Contrastar con la energía nominal publicada por el fabricante.
+Requiere βVmp OEM. No sustituir βVmp por βVoc. Si el coeficiente falta o no está verificado, la comprobación de ventana MPPT caliente permanece HOLD.
 
-### EQ-BAT-002 — Energía DC utilizable aproximada
+### EQ-PV-008 — Corriente de diseño del circuito FV
 
 \[
-E_{usable,DC}=E_{nom}\,DoD\,SOH
+I_{design,PV}=I_{sc,array,hot}\,k_{PV,standard}
 \]
 
-Entradas: energía nominal calculada/OEM contrastada, DoD elegido por el diseñador y SOH medido. El DoD de diseño no puede superar el límite verificado del fabricante/BMS. No incluye pérdidas del inversor, cableado o temperatura.
+kPV es clase F y se resuelve solo desde la fuente normativa aplicable, edición, jurisdicción y circuito. No se codifican 1.25 ni 1.56 como multiplicadores universales ni se permite doble aplicación de factores.
 
-## Conversión y salida AC
+## Almacenamiento, conversión y salida AC
 
-### EQ-CONV-001 — Balance de potencia de convertidor
+EQ-BAT-001 calcula energía nominal de una unidad a partir de tensión nominal y capacidad Ah. EQ-BAT-002 estima energía DC utilizable a partir de energía nominal, DoD y SOH. DoD es decisión del proyecto limitada por un máximo OEM/BMS verificado; SOH debe ser medido.
 
-\[
-P_{out}=\eta P_{in}\qquad P_{in}=\frac{P_{out}}{\eta}
-\]
+EQ-CONV-001 relaciona potencia de entrada/salida con eficiencia en el punto de operación. EQ-AC-001 calcula potencia activa monofásica o trifásica equilibrada. La eficiencia pico no se aplica automáticamente a otras condiciones.
 
-Entradas: eficiencia en el punto de operación, potencia nominal y límites de tensión DC OEM. Distinguir continuo, sobrecarga temporal, potencia activa/aparente y derating.
-
-### EQ-AC-001 — Potencia activa AC equilibrada
-
-\[
-P_{1\phi}=VI\,PF\qquad P_{3\phi}=\sqrt{3}\,V_{LL}I_L\,PF
-\]
-
-Entradas: tensión, corriente, factor de potencia y número de fases. PF debe corresponder a la carga/condición evaluada. La expresión trifásica presupone sistema equilibrado.
+Estas formulaciones están catalogadas; la ejecución integral de banco BESS, corriente MPPT, corriente DC continua/pico de inversor y ventana temporal BMS sigue pendiente.
 
 ## Conductores
 
@@ -109,7 +89,7 @@ Entradas: tensión, corriente, factor de potencia y número de fases. PF debe co
 R=\rho\frac{2L}{A}\qquad \Delta V=IR
 \]
 
-Entradas: resistividad del material/cable, longitud de un trayecto controlada por el proyecto, sección de conductor seleccionada por el diseñador y corriente del caso de diseño. Convertir mm² a m² y ajustar resistividad por temperatura cuando corresponda. La sección elegida no se copia automáticamente de una ficha de cable.
+L es un trayecto; el factor 2 incluye ida y retorno. A se selecciona en el proyecto. Convertir mm² a m² y ajustar resistividad por temperatura. La fórmula no incluye todavía todos los casos de paralelismo, terminales ni caída AC trifásica.
 
 ### EQ-CABLE-002 — Pérdidas resistivas
 
@@ -117,12 +97,33 @@ Entradas: resistividad del material/cable, longitud de un trayecto controlada po
 P_{loss}=I^2R
 \]
 
-Entradas: corriente de operación, resistencia por kilómetro OEM y longitud de cable. La resistencia debe corresponder a material, sección, temperatura y trayecto. Estas ecuaciones no sustituyen ampacidad, derating, cortocircuito ni coordinación de protecciones.
+R debe corresponder al trayecto completo, material, sección y temperatura del escenario.
 
-## Cargas, economía y pronóstico FV
+### EQ-CABLE-003 — Ampacidad corregida
 
-Se conservan las formulaciones de potencia de entrada de motores, coste presente neto, LCOE y energía pronosticada FV. Sus entradas deben conservar frontera energética, fechas, moneda, horizonte, versión del pronosticador y condiciones del escenario. No deben utilizarse como modelos de generación no solar.
+\[
+I_{adm}=I_{tab}k_Tk_gk_i
+\]
+
+Fórmula catalogada. Itab y cada factor exigen material, aislamiento, método de instalación, número de conductores cargados y tabla/edición aplicable. Sin esos datos no produce PASS.
+
+### EQ-CABLE-004 — Soportabilidad térmica ante cortocircuito
+
+\[
+A_{min}=\frac{I_k\sqrt{t}}{K}
+\]
+
+Fórmula catalogada. K depende del material, aislamiento y temperaturas inicial/final; t procede de la curva de despeje real. No usar K=115 ni K=143 sin tabla exacta y condiciones demostradas. La fórmula no sustituye poder de corte ni coordinación.
+
+## Normativa y protecciones
+
+Las referencias citadas por NotebookLM (NEC 690, IEC 60364, IEC 60269-6, IEC 61215, UNE/EN, entre otras) están registradas en \`solar_standards_catalog.json\` como PENDING_SOURCE cuando faltan edición, cláusula/tabla, jurisdicción y página. Los valores de 1.25, 1.56, límites de caída, K=115/143, SPD 1.2×Voc, distancia 10 m y reglas N–PE/RCD no están habilitados como constantes del motor.
+
+La selección de fusible gPV, interruptor, seccionador, SPD, RCD y puesta a tierra exige verificar ratings de tensión/corriente, curva, capacidad de interrupción, I²t, coordinación, topología, manual OEM y norma aplicable. No hay PASS automático por coincidencia de valores nominales.
 
 ## Cobertura de implementación
 
-Las ecuaciones EQ-PV-001 a EQ-PV-006 cuentan con ejecución determinista en packages/energy_engine/physics/pv/solar_equations.py. Las ecuaciones de batería, conversión, AC, conductores y economía permanecen catalogadas, pero aún no representan un dimensionador integral ni una certificación del diseño.
+- EQ-PV-001 a EQ-PV-007: ejecutables.
+- EQ-PV-008: operación matemática disponible, pero factor F bloqueado sin fuente normativa verificada.
+- EQ-CABLE-003 y EQ-CABLE-004: catalogadas; no habilitadas como dimensionador PASS.
+- Batería, MPPT, inversor, protecciones y optimización integral: pendientes de implementación y validación.
