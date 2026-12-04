@@ -3241,7 +3241,7 @@
       "id": "reactance_ohm_per_km",
       "label": "Reactancia efectiva del circuito por kilómetro",
       "unit": "Ω/km",
-      "dimension": "resistance",
+      "dimension": "resistance_per_length",
       "value_type": "number",
       "description": "Reactancia efectiva, con configuración y geometría documentadas: lazo monofásico o por fase trifásica equilibrada.",
       "formula_refs": [
