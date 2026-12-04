@@ -36,6 +36,7 @@
       "description": "Potencia FV máxima bajo condición de ensayo declarada.",
       "formula_refs": [
         "EQ-PV-001",
+        "EQ-PV-006",
         "EQ-PV-006"
       ],
       "aliases": [
@@ -209,7 +210,7 @@
       "unit": "°C",
       "dimension": "temperature",
       "value_type": "number",
-      "description": "Temperatura de operación estimada o medida.",
+      "description": "Temperatura de célula medida o estimada por un modelo explícito del escenario; no confundir con temperatura ambiente.",
       "formula_refs": [
         "EQ-PV-002",
         "EQ-PV-006"
@@ -279,7 +280,9 @@
       "value_type": "integer",
       "description": "Cantidad de módulos conectados en serie.",
       "formula_refs": [
-        "EQ-PV-004"
+        "EQ-PV-004",
+        "EQ-PV-006",
+        "EQ-PV-007"
       ],
       "aliases": [
         "modules in series",
@@ -296,7 +299,8 @@
       "value_type": "integer",
       "description": "Cantidad de strings conectados en paralelo.",
       "formula_refs": [
-        "EQ-PV-005"
+        "EQ-PV-005",
+        "EQ-PV-006"
       ],
       "aliases": [
         "strings in parallel",
@@ -1653,7 +1657,7 @@
       "value_type": "number",
       "description": "Resultado calculado de corriente de cortocircuito del arreglo.",
       "formula_refs": [
-        "EQ-PV-005"
+        "EQ-PV-008"
       ]
     },
     {
@@ -2479,6 +2483,224 @@
         "f_loss",
         "factor de pérdidas fv",
         "factor de perdidas fv"
+      ]
+    },
+    {
+      "id": "temperature_coefficient_vmp_per_k",
+      "label": "Coeficiente térmico relativo de Vmp",
+      "unit": "1/K",
+      "dimension": "temperature_coefficient",
+      "value_type": "number",
+      "description": "Coeficiente térmico relativo de Vmp. Conservar coeficiente original y convertir solo con la base OEM confirmada.",
+      "formula_refs": [
+        "EQ-PV-007"
+      ],
+      "aliases": [
+        "beta vmp",
+        "βvmp",
+        "temperature coefficient of vmp",
+        "vmp temperature coefficient"
+      ]
+    },
+    {
+      "id": "maximum_cell_temperature_c",
+      "label": "Temperatura máxima de célula del escenario",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura máxima de célula del escenario caliente. No equivale a temperatura máxima ambiente.",
+      "formula_refs": [
+        "EQ-PV-005",
+        "EQ-PV-007"
+      ],
+      "aliases": [
+        "maximum cell temperature",
+        "max cell temperature",
+        "temperatura máxima de célula"
+      ]
+    },
+    {
+      "id": "pv_circuit_design_factor",
+      "label": "Factor de dimensionamiento de corriente FV",
+      "unit": "1",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Factor seleccionado según código, edición, jurisdicción y circuito. No tiene valor por defecto; exige referencia normativa verificada.",
+      "formula_refs": [
+        "EQ-PV-008"
+      ],
+      "aliases": [
+        "pv current design factor",
+        "continuous current multiplier pv",
+        "factor normativo de corriente FV"
+      ]
+    },
+    {
+      "id": "base_ampacity_a",
+      "label": "Ampacidad base de tabla",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Ampacidad base correspondiente a material, sección, aislamiento, método y tabla de referencia exactos.",
+      "formula_refs": [
+        "EQ-CABLE-003"
+      ],
+      "aliases": [
+        "table ampacity",
+        "base ampacity",
+        "I tab",
+        "ampacidad de tabla"
+      ]
+    },
+    {
+      "id": "temperature_correction_factor",
+      "label": "Factor de corrección térmica de ampacidad",
+      "unit": "1",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Factor obtenido de la tabla aplicable según temperatura y aislamiento; requiere fuente normativa verificada.",
+      "formula_refs": [
+        "EQ-CABLE-003"
+      ],
+      "aliases": [
+        "temperature correction factor",
+        "kT",
+        "factor temperatura cable"
+      ]
+    },
+    {
+      "id": "grouping_correction_factor",
+      "label": "Factor de agrupamiento de ampacidad",
+      "unit": "1",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Factor de agrupamiento según cantidad de circuitos/conductores y método de instalación; requiere tabla verificada.",
+      "formula_refs": [
+        "EQ-CABLE-003"
+      ],
+      "aliases": [
+        "grouping factor",
+        "kg",
+        "factor agrupamiento"
+      ]
+    },
+    {
+      "id": "installation_correction_factor",
+      "label": "Factor de instalación de ampacidad",
+      "unit": "1",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Factor adicional aplicable al método de instalación/condiciones documentadas. No asumir valor si no aplica.",
+      "formula_refs": [
+        "EQ-CABLE-003"
+      ],
+      "aliases": [
+        "installation correction factor",
+        "ki"
+      ]
+    },
+    {
+      "id": "corrected_ampacity_a",
+      "label": "Ampacidad corregida admisible",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Resultado de ampacidad base por factores de corrección documentados.",
+      "formula_refs": [
+        "EQ-CABLE-003"
+      ],
+      "aliases": [
+        "corrected ampacity",
+        "I adm corrected"
+      ]
+    },
+    {
+      "id": "thermal_k_constant",
+      "label": "Constante térmica K de cortocircuito",
+      "unit": "A·s^0.5/mm²",
+      "dimension": "derived_unit",
+      "value_type": "number",
+      "description": "Constante según material, aislamiento, temperaturas inicial/final y norma aplicable. No es universal.",
+      "formula_refs": [
+        "EQ-CABLE-004"
+      ],
+      "aliases": [
+        "thermal constant K",
+        "k short circuit cable"
+      ]
+    },
+    {
+      "id": "fault_current_a",
+      "label": "Corriente de cortocircuito prospectiva",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de falla prospectiva en el punto de instalación.",
+      "formula_refs": [
+        "EQ-CABLE-004"
+      ],
+      "aliases": [
+        "prospective short circuit current",
+        "Ik"
+      ]
+    },
+    {
+      "id": "protection_clearing_time_s",
+      "label": "Tiempo de despeje de protección",
+      "unit": "s",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Tiempo de despeje obtenido de la curva/ensayo del dispositivo para la corriente prospectiva.",
+      "formula_refs": [
+        "EQ-CABLE-004"
+      ],
+      "aliases": [
+        "clearing time",
+        "fault clearing time"
+      ]
+    },
+    {
+      "id": "parallel_conductor_runs_per_pole",
+      "label": "Conductores en paralelo por polo",
+      "unit": "1",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Cantidad de conductores paralelos por polo definida para la instalación.",
+      "formula_refs": [
+        "EQ-CABLE-001"
+      ],
+      "aliases": [
+        "parallel conductors per pole",
+        "number of parallel runs"
+      ]
+    },
+    {
+      "id": "string_vmp_hot_v",
+      "label": "Tensión Vmp del string en caliente",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión MPP corregida del string para la temperatura máxima de célula del escenario.",
+      "formula_refs": [
+        "EQ-PV-007"
+      ],
+      "aliases": [
+        "hot string vmp",
+        "hot vmp string"
+      ]
+    },
+    {
+      "id": "pv_design_current_a",
+      "label": "Corriente de diseño del circuito FV",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente calculada aplicando el factor normativo seleccionado a la corriente base del arreglo.",
+      "formula_refs": [
+        "EQ-PV-008"
+      ],
+      "aliases": [
+        "pv design current"
       ]
     }
   ]
