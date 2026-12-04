@@ -1,27 +1,30 @@
-# Arquitectura de Energy Systems Engine
+# Arquitectura de Solar Energy Systems Engine
 
 ## Separación de responsabilidades
 
-- **Interfaz:** Streamlit presenta formularios y diagnósticos; no contiene fórmulas de ingeniería.
-- **Dominio:** representa componentes, atributos, puertos, conexiones, requisitos y procedencia mediante esquemas extensibles.
-- **Ingesta documental:** recupera texto y tablas de formatos admitidos. Su resultado es evidencia sin verificar.
-- **Normalización:** mapea valores originales a atributos con unidades, condiciones y trazabilidad.
-- **Compatibilidad:** evalúa cada conexión y regla de dominio. La evaluación no depende de fabricante ni modelo.
-- **Física:** agrupa modelos por dominio; cada modelo declara parámetros, unidades, hipótesis, rango de validez y estado de validación.
-- **Selección:** compara componentes contra requisitos del proyecto. Los datos no verificados no cierran requisitos críticos.
-- **Optimización:** solo publica una solución óptima cuando existe formulación completa, solver ejecutado y estado de solución verificable.
-- **Persistencia:** la versión Streamlit actual conserva el espacio de trabajo en sesión y ofrece exportación/importación JSON. La persistencia multiusuario exige un almacenamiento externo.
+La aplicación implementa un flujo de ingeniería fotovoltaica. La interfaz Streamlit orquesta el proyecto; el núcleo Python mantiene catálogos, lectores, resolución de variables, ecuaciones, compatibilidad y selección.
 
-## Agnosticismo y extensibilidad
+- apps/web/: interfaz y vistas Streamlit.
+- packages/energy_engine/domain/: componentes, atributos, puertos y procedencia.
+- packages/energy_engine/datasheet_parser/: lectura documental, tablas y candidatos.
+- packages/energy_engine/physics/pv/: ecuaciones FV y políticas de origen/resolución de variables.
+- packages/energy_engine/compatibility/: compatibilidad eléctrica entre equipos y puertos.
+- packages/energy_engine/selection/: requisitos y selección de componentes.
+- packages/energy_engine/optimization/: contratos de problema/solver; todavía sin backend ejecutable.
+- data/catalogs/: componentes solares, atributos, fórmulas y catálogo de variables.
 
-Fabricante, marca y modelo son metadatos libres. Las categorías, medios, tipos de señal, protocolos y atributos personalizados no están limitados por enums de marcas comerciales. El catálogo base aporta vocabulario reutilizable, no una lista cerrada.
+## Independencia de fabricante
 
-Los puertos contienen dirección, medio, tipo de señal, rangos y atributos adicionales. Los dominios sin reglas físicas no reciben PASS por similitud superficial: se clasifican HOLD.
+El catálogo admite fabricantes y modelos nuevos sin listas blancas. La compatibilidad depende de atributos, puertos, condiciones y reglas eléctricas; no de la coincidencia de marca.
+
+## Resolución de variables
+
+Una decisión del usuario no se rellena desde un datasheet. Un parámetro OEM extraído permanece como candidato hasta que se verifiquen MPN, revisión, condición, unidad y evidencia. Las condiciones meteorológicas/operativas son datos de escenario y los resultados derivados conservan la ecuación que los produjo.
 
 ## Estados
 
-PASS significa que todas las reglas implementadas para una conexión evaluada tienen evidencia suficiente y cumplen. FAIL requiere un incumplimiento demostrado. HOLD significa evidencia crítica ausente, intersección parcial o falta de una regla especializada. El estado de una conexión no constituye certificación integral del sistema.
+PASS requiere entradas suficientes y verificadas para la regla ejecutada. FAIL requiere una incompatibilidad demostrada. HOLD identifica evidencia insuficiente o una regla aún no implementada. Ningún PASS local equivale a una certificación global.
 
 ## Escalabilidad
 
-Mantener un monolito modular mientras no existan razones medidas para separar servicios. IA, OCR, almacenes documentales y solvers se incorporan mediante adaptadores. Los casos de referencia se versionan como datos, sin convertir sus decisiones en reglas universales.
+La persistencia compartida/multiusuario, el solver de optimización, la extracción semántica OEM general y el OCR no están completados. El workspace actual utiliza estado de sesión y exportación/importación JSON.
