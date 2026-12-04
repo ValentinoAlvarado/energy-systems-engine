@@ -97,26 +97,67 @@ def _match_attribute(
     row_label: str,
     attributes: list[dict[str, Any]],
 ) -> dict[str, Any] | None:
+    """Match a row label by exact phrase/prefix, never by an arbitrary substring."""
     normalized_label = _normalize(row_label)
     matches: list[tuple[int, dict[str, Any]]] = []
     for attribute in attributes:
+        best_length = 0
         for alias in _attribute_aliases(attribute):
-            long_alias_match = len(alias) >= 4 and alias in normalized_label
+            if not alias:
+                continue
+            phrase_match = (
+                normalized_label == alias
+                or normalized_label.startswith(alias + " ")
+            )
             short_code_match = (
                 len(alias) == 3
-                and re.search(rf"\b{re.escape(alias)}\b", normalized_label)
+                and re.search(rf"^{re.escape(alias)}(?: |$)", normalized_label)
                 is not None
             )
-            exact_alias_match = alias == normalized_label
-            if long_alias_match or short_code_match or exact_alias_match:
-                matches.append((len(alias), attribute))
-                break
+            if phrase_match or short_code_match:
+                best_length = max(best_length, len(alias))
+        if best_length:
+            matches.append((best_length, attribute))
+
     if not matches:
         return None
     matches.sort(key=lambda item: item[0], reverse=True)
     if len(matches) > 1 and matches[0][0] == matches[1][0]:
         return None
     return matches[0][1]
+
+
+def _cell_text(cell: dict[str, Any] | None) -> str:
+    return str(cell.get("text") or "").strip() if cell else ""
+
+
+def _cell_center_x(cell: dict[str, Any] | None) -> float | None:
+    if not cell or not cell.get("bbox"):
+        return None
+    bbox = cell["bbox"]
+    return (float(bbox[0]) + float(bbox[2])) / 2.0
+
+
+def _cell_at_x(
+    row: list[dict[str, Any] | None],
+    x_position: float,
+) -> tuple[int, dict[str, Any]] | None:
+    """Return the non-label cell whose rectangle contains the selected model x."""
+    matches: list[tuple[float, int, dict[str, Any]]] = []
+    for index, cell in enumerate(row):
+        if index == 0 or not cell or not cell.get("bbox"):
+            continue
+        bbox = cell["bbox"]
+        x0, x1 = float(bbox[0]), float(bbox[2])
+        if x0 - 1.0 <= x_position <= x1 + 1.0:
+            matches.append((x1 - x0, index, cell))
+    if not matches:
+        return None
+    # The narrowest containing rectangle is the individual model cell;
+    # a wider rectangle is a merged value shared by several model columns.
+    matches.sort(key=lambda item: item[0])
+    _, index, cell = matches[0]
+    return index, cell
 
 
 def _special_row(
@@ -247,15 +288,26 @@ class GenericAttributeExtractor:
         found: list[str] = []
         for page in pages:
             for table in page.get("tables", []):
-                rows = table.get("rows", [])
-                for row in rows[:3]:
-                    for cell in row:
-                        if cell is None:
-                            continue
-                        for match in _XTRA_MODEL_RE.finditer(str(cell)):
-                            model = f"XTRA{match.group(1).upper()}"
-                            if model not in found:
-                                found.append(model)
+                cell_grid = table.get("cell_grid") or []
+                if cell_grid:
+                    header_texts = [
+                        _cell_text(cell)
+                        for row in cell_grid[:3]
+                        for cell in row
+                    ]
+                else:
+                    rows = table.get("rows", [])
+                    header_texts = [
+                        str(cell)
+                        for row in rows[:3]
+                        for cell in row
+                        if cell is not None
+                    ]
+                for cell_text in header_texts:
+                    for match in _XTRA_MODEL_RE.finditer(cell_text):
+                        model = f"XTRA{match.group(1).upper()}"
+                        if model not in found:
+                            found.append(model)
         return found
 
     def extract(
@@ -279,28 +331,47 @@ class GenericAttributeExtractor:
 
             for table in page.get("tables", []):
                 rows = table.get("rows", [])
+                cell_grid = table.get("cell_grid") or []
                 if not rows:
                     continue
 
                 selected_column: int | None = None
                 selected_header: str | None = None
+                selected_model_x: float | None = None
                 if target_model:
-                    for header_row in rows[:3]:
-                        for column_index, cell in enumerate(header_row):
-                            if cell is not None and model_matches(
-                                target_model,
-                                str(cell),
-                            ):
-                                selected_column = column_index
-                                selected_header = str(cell)
+                    if cell_grid:
+                        for header_row in cell_grid[:3]:
+                            for column_index, cell in enumerate(header_row):
+                                header_text = _cell_text(cell)
+                                if header_text and model_matches(target_model, header_text):
+                                    selected_column = column_index
+                                    selected_header = header_text
+                                    selected_model_x = _cell_center_x(cell)
+                                    break
+                            if selected_column is not None:
                                 break
-                        if selected_column is not None:
-                            break
+                    else:
+                        for header_row in rows[:3]:
+                            for column_index, cell in enumerate(header_row):
+                                if cell is not None and model_matches(target_model, str(cell)):
+                                    selected_column = column_index
+                                    selected_header = str(cell)
+                                    break
+                            if selected_column is not None:
+                                break
 
                 for row_index, row in enumerate(rows):
-                    if not row or len(row) < 2:
+                    geometric_row = (
+                        cell_grid[row_index]
+                        if row_index < len(cell_grid)
+                        else []
+                    )
+                    if geometric_row:
+                        label = _cell_text(geometric_row[0])
+                    else:
+                        label = str(row[0] or "").strip()
+                    if not label:
                         continue
-                    label = str(row[0] or "").strip()
                     special = _special_row(label, attributes_by_id)
                     ordinary_attribute = (
                         None if special else _match_attribute(label, attributes)
@@ -318,18 +389,27 @@ class GenericAttributeExtractor:
 
                     value_index: int | None = None
                     cell_text: str | None = None
-                    if selected_column is not None:
+                    if geometric_row and selected_model_x is not None:
+                        located = _cell_at_x(geometric_row, selected_model_x)
+                        if located is not None:
+                            value_index, selected_cell = located
+                            cell_text = _cell_text(selected_cell)
+                    if cell_text is None and selected_column is not None:
                         if (
-                            selected_column < len(row)
-                            and row[selected_column] not in (None, "")
+                            selected_column < len(geometric_row)
+                            and geometric_row
+                            and geometric_row[selected_column] is not None
                         ):
+                            value_index = selected_column
+                            cell_text = _cell_text(geometric_row[selected_column])
+                        elif selected_column < len(row) and row[selected_column] not in (None, ""):
                             value_index = selected_column
                             cell_text = str(row[selected_column]).strip()
                         elif len(populated) == 1:
                             value_index, cell_text = populated[0]
-                    elif len(populated) == 1:
+                    elif cell_text is None and len(populated) == 1:
                         value_index, cell_text = populated[0]
-                    else:
+                    elif cell_text is None and selected_column is None:
                         # Multiple model/value columns without a matched MPN:
                         # do not assign a candidate to an arbitrary variant.
                         continue
