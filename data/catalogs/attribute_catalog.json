@@ -17,8 +17,6 @@
       "description": "Potencia eléctrica nominal.",
       "formula_refs": [
         "EQ-PV-001",
-        "EQ-WIND-002",
-        "EQ-HYD-001",
         "EQ-CONV-001"
       ],
       "aliases": [
@@ -246,11 +244,8 @@
       "unit": "°C",
       "dimension": "temperature",
       "value_type": "number",
-      "description": "Temperatura mínima de diseño del sitio.",
-      "formula_refs": [
-        "EQ-PV-003",
-        "EQ-PV-004"
-      ],
+      "description": "Temperatura ambiente mínima del sitio; se utiliza como condición ambiental, no como sustituto automático de temperatura mínima de célula.",
+      "formula_refs": [],
       "aliases": [
         "minimum ambient temperature",
         "lowest ambient temperature",
@@ -764,8 +759,7 @@
       "value_type": "number",
       "description": "Eficiencia a carga, tensión y temperatura especificadas.",
       "formula_refs": [
-        "EQ-CONV-001",
-        "EQ-WIND-002"
+        "EQ-CONV-001"
       ],
       "aliases": [
         "conversion efficiency",
@@ -974,9 +968,7 @@
       "dimension": "velocity",
       "value_type": "number",
       "description": "Velocidad de viento a potencia nominal.",
-      "formula_refs": [
-        "EQ-WIND-002"
-      ],
+      "formula_refs": [],
       "aliases": [
         "rated wind speed",
         "velocidad nominal del viento"
@@ -1017,9 +1009,7 @@
       "dimension": "length",
       "value_type": "number",
       "description": "Diámetro del rotor.",
-      "formula_refs": [
-        "EQ-WIND-001"
-      ],
+      "formula_refs": [],
       "aliases": [
         "rotor diameter",
         "diámetro del rotor"
@@ -1032,10 +1022,7 @@
       "dimension": "area",
       "value_type": "number",
       "description": "Área barrida por rotor.",
-      "formula_refs": [
-        "EQ-WIND-001",
-        "EQ-WIND-002"
-      ],
+      "formula_refs": [],
       "aliases": [
         "swept area",
         "área barrida"
@@ -1048,9 +1035,7 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Coeficiente aerodinámico válido según régimen/curva OEM.",
-      "formula_refs": [
-        "EQ-WIND-002"
-      ],
+      "formula_refs": [],
       "aliases": [
         "power coefficient",
         "coefficient of performance",
@@ -1064,9 +1049,7 @@
       "dimension": "density",
       "value_type": "number",
       "description": "Densidad del aire en condiciones de sitio.",
-      "formula_refs": [
-        "EQ-WIND-002"
-      ],
+      "formula_refs": [],
       "aliases": [
         "air density",
         "density of air"
@@ -1079,9 +1062,7 @@
       "dimension": "volumetric_flow",
       "value_type": "number",
       "description": "Caudal hidráulico.",
-      "formula_refs": [
-        "EQ-HYD-001"
-      ],
+      "formula_refs": [],
       "aliases": [
         "water flow",
         "flow rate",
@@ -1097,9 +1078,7 @@
       "dimension": "length",
       "value_type": "number",
       "description": "Altura neta después de pérdidas.",
-      "formula_refs": [
-        "EQ-HYD-001"
-      ],
+      "formula_refs": [],
       "aliases": [
         "net head",
         "net hydraulic head",
@@ -1114,9 +1093,7 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Eficiencia turbina/generador o etapa especificada.",
-      "formula_refs": [
-        "EQ-HYD-001"
-      ],
+      "formula_refs": [],
       "aliases": [
         "hydraulic efficiency",
         "turbine efficiency",
@@ -1130,9 +1107,7 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Diésel, gasolina, gas u otro.",
-      "formula_refs": [
-        "EQ-GEN-001"
-      ],
+      "formula_refs": [],
       "aliases": [
         "fuel type",
         "fuel",
@@ -1146,9 +1121,7 @@
       "dimension": "volumetric_flow",
       "value_type": "number",
       "description": "Consumo a carga definida.",
-      "formula_refs": [
-        "EQ-GEN-001"
-      ],
+      "formula_refs": [],
       "aliases": [
         "fuel consumption",
         "fuel consumption rate",
@@ -1162,9 +1135,7 @@
       "dimension": "currency_per_volume",
       "value_type": "number",
       "description": "Precio local con fecha y fuente.",
-      "formula_refs": [
-        "EQ-GEN-001"
-      ]
+      "formula_refs": []
     },
     {
       "id": "rated_voltage_v",
@@ -1755,9 +1726,15 @@
       "unit": "°C",
       "dimension": "temperature",
       "value_type": "number",
-      "description": "Temperatura de célula usada para el diseño en frío.",
+      "description": "Temperatura mínima de célula seleccionada para el caso de diseño en frío. Es una condición de diseño del sitio/sistema, no un dato de placa del módulo.",
       "formula_refs": [
-        "EQ-PV-003"
+        "EQ-PV-003",
+        "EQ-PV-004"
+      ],
+      "aliases": [
+        "minimum design cell temperature",
+        "design minimum cell temperature",
+        "temperatura mínima de célula de diseño"
       ]
     },
     {
@@ -1778,9 +1755,7 @@
       "dimension": "velocity",
       "value_type": "number",
       "description": "Velocidad efectiva de viento para el escenario.",
-      "formula_refs": [
-        "EQ-WIND-002"
-      ]
+      "formula_refs": []
     },
     {
       "id": "design_current_a",
@@ -1811,9 +1786,7 @@
       "dimension": "density",
       "value_type": "number",
       "description": "Densidad del fluido para el escenario hidráulico.",
-      "formula_refs": [
-        "EQ-HYD-001"
-      ]
+      "formula_refs": []
     },
     {
       "id": "gravity_m_s2",
@@ -1822,9 +1795,7 @@
       "dimension": "acceleration",
       "value_type": "number",
       "description": "Constante gravitacional local/configurada.",
-      "formula_refs": [
-        "EQ-HYD-001"
-      ]
+      "formula_refs": []
     },
     {
       "id": "coil_voltage_v",
@@ -1961,9 +1932,7 @@
       "dimension": "power",
       "value_type": "number",
       "description": "Estimación aerodinámica previa a limitación por curva OEM.",
-      "formula_refs": [
-        "EQ-WIND-002"
-      ]
+      "formula_refs": []
     },
     {
       "id": "hydro_power_estimate_w",
@@ -1972,9 +1941,7 @@
       "dimension": "power",
       "value_type": "number",
       "description": "Potencia hidráulica eléctrica aproximada.",
-      "formula_refs": [
-        "EQ-HYD-001"
-      ]
+      "formula_refs": []
     },
     {
       "id": "fuel_cost_pen_h",
@@ -1983,9 +1950,7 @@
       "dimension": "currency_per_time",
       "value_type": "number",
       "description": "Coste de combustible por hora.",
-      "formula_refs": [
-        "EQ-GEN-001"
-      ]
+      "formula_refs": []
     },
     {
       "id": "motor_input_power_w",
@@ -2726,6 +2691,24 @@
       "formula_refs": [],
       "aliases": [
         "low voltage disconnect voltage"
+      ]
+    },
+    {
+      "id": "pv_loss_factor",
+      "label": "Factor agregado de pérdidas FV",
+      "unit": "1",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Factor multiplicativo agregado de pérdidas del sistema FV. Debe calcularse a partir de pérdidas explícitas; no se asigna un valor por defecto.",
+      "formula_refs": [
+        "EQ-PV-006"
+      ],
+      "aliases": [
+        "pv loss factor",
+        "loss factor pv",
+        "f_loss",
+        "factor de pérdidas fv",
+        "factor de perdidas fv"
       ]
     }
   ]
