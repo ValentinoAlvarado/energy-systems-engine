@@ -119,10 +119,33 @@ def render_documents_page() -> None:
                 "SHA-256": document["sha256"],
                 "Bytes": document["byte_size"],
                 "Estado de extracción": document["extraction_status"],
+                "Candidatos numéricos": document.get("candidate_count", 0),
                 "Mapeo semántico": document["semantic_mapping"],
                 "Verificación": document["verification_status"],
                 "Advertencias": document["warnings"],
             })
+            candidates = document.get("attribute_candidates", [])
+            if candidates:
+                st.markdown("**Parámetros detectados (candidatos sin verificar)**")
+                st.dataframe(
+                    [
+                        {
+                            "Etiqueta original": item["label_original"],
+                            "Atributo canónico sugerido": item.get("attribute_id") or "Sin mapear",
+                            "Valor": item["value"],
+                            "Unidad original": item.get("unit_original"),
+                            "Valor normalizado": item.get("value_si"),
+                            "Unidad SI": item.get("unit_si"),
+                            "Modelo/columna": item.get("model_header"),
+                            "Ubicación": item["location"],
+                            "Estado": item["verification_status"],
+                        }
+                        for item in candidates
+                    ],
+                    use_container_width=True,
+                    hide_index=True,
+                )
+                st.warning("La detección de etiqueta/valor/unidad es una sugerencia. Verifica manualmente el modelo exacto, condición de operación, página y significado físico antes de asignar estos candidatos a restricciones.")
             for record in document["records"]:
                 st.markdown(f"**{record['location']}**")
                 if record.get("text"):
