@@ -648,14 +648,18 @@ def test_relative_pv_temperature_coefficient_percent_per_celsius_is_normalized_t
     attributes = get_component_attributes("pv_module")
     voc_beta = next(item for item in attributes if item["id"] == "temperature_coefficient_voc_per_k")
     parsed = _parse_attribute_value("-0.35%/°C", "Temperature coefficient of Voc", voc_beta)
-    assert parsed == pytest.approx((-0.0035, "1/K", "explicit_cell_or_label_unit"))
+    assert parsed is not None
+    assert parsed[0] == pytest.approx(-0.0035)
+    assert parsed[1:] == ("1/K", "explicit_cell_or_label_unit")
 
 
 def test_absolute_pv_voc_coefficient_is_kept_in_absolute_unit():
     attributes = get_component_attributes("pv_module")
     voc_absolute = next(item for item in attributes if item["id"] == "temperature_coefficient_voc_absolute_v_per_k")
     parsed = _parse_attribute_value("-0.12 V/°C", "Temperature coefficient of Voc", voc_absolute)
-    assert parsed == pytest.approx((-0.12, "V/K", "explicit_cell_or_label_unit"))
+    assert parsed is not None
+    assert parsed[0] == pytest.approx(-0.12)
+    assert parsed[1:] == ("V/K", "explicit_cell_or_label_unit")
 
 
 def test_generic_datasheet_extractor_selects_absolute_coefficient_attribute_from_unit():
