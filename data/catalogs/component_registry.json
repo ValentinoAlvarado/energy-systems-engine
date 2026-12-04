@@ -194,7 +194,8 @@
         "ingress_protection_ip",
         "dimensions_mm",
         "weight_kg",
-        "communication_protocol"
+        "communication_protocol",
+        "mppt_tracking_speed_pct"
       ],
       "ports": [
         "FV+/-",
