@@ -55,3 +55,46 @@ def test_inverter_bms_surge_coordination_holds_when_bms_duration_is_missing():
     result = evaluate_bms_inverter_surge_coordination(90.0, 2.0, 100.0, None)
     assert result["status"] == "HOLD"
     assert result["missing"] == ["bms_peak_duration_s"]
+
+
+def test_conversion_equation_dispatcher_runs_mppt_charge_current():
+    from energy_engine.physics.conversion.solar_converters import evaluate_conversion_equation
+
+    result = evaluate_conversion_equation("EQ-MPPT-001", {
+        "pv_dc_power_estimate_w": 1650.0,
+        "mppt_efficiency_pct": 97.0,
+        "battery_charge_voltage_target_v": 14.4,
+    })
+    assert result["status"] == "PASS"
+    assert result["value"] == pytest.approx(111.1458333333)
+
+
+def test_conversion_dispatcher_holds_for_missing_normative_or_oem_limits():
+    from energy_engine.physics.conversion.solar_converters import evaluate_conversion_equation
+
+    result = evaluate_conversion_equation("EQ-MPPT-002", {
+        "mppt_battery_charge_current_a": 80.0,
+        "mppt_charge_current_max_a": 100.0,
+    })
+    assert result["status"] == "HOLD"
+    assert result["missing"] == ["battery_charge_current_max_a"]
+
+
+def test_conversion_dispatcher_runs_inverter_current_and_bms_timing_checks():
+    from energy_engine.physics.conversion.solar_converters import evaluate_conversion_equation
+
+    current = evaluate_conversion_equation("EQ-INV-001", {
+        "inverter_continuous_power_w": 5000.0,
+        "inverter_efficiency_pct": 92.0,
+        "dc_input_voltage_min_v": 46.0,
+    })
+    assert current["status"] == "PASS"
+    assert current["value"] == pytest.approx(5000.0 / (0.92 * 46.0))
+
+    surge = evaluate_conversion_equation("EQ-INV-003", {
+        "inverter_dc_current_surge_a": 105.0,
+        "inverter_surge_duration_s": 5.0,
+        "bms_peak_discharge_current_a": 100.0,
+        "bms_peak_duration_s": 3.0,
+    })
+    assert surge["status"] == "FAIL"
