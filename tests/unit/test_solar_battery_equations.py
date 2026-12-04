@@ -35,3 +35,22 @@ def test_battery_equation_holds_when_series_parallel_counts_missing():
 def test_battery_bank_rejects_nonpositive_module_counts():
     with pytest.raises(BatteryEquationError):
         battery_bank_nominal_energy_kwh(0, 2, 12.8, 100.0)
+
+
+def test_battery_module_energy_equation():
+    result = evaluate_battery_equation("EQ-BAT-001", {
+        "battery_voltage_nominal_v": 12.8,
+        "capacity_ah": 100.0,
+    })
+    assert result["status"] == "PASS"
+    assert result["value"] == pytest.approx(1.28)
+
+
+def test_battery_usable_energy_equation_runs_with_verified_percent_inputs():
+    result = evaluate_battery_equation("EQ-BAT-002", {
+        "nominal_energy_kwh": 1.28,
+        "depth_of_discharge_pct": 80.0,
+        "state_of_health_pct": 95.0,
+    })
+    assert result["status"] == "PASS"
+    assert result["value"] == pytest.approx(0.9728)
