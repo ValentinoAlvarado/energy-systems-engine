@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/pv-parameter-extraction-v0.1
+      - feat/universal-engineering-v1
   pull_request:
     branches:
       - main
@@ -13,8 +14,8 @@ permissions:
 
 jobs:
   test:
-    name: Python 3.13 · ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    name: Python 3.13 - \${{ matrix.os }}
+    runs-on: \${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
