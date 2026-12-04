@@ -1,15 +1,15 @@
 # Consulta NotebookLM — Ingeniería solar
 
-Usa solo las fuentes de este NotebookLM para completar Solar Energy Systems Engine. Alcance: sistemas FV e infraestructura eléctrica (módulos/strings, MPPT, baterías/BMS, inversores, cables y protecciones). Excluye eólica, hidráulica y térmica. NG-DEMO-165 es solo un caso de validación.
+Usa solo las fuentes de este NotebookLM para completar Solar Energy Systems Engine. Alcance: sistemas FV e infraestructura eléctrica (módulos, strings, MPPT, baterías/BMS, inversores, cables y protecciones). Excluye eólica, hidráulica y térmica. NG-DEMO-165 es un caso de validación.
 
-Clasifica cada variable: A) diseño/usuario; B) OEM; C) sitio/escenario; D) medición; E) calculada; F) normativa.
+Clasifica variables: A) diseño/usuario; B) OEM; C) sitio; D) medición; E) calculada; F) normativa.
 
-Reglas: N_s (módulos en serie) y N_p (strings en paralelo) los define el usuario; no se extraen del datasheet. También son entradas del usuario la longitud real del cable y la sección final elegida. El datasheet puede ofrecer secciones comerciales, no seleccionarlas. Extrae solo parámetros OEM usados por ecuaciones: Voc, Isc, Vmp, Imp, Pmax, coeficientes térmicos, NOCT/NMOT, límites MPPT, ratings de batería/BMS e inversor, resistencia/ampacidad de cables y ratings de protecciones. Conserva MPN/variante, condición, unidad, página y evidencia. Todo valor extraído es candidato hasta verificarse.
+Reglas: N_s y N_p los define el usuario; nunca se extraen del datasheet. También controla el usuario la longitud real y sección final del cable. Una sección OEM es solo candidata. Extrae parámetros OEM solo si intervienen en ecuaciones: Voc, Isc, Vmp, Imp, Pmax, coeficientes térmicos, NOCT/NMOT, límites MPPT, ratings de batería/BMS e inversor, resistencia/ampacidad de cables y ratings de protecciones. Conserva MPN, variante, condición, unidad, página y evidencia. Un candidato no está verificado.
 
-Relaciona entradas, unidades, origen, condición y salida de estas ecuaciones: P_mpp, temperatura NOCT, corrección Voc, Voc de string en frío, Isc del arreglo, potencia FV estimada, energía de batería, límites/eficiencia MPPT e inversor, potencia AC, caída y pérdidas de conductores. Distingue βVoc, αIsc y γPmax; temperatura ambiente/célula; tensión absoluta, ventana MPPT y arranque. No uses valores por defecto.
+Para cada ecuación FV, batería, MPPT/inversor, AC y conductores, identifica entradas, unidades, origen, condiciones, salida y dependencias. Incluye P_mpp, temperatura NOCT, corrección Voc, Voc de string en frío, Isc de arreglo y potencia FV estimada. Distingue βVoc, αIsc, γPmax; temperatura ambiente/célula; tensión absoluta, ventana MPPT y arranque. No uses valores por defecto.
 
-Desarrolla dimensionamiento de conductores/protecciones: ampacidad, caída de tensión, temperatura, agrupamiento, instalación, cortocircuito, I²t, fusibles, interruptores, poder de corte, coordinación, SPD, RCD, PE y neutro. Cita norma, edición, jurisdicción y cláusula/tabla del corpus.
+Desarrolla dimensionamiento de conductores/protecciones: ampacidad, caída de tensión, temperatura, agrupamiento, método de instalación, cortocircuito, I²t, fusibles, interruptores, poder de corte, coordinación, SPD, RCD, PE y neutro. Cita norma, edición, jurisdicción y cláusula/tabla del corpus.
 
-Entrega: matriz ecuación-variable-origen; parámetros OEM y entradas del usuario; procedimiento de cables/protecciones; contradicciones/faltantes; pruebas reproducibles para NG-DEMO-165; brechas priorizadas.
+Entrega: matriz ecuación-variable-origen; parámetros OEM y entradas del usuario; procedimiento de dimensionamiento; faltantes/contradicciones; pruebas reproducibles para NG-DEMO-165; brechas priorizadas.
 
-No inventes datos ni límites. Ante falta de evidencia, unidad, variante o condición, indica PENDIENTE DE EVIDENCIA y qué fuente falta. PASS requiere evidencia; FAIL, incumplimiento probado; HOLD, datos o reglas pendientes.
+No inventes datos ni límites. Si falta evidencia, unidad, variante o condición, indica PENDIENTE DE EVIDENCIA y qué fuente falta. PASS requiere evidencia, FAIL incumplimiento probado y HOLD información/reglas pendientes.
