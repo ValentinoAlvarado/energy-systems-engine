@@ -146,7 +146,7 @@ def test_normative_factor_requires_jurisdiction_edition_clause_and_source():
         derived_values={"array_isc_a": 12.0},
         normative_values={
             "pv_circuit_design_factor": {
-                "value": 1.25,
+                "value": 1.1,
                 "unit": "1",
                 "jurisdiction": "EXAMPLE-JURISDICTION",
                 "standard_id": "EXAMPLE-STD",
