@@ -354,9 +354,10 @@ def render_architecture_page() -> None:
                                           format_func=lambda value: next(p["name"] for p in source_ports if p["port_id"] == value))
             target_port_id = st.selectbox("Puerto de entrada", [p["port_id"] for p in target_ports],
                                           format_func=lambda value: next(p["name"] for p in target_ports if p["port_id"] == value))
-        c3, c4 = st.columns(2)
-        design_voltage = c3.text_input("Tensión de diseño de la conexión (V)")
+        c3, c4, c5 = st.columns(3)
+        design_voltage = c3.text_input("Tensión de diseño (V)")
         design_current = c4.text_input("Corriente de diseño (A)")
+        design_power = c5.text_input("Potencia de diseño (W)")
         design_label = st.text_input("Identificador / descripción del tramo")
         submitted = st.form_submit_button("Añadir conexión", type="primary", disabled=not source_ports or not target_ports)
     if submitted and source_port_id and target_port_id:
@@ -367,7 +368,8 @@ def render_architecture_page() -> None:
             "target_component_id": target_id,
             "target_port_id": target_port_id,
             "design_point": {"voltage_v": _parse_optional_float(design_voltage),
-                             "current_a": _parse_optional_float(design_current)},
+                             "current_a": _parse_optional_float(design_current),
+                             "power_w": _parse_optional_float(design_power)},
             "label": design_label.strip() or None,
         })
         st.success("Conexión registrada. Su compatibilidad todavía debe evaluarse.")
