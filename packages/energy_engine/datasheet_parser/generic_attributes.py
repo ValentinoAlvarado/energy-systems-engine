@@ -310,7 +310,7 @@ def _parse_attribute_value(
 class GenericAttributeExtractor:
     """Conservative catalog-driven extraction for selectable-text PDF tables."""
 
-    parser_version = "catalog-label-table-extractor-0.2.0"
+    parser_version = "catalog-label-cell-extractor-0.3.0"
 
     def find_models(self, pages: list[dict[str, Any]]) -> list[str]:
         """Return base model columns such as XTRA2210N found in table headers."""
@@ -612,6 +612,13 @@ class GenericAttributeExtractor:
 
         # Datasheet feature paragraphs often hold efficiency, interface and
         # enclosure facts that are not repeated in the specification tables.
+        # Do not let layout-flattened prose overwrite values recovered from
+        # geometric table cells on the same page. IP is intentionally retained
+        # from both sections because OEM documents can contain conflicting IP codes.
+        table_candidate_keys = {
+            (item["attribute_id"], item["provenance"].get("page_number"))
+            for item in candidates
+        }
         for page in pages:
             page_text = str(page.get("text") or "")
             text_conditions = {
@@ -628,6 +635,12 @@ class GenericAttributeExtractor:
                         continue
                     attribute = _match_attribute_in_text(clause, attributes)
                     if attribute is None:
+                        continue
+                    if (
+                        attribute["id"] != "ingress_protection_ip"
+                        and (attribute["id"], page.get("page_number"))
+                        in table_candidate_keys
+                    ):
                         continue
 
                     if attribute["id"] == "ingress_protection_ip":
