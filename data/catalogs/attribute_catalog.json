@@ -3015,6 +3015,34 @@
       "aliases": [
         "bms peak duration"
       ]
+    },
+    {
+      "id": "mppt_battery_charge_limit_status",
+      "label": "Estado límite de corriente de carga MPPT/Batería",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "text",
+      "description": "Resultado tri-estado de la comparación de corriente calculada con límites OEM verificados del MPPT y batería/BMS.",
+      "formula_refs": [
+        "EQ-MPPT-002"
+      ],
+      "aliases": [
+        "MPPT battery charge limit status"
+      ]
+    },
+    {
+      "id": "inverter_bms_surge_coordination_status",
+      "label": "Estado de coordinación de surge inversor/BMS",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "text",
+      "description": "Resultado tri-estado de la comparación de corriente pico y duración del inversor con límites temporales del BMS.",
+      "formula_refs": [
+        "EQ-INV-003"
+      ],
+      "aliases": [
+        "inverter BMS surge coordination status"
+      ]
     }
   ]
 }
