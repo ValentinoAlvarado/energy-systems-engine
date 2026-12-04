@@ -13,6 +13,7 @@ import streamlit as st
 from apps.web.views.catalogs import render_attribute_catalog_page, render_formula_page
 from apps.web.views.comparison import render_comparison_page
 from apps.web.views.products import render_products_page
+from apps.web.views.pv_design import render_pv_design_page
 from apps.web.views.universal_workspace import (
     render_architecture_page,
     render_audit_page,
@@ -29,10 +30,10 @@ from energy_engine.catalog.registry import (
     validate_catalogs,
 )
 
-APP_BUILD_ID = "ESE-UNIVERSAL-WORKSPACE-1.0"
+APP_BUILD_ID = "ESE-SOLAR-ENGINE-1.1"
 
 st.set_page_config(
-    page_title="Energy Systems Engine",
+    page_title="Solar Energy Systems Engine",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -72,25 +73,26 @@ for key, value in SESSION_DEFAULTS.items():
         st.session_state[key] = value
 
 page_options = [
-    "Proyecto",
-    "Catálogo universal",
-    "Documentación",
+    "Proyecto solar",
+    "Configuración FV",
+    "Catálogo de componentes",
+    "Documentación solar",
     "Arquitectura",
-    "Compatibilidad",
+    "Compatibilidad eléctrica",
     "Requisitos y selección",
     "Auditoría y BOM",
     "Modelos y ecuaciones",
     "Catálogo de atributos",
-    "Análisis fotovoltaico",
-    "Comparación fotovoltaica",
+    "Datasheets de módulos FV",
+    "Comparación de módulos FV",
 ]
 
 with st.sidebar:
-    st.markdown("## ⚡ Energy Systems Engine")
-    st.caption("Motor agnóstico de ingeniería energética")
+    st.markdown("## ☀️ Solar Energy Systems Engine")
+    st.caption("Diseño y validación de sistemas fotovoltaicos")
     selected_page = st.radio("Módulos", page_options, label_visibility="collapsed")
     st.divider()
-    st.caption("Catálogo base extensible")
+    st.caption("Catálogo técnico solar")
     c1, c2 = st.columns(2)
     c1.metric("Tipos base", len(get_component_types()))
     c2.metric("Atributos base", len(get_attributes()))
@@ -98,15 +100,13 @@ with st.sidebar:
     c3.metric("Modelos", len(get_formulas()))
     c4.metric("Equipos del proyecto", len(st.session_state["ese_components"]))
     st.caption(
-        "El catálogo base es una plantilla inicial. El usuario puede registrar "
-        "categorías, fabricantes, modelos, atributos y puertos adicionales sin "
-        "modificar el código."
+        "Los fabricantes y modelos son libres. El motor distingue decisiones de diseño, parámetros OEM y condiciones de operación."
     )
 
 header, meta = st.columns([5, 1])
 with header:
-    st.title("Energy Systems Engine")
-    st.caption("Diseño · selección · dimensionamiento · compatibilidad · auditoría de sistemas energéticos")
+    st.title("Solar Energy Systems Engine")
+    st.caption("Diseño FV · selección · ecuaciones · compatibilidad · dimensionamiento eléctrico · auditoría")
 with meta:
     st.caption(f"Build {APP_BUILD_ID}")
 
@@ -117,15 +117,17 @@ if issues:
         for issue in issues:
             st.write(f"- {issue}")
 
-if selected_page == "Proyecto":
+if selected_page == "Proyecto solar":
     render_project_page()
-elif selected_page == "Catálogo universal":
+elif selected_page == "Configuración FV":
+    render_pv_design_page()
+elif selected_page == "Catálogo de componentes":
     render_universal_catalog_page()
-elif selected_page == "Documentación":
+elif selected_page == "Documentación solar":
     render_documents_page()
 elif selected_page == "Arquitectura":
     render_architecture_page()
-elif selected_page == "Compatibilidad":
+elif selected_page == "Compatibilidad eléctrica":
     render_compatibility_page()
 elif selected_page == "Requisitos y selección":
     render_requirements_page()
@@ -135,9 +137,9 @@ elif selected_page == "Modelos y ecuaciones":
     render_formula_page(REPOSITORY_ROOT)
 elif selected_page == "Catálogo de atributos":
     render_attribute_catalog_page()
-elif selected_page == "Análisis fotovoltaico":
+elif selected_page == "Datasheets de módulos FV":
     render_products_page(REPOSITORY_ROOT)
-elif selected_page == "Comparación fotovoltaica":
+elif selected_page == "Comparación de módulos FV":
     render_comparison_page()
 
 st.divider()
