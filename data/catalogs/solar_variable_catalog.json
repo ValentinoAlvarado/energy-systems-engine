@@ -1828,7 +1828,7 @@
       "id": "temperature_coefficient_voc_absolute_v_per_k",
       "label": "Coeficiente absoluto de Voc",
       "unit": "V/K",
-      "source_role": "datasheet_parameter_absolute_temperature_coefficient",
+      "source_role": "datasheet_parameter",
       "extract_from_datasheet": true,
       "editable_by_user": false,
       "component_types": [
@@ -1848,7 +1848,7 @@
       "id": "temperature_coefficient_isc_absolute_a_per_k",
       "label": "Coeficiente absoluto de Isc",
       "unit": "A/K",
-      "source_role": "datasheet_parameter_absolute_temperature_coefficient",
+      "source_role": "datasheet_parameter",
       "extract_from_datasheet": true,
       "editable_by_user": false,
       "component_types": [
@@ -1867,7 +1867,7 @@
       "id": "temperature_coefficient_pmax_absolute_w_per_k",
       "label": "Coeficiente absoluto de Pmax",
       "unit": "W/K",
-      "source_role": "datasheet_parameter_absolute_temperature_coefficient",
+      "source_role": "datasheet_parameter",
       "extract_from_datasheet": true,
       "editable_by_user": false,
       "component_types": [
@@ -1886,7 +1886,7 @@
       "id": "temperature_coefficient_vmp_absolute_v_per_k",
       "label": "Coeficiente absoluto de Vmp",
       "unit": "V/K",
-      "source_role": "datasheet_parameter_absolute_temperature_coefficient",
+      "source_role": "datasheet_parameter",
       "extract_from_datasheet": true,
       "editable_by_user": false,
       "component_types": [
