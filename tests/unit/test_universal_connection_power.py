@@ -1,6 +1,15 @@
 from energy_engine.compatibility.universal import evaluate_connection
 
 
+def verified():
+    return {
+        "verification_status": "VERIFIED_FROM_SOURCE",
+        "source_reference": "datasheet.pdf",
+        "source_location": "p. 3",
+        "evidence_text": "OEM port ratings",
+    }
+
+
 def test_design_power_over_port_rating_fails():
     source_component = {"component_id": "source"}
     target_component = {"component_id": "load"}
@@ -8,13 +17,13 @@ def test_design_power_over_port_rating_fails():
         "name": "out", "medium": "dc_power", "signal_type": "DC power",
         "direction": "output", "polarity": "+",
         "voltage_min_v": 10, "voltage_max_v": 15, "current_max_a": 20,
-        "power_max_w": 200,
+        "power_max_w": 200, "terminal_specification": "M6 stud", **verified(),
     }
     target_port = {
         "name": "in", "medium": "dc_power", "signal_type": "DC power",
         "direction": "input", "polarity": "+",
         "voltage_min_v": 10, "voltage_max_v": 15, "current_max_a": 20,
-        "power_max_w": 100,
+        "power_max_w": 100, "terminal_specification": "M6 stud", **verified(),
     }
     report = evaluate_connection(
         source_component, source_port, target_component, target_port,
