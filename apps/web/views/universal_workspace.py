@@ -91,7 +91,10 @@ def render_project_page() -> None:
     c1.metric("Equipos registrados", len(_components()))
     c2.metric("Conexiones", len(st.session_state["ese_connections"]))
     c3.metric("Documentos técnicos", len(st.session_state["ese_documents"]))
-    st.info("La topología es texto libre en esta etapa. La validación física se realiza sobre los puertos y conexiones registrados, no por el nombre de la topoldef render_documents_page() -> None:
+    st.info("La topología es texto libre en esta etapa. La validación física se realiza sobre los puertos y conexiones registrados, no por el nombre de la topología.")
+
+
+def render_documents_page() -> None:
     _initialise()
     st.header("Documentación técnica universal")
     st.caption("Incorpora documentos de cualquier fabricante. La extracción recupera evidencia textual, tabular y candidatos de parámetros; cada valor necesita identificación de componente, variante y revisión humana.")
