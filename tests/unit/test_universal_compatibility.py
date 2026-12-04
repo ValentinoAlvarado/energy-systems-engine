@@ -5,6 +5,15 @@ def component(component_id):
     return {"component_id": component_id}
 
 
+def verified(source_reference="datasheet.pdf", source_location="p. 1"):
+    return {
+        "verification_status": "VERIFIED_FROM_SOURCE",
+        "source_reference": source_reference,
+        "source_location": source_location,
+        "evidence_text": "OEM table row / port specification",
+    }
+
+
 def dc_port(name, direction, polarity, vmin=10.0, vmax=15.0, imax=10.0):
     return {
         "port_id": name,
@@ -17,10 +26,11 @@ def dc_port(name, direction, polarity, vmin=10.0, vmax=15.0, imax=10.0):
         "voltage_max_v": vmax,
         "current_max_a": imax,
         "terminal_specification": "M6 stud terminal",
+        **verified(),
     }
 
 
-def test_complete_dc_connection_passes():
+def test_complete_dc_connection_passes_with_verified_port_evidence():
     source = dc_port("DC+", "output", "+")
     target = dc_port("DC input +", "input", "+")
     report = evaluate_connection(
@@ -34,7 +44,21 @@ def test_complete_dc_connection_passes():
     assert all(check.status == "PASS" for check in report.checks)
 
 
-def test_known_medium_mismatch_fails_without_brand_logic():
+def test_known_medium_mismatch_fails_without_brand_logic_when_evidence_is_verified():
+    source = {
+        "name": "water outlet", "medium": "fluid_flow",
+        "signal_type": "water", "direction": "output", **verified(),
+    }
+    target = {
+        "name": "AC input", "medium": "ac_power",
+        "signal_type": "AC", "direction": "input", **verified(),
+    }
+    report = evaluate_connection(component("pump"), source, component("drive"), target)
+    assert report.status == "FAIL"
+    assert any(check.rule_id == "PORT-MEDIUM" and check.status == "FAIL" for check in report.checks)
+
+
+def test_unverified_medium_mismatch_is_hold_not_definitive_fail():
     source = {
         "name": "water outlet", "medium": "fluid_flow",
         "signal_type": "water", "direction": "output",
@@ -44,8 +68,8 @@ def test_known_medium_mismatch_fails_without_brand_logic():
         "signal_type": "AC", "direction": "input",
     }
     report = evaluate_connection(component("pump"), source, component("drive"), target)
-    assert report.status == "FAIL"
-    assert any(check.rule_id == "PORT-MEDIUM" and check.status == "FAIL" for check in report.checks)
+    assert report.status == "HOLD"
+    assert any(check.rule_id == "PORT-EVIDENCE" and check.status == "HOLD" for check in report.checks)
 
 
 def test_missing_critical_evidence_is_hold_not_pass():
@@ -80,16 +104,18 @@ def test_partial_voltage_overlap_does_not_pass():
     assert report.status == "HOLD"
 
 
-def test_ac_phase_mismatch_fails():
+def test_ac_phase_mismatch_fails_with_verified_evidence():
     source = {
         "name": "AC out", "medium": "ac_power", "signal_type": "AC",
         "direction": "output", "voltage_min_v": 220, "voltage_max_v": 240,
         "frequency_min_hz": 49, "frequency_max_hz": 51, "phase_count": 3,
+        **verified(),
     }
     target = {
         "name": "AC in", "medium": "ac_power", "signal_type": "AC",
         "direction": "input", "voltage_min_v": 220, "voltage_max_v": 240,
         "frequency_min_hz": 49, "frequency_max_hz": 51, "phase_count": 1,
+        **verified(),
     }
     report = evaluate_connection(component("source"), source, component("load"), target)
     assert report.status == "FAIL"
