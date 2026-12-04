@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -232,12 +233,18 @@ def resolve_equation_inputs(
             limit_ids = definition.get("oem_limit_attribute_ids") or [
                 definition.get("oem_limit_attribute_id") or variable_id
             ]
-            if chosen is None:
+            try:
+                chosen_number = float(chosen)
+                chosen_is_valid = math.isfinite(chosen_number)
+            except (TypeError, ValueError):
+                chosen_number = None
+                chosen_is_valid = False
+            if not chosen_is_valid:
                 output[variable_id] = {
                     "status": "HOLD",
                     "source_role": role,
                     "required_oem_limit_attributes": limit_ids,
-                    "reason": "Falta el valor elegido por el diseñador.",
+                    "reason": "Falta un valor numérico válido elegido por el diseñador.",
                 }
                 missing.append(variable_id)
                 continue
@@ -251,16 +258,23 @@ def resolve_equation_inputs(
                     missing_limits.append(limit_id)
                     continue
                 verification = item.get("verification_status", "UNVERIFIED_CANDIDATE")
-                if verification not in _VERIFIED_STATES:
+                try:
+                    limit_number = float(item["value"])
+                    limit_is_valid = math.isfinite(limit_number)
+                except (TypeError, ValueError):
+                    limit_number = None
+                    limit_is_valid = False
+                if verification not in _VERIFIED_STATES or not limit_is_valid:
                     unverified_limits.append({
                         "attribute_id": limit_id,
                         "verification_status": verification,
                         "candidate_value": item.get("value"),
+                        "reason": "Non-numeric OEM limit." if not limit_is_valid else "OEM limit is not verified.",
                     })
                     continue
                 limit_values.append({
                     "attribute_id": limit_id,
-                    "value": float(item["value"]),
+                    "value": limit_number,
                     "unit": item.get("unit") or definition.get("unit"),
                     "verification_status": verification,
                     "provenance": item.get("provenance") or item.get("source_reference"),
@@ -271,7 +285,7 @@ def resolve_equation_inputs(
                 output[variable_id] = {
                     "status": "HOLD",
                     "source_role": role,
-                    "value": chosen,
+                    "value": chosen_number,
                     "missing_oem_limits": missing_limits,
                     "unverified_oem_limits": unverified_limits,
                     "reason": (
@@ -286,11 +300,11 @@ def resolve_equation_inputs(
                 continue
 
             limiting_value = min(item["value"] for item in limit_values)
-            status = "READY" if float(chosen) <= limiting_value else "FAIL"
+            status = "READY" if chosen_number <= limiting_value else "FAIL"
             output[variable_id] = {
                 "status": status,
                 "source_role": role,
-                "value": float(chosen),
+                "value": chosen_number,
                 "oem_limit": limiting_value,
                 "oem_limits": limit_values,
                 "unit": definition.get("unit"),
