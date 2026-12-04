@@ -9,6 +9,7 @@ def test_unverified_data_stays_hold_even_if_numeric_value_meets_limit():
         "attributes": [{
             "name": "rated_power",
             "value": 5000,
+            "unit": "W",
             "verification_status": "UNVERIFIED_CANDIDATE",
         }],
     }
@@ -24,6 +25,7 @@ def test_verified_requirement_passes():
         "attributes": [{
             "name": "rated_power",
             "value": 5000,
+            "unit": "W",
             "verification_status": "VERIFIED_FROM_SOURCE",
         }],
     }
