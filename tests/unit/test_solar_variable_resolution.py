@@ -79,7 +79,7 @@ def test_design_depth_of_discharge_is_checked_against_verified_oem_ceiling():
     base = {
         "design_inputs": {"depth_of_discharge_pct": 80},
         "component_attributes": [{
-            "name": "depth_of_discharge_pct", "value": 90, "unit": "%",
+            "name": "depth_of_discharge_max_pct", "value": 90, "unit": "%",
             "verification_status": "VERIFIED_FROM_SOURCE",
         }],
     }
@@ -98,6 +98,60 @@ def test_design_depth_of_discharge_is_checked_against_verified_oem_ceiling():
     )
     assert invalid["status"] == "FAIL"
     assert invalid["failed"] == ["depth_of_discharge_pct"]
+
+
+def test_charge_voltage_target_is_bounded_by_battery_and_mppt_oem_limits():
+    attributes = [
+        {"name": "mppt_efficiency_pct", "value": 98, "unit": "%",
+         "verification_status": "VERIFIED_FROM_SOURCE"},
+        {"name": "battery_charge_voltage_max_v", "value": 14.6, "unit": "V",
+         "verification_status": "VERIFIED_FROM_SOURCE"},
+        {"name": "mppt_battery_voltage_max_v", "value": 15.0, "unit": "V",
+         "verification_status": "VERIFIED_FROM_SOURCE"},
+    ]
+    valid = resolve_equation_inputs(
+        "EQ-MPPT-001",
+        design_inputs={"battery_charge_voltage_target_v": 14.4},
+        component_attributes=attributes,
+        derived_values={"pv_dc_power_estimate_w": {"value": 120, "unit": "W"}},
+    )
+    assert valid["status"] == "READY"
+    assert valid["inputs"]["battery_charge_voltage_target_v"]["oem_limit"] == 14.6
+
+    outside_battery_window = resolve_equation_inputs(
+        "EQ-MPPT-001",
+        design_inputs={"battery_charge_voltage_target_v": 14.8},
+        component_attributes=attributes,
+        derived_values={"pv_dc_power_estimate_w": {"value": 120, "unit": "W"}},
+    )
+    assert outside_battery_window["status"] == "FAIL"
+    assert outside_battery_window["failed"] == ["battery_charge_voltage_target_v"]
+
+    missing_mppt_limit = resolve_equation_inputs(
+        "EQ-MPPT-001",
+        design_inputs={"battery_charge_voltage_target_v": 14.4},
+        component_attributes=attributes[:2],
+        derived_values={"pv_dc_power_estimate_w": {"value": 120, "unit": "W"}},
+    )
+    assert missing_mppt_limit["status"] == "HOLD"
+    assert "mppt_battery_voltage_max_v" in missing_mppt_limit["missing"]
+
+
+def test_non_numeric_verified_oem_ceiling_stays_on_hold():
+    report = resolve_equation_inputs(
+        "EQ-BAT-002",
+        design_inputs={"depth_of_discharge_pct": 80},
+        component_attributes=[{
+            "name": "depth_of_discharge_max_pct",
+            "value": "consult manual",
+            "unit": "%",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+        }],
+        derived_values={"nominal_energy_kwh": 1.28},
+        measurements={"state_of_health_pct": 95},
+    )
+    assert report["status"] == "HOLD"
+    assert "depth_of_discharge_max_pct" in report["unverified"]
 
 
 def test_conductor_section_requires_user_selection_even_when_datasheet_candidate_exists():
