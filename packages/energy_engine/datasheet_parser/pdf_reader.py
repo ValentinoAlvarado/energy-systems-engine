@@ -60,9 +60,10 @@ class PDFReader:
                             getattr(table, "rows", []) or []
                         ):
                             boxes = list(getattr(table_row, "cells", None) or [])
+                            fallback_index = row_index - 1 if header_external else row_index
                             fallback_row = (
-                                extracted_rows[row_index]
-                                if row_index < len(extracted_rows)
+                                extracted_rows[fallback_index]
+                                if 0 <= fallback_index < len(extracted_rows)
                                 else []
                             )
                             cell_count = max(len(boxes), len(fallback_row))
