@@ -35,7 +35,7 @@ class PVAttributeSpec:
 
 
 _SPECS = (
-    PVAttributeSpec("pv.maximum_power", ("pmax", "potencia maxima", "maximum power", "rated power"), "W"),
+    PVAttributeSpec("pv.maximum_power", ("pmax", "potencia maxima", "potencia pico", "potencia nominal", "maximum power", "rated power", "peak power"), "W"),
     PVAttributeSpec("pv.maximum_power_current", ("imp", "current at maximum power"), "A"),
     PVAttributeSpec("pv.maximum_power_voltage", ("vmp", "voltage at maximum power"), "V"),
     PVAttributeSpec("pv.short_circuit_current", ("isc", "corriente de cortocircuito", "short circuit current"), "A"),
@@ -63,7 +63,7 @@ _MODEL_RE = re.compile(
 _NUMBER_RE = re.compile(r"[+-]?\d+(?:[.,]\d+)?")
 _CONDITION_RE = re.compile(r"\b(STC|NOCT|NMOT)\b", re.IGNORECASE)
 _UNIT_PATTERN = (
-    r"(?:W/m2|kW|mW|W|kV|mV|V|mA|A|kg|mm|"
+    r"(?:W/m2|kWp|Wp|kW|mW|W|kV|mV|V|mA|A|kg|mm|"
     r"%\s*(?:/\s*)?(?:°|º)?\s*C|°C|C|%)"
 )
 _UNIT_RE = re.compile(
@@ -183,12 +183,41 @@ class PVParameterExtractor:
             if model_column_index is not None:
                 break
 
+        if model_column_index is None and not target_model and not available_models:
+            # A single-product datasheet may use a simple Parameter | Value
+            # table without an explicit MPN. Accept it only when each recognized
+            # parameter row has one populated value in the same column.
+            candidate_columns: set[int] = set()
+            has_ambiguous_parameter_row = False
+            for row in rows:
+                if not row or self._match_spec(_clean_cell(row[0])) is None:
+                    continue
+                populated = [
+                    index
+                    for index, value in enumerate(row[1:], start=1)
+                    if _clean_cell(value)
+                ]
+                if len(populated) == 1:
+                    candidate_columns.add(populated[0])
+                elif len(populated) > 1:
+                    has_ambiguous_parameter_row = True
+
+            if (
+                candidate_columns
+                and len(candidate_columns) == 1
+                and not has_ambiguous_parameter_row
+            ):
+                header_row_index = -1
+                model_column_index = next(iter(candidate_columns))
+                resolved_model = None
+
         if model_column_index is None:
             return []
 
+        first_data_row = header_row_index + 1 if header_row_index is not None else 0
         results: list[ExtractedAttributeCandidate] = []
         for row_index, row in enumerate(rows):
-            if row_index <= (header_row_index or -1) or not row:
+            if row_index < first_data_row or not row:
                 continue
 
             label = _clean_cell(row[0])
@@ -228,8 +257,13 @@ class PVParameterExtractor:
                 else (
                     _clean_cell(rows[header_row_index][selected_index])
                     if header_row_index is not None
+                    and header_row_index >= 0
                     and selected_index < len(rows[header_row_index])
-                    else resolved_model
+                    else (
+                        "Unlabelled single-product value column"
+                        if resolved_model is None
+                        else resolved_model
+                    )
                 )
             )
             evidence = " | ".join(_clean_cell(cell) for cell in row if _clean_cell(cell))
@@ -376,6 +410,8 @@ class PVParameterExtractor:
             raw_unit = re.sub(r"\s+", "", unit_match.group(1)).replace("º", "°")
             unit_norm = raw_unit.lower()
             conversions = {
+                "kwp": (1_000.0, "W"),
+                "wp": (1.0, "W"),
                 "kw": (1_000.0, "W"),
                 "mw": (0.001, "W"),
                 "w": (1.0, "W"),
@@ -412,6 +448,23 @@ class PVParameterExtractor:
             label_unit_norm = label_unit.lower()
             if spec.unit == "%/°C" and label_unit_norm in {"%°c", "%/°c"}:
                 return numeric_value / 100.0, "1/K", "explicit_row_label_unit"
+            label_conversions = {
+                "wp": (1.0, "W"),
+                "kwp": (1_000.0, "W"),
+                "kw": (1_000.0, "W"),
+                "mw": (0.001, "W"),
+                "w": (1.0, "W"),
+                "kv": (1_000.0, "V"),
+                "mv": (0.001, "V"),
+                "v": (1.0, "V"),
+                "ma": (0.001, "A"),
+                "a": (1.0, "A"),
+            }
+            if label_unit_norm in label_conversions:
+                factor, normalized_unit = label_conversions[label_unit_norm]
+                if normalized_unit != spec.unit:
+                    return None, None, "unit_dimension_mismatch"
+                return numeric_value * factor, normalized_unit, "explicit_row_label_unit"
             expected = {
                 "W": {"w"}, "V": {"v"}, "A": {"a"}, "kg": {"kg"},
                 "mm": {"mm"}, "%": {"%"}, "°C": {"°c", "c"},

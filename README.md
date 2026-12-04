@@ -1,58 +1,82 @@
-# Energy Systems Engine
+# Solar Energy Systems Engine
 
-Motor extensible para ingesta de documentación técnica, normalización de atributos, validación físico-técnica, compatibilidad, instrumentación, modelos físicos y optimización de sistemas energéticos.
+Aplicación de ingeniería para diseñar, dimensionar, seleccionar, verificar y auditar sistemas fotovoltaicos e infraestructura eléctrica asociada. Se excluyen las tecnologías eólicas, hidráulicas y de generación térmica. NG-DEMO-165 es un caso de validación, no un límite de potencia, tensión o arquitectura del producto.
 
-## Principios
+## Clasificación de variables
 
-1. La IA interpreta documentos y propone datos estructurados; no decide compatibilidad ni dimensiona equipos.
-2. El motor determinista valida unidades, procedencia, límites, ecuaciones y restricciones.
-3. Los datos desconocidos permanecen desconocidos: nunca se sustituyen silenciosamente por cero ni por valores inventados.
-4. Los casos experimentales (por ejemplo NG-DEMO-165, panel CSUN165-36M de 165 W) son escenarios de validación, no límites de la arquitectura.
-5. La aplicación web admite carga múltiple desde una sola página y conserva la procedencia documental.
+Cada variable posee una clase primaria:
 
-## Inicio en Windows / PyCharm
+- **A — Diseño/usuario:** Nₛ, Nₚ, topología, longitud de ruta, sección final seleccionada, condiciones de diseño, perfil de carga, DoD elegida y supuestos explícitos.
+- **B — OEM/datasheet:** Voc, Isc, Vmp, Imp, Pmax, coeficientes térmicos, NOCT/NMOT, límites MPPT, ratings de batería/BMS e inversor, curvas y propiedades de cables/protecciones.
+- **C — Sitio/escenario:** temperatura ambiente y de célula del escenario, irradiancia, método de instalación, agrupamiento y condiciones ambientales.
+- **D — Medición:** lecturas con instrumento, incertidumbre, resolución y timestamp.
+- **E — Calculada:** salidas reproducibles de ecuaciones y modelos versionados.
+- **F — Normativa/tabla:** factores y límites con jurisdicción, norma, edición, cláusula/tabla, documento y página.
 
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -e ".[dev]"
-streamlit run apps/web/app.py
-```
+Nₛ y Nₚ son decisiones del usuario y nunca se extraen de la ficha de un módulo. Una sección comercial detectada en un datasheet es una alternativa candidata, no la sección seleccionada. Los límites OEM que acotan una decisión (por ejemplo, DoD) se conservan como evidencia secundaria.
 
-## Ingesta documental
+## Regla de trazabilidad
 
-La interfaz admite PDF, DOCX, XLSX, CSV y TXT. También admite PNG/JPG/TIFF como entrada pendiente de OCR; el OCR aún no está implementado. Los PDF con tablas se procesan con detección de tablas de PyMuPDF; DOCX y XLSX conservan sus tablas y hojas. La extracción de atributos fotovoltaicos selecciona explícitamente la columna del modelo cuando una ficha contiene varios modelos.
+Todo parámetro OEM conserva fabricante, MPN/variante, condición de ensayo, unidad original y normalizada, documento, revisión, página/tabla, fragmento de evidencia y estado de verificación. Todo factor normativo conserva jurisdicción y edición exacta. Un candidato no verificado no puede cerrar un cálculo crítico.
 
-Los atributos se muestran en campos prellenados y conservan valor original, unidad, base de unidad, modelo, condición, página/sección, fila, columna y evidencia. Todos los resultados siguen en estado `UNVERIFIED_CANDIDATE`; no son datos certificados ni restricciones válidas hasta que se verifiquen.
+## Inicio local (Windows / PyCharm)
 
-Los documentos originales se guardan en `data/inbox/datasheets/` (ignorado por Git). Los archivos procesados se guardan en `data/processed/` (también ignorado salvo el marcador).
+    py -3.13 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install --upgrade pip
+    pip install -e ".[dev]"
+    streamlit run apps/web/app.py
 
-## Catálogo de ecuaciones
+## Flujo principal
 
-La pestaña **Modelos y ecuaciones** presenta 33 formulaciones distribuidas en seis dominios:
+1. Proyecto solar: objetivo, jurisdicción y topología (aislado, conectado a red o híbrido).
+2. Configuración FV: Nₛ, Nₚ, temperaturas de diseño, irradiancia y presupuesto explícito de pérdidas.
+3. Almacenamiento y conversión: seleccionar batería/BMS, MPPT e inversor; definir serie/paralelo, DoD, SOH medido, carga y tensión objetivo. El flujo consume la potencia FV calculada por EQ-PV-006.
+4. Conductores: calcular variación de tensión y pérdidas para DC, AC monofásica o AC trifásica equilibrada a partir de material, geometría y escenario explícitos.
+5. Catálogo solar: módulos, MPPT, inversores, baterías/BMS, cables, protecciones, barras, cargas e instrumentos.
+6. Documentación: extraer candidatos pertinentes a ecuaciones; identificar MPN y revisar evidencia.
+7. Arquitectura y compatibilidad eléctrica: conexiones entre puertos y puntos de diseño.
+8. Requisitos, auditoría y BOM: estados PASS/FAIL/HOLD y exportación JSON/CSV.
 
-1. Generación fotovoltaica (modelo de un diodo, potencia, condiciones térmicas y MPP).
-2. Conversión DC-DC y MPPT.
-3. Almacenamiento electroquímico.
-4. Distribución y barra DC.
-5. Conversión DC/AC y cargas.
-6. Control de microrred y gestión de cargas (droop, impedancia virtual y observadores).
+## Ecuaciones implementadas
 
-Cada ecuación incluye variables, parámetros, mediciones, supuestos y estado de implementación. Una función existente no equivale a un modelo calibrado ni validado experimentalmente. Los modelos de droop e impedancia virtual están clasificados como virtuales; no se atribuyen al inversor comercial del demostrador.
+- **Fotovoltaica:** EQ-PV-001 a EQ-PV-007. Incluyen Vmp×Imp separado de Pmax OEM, corrección fría de Voc, Isc caliente, potencia de arreglo Nₛ×Nₚ y chequeo caliente de Vmp con βVmp específico.
+- **Corriente normativa FV:** EQ-PV-008 calcula con el factor proporcionado, pero el resolver exige una fuente normativa verificada; sin ella permanece HOLD.
+- **Baterías:** EQ-BAT-001 a EQ-BAT-004 para energía nominal por unidad, energía utilizable, banco serie/paralelo y autonomía aproximada con carga AC constante.
+- **MPPT e inversor:** EQ-MPPT-001/002 para corriente de carga y límites MPPT/BMS; EQ-INV-001/002/003 para corrientes DC continua/pico y coordinación de corriente/duración surge con BMS.
 
-## Estado y limitaciones
+## Ecuaciones de conductores catalogadas
 
-Esta versión incorpora lectura multiformato y extracción inicial de parámetros PV basada en etiquetas/tablas. No implementa todavía OCR, extracción semántica LLM, reconocimiento universal de tablas, parser de todos los dominios energéticos, calibración de modelos ni optimización completa.
+EQ-CABLE-001 calcula caída resistiva DC de ida-retorno con corrección térmica y paralelismo. EQ-CABLE-005 calcula variación AC monofásica con reactancia efectiva de lazo. EQ-CABLE-006 calcula variación AC trifásica equilibrada con reactancia efectiva por fase. La vista **Conductores · caída de tensión** ejecuta estos modelos con variables explícitas. EQ-CABLE-003/004 siguen pendientes de tablas/factores y curvas verificadas; ampacidad, cortocircuito, sección normativa, protecciones y coordinación no están implementados como dimensionador integral.
 
-## Estructura
+## Estados
 
-- `apps/`: interfaz Streamlit y API.
-- `packages/energy_engine/`: núcleo Python independiente de la interfaz.
-- `data/`: esquemas, catálogos y casos de referencia.
-- `tests/`: pruebas unitarias, integración y casos de ingeniería.
-- `docs/`: arquitectura, modelo universal y catálogo de modelos.
+- **PASS:** cálculo/regla ejecutado con entradas verificadas y dentro de límites.
+- **FAIL:** incumplimiento demostrado con evidencia suficiente.
+- **HOLD:** falta dato, variante, condición, fuente normativa o implementación especializada.
 
-## Despliegue alojado y persistencia
+PASS de una ecuación aislada no certifica instalación, seguridad ni coordinación integral.
 
-La app se puede desplegar desde Streamlit Community Cloud usando `apps/web/app.py`. En el entorno alojado, los PDF se guardan inicialmente en el filesystem de la instancia; estos archivos no deben considerarse persistentes entre reinicios ni adecuados para custodiar documentos confidenciales. Antes de un uso multiusuario/productivo, se debe integrar almacenamiento externo privado y persistente, control de acceso y política de retención.
+## Brechas conocidas
+
+- Integrar ampacidad/derating, cortocircuito, capacidad de interrupción y coordinación de protecciones con tablas y curvas verificadas; validar las propiedades OEM de cable y reactancia con casos reales.
+- Incorporar límites absolutos, ventanas MPPT y condiciones específicas de carga/descarga en la vista integrada de selección.
+- Implementar optimizador solar con solver, variables discretas reales, restricciones eléctricas verificadas y función TCO reproducible.
+- Incorporar persistencia compartida y multiusuario.
+- Completar extracción semántica OEM general y OCR.
+- Completar la integración de restricciones globales de topología, ventanas de operación y perfiles temporales entre todos los subsistemas.
+
+## Archivos de referencia
+
+- `data/catalogs/solar_variable_catalog.json`: taxonomía A–F y reglas de resolución.
+- `data/catalogs/solar_standards_catalog.json`: normas citadas y afirmaciones bloqueadas por falta de fuente.
+- `data/catalogs/solar_rule_catalog.json`: reglas de coordinación y estado de implementación.
+- `docs/notebooklm_specification_audit.md`: auditoría técnica de la respuesta NotebookLM.
+- `docs/formula-library.md`: biblioteca de ecuaciones y límites.
+
+## Despliegue
+
+Punto de entrada Streamlit: `apps/web/app.py`. El workspace actual usa estado de sesión y exportación/importación JSON; no es persistencia multiusuario.
+
+
+La vista **Almacenamiento y conversión** está integrada con EQ-PV-006 y con los modelos BESS/MPPT/inversor/BMS. Los setpoints del usuario se contrastan con límites OEM independientes y verificados; no se utilizan eficiencias, SOH, DoD ni límites de tensión predeterminados.

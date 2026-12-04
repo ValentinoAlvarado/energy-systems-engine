@@ -1,0 +1,2115 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "solar_photovoltaic_systems_only",
+  "principle": "No extraer ni resolver variables indiscriminadamente. Cada variable se incorpora únicamente cuando es entrada de una ecuación solar registrada. Una variable de diseño pertenece al proyecto, no al datasheet de un equipo. Un candidato OEM extraído conserva estado UNVERIFIED_CANDIDATE y nunca se usa automáticamente en un cálculo.",
+  "roles": {
+    "project_design_choice": "Decisión controlada por el diseñador (p. ej., módulos en serie y strings en paralelo).",
+    "datasheet_parameter": "Parámetro publicado por el fabricante para una variante/MPN y condición concretos.",
+    "site_condition": "Condición del sitio/escenario, medida, suministrada o importada de una fuente meteorológica.",
+    "measured_state": "Estado observado del equipo en operación.",
+    "derived_or_oem_crosscheck": "Resultado calculado; el dato OEM equivalente sirve como contraste independiente.",
+    "project_design_assumption": "Supuesto/decisión del proyecto que exige justificación explícita y no admite valor por defecto."
+  },
+  "resolution_rules": [
+    "Resolver cada variable por ID canónico y equation_refs; no inferir por etiqueta parecida.",
+    "Las variables project_design_choice nunca se rellenan automáticamente desde datasheets.",
+    "Los datasheets solo generan candidatos para variables con extract_from_datasheet=true y componente compatible; no se verifica automáticamente.",
+    "Las variables de sitio y medición se toman del escenario/telemetría, no del datasheet del módulo, salvo que el documento declare explícitamente una condición de ensayo que se conserva como tal.",
+    "Las variables derivadas se calculan a partir de las ecuaciones previas; los datos OEM equivalentes se conservan como contraste, no reemplazan el resultado.",
+    "Si falta un dato, no se sustituye por cero, promedio, eficiencia genérica ni valor supuesto: estado HOLD.",
+    "No mezclar MPN/variante, STC/NOCT/NMOT, condiciones térmicas, continuo/pico, entrada/salida ni puntos de operación.",
+    "Cada variable tiene una clase primaria A-F. Cuando un valor OEM limita una decisión del usuario (p. ej. DoD), mantener el límite OEM como evidencia secundaria sin cambiar la clase primaria de la decisión.",
+    "Las variables clase F requieren jurisdicción, norma, edición, cláusula/tabla, documento y página; no aceptar constantes numéricas sin esa procedencia.",
+    "Los parámetros de cable candidatos procedentes de catálogos OEM no se convierten automáticamente en sección seleccionada ni en ampacidad válida para el método de instalación.",
+    "Pmax OEM y maximum_power_calculated_w son registros distintos: el segundo nunca sobrescribe el primero.",
+    "Los coeficientes térmicos se normalizan a 1/K solo tras identificar unidad y base OEM; los coeficientes absolutos V/K, A/K o W/K requieren el valor de referencia respectivo."
+  ],
+  "variables": [
+    {
+      "id": "vmp_v",
+      "label": "Tensión en máxima potencia Vmp",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-001",
+        "EQ-PV-007"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Vmp OEM de la variante y condición de ensayo exactas.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "imp_a",
+      "label": "Corriente en máxima potencia Imp",
+      "unit": "A",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Imp OEM del mismo modelo y condición que Vmp.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "ambient_temperature_c",
+      "label": "Temperatura ambiente",
+      "unit": "°C",
+      "source_role": "site_condition",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Temperatura ambiente del escenario, medida o importada de fuente meteorológica.",
+      "variable_class": "C",
+      "class_label": "Sitio / escenario"
+    },
+    {
+      "id": "noct_c",
+      "label": "NOCT / NMOT",
+      "unit": "°C",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "NOCT/NMOT OEM con definición y condiciones conservadas.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "irradiance_w_m2",
+      "label": "Irradiancia",
+      "unit": "W/m²",
+      "source_role": "site_condition",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-002",
+        "EQ-PV-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Irradiancia del escenario; no confundir con el nivel de ensayo STC.",
+      "variable_class": "C",
+      "class_label": "Sitio / escenario"
+    },
+    {
+      "id": "voc_v",
+      "label": "Tensión de circuito abierto Voc",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-003",
+        "EQ-PV-004"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Voc OEM de la variante y condición declaradas.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "temperature_coefficient_voc_per_k",
+      "label": "Coeficiente térmico de Voc",
+      "unit": "1/K",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-003",
+        "EQ-PV-004"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Coeficiente βVoc con signo, unidad y base confirmadas. Admitir porcentajes relativos /K o /°C; si OEM entrega unidades absolutas, conservarlas en atributo absoluto separado y normalizar con referencia STC verificada.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "design_cell_temperature_c",
+      "label": "Temperatura mínima de célula de diseño",
+      "unit": "°C",
+      "source_role": "site_design_condition",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-003",
+        "EQ-PV-004"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Temperatura mínima de célula elegida para el caso de diseño frío.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "series_module_count",
+      "label": "Módulos en serie",
+      "unit": "—",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-004",
+        "EQ-PV-006",
+        "EQ-PV-007"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Módulos en serie por string; decisión del diseñador, nunca se extrae del datasheet del módulo.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "parallel_string_count",
+      "label": "Strings en paralelo",
+      "unit": "—",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-005",
+        "EQ-PV-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Strings en paralelo; decisión del diseñador, nunca se extrae del datasheet del módulo.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "isc_a",
+      "label": "Corriente de cortocircuito Isc",
+      "unit": "A",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-005"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Isc OEM para la variante exacta.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "temperature_coefficient_isc_per_k",
+      "label": "Coeficiente térmico de Isc",
+      "unit": "1/K",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-005"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Coeficiente térmico de Isc con signo y unidad confirmados. Admitir porcentajes relativos /K o /°C; si OEM entrega unidades absolutas, conservarlas en atributo absoluto separado y normalizar con referencia STC verificada.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "operating_cell_temperature_c",
+      "label": "Temperatura de célula en operación",
+      "unit": "°C",
+      "source_role": "operating_condition",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Temperatura de célula del escenario operativo, coherente con la irradiancia.",
+      "variable_class": "C",
+      "class_label": "Sitio / escenario"
+    },
+    {
+      "id": "maximum_power_w",
+      "label": "Potencia máxima Pmax",
+      "unit": "W",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Pmax OEM; en EQ-PV-001 se usa como contraste independiente de Vmp·Imp.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "temperature_coefficient_pmax_per_k",
+      "label": "Coeficiente térmico de Pmax",
+      "unit": "1/K",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Coeficiente térmico de Pmax; no intercambiar con βVoc o αIsc. Admitir porcentajes relativos /K o /°C; si OEM entrega unidades absolutas, conservarlas en atributo absoluto separado y normalizar con referencia STC verificada.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "cell_temperature_c",
+      "label": "Temperatura de célula",
+      "unit": "°C",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "temperature_sensor"
+      ],
+      "equation_refs": [
+        "EQ-PV-006",
+        "EQ-PV-002"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Temperatura de célula medida o calculada mediante un modelo explícito.",
+      "is_formula_output": true,
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "pv_loss_factor",
+      "label": "Factor agregado de pérdidas FV",
+      "unit": "1",
+      "source_role": "project_design_assumption",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Factor de pérdidas derivado de un presupuesto explícito; obligatorio y sin valor por defecto.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "battery_voltage_nominal_v",
+      "label": "Tensión nominal de batería",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-001",
+        "EQ-BAT-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Tensión nominal OEM, química y configuración exactas.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "capacity_ah",
+      "label": "Capacidad nominal",
+      "unit": "Ah",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-001",
+        "EQ-BAT-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Capacidad OEM con régimen C, temperatura y tensión final.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "nominal_energy_kwh",
+      "label": "Energía nominal",
+      "unit": "kWh",
+      "source_role": "derived_or_oem_crosscheck",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-002",
+        "EQ-BAT-001"
+      ],
+      "resolution_policy": "CALCULATED_OUTPUT_WITH_INDEPENDENT_OEM_CROSSCHECK",
+      "description": "Preferir el resultado de EQ-BAT-001; energía OEM solo como contraste independiente.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "secondary_evidence_class": "B",
+      "is_formula_output": true
+    },
+    {
+      "id": "depth_of_discharge_pct",
+      "label": "Profundidad de descarga DoD",
+      "unit": "%",
+      "source_role": "project_design_limit_with_oem_ceiling",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "battery",
+        "bms",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-002"
+      ],
+      "resolution_policy": "USER_DESIGN_VALUE_BOUNDED_BY_VERIFIED_OEM_LIMIT",
+      "description": "DoD elegida por el diseñador y limitada por el máximo documentado por OEM/BMS; candidatos OEM no se aplican solos.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario",
+      "secondary_evidence_class": "B",
+      "oem_limit_attribute_ids": [
+        "depth_of_discharge_max_pct"
+      ]
+    },
+    {
+      "id": "state_of_health_pct",
+      "label": "Estado de salud SOH",
+      "unit": "%",
+      "source_role": "measured_state",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-BAT-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "SOH actual medido/informado por BMS o ensayo, no valor nominal de datasheet.",
+      "variable_class": "D",
+      "class_label": "Medición"
+    },
+    {
+      "id": "conversion_efficiency_pct",
+      "label": "Eficiencia de conversión",
+      "unit": "%",
+      "source_role": "datasheet_operating_curve",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "dc_dc_converter",
+        "ac_dc_charger"
+      ],
+      "equation_refs": [
+        "EQ-CONV-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Eficiencia OEM en el punto de tensión, potencia, temperatura y modo correspondiente.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "rated_power_w",
+      "label": "Potencia nominal",
+      "unit": "W",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "dc_dc_converter",
+        "ac_dc_charger",
+        "electrical_load"
+      ],
+      "equation_refs": [
+        "EQ-CONV-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Potencia OEM, distinguiendo continua/pico y activa/aparente.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "dc_input_voltage_min_v",
+      "label": "Tensión mínima de entrada DC",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "dc_dc_converter"
+      ],
+      "equation_refs": [
+        "EQ-CONV-001",
+        "EQ-INV-001",
+        "EQ-INV-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Límite mínimo OEM del puerto DC.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "dc_input_voltage_max_v",
+      "label": "Tensión máxima de entrada DC",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "dc_dc_converter"
+      ],
+      "equation_refs": [
+        "EQ-CONV-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Límite máximo OEM del puerto DC.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "ac_voltage_v",
+      "label": "Tensión nominal AC",
+      "unit": "V",
+      "source_role": "datasheet_or_system_rating",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter",
+        "ac_meter",
+        "electrical_load"
+      ],
+      "equation_refs": [
+        "EQ-AC-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Rating AC OEM o valor de configuración del circuito; confirmar alcance.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "rated_current_a",
+      "label": "Corriente nominal",
+      "unit": "A",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter",
+        "ac_meter",
+        "electrical_load",
+        "ac_motor"
+      ],
+      "equation_refs": [
+        "EQ-AC-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Corriente nominal OEM, distinguiendo puerto, dirección y régimen.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "power_factor",
+      "label": "Factor de potencia",
+      "unit": "—",
+      "source_role": "datasheet_or_project_assumption",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "electrical_load",
+        "ac_motor",
+        "pump",
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-AC-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Factor de potencia en el punto de operación. Se prefiere dato OEM/medido de la carga; si no existe, se admite un supuesto explícito de proyecto con fuente y condición.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario",
+      "secondary_evidence_class": "B"
+    },
+    {
+      "id": "phase_count",
+      "label": "Número de fases",
+      "unit": "—",
+      "source_role": "datasheet_or_system_configuration",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter",
+        "ac_meter",
+        "electrical_load",
+        "ac_motor"
+      ],
+      "equation_refs": [
+        "EQ-AC-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Fases declaradas por placa o configuración del circuito.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "conductor_resistivity_ohm_m",
+      "label": "Resistividad del conductor",
+      "unit": "Ω·m",
+      "source_role": "material_reference_or_cable_datasheet",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Resistividad del material y temperatura de referencia.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "cable_length_m",
+      "label": "Longitud de cable",
+      "unit": "m",
+      "source_role": "project_design_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-002",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Longitud real de un solo trayecto; la fórmula DC contempla ida y retorno.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "conductor_cross_section_mm2",
+      "label": "Sección del conductor",
+      "unit": "mm²",
+      "source_role": "design_selection_with_datasheet_candidates",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "USER_SELECTS; OEM ALTERNATIVES REMAIN CANDIDATES",
+      "description": "Sección instalada elegida por el diseñador; secciones OEM son alternativas, no auto-selección.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario",
+      "secondary_evidence_class": "B"
+    },
+    {
+      "id": "design_current_a",
+      "label": "Corriente de diseño",
+      "unit": "A",
+      "source_role": "design_operating_condition",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Corriente del circuito para el escenario de diseño, calculada desde cargas/arreglo o declarada explícitamente.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "operating_current_a",
+      "label": "Corriente de operación",
+      "unit": "A",
+      "source_role": "measured_or_calculated_operating_value",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Corriente medida o calculada en el escenario de operación.",
+      "variable_class": "D",
+      "class_label": "Medición"
+    },
+    {
+      "id": "resistance_per_km_ohm",
+      "label": "Resistencia por kilómetro",
+      "unit": "Ω/km",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Resistencia por kilómetro OEM para material/sección/temperatura de referencia.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "motor_rated_power_w",
+      "label": "Potencia nominal de motor",
+      "unit": "W",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "ac_motor",
+        "pump"
+      ],
+      "equation_refs": [
+        "EQ-LOAD-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Potencia nominal de placa; distinguir mecánica de salida y eléctrica de entrada.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "motor_efficiency_pct",
+      "label": "Eficiencia de motor",
+      "unit": "%",
+      "source_role": "datasheet_parameter_or_test",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "ac_motor",
+        "pump"
+      ],
+      "equation_refs": [
+        "EQ-LOAD-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Eficiencia OEM o medida en el punto de operación.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "capex_pen",
+      "label": "Precio de adquisición",
+      "unit": "PEN",
+      "source_role": "project_cost_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-ECON-001",
+        "EQ-ECON-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Coste de adquisición/capital con moneda, fecha y alcance.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "opex_pen_year",
+      "label": "Coste operativo anual",
+      "unit": "PEN/año",
+      "source_role": "project_cost_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-ECON-001",
+        "EQ-ECON-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Coste operativo anual con periodo y alcance.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "maintenance_pen_year",
+      "label": "Mantenimiento anual",
+      "unit": "PEN/año",
+      "source_role": "project_cost_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-ECON-001",
+        "EQ-ECON-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Coste anual de mantenimiento con periodo y alcance.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "replacement_cost_pen",
+      "label": "Coste de reposición",
+      "unit": "PEN",
+      "source_role": "project_cost_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-ECON-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Coste de reposición por equipo, moneda y fecha.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "discount_rate_pct",
+      "label": "Tasa de descuento",
+      "unit": "%",
+      "source_role": "project_financial_assumption",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-ECON-001",
+        "EQ-ECON-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Tasa de descuento definida para el proyecto.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "analysis_horizon_years",
+      "label": "Horizonte de análisis",
+      "unit": "años",
+      "source_role": "project_financial_assumption",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-ECON-001",
+        "EQ-ECON-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Horizonte de análisis definido por el usuario.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "residual_value_pen",
+      "label": "Valor residual",
+      "unit": "PEN",
+      "source_role": "project_cost_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-ECON-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Valor residual respaldado al final del horizonte.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "annual_energy_kwh",
+      "label": "Energía anual",
+      "unit": "kWh/año",
+      "source_role": "derived_or_measured_energy",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-ECON-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Energía anual generada/entregada/servida con frontera y método definidos.",
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "degradation_rate_pct_year",
+      "label": "Degradación anual",
+      "unit": "%/año",
+      "source_role": "datasheet_or_project_assumption",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "pv_module",
+        "battery"
+      ],
+      "equation_refs": [
+        "EQ-ECON-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Degradación OEM o supuesto de escenario, manteniendo ambas procedencias separadas.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "forecast_q10_w",
+      "label": "Pronóstico FV q0.1",
+      "unit": "W",
+      "source_role": "forecast_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "pv_forecast_model"
+      ],
+      "equation_refs": [
+        "EQ-FCST-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Cuantil q10 de potencia del modelo de pronóstico versionado.",
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "forecast_q50_w",
+      "label": "Pronóstico FV q0.5",
+      "unit": "W",
+      "source_role": "forecast_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "pv_forecast_model"
+      ],
+      "equation_refs": [
+        "EQ-FCST-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Cuantil q50 de potencia del modelo de pronóstico versionado.",
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "forecast_q90_w",
+      "label": "Pronóstico FV q0.9",
+      "unit": "W",
+      "source_role": "forecast_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "pv_forecast_model"
+      ],
+      "equation_refs": [
+        "EQ-FCST-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Cuantil q90 de potencia del modelo de pronóstico versionado.",
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "forecast_interval_hours",
+      "label": "Duración del intervalo de pronóstico",
+      "unit": "h",
+      "source_role": "forecast_configuration",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "pv_forecast_model"
+      ],
+      "equation_refs": [
+        "EQ-FCST-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Duración del intervalo de pronóstico.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "temperature_coefficient_vmp_per_k",
+      "label": "Coeficiente térmico relativo de Vmp",
+      "unit": "1/K",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-007"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Coeficiente térmico relativo de Vmp, con signo y unidad OEM. Admitir porcentajes relativos /K o /°C; si OEM entrega unidades absolutas, conservarlas en atributo absoluto separado y normalizar con referencia STC verificada.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "maximum_cell_temperature_c",
+      "label": "Temperatura máxima de célula del escenario",
+      "unit": "°C",
+      "source_role": "site_condition",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-005",
+        "EQ-PV-007"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Temperatura máxima de célula del escenario; no es la temperatura máxima ambiente.",
+      "variable_class": "C",
+      "class_label": "Sitio / escenario"
+    },
+    {
+      "id": "pv_circuit_design_factor",
+      "label": "Factor de dimensionamiento de corriente FV",
+      "unit": "1",
+      "source_role": "normative_factor",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-008"
+      ],
+      "resolution_policy": "REQUIRES_VERIFIED_NORMATIVE_SOURCE",
+      "description": "Factor de dimensionamiento de corriente FV seleccionado según código, edición, jurisdicción y circuito.",
+      "variable_class": "F",
+      "class_label": "Normativa / tabla",
+      "required_provenance": [
+        "jurisdiction",
+        "standard_id",
+        "edition",
+        "clause_or_table",
+        "source_document",
+        "page"
+      ]
+    },
+    {
+      "id": "base_ampacity_a",
+      "label": "Ampacidad base de tabla",
+      "unit": "A",
+      "source_role": "normative_table_value",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-003"
+      ],
+      "resolution_policy": "REQUIRES_VERIFIED_NORMATIVE_SOURCE",
+      "description": "Ampacidad base para material, sección, aislamiento, método y número de conductores cargados.",
+      "variable_class": "F",
+      "class_label": "Normativa / tabla",
+      "required_provenance": [
+        "jurisdiction",
+        "standard_id",
+        "edition",
+        "clause_or_table",
+        "source_document",
+        "page"
+      ]
+    },
+    {
+      "id": "temperature_correction_factor",
+      "label": "Factor de corrección térmica de ampacidad",
+      "unit": "1",
+      "source_role": "normative_factor",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-CABLE-003"
+      ],
+      "resolution_policy": "REQUIRES_VERIFIED_NORMATIVE_SOURCE",
+      "description": "Factor de corrección térmica obtenido de la tabla normativa aplicable.",
+      "variable_class": "F",
+      "class_label": "Normativa / tabla",
+      "required_provenance": [
+        "jurisdiction",
+        "standard_id",
+        "edition",
+        "clause_or_table",
+        "source_document",
+        "page"
+      ]
+    },
+    {
+      "id": "grouping_correction_factor",
+      "label": "Factor de agrupamiento de ampacidad",
+      "unit": "1",
+      "source_role": "normative_factor",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-CABLE-003"
+      ],
+      "resolution_policy": "REQUIRES_VERIFIED_NORMATIVE_SOURCE",
+      "description": "Factor de agrupamiento obtenido de la tabla normativa aplicable.",
+      "variable_class": "F",
+      "class_label": "Normativa / tabla",
+      "required_provenance": [
+        "jurisdiction",
+        "standard_id",
+        "edition",
+        "clause_or_table",
+        "source_document",
+        "page"
+      ]
+    },
+    {
+      "id": "installation_correction_factor",
+      "label": "Factor de instalación de ampacidad",
+      "unit": "1",
+      "source_role": "normative_factor",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-CABLE-003"
+      ],
+      "resolution_policy": "REQUIRES_VERIFIED_NORMATIVE_SOURCE",
+      "description": "Factor adicional de instalación documentado y justificado.",
+      "variable_class": "F",
+      "class_label": "Normativa / tabla",
+      "required_provenance": [
+        "jurisdiction",
+        "standard_id",
+        "edition",
+        "clause_or_table",
+        "source_document",
+        "page"
+      ]
+    },
+    {
+      "id": "corrected_ampacity_a",
+      "label": "Ampacidad corregida admisible",
+      "unit": "A",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-003"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Resultado de la ampacidad base por los factores documentados.",
+      "is_formula_output": true,
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "thermal_k_constant",
+      "label": "Constante térmica K de cortocircuito",
+      "unit": "A·s^0.5/mm²",
+      "source_role": "normative_factor",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-CABLE-004"
+      ],
+      "resolution_policy": "REQUIRES_VERIFIED_NORMATIVE_SOURCE",
+      "description": "Constante térmica dependiente del material, aislamiento y temperaturas inicial/final.",
+      "variable_class": "F",
+      "class_label": "Normativa / tabla",
+      "required_provenance": [
+        "jurisdiction",
+        "standard_id",
+        "edition",
+        "clause_or_table",
+        "source_document",
+        "page"
+      ]
+    },
+    {
+      "id": "fault_current_a",
+      "label": "Corriente de cortocircuito prospectiva",
+      "unit": "A",
+      "source_role": "calculated_fault_study",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-CABLE-004"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Corriente prospectiva de cortocircuito en el punto de instalación.",
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "protection_clearing_time_s",
+      "label": "Tiempo de despeje de protección",
+      "unit": "s",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "dc_fuse",
+        "circuit_breaker"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-004"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Tiempo de despeje según la curva del dispositivo para la corriente correspondiente.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "parallel_conductor_runs_per_pole",
+      "label": "Conductores en paralelo por polo",
+      "unit": "1",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Número de conductores paralelos por polo definido en el diseño.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "string_vmp_hot_v",
+      "label": "Tensión Vmp del string en caliente",
+      "unit": "V",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-007"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Tensión MPP del string corregida para la temperatura máxima de célula.",
+      "is_formula_output": true,
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "pv_design_current_a",
+      "label": "Corriente de diseño del circuito FV",
+      "unit": "A",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "cable",
+        "dc_fuse",
+        "circuit_breaker"
+      ],
+      "equation_refs": [
+        "EQ-PV-008"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Corriente calculada con un factor normativo cuya fuente ha sido verificada.",
+      "is_formula_output": true,
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "minimum_short_circuit_section_mm2",
+      "label": "Sección mínima por cortocircuito",
+      "unit": "mm²",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-004"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Sección mínima derivada de la comprobación térmica adiabática.",
+      "is_formula_output": true,
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "maximum_power_calculated_w",
+      "label": "Potencia MPP calculada",
+      "unit": "W",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-001"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Potencia calculada mediante Vmp por Imp; no sobrescribe Pmax OEM.",
+      "is_formula_output": true,
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "cell_temperature_measured_c",
+      "label": "Temperatura de célula medida",
+      "unit": "°C",
+      "source_role": "measured_state",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "temperature_sensor"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Temperatura de célula medida, con instrumento, incertidumbre y timestamp.",
+      "variable_class": "D",
+      "class_label": "Medición"
+    },
+    {
+      "id": "voc_v_at_temperature",
+      "label": "Voc corregida por temperatura",
+      "unit": "V",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-003"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Resultado calculado de corrección térmica.",
+      "is_formula_output": true,
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "string_voc_cold_v",
+      "label": "Voc de string en frío",
+      "unit": "V",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-004"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Resultado calculado de tensión de string en frío.",
+      "is_formula_output": true,
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "array_isc_a",
+      "label": "Isc de arreglo",
+      "unit": "A",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-PV-008",
+        "EQ-PV-005"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Resultado calculado de corriente de cortocircuito del arreglo.",
+      "is_formula_output": true,
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "pv_dc_power_estimate_w",
+      "label": "Potencia DC FV estimada",
+      "unit": "W",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [],
+      "equation_refs": [
+        "EQ-MPPT-001",
+        "EQ-PV-006"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Resultado de modelo físico cuasiestático.",
+      "is_formula_output": true,
+      "variable_class": "E",
+      "class_label": "Calculada"
+    },
+    {
+      "id": "battery_modules_series_count",
+      "label": "Módulos de batería en serie",
+      "unit": "1",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "battery",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Módulos de batería en serie; decisión de topología del banco.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "battery_strings_parallel_count",
+      "label": "Strings de batería en paralelo",
+      "unit": "1",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "battery",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Strings de batería en paralelo; decisión de topología del banco.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "ac_load_power_w",
+      "label": "Potencia AC de carga",
+      "unit": "W",
+      "source_role": "project_design_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "electrical_load",
+        "ac_motor"
+      ],
+      "equation_refs": [
+        "EQ-BAT-004"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Potencia AC de carga del escenario; conservar régimen y perfil.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "inverter_efficiency_pct",
+      "label": "Eficiencia del inversor en el punto operativo",
+      "unit": "%",
+      "source_role": "datasheet_operating_curve",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-BAT-004",
+        "EQ-INV-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Eficiencia OEM a tensión/potencia/temperatura y modo correspondiente.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "battery_charge_voltage_target_v",
+      "label": "Tensión objetivo de carga de batería",
+      "unit": "V",
+      "source_role": "project_design_limit_with_oem_ceiling",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "mppt_controller",
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-001"
+      ],
+      "resolution_policy": "USER_DESIGN_VALUE_BOUNDED_BY_VERIFIED_OEM_LIMIT",
+      "description": "Setpoint de carga del proyecto, restringido a la ventana de carga OEM/BMS y del MPPT.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario",
+      "secondary_evidence_class": "B",
+      "oem_limit_attribute_ids": [
+        "battery_charge_voltage_max_v",
+        "mppt_battery_voltage_max_v"
+      ]
+    },
+    {
+      "id": "mppt_efficiency_pct",
+      "label": "Eficiencia del MPPT en punto operativo",
+      "unit": "%",
+      "source_role": "datasheet_operating_curve",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Eficiencia MPPT en el punto de operación correspondiente.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "mppt_charge_current_max_a",
+      "label": "Corriente máxima de carga del MPPT",
+      "unit": "A",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Corriente máxima OEM de carga del controlador.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "battery_charge_current_max_a",
+      "label": "Corriente máxima de carga de batería/BMS",
+      "unit": "A",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "bms",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Corriente máxima OEM/BMS de carga, con condiciones y temperatura.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "mppt_battery_charge_current_a",
+      "label": "Corriente calculada de carga MPPT a batería",
+      "unit": "A",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-002",
+        "EQ-MPPT-001"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Corriente calculada del MPPT hacia la batería.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "inverter_continuous_power_w",
+      "label": "Potencia continua de salida del inversor",
+      "unit": "W",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Potencia activa continua OEM; no confundir VA, pico o derating.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "inverter_surge_power_w",
+      "label": "Potencia pico/surge del inversor",
+      "unit": "W",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Potencia pico con duración y condición OEM.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "inverter_surge_efficiency_pct",
+      "label": "Eficiencia del inversor durante sobrecarga",
+      "unit": "%",
+      "source_role": "datasheet_operating_curve",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Eficiencia OEM específica durante el evento de sobrecarga.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "inverter_dc_current_continuous_a",
+      "label": "Corriente DC continua calculada del inversor",
+      "unit": "A",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-001"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Corriente DC calculada para potencia continua.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "inverter_dc_current_surge_a",
+      "label": "Corriente DC pico calculada del inversor",
+      "unit": "A",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-003",
+        "EQ-INV-002"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Corriente DC calculada para potencia pico.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "inverter_surge_duration_s",
+      "label": "Duración de sobrecarga del inversor",
+      "unit": "s",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Tiempo máximo OEM asociado a la potencia pico.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "bms_peak_discharge_current_a",
+      "label": "Corriente pico de descarga permitida por BMS",
+      "unit": "A",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "bms",
+        "battery"
+      ],
+      "equation_refs": [
+        "EQ-INV-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Corriente de descarga pico permitida por BMS con condiciones.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "bms_peak_duration_s",
+      "label": "Duración máxima de corriente pico BMS",
+      "unit": "s",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "bms",
+        "battery"
+      ],
+      "equation_refs": [
+        "EQ-INV-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Duración máxima OEM/BMS para la corriente pico.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "battery_bank_nominal_energy_kwh",
+      "label": "Energía nominal del banco",
+      "unit": "kWh",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-003"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Energía nominal calculada del banco a partir de configuración serie/paralelo.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "battery_autonomy_hours",
+      "label": "Autonomía estimada de batería",
+      "unit": "h",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "inverter"
+      ],
+      "equation_refs": [
+        "EQ-BAT-004"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Autonomía aproximada para carga AC constante bajo eficiencia declarada.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "usable_energy_kwh",
+      "label": "Energía DC utilizable",
+      "unit": "kWh",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-BAT-004",
+        "EQ-BAT-002"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Energía útil aproximada a partir de DoD y SOH.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "mppt_battery_charge_limit_status",
+      "label": "Estado límite de corriente de carga MPPT/Batería",
+      "unit": "—",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-002"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Resultado tri-estado de la comparación de límites de corriente de carga.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "inverter_bms_surge_coordination_status",
+      "label": "Estado de coordinación de surge inversor/BMS",
+      "unit": "—",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-INV-003"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Resultado tri-estado de coordinación de corriente y duración de surge.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "temperature_coefficient_voc_absolute_v_per_k",
+      "label": "Coeficiente absoluto de Voc",
+      "unit": "V/K",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-003",
+        "EQ-PV-004"
+      ],
+      "reference_attribute_id": "voc_v",
+      "resolution_policy": "NORMALIZE_WITH_VERIFIED_STC_REFERENCE",
+      "description": "Coeficiente absoluto OEM; se conserva como valor original y se convierte a relativo solo con el valor STC de referencia verificado.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "temperature_coefficient_isc_absolute_a_per_k",
+      "label": "Coeficiente absoluto de Isc",
+      "unit": "A/K",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-005"
+      ],
+      "reference_attribute_id": "isc_a",
+      "resolution_policy": "NORMALIZE_WITH_VERIFIED_STC_REFERENCE",
+      "description": "Coeficiente absoluto OEM; se conserva como valor original y se convierte a relativo solo con el valor STC de referencia verificado.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "temperature_coefficient_pmax_absolute_w_per_k",
+      "label": "Coeficiente absoluto de Pmax",
+      "unit": "W/K",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-006"
+      ],
+      "reference_attribute_id": "maximum_power_w",
+      "resolution_policy": "NORMALIZE_WITH_VERIFIED_STC_REFERENCE",
+      "description": "Coeficiente absoluto OEM; se conserva como valor original y se convierte a relativo solo con el valor STC de referencia verificado.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "temperature_coefficient_vmp_absolute_v_per_k",
+      "label": "Coeficiente absoluto de Vmp",
+      "unit": "V/K",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-007"
+      ],
+      "reference_attribute_id": "vmp_v",
+      "resolution_policy": "NORMALIZE_WITH_VERIFIED_STC_REFERENCE",
+      "description": "Coeficiente absoluto OEM; se conserva como valor original y se convierte a relativo solo con el valor STC de referencia verificado.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "depth_of_discharge_max_pct",
+      "label": "DoD máxima permitida por OEM/BMS",
+      "unit": "%",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "bms",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Límite máximo de profundidad de descarga permitido por OEM/BMS para la química, modelo, temperatura y condición exactos.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "battery_charge_voltage_max_v",
+      "label": "Tensión máxima de carga de batería/BMS",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Límite máximo de tensión de carga permitido por batería/BMS para la variante y condición exactas.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "mppt_battery_voltage_max_v",
+      "label": "Tensión máxima de batería admitida por MPPT",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Límite máximo de tensión de batería/carga admitido por el controlador MPPT para la variante exacta.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "conductor_temperature_coefficient_per_k",
+      "label": "Coeficiente térmico de resistividad del conductor",
+      "unit": "1/K",
+      "source_role": "material_reference_or_cable_datasheet",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Coeficiente lineal de resistividad del material alrededor de la temperatura de referencia declarada.",
+      "variable_class": "B",
+      "class_label": "OEM / material"
+    },
+    {
+      "id": "conductor_resistivity_reference_temperature_c",
+      "label": "Temperatura de referencia de resistividad",
+      "unit": "°C",
+      "source_role": "material_reference_or_cable_datasheet",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Temperatura a la que corresponde la resistividad suministrada por la fuente del material/conductor.",
+      "variable_class": "B",
+      "class_label": "OEM / material"
+    },
+    {
+      "id": "conductor_operating_temperature_c",
+      "label": "Temperatura de operación del conductor",
+      "unit": "°C",
+      "source_role": "design_operating_condition",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Temperatura estimada o medida del conductor para el escenario; no tiene un valor predeterminado.",
+      "variable_class": "C",
+      "class_label": "Sitio / escenario"
+    },
+    {
+      "id": "circuit_nominal_voltage_v",
+      "label": "Tensión nominal del circuito",
+      "unit": "V",
+      "source_role": "project_design_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Tensión nominal del circuito para expresar la variación calculada en porcentaje. En trifásico es tensión línea-línea.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "reactance_ohm_per_km",
+      "label": "Reactancia efectiva del circuito por kilómetro",
+      "unit": "Ω/km",
+      "source_role": "material_reference_or_cable_datasheet",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Reactancia efectiva asociada a la geometría instalada. Para monofásico es lazo ida-retorno; para trifásico equilibrado es por fase. Debe conservar configuración, espaciamiento y paralelismo.",
+      "variable_class": "B",
+      "class_label": "OEM / configuración"
+    },
+    {
+      "id": "power_factor_characteristic",
+      "label": "Carácter del factor de potencia",
+      "unit": "—",
+      "source_role": "project_design_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "electrical_load",
+        "ac_motor",
+        "inverter",
+        "hybrid_inverter",
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Indicar LAGGING (inductivo) o LEADING (capacitivo) para el signo del término reactivo.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    }
+  ],
+  "classification": {
+    "A": "Diseño/usuario: decisión o configuración del proyecto.",
+    "B": "OEM/datasheet: parámetro de equipo asociado a fabricante, MPN, variante y condición.",
+    "C": "Sitio/escenario: condición ambiental o de instalación.",
+    "D": "Medición: lectura observada con instrumento, incertidumbre y timestamp.",
+    "E": "Calculada: salida reproducible de ecuación/modelo versionado.",
+    "F": "Normativa/tabla: factor o valor de una norma/tabla identificada por jurisdicción, edición y cláusula."
+  }
+}

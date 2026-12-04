@@ -1,0 +1,778 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Energy Systems Engine — Registro universal de componentes",
+  "families": [
+    {
+      "id": "generation",
+      "label": "Generación"
+    },
+    {
+      "id": "conversion",
+      "label": "Conversión"
+    },
+    {
+      "id": "storage",
+      "label": "Almacenamiento"
+    },
+    {
+      "id": "distribution",
+      "label": "Distribución y conexión"
+    },
+    {
+      "id": "protection",
+      "label": "Protección"
+    },
+    {
+      "id": "instrumentation",
+      "label": "Medición e instrumentación"
+    },
+    {
+      "id": "control",
+      "label": "Control y maniobra"
+    },
+    {
+      "id": "load",
+      "label": "Cargas"
+    },
+    {
+      "id": "software",
+      "label": "Modelos y servicios de software"
+    }
+  ],
+  "component_types": [
+    {
+      "id": "pv_module",
+      "label": "Módulo fotovoltaico",
+      "family": "generation",
+      "description": "Módulo DC generador; una variante MPN por registro.",
+      "attribute_ids": [
+        "maximum_power_w",
+        "vmp_v",
+        "imp_a",
+        "voc_v",
+        "isc_a",
+        "power_tolerance_pct",
+        "module_efficiency_pct",
+        "temperature_coefficient_voc_per_k",
+        "temperature_coefficient_pmax_per_k",
+        "temperature_coefficient_isc_per_k",
+        "noct_c",
+        "maximum_system_voltage_v",
+        "maximum_series_fuse_a",
+        "module_area_m2",
+        "dimensions_mm",
+        "weight_kg",
+        "cell_count",
+        "cell_technology",
+        "fire_class",
+        "connector_type",
+        "temperature_coefficient_vmp_per_k",
+        "temperature_coefficient_voc_absolute_v_per_k",
+        "temperature_coefficient_isc_absolute_a_per_k",
+        "temperature_coefficient_pmax_absolute_w_per_k",
+        "temperature_coefficient_vmp_absolute_v_per_k"
+      ],
+      "ports": [
+        "DC+",
+        "DC-",
+        "marco/PE"
+      ]
+    },
+    {
+      "id": "mppt_controller",
+      "label": "Controlador MPPT",
+      "family": "conversion",
+      "description": "Convertidor DC/DC con seguimiento FV y carga de batería.",
+      "attribute_ids": [
+        "pv_input_voltage_max_v",
+        "mppt_voltage_min_v",
+        "mppt_voltage_max_v",
+        "pv_input_current_max_a",
+        "pv_short_circuit_current_max_a",
+        "rated_power_w",
+        "battery_voltage_min_v",
+        "battery_voltage_max_v",
+        "charge_current_max_a",
+        "conversion_efficiency_pct",
+        "rated_discharge_current_a",
+        "system_nominal_voltage_options",
+        "battery_voltage_range_min_v",
+        "battery_voltage_range_max_v",
+        "mppt_voltage_min_battery_offset_v",
+        "max_pv_input_power_by_battery_voltage",
+        "pv_input_voltage_max_v_at_25c",
+        "self_consumption_by_system_voltage",
+        "discharge_circuit_voltage_drop_max_v",
+        "temperature_compensation_coefficient",
+        "grounding_system",
+        "rs485_interface_specification",
+        "rs485_aux_output_voltage_v",
+        "rs485_aux_output_current_ma",
+        "lcd_backlight_time_s",
+        "storage_temperature_min_c",
+        "storage_temperature_max_c",
+        "relative_humidity_max_pct",
+        "pollution_degree",
+        "mounting_dimensions_mm",
+        "mounting_hole_diameter_mm",
+        "terminal_specification",
+        "recommended_cable_specification",
+        "working_environment_temperature_range_by_display",
+        "safety_certification",
+        "emc_standard",
+        "performance_standard",
+        "fcc_certification",
+        "rohs_standard",
+        "mppt_tracking_efficiency_pct",
+        "full_load_transfer_efficiency_pct",
+        "max_dc_dc_transfer_efficiency_pct",
+        "ingress_protection_ip",
+        "dimensions_mm",
+        "weight_kg",
+        "communication_protocol",
+        "mppt_tracking_speed_pct",
+        "equalization_voltage_profile",
+        "boost_voltage_profile",
+        "float_voltage_profile",
+        "low_voltage_reconnect_profile",
+        "low_voltage_disconnect_profile",
+        "mppt_efficiency_pct",
+        "mppt_charge_current_max_a"
+      ],
+      "ports": [
+        "FV+/-",
+        "batería+/-",
+        "RS485/CAN",
+        "PE"
+      ]
+    },
+    {
+      "id": "inverter",
+      "label": "Inversor DC/AC",
+      "family": "conversion",
+      "description": "Conversión del bus DC a salida AC.",
+      "attribute_ids": [
+        "dc_input_voltage_min_v",
+        "dc_input_voltage_max_v",
+        "rated_power_w",
+        "apparent_power_va",
+        "surge_power_w",
+        "ac_voltage_v",
+        "ac_frequency_hz",
+        "phase_count",
+        "power_factor",
+        "conversion_efficiency_pct",
+        "thd_pct",
+        "ac_output_power_w",
+        "inverter_continuous_power_w",
+        "inverter_surge_power_w",
+        "inverter_surge_efficiency_pct",
+        "inverter_surge_duration_s",
+        "inverter_efficiency_pct"
+      ],
+      "ports": [
+        "DC+/-",
+        "AC L/N o L1/L2/L3/N",
+        "PE",
+        "comunicación"
+      ]
+    },
+    {
+      "id": "hybrid_inverter",
+      "label": "Inversor híbrido",
+      "family": "conversion",
+      "description": "Inversor con entradas FV, batería y red/generador.",
+      "attribute_ids": [
+        "pv_input_voltage_max_v",
+        "mppt_voltage_min_v",
+        "mppt_voltage_max_v",
+        "pv_input_current_max_a",
+        "pv_short_circuit_current_max_a",
+        "dc_input_voltage_min_v",
+        "dc_input_voltage_max_v",
+        "battery_voltage_min_v",
+        "battery_voltage_max_v",
+        "charge_current_max_a",
+        "discharge_current_max_a",
+        "rated_power_w",
+        "apparent_power_va",
+        "ac_voltage_v",
+        "ac_frequency_hz",
+        "phase_count",
+        "conversion_efficiency_pct",
+        "ac_output_power_w",
+        "inverter_continuous_power_w",
+        "inverter_surge_power_w",
+        "inverter_surge_efficiency_pct",
+        "inverter_surge_duration_s",
+        "inverter_efficiency_pct"
+      ],
+      "ports": [
+        "FV+/-",
+        "batería+/-",
+        "red AC",
+        "cargas AC",
+        "generador",
+        "PE",
+        "comunicaciones"
+      ]
+    },
+    {
+      "id": "battery",
+      "label": "Batería / módulo BESS",
+      "family": "storage",
+      "description": "Unidad electroquímica; registrar régimen, DoD y condiciones de ciclo.",
+      "attribute_ids": [
+        "battery_chemistry",
+        "battery_voltage_nominal_v",
+        "battery_voltage_min_v",
+        "battery_voltage_max_v",
+        "capacity_ah",
+        "nominal_energy_kwh",
+        "depth_of_discharge_pct",
+        "charge_current_max_a",
+        "discharge_current_max_a",
+        "round_trip_efficiency_pct",
+        "cycle_life_cycles",
+        "weight_kg",
+        "battery_charge_current_max_a"
+      ],
+      "ports": [
+        "DC+/-",
+        "comunicación BMS",
+        "carcasa/PE"
+      ]
+    },
+    {
+      "id": "bms",
+      "label": "Sistema de gestión BMS",
+      "family": "storage",
+      "description": "Protección, supervisión y balanceo de batería.",
+      "attribute_ids": [
+        "battery_voltage_min_v",
+        "battery_voltage_max_v",
+        "bms_charge_voltage_max_v",
+        "bms_discharge_voltage_min_v",
+        "bms_current_max_a",
+        "cell_count_series",
+        "communication_protocol",
+        "sampling_rate_hz"
+      ],
+      "ports": [
+        "celdas",
+        "terminales potencia",
+        "CAN/RS485/UART",
+        "control contactor"
+      ]
+    },
+    {
+      "id": "dc_dc_converter",
+      "label": "Convertidor DC/DC",
+      "family": "conversion",
+      "description": "Conversión entre niveles de tensión DC.",
+      "attribute_ids": [
+        "dc_input_voltage_min_v",
+        "dc_input_voltage_max_v",
+        "dc_output_voltage_v",
+        "dc_output_current_max_a",
+        "rated_power_w",
+        "conversion_efficiency_pct"
+      ],
+      "ports": [
+        "entrada DC+/-",
+        "salida DC+/-",
+        "PE",
+        "enable/control"
+      ]
+    },
+    {
+      "id": "ac_dc_charger",
+      "label": "Cargador AC/DC",
+      "family": "conversion",
+      "description": "Rectificador/cargador de almacenamiento.",
+      "attribute_ids": [
+        "ac_voltage_v",
+        "ac_frequency_hz",
+        "phase_count",
+        "dc_output_voltage_v",
+        "dc_output_current_max_a",
+        "conversion_efficiency_pct"
+      ],
+      "ports": [
+        "entrada AC",
+        "salida DC batería",
+        "PE"
+      ]
+    },
+    {
+      "id": "cable",
+      "label": "Cable eléctrico",
+      "family": "distribution",
+      "description": "Conductor aislado; ampacidad depende de instalación.",
+      "attribute_ids": [
+        "conductor_material",
+        "conductor_cross_section_mm2",
+        "cable_length_m",
+        "conductor_resistivity_ohm_m",
+        "resistance_per_km_ohm",
+        "cable_ampacity_a",
+        "rated_voltage_v",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "conductor extremo A",
+        "conductor extremo B",
+        "PE"
+      ]
+    },
+    {
+      "id": "connector",
+      "label": "Conector eléctrico",
+      "family": "distribution",
+      "description": "Conector entre módulos, cables y equipos.",
+      "attribute_ids": [
+        "connector_type",
+        "rated_voltage_v",
+        "rated_current_a",
+        "conductor_cross_section_mm2",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c",
+        "ingress_protection_ip"
+      ],
+      "ports": [
+        "mitad de acoplamiento A",
+        "mitad B",
+        "PE"
+      ]
+    },
+    {
+      "id": "combiner_box",
+      "label": "Caja combinadora",
+      "family": "distribution",
+      "description": "Agrupa strings FV y aloja terminales/protecciones.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "pole_count",
+        "ingress_protection_ip",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "entradas strings",
+        "salida DC",
+        "PE",
+        "interfaces SPD/fusible"
+      ]
+    },
+    {
+      "id": "dc_fuse",
+      "label": "Fusible DC",
+      "family": "protection",
+      "description": "Protección contra sobrecorriente DC.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "breaking_capacity_ka",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "línea",
+        "carga"
+      ]
+    },
+    {
+      "id": "circuit_breaker",
+      "label": "Interruptor automático AC/DC",
+      "family": "protection",
+      "description": "Protección contra sobrecorriente; incluye curva y poder de corte.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "breaking_capacity_ka",
+        "pole_count",
+        "trip_curve",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "polos línea",
+        "polos carga"
+      ]
+    },
+    {
+      "id": "disconnect_switch",
+      "label": "Seccionador",
+      "family": "protection",
+      "description": "Aislamiento eléctrico; capacidad de corte según rating.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "pole_count",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c",
+        "ingress_protection_ip"
+      ],
+      "ports": [
+        "línea",
+        "carga",
+        "PE"
+      ]
+    },
+    {
+      "id": "spd",
+      "label": "Protector contra sobretensiones SPD",
+      "family": "protection",
+      "description": "Protección contra sobretensiones transitorias.",
+      "attribute_ids": [
+        "continuous_operating_voltage_uc_v",
+        "surge_protection_voltage_up_v",
+        "rated_voltage_v",
+        "pole_count",
+        "ingress_protection_ip"
+      ],
+      "ports": [
+        "L/N o DC+/-",
+        "PE"
+      ]
+    },
+    {
+      "id": "rcd",
+      "label": "Interruptor diferencial RCD",
+      "family": "protection",
+      "description": "Protección diferencial; tipo y corriente residual son esenciales.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "residual_current_trip_ma",
+        "pole_count",
+        "trip_curve"
+      ],
+      "ports": [
+        "línea",
+        "carga",
+        "referencia PE"
+      ]
+    },
+    {
+      "id": "ac_meter",
+      "label": "Medidor de energía AC",
+      "family": "instrumentation",
+      "description": "Medición de magnitudes eléctricas AC y energía.",
+      "attribute_ids": [
+        "ac_voltage_v",
+        "ac_frequency_hz",
+        "phase_count",
+        "rated_current_a",
+        "meter_accuracy_class",
+        "communication_protocol",
+        "sampling_rate_hz"
+      ],
+      "ports": [
+        "entradas tensión",
+        "entradas corriente/TC",
+        "RS485/Ethernet",
+        "alimentación"
+      ]
+    },
+    {
+      "id": "dc_meter",
+      "label": "Medidor de energía DC",
+      "family": "instrumentation",
+      "description": "Medición de tensión, corriente y potencia DC.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "meter_accuracy_class",
+        "sampling_rate_hz",
+        "communication_protocol"
+      ],
+      "ports": [
+        "DC+/-",
+        "RS485/CAN",
+        "alimentación"
+      ]
+    },
+    {
+      "id": "irradiance_sensor",
+      "label": "Sensor de irradiancia",
+      "family": "instrumentation",
+      "description": "Medición de irradiancia global o en plano.",
+      "attribute_ids": [
+        "measurement_range_min",
+        "measurement_range_max",
+        "measurement_accuracy_pct",
+        "sampling_rate_hz",
+        "communication_protocol"
+      ],
+      "ports": [
+        "plano sensor",
+        "señal/alimentación"
+      ]
+    },
+    {
+      "id": "temperature_sensor",
+      "label": "Sensor de temperatura",
+      "family": "instrumentation",
+      "description": "Medición ambiente, módulo o equipo.",
+      "attribute_ids": [
+        "measurement_range_min",
+        "measurement_range_max",
+        "measurement_accuracy_pct",
+        "sampling_rate_hz",
+        "communication_protocol"
+      ],
+      "ports": [
+        "sensor",
+        "señal/alimentación"
+      ]
+    },
+    {
+      "id": "energy_controller",
+      "label": "Controlador de energía EMS",
+      "family": "control",
+      "description": "Supervisión y control lógico de equipos energéticos.",
+      "attribute_ids": [
+        "communication_protocol",
+        "sampling_rate_hz",
+        "rated_voltage_v",
+        "rated_current_a"
+      ],
+      "ports": [
+        "canales medidores",
+        "inversor",
+        "BMS",
+        "generador",
+        "red"
+      ]
+    },
+    {
+      "id": "contactor_relay",
+      "label": "Contactor / relé",
+      "family": "control",
+      "description": "Conmutación eléctrica y maniobra.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "pole_count",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "línea",
+        "carga",
+        "bobina",
+        "contactos auxiliares"
+      ]
+    },
+    {
+      "id": "ac_motor",
+      "label": "Motor AC",
+      "family": "load",
+      "description": "Motor eléctrico con régimen y datos de arranque.",
+      "attribute_ids": [
+        "motor_rated_power_w",
+        "ac_voltage_v",
+        "ac_frequency_hz",
+        "phase_count",
+        "power_factor",
+        "motor_efficiency_pct",
+        "starting_current_a",
+        "service_factor",
+        "weight_kg"
+      ],
+      "ports": [
+        "L/N o L1/L2/L3",
+        "PE",
+        "control"
+      ]
+    },
+    {
+      "id": "pump",
+      "label": "Bomba",
+      "family": "load",
+      "description": "Carga hidráulica; curva Q-H necesaria para selección final.",
+      "attribute_ids": [
+        "pump_flow_m3_h",
+        "pump_head_m",
+        "motor_rated_power_w",
+        "motor_efficiency_pct",
+        "ac_voltage_v",
+        "phase_count",
+        "weight_kg"
+      ],
+      "ports": [
+        "entrada fluido",
+        "salida fluido",
+        "alimentación",
+        "PE"
+      ]
+    },
+    {
+      "id": "electrical_load",
+      "label": "Carga eléctrica genérica",
+      "family": "load",
+      "description": "Carga AC/DC con perfil y características declaradas.",
+      "attribute_ids": [
+        "rated_power_w",
+        "ac_voltage_v",
+        "ac_frequency_hz",
+        "phase_count",
+        "power_factor"
+      ],
+      "ports": [
+        "entrada potencia",
+        "PE"
+      ]
+    },
+    {
+      "id": "busbar",
+      "label": "Barra colectora / busbar",
+      "family": "distribution",
+      "description": "Conductor rígido de distribución de corriente.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "conductor_material",
+        "conductor_cross_section_mm2",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "entrada",
+        "salidas",
+        "PE"
+      ]
+    },
+    {
+      "id": "transformer",
+      "label": "Transformador",
+      "family": "conversion",
+      "description": "Transformación de tensión AC.",
+      "attribute_ids": [
+        "rated_power_w",
+        "primary_voltage_v",
+        "secondary_voltage_v",
+        "ac_frequency_hz",
+        "phase_count",
+        "transformer_impedance_pct",
+        "conversion_efficiency_pct",
+        "weight_kg"
+      ],
+      "ports": [
+        "primario",
+        "secundario",
+        "PE"
+      ]
+    },
+    {
+      "id": "battery_rack",
+      "label": "Rack / banco de baterías",
+      "family": "storage",
+      "description": "Ensamblaje de módulos de batería en serie/paralelo.",
+      "attribute_ids": [
+        "battery_chemistry",
+        "battery_voltage_nominal_v",
+        "battery_voltage_min_v",
+        "battery_voltage_max_v",
+        "capacity_ah",
+        "nominal_energy_kwh",
+        "depth_of_discharge_pct",
+        "charge_current_max_a",
+        "discharge_current_max_a",
+        "round_trip_efficiency_pct",
+        "cycle_life_cycles",
+        "weight_kg",
+        "battery_charge_current_max_a"
+      ],
+      "ports": [
+        "DC+/-",
+        "BMS",
+        "PE/carcasa"
+      ]
+    },
+    {
+      "id": "pwm_charge_controller",
+      "label": "Controlador de carga PWM",
+      "family": "conversion",
+      "description": "Controlador de carga FV por modulación por ancho de pulso.",
+      "attribute_ids": [
+        "pv_input_voltage_max_v",
+        "pv_input_current_max_a",
+        "battery_voltage_min_v",
+        "battery_voltage_max_v",
+        "charge_current_max_a",
+        "rated_power_w"
+      ],
+      "ports": [
+        "FV+/-",
+        "batería+/-",
+        "PE"
+      ]
+    },
+    {
+      "id": "distribution_board",
+      "label": "Tablero de distribución",
+      "family": "distribution",
+      "description": "Envolvente y barras para distribución AC/DC.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "pole_count",
+        "ingress_protection_ip",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "alimentación",
+        "circuitos derivados",
+        "PE"
+      ]
+    },
+    {
+      "id": "current_transformer",
+      "label": "Transformador de corriente (TC)",
+      "family": "instrumentation",
+      "description": "Sensor de corriente para medición/protección.",
+      "attribute_ids": [
+        "primary_current_a",
+        "secondary_current_a",
+        "meter_accuracy_class",
+        "measurement_accuracy_pct",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "primario",
+        "secundario de medida",
+        "PE"
+      ]
+    },
+    {
+      "id": "pv_forecast_model",
+      "label": "Modelo de pronóstico fotovoltaico",
+      "family": "software",
+      "description": "Servicio/modelo probabilístico FV versionado; no es un equipo eléctrico.",
+      "attribute_ids": [
+        "forecast_q10_w",
+        "forecast_q50_w",
+        "forecast_q90_w",
+        "forecast_interval_hours",
+        "forecast_model_version",
+        "forecast_issue_time_utc",
+        "forecast_horizon_hours",
+        "forecast_resolution_minutes",
+        "forecast_plant_id",
+        "forecast_covariate_source",
+        "forecast_backtest_windows"
+      ],
+      "ports": [
+        "datos históricos",
+        "covariables exógenas",
+        "salida q0.1/q0.5/q0.9",
+        "API/inferencia"
+      ]
+    }
+  ],
+  "note": "Registro extensible de equipos y componentes comerciales externos. Tener un tipo registrado no significa que su extracción automática desde datasheets esté implementada."
+}

@@ -30,15 +30,23 @@ class DatasheetIngestionPipeline:
         self.reader = reader or PDFReader()
         self.pv_extractor = pv_extractor or PVParameterExtractor()
 
-    def ingest_pdf(self, path: str | Path) -> dict[str, Any]:
-        return self.ingest_file(path)
+    def ingest_pdf(
+        self,
+        path: str | Path,
+        source_name: str | None = None,
+    ) -> dict[str, Any]:
+        """Ingest a PDF while preserving its user-facing source filename."""
+        return self.ingest_file(path, source_name=source_name)
 
     def ingest_file(
         self,
         path: str | Path,
         target_model: str | None = None,
+        *,
+        source_name: str | None = None,
     ) -> dict[str, Any]:
         source_path = Path(path)
+        original_name = Path(source_name).name if source_name else source_path.name
         extension = source_path.suffix.lower()
         if extension not in SUPPORTED_EXTENSIONS:
             raise ValueError(
@@ -74,7 +82,7 @@ class DatasheetIngestionPipeline:
 
         candidates = self.pv_extractor.extract(
             pages=pages,
-            source_file=source_path.name,
+            source_file=original_name,
             target_model=selected_model,
         )
 
@@ -90,8 +98,33 @@ class DatasheetIngestionPipeline:
             else "TEXT_EXTRACTED"
         )
 
+        candidate_count = len(candidates)
+        extraction_status = (
+            "ATTRIBUTES_RECOGNIZED"
+            if candidate_count
+            else ("OCR_REQUIRED" if ocr_units and not any(page.get("text") for page in pages)
+                  else "NO_RECOGNIZED_ATTRIBUTES")
+        )
+        text_character_count = sum(len(str(page.get("text") or "")) for page in pages)
+        tables_detected = sum(len(page.get("tables") or []) for page in pages)
+        if candidate_count:
+            extraction_message = (
+                f"Se reconocieron {candidate_count} candidatos de atributos. "
+                "Los valores permanecen sin verificar hasta contrastarlos con su fuente."
+            )
+        elif extraction_status == "OCR_REQUIRED":
+            extraction_message = (
+                "El documento no contiene texto extraíble y requiere OCR; "
+                "no se generaron candidatos."
+            )
+        else:
+            extraction_message = (
+                "No se reconocieron atributos fotovoltaicos con las reglas actuales. "
+                "El texto y las tablas extraídos se conservan para revisión."
+            )
+
         return {
-            "file_name": source_path.name,
+            "file_name": original_name,
             "file_type": extension.lstrip(".").upper(),
             "page_count": len(physical_pages),
             "content_unit_count": len(pages),
@@ -102,7 +135,15 @@ class DatasheetIngestionPipeline:
             "attribute_candidates": [
                 candidate.model_dump(mode="json") for candidate in candidates
             ],
-            "attribute_candidate_count": len(candidates),
+            "attribute_candidate_count": candidate_count,
+            "extraction_status": extraction_status,
+            "extraction_message": extraction_message,
+            "extraction_diagnostics": {
+                "text_character_count": text_character_count,
+                "tables_detected": tables_detected,
+                "content_units_inspected": len(pages),
+                "ocr_required_units": len(ocr_units),
+            },
             "status": status,
             "parser_version": self.parser_version,
         }

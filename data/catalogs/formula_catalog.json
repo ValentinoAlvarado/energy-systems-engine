@@ -1,0 +1,740 @@
+{
+  "schema_version": "1.0.0",
+  "formulas": [
+    {
+      "id": "EQ-PV-001",
+      "title": "Potencia en el punto de máxima potencia",
+      "domain": "Fotovoltaico",
+      "equation": "P_{mpp}=V_{mp}\\,I_{mp}",
+      "inputs": [
+        "vmp_v",
+        "imp_a"
+      ],
+      "output": "maximum_power_calculated_w",
+      "components": [
+        "pv_module"
+      ],
+      "assumptions": [
+        "Vmp e Imp corresponden al mismo modelo y condición de ensayo."
+      ],
+      "notes": "Comprobación cruzada contra Pmax declarada por el fabricante.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-PV-002",
+      "title": "Estimación de temperatura de célula mediante NOCT",
+      "domain": "Fotovoltaico",
+      "equation": "T_{cell}=T_{amb}+\\frac{NOCT-20}{800}\\,G",
+      "inputs": [
+        "ambient_temperature_c",
+        "noct_c",
+        "irradiance_w_m2"
+      ],
+      "output": "cell_temperature_c",
+      "components": [
+        "pv_module",
+        "temperature_sensor",
+        "irradiance_sensor"
+      ],
+      "assumptions": [
+        "Modelo empírico aproximado; comprobar la definición de NOCT/NMOT del fabricante.",
+        "G en W/m² y temperaturas en °C."
+      ],
+      "notes": "No sustituye una medición térmica ni un modelo térmico detallado.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-PV-003",
+      "title": "Corrección térmica de tensión de circuito abierto",
+      "domain": "Fotovoltaico",
+      "equation": "V_{oc}(T)=V_{oc,STC}\\,[1+\\beta_{Voc}(T-25^\\circ C)]",
+      "inputs": [
+        "voc_v",
+        "temperature_coefficient_voc_per_k",
+        "design_cell_temperature_c"
+      ],
+      "output": "voc_v_at_temperature",
+      "components": [
+        "pv_module"
+      ],
+      "assumptions": [
+        "βVoc debe ser coeficiente relativo en 1/K, no porcentaje sin convertir.",
+        "Usar temperatura de célula de diseño, no automáticamente temperatura ambiente."
+      ],
+      "notes": "Si el coeficiente está expresado en %/°C, convertirlo a 1/K y conservar valor original.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-PV-004",
+      "title": "Tensión máxima de un string en frío",
+      "domain": "Fotovoltaico",
+      "equation": "V_{oc,string}=N_s\\,V_{oc}(T_{min})",
+      "inputs": [
+        "series_module_count",
+        "voc_v",
+        "temperature_coefficient_voc_per_k",
+        "design_cell_temperature_c"
+      ],
+      "output": "string_voc_cold_v",
+      "components": [
+        "pv_module",
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "dc_fuse",
+        "disconnect_switch"
+      ],
+      "assumptions": [
+        "Ns es una variable de diseño del arreglo, no un atributo del módulo individual.",
+        "Usar temperatura mínima de célula de diseño; no sustituirla automáticamente por temperatura ambiente.",
+        "Comparar por separado contra rating máximo del sistema del módulo, tensión DC absoluta del equipo y ventana MPPT."
+      ],
+      "notes": "No confundir tensión máxima absoluta de entrada con ventana de seguimiento MPPT.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-PV-005",
+      "title": "Corriente de cortocircuito del arreglo en escenario caliente",
+      "domain": "Fotovoltaico",
+      "equation": "I_{sc,array,hot}=N_p I_{sc,STC}[1+\\alpha_{Isc}(T_{cell,max}-25^\\circ C)]",
+      "inputs": [
+        "parallel_string_count",
+        "isc_a",
+        "temperature_coefficient_isc_per_k",
+        "maximum_cell_temperature_c"
+      ],
+      "output": "array_isc_a",
+      "components": [
+        "pv_module",
+        "mppt_controller",
+        "combiner_box",
+        "dc_fuse",
+        "cable"
+      ],
+      "assumptions": [
+        "Np lo define el usuario; no se extrae del datasheet.",
+        "Usar temperatura máxima de célula, no temperatura máxima ambiente.",
+        "Isc y αIsc deben corresponder a la misma variante y condición OEM.",
+        "Los factores normativos de dimensionamiento se aplican en una verificación separada."
+      ],
+      "notes": "Resultado de corriente física del arreglo; no es automáticamente la corriente normativa de diseño del circuito.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-PV-006",
+      "title": "Potencia DC estimada del arreglo FV",
+      "domain": "Fotovoltaico",
+      "equation": "P_{dc,array}\\approx N_sN_pP_{max,STC}\\frac{G}{1000}[1+\\gamma_{Pmax}(T_{cell}-25^\\circ C)]f_{loss}",
+      "inputs": [
+        "series_module_count",
+        "parallel_string_count",
+        "maximum_power_w",
+        "irradiance_w_m2",
+        "temperature_coefficient_pmax_per_k",
+        "cell_temperature_c",
+        "pv_loss_factor"
+      ],
+      "output": "pv_dc_power_estimate_w",
+      "components": [
+        "pv_module",
+        "irradiance_sensor",
+        "temperature_sensor"
+      ],
+      "assumptions": [
+        "Ns y Np son decisiones de diseño del proyecto.",
+        "Pmax corresponde a un módulo y a su MPN/condición STC.",
+        "f_loss es un factor explícito entre 0 y 1 obtenido de un presupuesto de pérdidas; no tiene valor predeterminado.",
+        "G y Tcell deben pertenecer al mismo escenario.",
+        "Estimación cuasiestática; no sustituye curva I-V, simulación detallada ni garantía OEM."
+      ],
+      "notes": "La potencia del arreglo incorpora el número de módulos. Distinguir potencia DC estimada de potencia de salida AC.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-BAT-001",
+      "title": "Energía nominal aproximada de batería",
+      "domain": "Almacenamiento",
+      "equation": "E_{nom}[kWh]=\\frac{V_{nom}[V]\\,C[Ah]}{1000}",
+      "inputs": [
+        "battery_voltage_nominal_v",
+        "capacity_ah"
+      ],
+      "output": "nominal_energy_kwh",
+      "components": [
+        "battery",
+        "bms"
+      ],
+      "assumptions": [
+        "La capacidad Ah debe conservar régimen de descarga, temperatura y tensión final OEM."
+      ],
+      "notes": "Si el OEM publica energía nominal en kWh, conservarla y usar la fórmula como comprobación.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-BAT-002",
+      "title": "Energía DC utilizable aproximada",
+      "domain": "Almacenamiento",
+      "equation": "E_{usable,DC}=E_{nom}\\,DoD\\,SOH",
+      "inputs": [
+        "nominal_energy_kwh",
+        "depth_of_discharge_pct",
+        "state_of_health_pct"
+      ],
+      "output": "usable_energy_kwh",
+      "components": [
+        "battery",
+        "bms"
+      ],
+      "assumptions": [
+        "DoD y SOH se convierten de porcentaje a fracción.",
+        "No incluye pérdidas del inversor, cableado, temperatura ni límites de potencia."
+      ],
+      "notes": "No sustituye la ventana operativa indicada por fabricante/BMS.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-CONV-001",
+      "title": "Balance de potencia de un convertidor",
+      "domain": "Conversión",
+      "equation": "P_{out}=\\eta\\,P_{in}\\qquad P_{in}=\\frac{P_{out}}{\\eta}",
+      "inputs": [
+        "conversion_efficiency_pct",
+        "rated_power_w",
+        "dc_input_voltage_min_v",
+        "dc_input_voltage_max_v"
+      ],
+      "output": "converter_power_balance",
+      "components": [
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "dc_dc_converter",
+        "ac_dc_charger"
+      ],
+      "assumptions": [
+        "η expresada como fracción, en el punto de operación correspondiente.",
+        "Distinguir potencia nominal, potencia aparente, pico y derating."
+      ],
+      "notes": "El rendimiento varía con carga, tensión, temperatura y modo de operación.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
+    },
+    {
+      "id": "EQ-AC-001",
+      "title": "Potencia activa AC monofásica y trifásica equilibrada",
+      "domain": "Distribución AC",
+      "equation": "P_{1\\phi}=V I PF\\qquad P_{3\\phi}=\\sqrt{3}\\,V_{LL}I_L PF",
+      "inputs": [
+        "ac_voltage_v",
+        "rated_current_a",
+        "power_factor",
+        "phase_count"
+      ],
+      "output": "ac_active_power_w",
+      "components": [
+        "inverter",
+        "hybrid_inverter",
+        "ac_meter",
+        "ac_motor"
+      ],
+      "assumptions": [
+        "En trifásico equilibrado, V es tensión línea-línea.",
+        "PF debe corresponder a carga y condición declarada."
+      ],
+      "notes": "No aplicar fórmula trifásica a sistemas desequilibrados sin análisis por fase.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
+    },
+    {
+      "id": "EQ-CABLE-001",
+      "title": "Resistencia y caída de tensión DC en ida y retorno",
+      "domain": "Conductores",
+      "equation": "R_{loop}(T)=\\\\frac{2L\\\\rho(T)}{A n_p}\\\\qquad \\\\Delta V=I R_{loop}",
+      "inputs": [
+        "conductor_resistivity_ohm_m",
+        "conductor_temperature_coefficient_per_k",
+        "conductor_resistivity_reference_temperature_c",
+        "conductor_operating_temperature_c",
+        "cable_length_m",
+        "conductor_cross_section_mm2",
+        "design_current_a",
+        "parallel_conductor_runs_per_pole",
+        "circuit_nominal_voltage_v"
+      ],
+      "output": "dc_voltage_drop_v",
+      "components": [
+        "cable",
+        "connector",
+        "combiner_box",
+        "dc_fuse",
+        "disconnect_switch"
+      ],
+      "assumptions": [
+        "L es longitud física de un trayecto; el modelo DC incluye ida y retorno.",
+        "A es sección por conductor y n_p son conductores paralelos instalados por polo con reparto uniforme.",
+        "La resistividad se corrige linealmente con el coeficiente y la temperatura de referencia suministrados para el material.",
+        "No se asigna una resistividad ni un coeficiente térmico por defecto; las temperaturas son entradas explícitas."
+      ],
+      "notes": "Calcula caída resistiva DC y pérdida I²R. No verifica ampacidad, soportabilidad de cortocircuito, protección ni caída AC.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-CABLE-002",
+      "title": "Pérdidas resistivas en conductor",
+      "domain": "Conductores",
+      "equation": "P_{loss}=I^2R",
+      "inputs": [
+        "operating_current_a",
+        "resistance_per_km_ohm",
+        "cable_length_m"
+      ],
+      "output": "cable_loss_w",
+      "components": [
+        "cable",
+        "connector",
+        "busbar"
+      ],
+      "assumptions": [
+        "R debe incluir longitud de circuito, temperatura y trayecto de retorno cuando corresponda."
+      ],
+      "notes": "Las pérdidas térmicas y la ampacidad se comprueban separadamente.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
+    },
+    {
+      "id": "EQ-LOAD-001",
+      "title": "Potencia eléctrica de entrada a una carga motriz",
+      "domain": "Cargas",
+      "equation": "P_{in} = \\frac{P_{out}}{\\eta_{motor}}",
+      "inputs": [
+        "motor_rated_power_w",
+        "motor_efficiency_pct"
+      ],
+      "output": "motor_input_power_w",
+      "components": [
+        "ac_motor",
+        "pump"
+      ],
+      "assumptions": [
+        "Pout debe ser potencia mecánica; η expresada como fracción.",
+        "No confundir potencia nominal mecánica y eléctrica de placa."
+      ],
+      "notes": "La corriente de arranque requiere datos de arranque y no se deduce de la potencia nominal únicamente.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
+    },
+    {
+      "id": "EQ-ECON-001",
+      "title": "Coste presente neto del ciclo de vida",
+      "domain": "Economía",
+      "equation": "NPC=C_0+\\sum_{t=1}^{N}\\frac{C_{O\\&M,t}+C_{fuel,t}+C_{repl,t}}{(1+r)^t}-\\frac{V_{residual,N}}{(1+r)^N}",
+      "inputs": [
+        "capex_pen",
+        "opex_pen_year",
+        "maintenance_pen_year",
+        "replacement_cost_pen",
+        "discount_rate_pct",
+        "analysis_horizon_years",
+        "residual_value_pen"
+      ],
+      "output": "net_present_cost_pen",
+      "components": [
+        "pv_module",
+        "inverter",
+        "battery",
+        "mppt_controller"
+      ],
+      "assumptions": [
+        "Tasa, horizonte, calendario de reposiciones, inflación y valor residual deben definirse por proyecto.",
+        "Usar flujos monetarios consistentes (reales o nominales)."
+      ],
+      "notes": "No calcular si faltan supuestos críticos; distinguir coste observado y estimado.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
+    },
+    {
+      "id": "EQ-ECON-002",
+      "title": "Coste nivelado de energía (LCOE)",
+      "domain": "Economía",
+      "equation": "LCOE=\\frac{NPC}{\\sum_{t=1}^{N}\\frac{E_t}{(1+r)^t}}",
+      "inputs": [
+        "capex_pen",
+        "opex_pen_year",
+        "maintenance_pen_year",
+        "annual_energy_kwh",
+        "discount_rate_pct",
+        "analysis_horizon_years",
+        "degradation_rate_pct_year"
+      ],
+      "output": "lcoe_pen_kwh",
+      "components": [
+        "pv_module",
+        "battery"
+      ],
+      "assumptions": [
+        "Energía anual y degradación deben corresponder al mismo escenario y frontera del sistema.",
+        "Definir si energía es generada, entregada o servida a carga."
+      ],
+      "notes": "No comparar LCOE entre sistemas con fronteras energéticas diferentes.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
+    },
+    {
+      "id": "EQ-FCST-001",
+      "title": "Energía a partir de pronóstico probabilístico FV",
+      "domain": "Pronóstico fotovoltaico",
+      "equation": "E_q^{marginal}=\\sum_{t=1}^{T}P_{q,t}\\,\\Delta t",
+      "inputs": [
+        "forecast_q10_w",
+        "forecast_q50_w",
+        "forecast_q90_w",
+        "forecast_interval_hours"
+      ],
+      "output": "forecast_energy_quantile_envelope_kwh",
+      "components": [
+        "pv_module",
+        "pv_forecast_model"
+      ],
+      "assumptions": [
+        "q0.1/q0.5/q0.9 deben venir del pronosticador versionado del proyecto.",
+        "La suma de cuantiles marginales por intervalo es una envolvente aproximada; no equivale al cuantil de la energía total sin trayectorias conjuntas."
+      ],
+      "notes": "Conservar issue time, planta, horizonte y disponibilidad temporal de covariables.",
+      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
+    },
+    {
+      "id": "EQ-PV-007",
+      "title": "Tensión Vmp del string en escenario caliente",
+      "domain": "Fotovoltaico",
+      "equation": "V_{mpp,string,hot}=N_sV_{mpp,STC}[1+\\beta_{Vmp}(T_{cell,max}-25^\\circ C)]",
+      "inputs": [
+        "series_module_count",
+        "vmp_v",
+        "temperature_coefficient_vmp_per_k",
+        "maximum_cell_temperature_c"
+      ],
+      "output": "string_vmp_hot_v",
+      "components": [
+        "pv_module",
+        "mppt_controller",
+        "hybrid_inverter"
+      ],
+      "assumptions": [
+        "Ns es una decisión del usuario.",
+        "βVmp debe estar publicado por OEM o validado; no sustituirlo por βVoc.",
+        "La temperatura es máxima de célula, no ambiente.",
+        "Comparar el resultado con el límite inferior real de la ventana MPPT para la tensión de batería y condición correspondientes."
+      ],
+      "notes": "Si βVmp no está disponible y no existe otro modelo OEM validado, mantener HOLD en la comprobación de ventana caliente.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-PV-008",
+      "title": "Corriente de diseño del circuito FV",
+      "domain": "Protección FV",
+      "equation": "I_{design,PV}=I_{sc,array,hot}\\,k_{PV,standard}",
+      "inputs": [
+        "array_isc_a",
+        "pv_circuit_design_factor"
+      ],
+      "output": "pv_design_current_a",
+      "components": [
+        "pv_module",
+        "cable",
+        "dc_fuse",
+        "circuit_breaker",
+        "combiner_box"
+      ],
+      "assumptions": [
+        "kPV procede de la norma/código aplicable, edición, jurisdicción y condición de circuito.",
+        "No se codifica 1.25 ni 1.56 como factor universal.",
+        "Evitar aplicar dos veces factores ya incluidos en la corriente de entrada."
+      ],
+      "notes": "Pendiente de parametrización normativa verificada; no produce PASS con factor sin fuente.",
+      "implementation_status": "IMPLEMENTED_WITH_NORMATIVE_INPUT_GATE"
+    },
+    {
+      "id": "EQ-CABLE-003",
+      "title": "Ampacidad corregida del conductor",
+      "domain": "Conductores",
+      "equation": "I_{adm}=I_{tab}\\,k_T\\,k_g\\,k_i",
+      "inputs": [
+        "base_ampacity_a",
+        "temperature_correction_factor",
+        "grouping_correction_factor",
+        "installation_correction_factor"
+      ],
+      "output": "corrected_ampacity_a",
+      "components": [
+        "cable",
+        "busbar"
+      ],
+      "assumptions": [
+        "Itab corresponde a material, sección, aislamiento, método de instalación y número de conductores cargados.",
+        "Cada factor procede de una tabla/norma/condición aplicable y verificada.",
+        "No asumir factores unitarios cuando falte la tabla o no se haya demostrado su aplicabilidad."
+      ],
+      "notes": "Fórmula catalogada; pendiente de base normativa/tablas y motor de selección de sección.",
+      "implementation_status": "CATALOGUED_PENDING_VERIFIED_NORMATIVE_DATA"
+    },
+    {
+      "id": "EQ-CABLE-004",
+      "title": "Soportabilidad térmica adiabática ante cortocircuito",
+      "domain": "Conductores",
+      "equation": "A_{min}=I_k\\sqrt{t}/K",
+      "inputs": [
+        "fault_current_a",
+        "protection_clearing_time_s",
+        "thermal_k_constant"
+      ],
+      "output": "minimum_short_circuit_section_mm2",
+      "components": [
+        "cable",
+        "dc_fuse",
+        "circuit_breaker"
+      ],
+      "assumptions": [
+        "K requiere material, aislamiento y temperaturas inicial/final establecidos por norma aplicable.",
+        "Ik es corriente prospectiva en el punto y t es tiempo real de despeje de la protección.",
+        "Verificar ámbito y límites de aplicación del método adiabático."
+      ],
+      "notes": "Fórmula catalogada; no implementar K como constante universal ni emitir PASS sin tabla/curva verificada.",
+      "implementation_status": "CATALOGUED_PENDING_VERIFIED_NORMATIVE_DATA"
+    },
+    {
+      "id": "EQ-BAT-003",
+      "title": "Energía nominal de banco BESS serie/paralelo",
+      "domain": "Almacenamiento",
+      "equation": "E_{bank,nom}=N_{s,bat}N_{p,bat}V_{nom,module}C_{Ah,module}/1000",
+      "inputs": [
+        "battery_modules_series_count",
+        "battery_strings_parallel_count",
+        "battery_voltage_nominal_v",
+        "capacity_ah"
+      ],
+      "output": "battery_bank_nominal_energy_kwh",
+      "components": [
+        "battery",
+        "battery_rack"
+      ],
+      "assumptions": [
+        "Módulos idénticos, misma química, tensión y capacidad por unidad.",
+        "La conexión en serie suma tensión; ramas paralelas suman capacidad.",
+        "Capacidad Ah conserva régimen C, temperatura y tensión final OEM."
+      ],
+      "notes": "No usar un único número total de baterías sin distinguir cantidad en serie y strings en paralelo.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-BAT-004",
+      "title": "Autonomía aproximada de carga AC",
+      "domain": "Almacenamiento",
+      "equation": "t_{aut}=E_{usable}1000\\eta_{inv}/P_{AC,load}",
+      "inputs": [
+        "usable_energy_kwh",
+        "inverter_efficiency_pct",
+        "ac_load_power_w"
+      ],
+      "output": "battery_autonomy_hours",
+      "components": [
+        "battery",
+        "inverter",
+        "electrical_load"
+      ],
+      "assumptions": [
+        "Eusable ya incorpora DoD y SOH como fracciones.",
+        "La eficiencia es la correspondiente al punto de carga/tensión del inversor.",
+        "Modelo aproximado de carga constante; no incluye otros consumos, límites de potencia o variación de perfil."
+      ],
+      "notes": "Para energía y perfiles variables se requiere integración temporal, no una única división.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-MPPT-001",
+      "title": "Corriente de carga suministrada por MPPT",
+      "domain": "Conversión solar",
+      "equation": "I_{ch,MPPT}=P_{PV,available}\\eta_{MPPT}/V_{charge,target}",
+      "inputs": [
+        "pv_dc_power_estimate_w",
+        "mppt_efficiency_pct",
+        "battery_charge_voltage_target_v"
+      ],
+      "output": "mppt_battery_charge_current_a",
+      "components": [
+        "mppt_controller",
+        "battery",
+        "bms"
+      ],
+      "assumptions": [
+        "Potencia FV disponible y eficiencia pertenecen al mismo escenario/punto operativo.",
+        "La tensión objetivo es el setpoint del proyecto, limitada por batería/BMS y MPPT.",
+        "No equivale automáticamente a corriente de carga permitida por batería."
+      ],
+      "notes": "Después se compara por separado con los límites OEM de carga del MPPT y batería/BMS.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-MPPT-002",
+      "title": "Límite de corriente de carga MPPT y batería",
+      "domain": "Conversión solar",
+      "equation": "I_{ch,MPPT}\\leq\\min(I_{ch,max,MPPT},I_{ch,max,battery})",
+      "inputs": [
+        "mppt_battery_charge_current_a",
+        "mppt_charge_current_max_a",
+        "battery_charge_current_max_a"
+      ],
+      "output": "mppt_battery_charge_limit_status",
+      "components": [
+        "mppt_controller",
+        "battery",
+        "bms"
+      ],
+      "assumptions": [
+        "Los tres valores corresponden a la misma dirección de potencia y condición térmica.",
+        "Los límites máximos están verificados para la variante exacta."
+      ],
+      "notes": "Regla de compatibilidad tri-estado; la falta de cualquiera de los límites produce HOLD.",
+      "implementation_status": "IMPLEMENTED_AS_CONSTRAINT"
+    },
+    {
+      "id": "EQ-INV-001",
+      "title": "Corriente DC continua de entrada del inversor",
+      "domain": "Conversión DC/AC",
+      "equation": "I_{dc,cont}=P_{AC,cont}/(\\eta_{inv,cont}V_{dc,min})",
+      "inputs": [
+        "inverter_continuous_power_w",
+        "inverter_efficiency_pct",
+        "dc_input_voltage_min_v"
+      ],
+      "output": "inverter_dc_current_continuous_a",
+      "components": [
+        "inverter",
+        "hybrid_inverter",
+        "battery",
+        "cable"
+      ],
+      "assumptions": [
+        "La potencia es salida activa continua, no VA.",
+        "La eficiencia corresponde al punto operativo usado.",
+        "La tensión es el mínimo DC permitido del equipo/banco en el escenario."
+      ],
+      "notes": "No sustituir eficiencia de carga nominal por eficiencia pico.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-INV-002",
+      "title": "Corriente DC pico de entrada del inversor",
+      "domain": "Conversión DC/AC",
+      "equation": "I_{dc,surge}=P_{surge}/(\\eta_{inv,surge}V_{dc,min})",
+      "inputs": [
+        "inverter_surge_power_w",
+        "inverter_surge_efficiency_pct",
+        "dc_input_voltage_min_v"
+      ],
+      "output": "inverter_dc_current_surge_a",
+      "components": [
+        "inverter",
+        "hybrid_inverter",
+        "battery",
+        "bms",
+        "cable"
+      ],
+      "assumptions": [
+        "Potencia pico, eficiencia pico, duración y tensión pertenecen a la misma condición OEM.",
+        "Si la eficiencia en surge no se publica, no asumir la eficiencia nominal."
+      ],
+      "notes": "La duración de surge se comprueba por separado contra límites temporales de batería/BMS.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-INV-003",
+      "title": "Coordinación temporal y de corriente de surge inversor–BMS",
+      "domain": "Conversión DC/AC",
+      "equation": "I_{dc,surge}\\leq I_{dis,peak,BMS}\\quad\\land\\quad t_{surge,inv}\\leq t_{peak,BMS}",
+      "inputs": [
+        "inverter_dc_current_surge_a",
+        "inverter_surge_duration_s",
+        "bms_peak_discharge_current_a",
+        "bms_peak_duration_s"
+      ],
+      "output": "inverter_bms_surge_coordination_status",
+      "components": [
+        "inverter",
+        "battery",
+        "bms"
+      ],
+      "assumptions": [
+        "Corriente pico y duración máxima deben ser válidas al SOC y temperatura evaluados.",
+        "La comparación debe conservar unidades y perfiles temporales OEM."
+      ],
+      "notes": "Incumplimiento demostrado produce FAIL; falta de curva/tiempo/valor produce HOLD.",
+      "implementation_status": "IMPLEMENTED_AS_CONSTRAINT"
+    },
+    {
+      "id": "EQ-CABLE-005",
+      "title": "Variación de tensión AC monofásica",
+      "domain": "Conductores",
+      "equation": "\\\\Delta V_{1\\\\phi}=I\\\\frac{L}{1000}\\\\left(2R_{ph}\\\\cos\\\\varphi+X_{loop}\\\\sin\\\\varphi\\\\right)",
+      "inputs": [
+        "conductor_resistivity_ohm_m",
+        "conductor_temperature_coefficient_per_k",
+        "conductor_resistivity_reference_temperature_c",
+        "conductor_operating_temperature_c",
+        "cable_length_m",
+        "conductor_cross_section_mm2",
+        "design_current_a",
+        "parallel_conductor_runs_per_pole",
+        "circuit_nominal_voltage_v",
+        "power_factor",
+        "power_factor_characteristic",
+        "reactance_ohm_per_km"
+      ],
+      "output": "ac_single_phase_voltage_change_v",
+      "components": [
+        "cable",
+        "connector",
+        "inverter",
+        "electrical_load"
+      ],
+      "assumptions": [
+        "L es longitud de un trayecto; Rph corresponde a un conductor equivalente por fase tras dividir por conductores paralelos con reparto uniforme.",
+        "Xloop es la reactancia efectiva del circuito completo ida-retorno por kilómetro para la geometría instalada; no se divide automáticamente por el número de conductores en paralelo.",
+        "La variación usa PF y carácter LAGGING/LEADING; signo negativo representa elevación de tensión en el modelo fasorial aproximado.",
+        "Se asume régimen sinusoidal y corriente RMS; no modela armónicos ni desequilibrio."
+      ],
+      "notes": "Calcula variación de tensión y pérdidas resistivas I²R. La reactancia efectiva debe estar documentada para la geometría de cable instalada.",
+      "implementation_status": "IMPLEMENTED"
+    },
+    {
+      "id": "EQ-CABLE-006",
+      "title": "Variación de tensión AC trifásica equilibrada",
+      "domain": "Conductores",
+      "equation": "\\\\Delta V_{LL}=\\\\sqrt{3}I\\\\frac{L}{1000}\\\\left(R_{ph}\\\\cos\\\\varphi+X_{ph}\\\\sin\\\\varphi\\\\right)",
+      "inputs": [
+        "conductor_resistivity_ohm_m",
+        "conductor_temperature_coefficient_per_k",
+        "conductor_resistivity_reference_temperature_c",
+        "conductor_operating_temperature_c",
+        "cable_length_m",
+        "conductor_cross_section_mm2",
+        "design_current_a",
+        "parallel_conductor_runs_per_pole",
+        "circuit_nominal_voltage_v",
+        "power_factor",
+        "power_factor_characteristic",
+        "reactance_ohm_per_km"
+      ],
+      "output": "ac_three_phase_voltage_change_v",
+      "components": [
+        "cable",
+        "connector",
+        "inverter",
+        "electrical_load",
+        "ac_motor"
+      ],
+      "assumptions": [
+        "Sistema trifásico equilibrado; tensión nominal declarada es línea-línea y corriente es RMS por línea.",
+        "Rph corresponde a un conductor de fase equivalente tras dividir por conductores paralelos con reparto uniforme.",
+        "Xph es la reactancia efectiva por fase y por kilómetro para la geometría instalada; debe incluir configuración y acoplamiento mutuo.",
+        "La variación usa PF y carácter LAGGING/LEADING; signo negativo representa elevación de tensión en el modelo fasorial aproximado.",
+        "No se aplica a sistemas desequilibrados, armónicos significativos ni neutros cargados."
+      ],
+      "notes": "Calcula variación de tensión línea-línea y pérdidas resistivas trifásicas. No reemplaza un análisis por fase cuando hay desequilibrio.",
+      "implementation_status": "IMPLEMENTED"
+    }
+  ]
+}

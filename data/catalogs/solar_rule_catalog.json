@@ -1,0 +1,132 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "solar_pv_systems",
+  "state_model": {
+    "PASS": "All inputs and governing OEM/normative evidence are verified and the criterion is satisfied.",
+    "FAIL": "A limit violation is demonstrated with verified values.",
+    "HOLD": "A critical input, source, curve, or implementation is missing."
+  },
+  "rules": [
+    {
+      "id": "CHECK-MPPT-BATTERY-CHARGE-CURRENT",
+      "title": "Coordinación de corriente de carga MPPT–batería/BMS",
+      "inputs": [
+        "mppt_battery_charge_current_a",
+        "mppt_charge_current_max_a",
+        "battery_charge_current_max_a"
+      ],
+      "criterion": "I_charge <= min(I_MPPT_max, I_battery/BMS_max)",
+      "implementation": "energy_engine.physics.conversion.solar_converters.evaluate_mppt_battery_charge_limit",
+      "status": "IMPLEMENTED",
+      "required_evidence": [
+        "MPPT MPN/variant and verified charge-current limit",
+        "Battery/BMS MPN/variant and verified maximum charge-current limit",
+        "MPPT operating condition and battery charge-voltage setpoint"
+      ]
+    },
+    {
+      "id": "CHECK-INVERTER-BMS-SURGE-TIMING",
+      "title": "Coordinación de corriente y duración de surge inversor–BMS",
+      "inputs": [
+        "inverter_dc_current_surge_a",
+        "inverter_surge_duration_s",
+        "bms_peak_discharge_current_a",
+        "bms_peak_duration_s"
+      ],
+      "criterion": "I_inverter_surge <= I_BMS_peak AND t_inverter_surge <= t_BMS_peak",
+      "implementation": "energy_engine.physics.conversion.solar_converters.evaluate_bms_inverter_surge_coordination",
+      "status": "IMPLEMENTED",
+      "required_evidence": [
+        "Inverter surge power, efficiency/curve and duration for matching conditions",
+        "BMS peak current and maximum duration for matching SOC/temperature",
+        "Battery voltage minimum under load"
+      ]
+    },
+    {
+      "id": "CHECK-PV-ABSOLUTE-VOLTAGE",
+      "title": "Tensión absoluta máxima de entrada del MPPT/inversor",
+      "inputs": [
+        "string_voc_cold_v",
+        "pv_input_voltage_max_v"
+      ],
+      "criterion": "Voc_string_cold <= equipment absolute PV input maximum",
+      "implementation": "CATALOGUED_RULE_PENDING_ENGINE_INTEGRATION",
+      "status": "PARTIAL",
+      "required_evidence": [
+        "Verified cold-cell design temperature",
+        "Verified module Voc and beta Voc",
+        "Exact equipment absolute DC/PV input voltage limit"
+      ]
+    },
+    {
+      "id": "CHECK-MPPT-HOT-WINDOW",
+      "title": "Ventana MPPT en temperatura caliente",
+      "inputs": [
+        "string_vmp_hot_v",
+        "mppt_voltage_min_v"
+      ],
+      "criterion": "Vmp_string_hot >= MPPT lower tracking limit for the same battery voltage and operating condition",
+      "implementation": "CATALOGUED_RULE_PENDING_ENGINE_INTEGRATION",
+      "status": "PARTIAL",
+      "required_evidence": [
+        "Verified module Vmp and beta Vmp or validated OEM model",
+        "Maximum cell temperature scenario",
+        "Exact MPPT lower tracking limit at battery voltage"
+      ]
+    },
+    {
+      "id": "CHECK-PV-STRING-FUSE",
+      "title": "Selección de fusible gPV de string",
+      "inputs": [
+        "array_isc_a",
+        "pv_circuit_design_factor",
+        "corrected_ampacity_a",
+        "maximum_series_fuse_a",
+        "string_voc_cold_v"
+      ],
+      "criterion": "Source-specific current, voltage, cable, reverse-current and device coordination checks",
+      "implementation": "NOT_IMPLEMENTED",
+      "status": "HOLD",
+      "required_evidence": [
+        "Applicable NEC/IEC/UNE edition and exact clauses",
+        "Module maximum series fuse rating",
+        "gPV fuse IEC category, rated voltage/current, breaking capacity and I2t",
+        "Cable ampacity and installation factors",
+        "Reverse current and parallel string count"
+      ]
+    },
+    {
+      "id": "CHECK-SPD-SELECTION",
+      "title": "Selección de SPD DC/AC",
+      "inputs": [
+        "string_voc_cold_v"
+      ],
+      "criterion": "Select Ucpv, type, protection level and placement from verified system topology and governing standard",
+      "implementation": "NOT_IMPLEMENTED",
+      "status": "HOLD",
+      "required_evidence": [
+        "Earthing topology",
+        "Exact IEC/NEC/UNE edition and clause",
+        "SPD Ucpv/Up/Type data",
+        "External lightning protection and wiring route"
+      ]
+    },
+    {
+      "id": "CHECK-RCD-EARTHING-NEUTRAL",
+      "title": "RCD, IMD, PE y unión N–PE",
+      "inputs": [
+        "inverter_earthing_topology",
+        "inverter_neutral_earth_bond_permission"
+      ],
+      "criterion": "Apply the protective measure for the exact inverter topology and jurisdiction; never create an N-PE bond by default",
+      "implementation": "NOT_IMPLEMENTED",
+      "status": "HOLD",
+      "required_evidence": [
+        "Inverter wiring manual for exact MPN/variant",
+        "IT/TN/TT system design",
+        "Applicable IEC/UNE/NEC clauses",
+        "RCD/IMD device type and trip characteristics"
+      ]
+    }
+  ]
+}
