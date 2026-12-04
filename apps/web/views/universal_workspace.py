@@ -276,7 +276,6 @@ def render_documents_page() -> None:
     if documents:
         payload = json.dumps(documents, ensure_ascii=False, indent=2)
         st.download_button("Exportar registro documental JSON", payload, "ese-document-register.json", "application/json")
-on/json")
 
 
 def render_universal_catalog_page() -> None:
