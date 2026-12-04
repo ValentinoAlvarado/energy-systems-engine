@@ -5,11 +5,19 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
-class Port(BaseModel):
-    """Manufacturer-neutral connection port with an extensible attribute payload.
+VerificationStatus = Literal[
+    "UNVERIFIED",
+    "USER_DECLARED",
+    "VERIFIED_FROM_SOURCE",
+    "VERIFIED_EXPERIMENTALLY",
+]
 
-    The type vocabulary is intentionally open: users may introduce new media,
-    interfaces, protocols, connector families, and domain-specific properties.
+
+class Port(BaseModel):
+    """Manufacturer-neutral connection port with traceable evidence.
+
+    Port media, signal vocabularies, protocols, connectors, and custom attributes
+    remain open strings/payloads; no vendor-specific enumeration is imposed.
     """
     model_config = ConfigDict(extra="allow")
 
@@ -32,6 +40,11 @@ class Port(BaseModel):
     baud_rate: int | None = Field(default=None, gt=0)
     terminal_specification: str | None = None
     attributes: dict[str, Any] = Field(default_factory=dict)
+    verification_status: VerificationStatus = "UNVERIFIED"
+    source_reference: str | None = None
+    source_revision: str | None = None
+    source_location: str | None = None
+    evidence_text: str | None = None
 
     @model_validator(mode="after")
     def validate_ranges(self) -> "Port":
