@@ -566,7 +566,7 @@
       "id": "power_factor",
       "label": "Factor de potencia",
       "unit": "—",
-      "source_role": "datasheet_or_load_operating_data",
+      "source_role": "datasheet_or_project_assumption",
       "extract_from_datasheet": true,
       "editable_by_user": true,
       "component_types": [
@@ -582,9 +582,10 @@
         "EQ-CABLE-006"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
-      "description": "Factor de potencia del equipo/carga en el punto de operación.",
-      "variable_class": "B",
-      "class_label": "OEM / datasheet"
+      "description": "Factor de potencia en el punto de operación. Se prefiere dato OEM/medido de la carga; si no existe, se admite un supuesto explícito de proyecto con fuente y condición.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario",
+      "secondary_evidence_class": "B"
     },
     {
       "id": "phase_count",
