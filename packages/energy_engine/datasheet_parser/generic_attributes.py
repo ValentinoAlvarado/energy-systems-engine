@@ -4,11 +4,14 @@ import re
 import unicodedata
 from typing import Any
 
-from energy_engine.catalog.registry import get_component_attributes
+from energy_engine.catalog.registry import (
+    get_attribute,
+    get_component_attributes,
+)
 
 
 _UNIT_PATTERN = (
-    r"kWp|Wp|kW|MW|W|kV|mV|V|mA|A|kWh|Wh|Ah|mAh|"
+    r"kWp|Wp|kW|MW|kV|mV|kWh|Wh|Ah|mAh|mA|W|V|A|"
     r"m3/h|m³/h|m3/s|m³/s|m/s|km/h|kg|g|mm2|mm²|cm2|cm²|m2|m²|"
     r"mm|cm|m|°C|ºC|C|%|Hz|kHz|Ω/km|ohm/km|bar|Pa"
 )
@@ -18,6 +21,32 @@ _UNIT_RE = re.compile(
     re.IGNORECASE,
 )
 _CONDITION_RE = re.compile(r"\b(STC|NOCT|NMOT|CONTINUOUS|PEAK|SURGE)\b", re.I)
+_XTRA_MODEL_RE = re.compile(r"\bXTRA\s*(\d{4}N)\b", re.I)
+
+
+# Rows whose cells encode more than one canonical attribute.
+_SPECIAL_ROWS = {
+    "battery voltage range": (
+        ("battery_voltage_range_min_v", "battery_voltage_range_max_v"),
+        "range",
+    ),
+    "mppt voltage range": (
+        ("mppt_voltage_min_battery_offset_v", "mppt_voltage_max_v"),
+        "mppt_offset_range",
+    ),
+    "max pv open circuit voltage": (
+        ("pv_input_voltage_max_v", "pv_input_voltage_max_v_at_25c"),
+        "pv_voltage_temperature_pair",
+    ),
+    "storage temp range": (
+        ("storage_temperature_min_c", "storage_temperature_max_c"),
+        "range",
+    ),
+    "storage temperature range": (
+        ("storage_temperature_min_c", "storage_temperature_max_c"),
+        "range",
+    ),
+}
 
 
 def _normalize(text: str) -> str:
@@ -26,6 +55,21 @@ def _normalize(text: str) -> str:
         char for char in normalized if not unicodedata.combining(char)
     )
     return re.sub(r"[^a-z0-9]+", " ", without_marks.lower()).strip()
+
+
+def _compact_model(text: str) -> str:
+    """Remove punctuation and optional XDS/XDB display suffix from an MPN."""
+    compact = re.sub(r"[^A-Z0-9]", "", str(text).upper())
+    return re.sub(r"(?:XDS1|XDS2|XDB1)$", "", compact)
+
+
+def model_matches(target_model: str, column_header: str) -> bool:
+    """Match an exact base model even when the MPN includes an XDS/XDB suffix."""
+    target = _compact_model(target_model)
+    header = re.sub(r"[^A-Z0-9]", "", str(column_header).upper())
+    if not target:
+        return False
+    return re.search(re.escape(target) + r"(?!\d)", header) is not None
 
 
 def _attribute_aliases(attribute: dict[str, Any]) -> list[str]:
@@ -60,6 +104,23 @@ def _match_attribute(
     return matches[0][1]
 
 
+def _special_row(
+    row_label: str,
+    attributes_by_id: dict[str, dict[str, Any]],
+) -> tuple[list[dict[str, Any]], str] | None:
+    normalized = _normalize(row_label)
+    for alias, (attribute_ids, mode) in _SPECIAL_ROWS.items():
+        if normalized == _normalize(alias):
+            definitions = [
+                attributes_by_id[item]
+                for item in attribute_ids
+                if item in attributes_by_id
+            ]
+            if len(definitions) == len(attribute_ids):
+                return definitions, mode
+    return None
+
+
 def _extract_unit(text: str) -> str | None:
     match = _UNIT_RE.search(text or "")
     return match.group("unit") if match else None
@@ -79,7 +140,6 @@ def _conversion_factor(source_unit: str, target_unit: str) -> float | None:
         ("kV", "V"): 1000.0,
         ("mV", "V"): 0.001,
         ("mA", "A"): 0.001,
-        ("kWh", "kWh"): 1.0,
         ("Wh", "kWh"): 0.001,
         ("mAh", "Ah"): 0.001,
         ("mm", "m"): 0.001,
@@ -94,9 +154,32 @@ def _conversion_factor(source_unit: str, target_unit: str) -> float | None:
         ("ohm/km", "Ω/km"): 1.0,
     }
     for (candidate_source, candidate_target), factor in conversions.items():
-        if source.lower() == candidate_source.lower() and target.lower() == candidate_target.lower():
+        if (
+            source.lower() == candidate_source.lower()
+            and target.lower() == candidate_target.lower()
+        ):
             return factor
     return None
+
+
+def _normalize_numeric_value(
+    value: float,
+    source_unit: str | None,
+    target_unit: str | None,
+) -> tuple[float, str | None, str] | None:
+    unit_basis = "explicit_cell_or_label_unit"
+    if not source_unit:
+        source_unit = target_unit
+        unit_basis = "canonical_attribute_unit_assigned"
+
+    if source_unit and target_unit:
+        factor = _conversion_factor(source_unit, target_unit)
+        if factor is None:
+            return None
+        value *= factor
+    elif source_unit != target_unit:
+        return None
+    return value, target_unit, unit_basis
 
 
 def _parse_attribute_value(
@@ -123,36 +206,42 @@ def _parse_attribute_value(
     except ValueError:
         return None
 
-    source_unit = _extract_unit(cell_text) or _extract_unit(row_label)
-    unit_basis = "explicit_cell_or_label_unit"
-
-    if not source_unit:
-        source_unit = target_unit
-        unit_basis = "canonical_attribute_unit_assigned"
-
-    if source_unit and target_unit:
-        factor = _conversion_factor(source_unit, target_unit)
-        if factor is None:
-            return None
-        numeric_value *= factor
-    elif source_unit != target_unit:
+    normalized = _normalize_numeric_value(
+        numeric_value,
+        _extract_unit(cell_text) or _extract_unit(row_label),
+        target_unit,
+    )
+    if normalized is None:
         return None
+    numeric_value, normalized_unit, unit_basis = normalized
 
     if value_type == "integer":
         if not numeric_value.is_integer():
             return None
-        return int(numeric_value), target_unit, unit_basis
-    return numeric_value, target_unit, unit_basis
+        return int(numeric_value), normalized_unit, unit_basis
+    return numeric_value, normalized_unit, unit_basis
 
 
 class GenericAttributeExtractor:
-    """Extract table attributes by matching labels to the universal catalog.
+    """Conservative catalog-driven extraction for selectable-text PDF tables."""
 
-    It is deliberately conservative: if a row has multiple candidate model
-    columns and the requested MPN cannot be identified, the row is not assigned.
-    """
+    parser_version = "catalog-label-table-extractor-0.2.0"
 
-    parser_version = "catalog-label-table-extractor-0.1.0"
+    def find_models(self, pages: list[dict[str, Any]]) -> list[str]:
+        """Return base model columns such as XTRA2210N found in table headers."""
+        found: list[str] = []
+        for page in pages:
+            for table in page.get("tables", []):
+                rows = table.get("rows", [])
+                for row in rows[:3]:
+                    for cell in row:
+                        if cell is None:
+                            continue
+                        for match in _XTRA_MODEL_RE.finditer(str(cell)):
+                            model = f"XTRA{match.group(1).upper()}"
+                            if model not in found:
+                                found.append(model)
+        return found
 
     def extract(
         self,
@@ -162,6 +251,7 @@ class GenericAttributeExtractor:
         target_model: str | None = None,
     ) -> list[dict[str, Any]]:
         attributes = get_component_attributes(component_type_id)
+        attributes_by_id = {item["id"]: item for item in attributes}
         candidates: list[dict[str, Any]] = []
 
         for page in pages:
@@ -170,9 +260,7 @@ class GenericAttributeExtractor:
                 match.group(1).upper()
                 for match in _CONDITION_RE.finditer(page_text)
             }
-            reference_condition = (
-                next(iter(conditions)) if len(conditions) == 1 else None
-            )
+            page_condition = next(iter(conditions)) if len(conditions) == 1 else None
 
             for table in page.get("tables", []):
                 rows = table.get("rows", [])
@@ -182,10 +270,12 @@ class GenericAttributeExtractor:
                 selected_column: int | None = None
                 selected_header: str | None = None
                 if target_model:
-                    target_key = _normalize(target_model)
-                    for header_row in rows:
+                    for header_row in rows[:3]:
                         for column_index, cell in enumerate(header_row):
-                            if target_key and target_key in _normalize(str(cell or "")):
+                            if cell is not None and model_matches(
+                                target_model,
+                                str(cell),
+                            ):
                                 selected_column = column_index
                                 selected_header = str(cell)
                                 break
@@ -196,8 +286,11 @@ class GenericAttributeExtractor:
                     if not row or len(row) < 2:
                         continue
                     label = str(row[0] or "").strip()
-                    attribute = _match_attribute(label, attributes)
-                    if attribute is None:
+                    special = _special_row(label, attributes_by_id)
+                    ordinary_attribute = (
+                        None if special else _match_attribute(label, attributes)
+                    )
+                    if special is None and ordinary_attribute is None:
                         continue
 
                     populated = [
@@ -211,7 +304,10 @@ class GenericAttributeExtractor:
                     value_index: int | None = None
                     cell_text: str | None = None
                     if selected_column is not None:
-                        if selected_column < len(row) and row[selected_column] not in (None, ""):
+                        if (
+                            selected_column < len(row)
+                            and row[selected_column] not in (None, "")
+                        ):
                             value_index = selected_column
                             cell_text = str(row[selected_column]).strip()
                         elif len(populated) == 1:
@@ -219,52 +315,134 @@ class GenericAttributeExtractor:
                     elif len(populated) == 1:
                         value_index, cell_text = populated[0]
                     else:
-                        # More than one populated model column: do not guess.
+                        # Multiple model/value columns without a matched MPN:
+                        # do not assign a candidate to an arbitrary variant.
                         continue
 
                     if value_index is None or cell_text is None:
                         continue
 
-                    parsed = _parse_attribute_value(cell_text, label, attribute)
-                    if parsed is None:
-                        continue
-                    value, unit, unit_basis = parsed
+                    definitions: list[dict[str, Any]]
+                    mode: str | None = None
+                    if special is not None:
+                        definitions, mode = special
+                    else:
+                        definitions = [ordinary_attribute]  # type: ignore[list-item]
 
+                    extracted_values: list[tuple[dict[str, Any], Any, str | None, str, str | None]] = []
+                    if mode in {"range", "mppt_offset_range", "pv_voltage_temperature_pair"}:
+                        numeric_values = [
+                            float(match.group(0).replace(",", "."))
+                            for match in _VALUE_RE.finditer(cell_text)
+                        ]
+                        if len(numeric_values) < 2:
+                            continue
+
+                        source_unit = _extract_unit(cell_text) or _extract_unit(label)
+                        if mode == "mppt_offset_range":
+                            offset_match = re.search(
+                                r"\+\s*(\d+(?:[.,]\d+)?)\s*V",
+                                cell_text,
+                                re.IGNORECASE,
+                            )
+                            lower_value = (
+                                float(offset_match.group(1).replace(",", "."))
+                                if offset_match
+                                else numeric_values[0]
+                            )
+                            upper_value = numeric_values[-1]
+                            source_unit = "V"
+                            values = [lower_value, upper_value]
+                            condition_notes = [
+                                "Battery voltage + lower offset",
+                                "Upper MPPT tracking limit",
+                            ]
+                        elif mode == "pv_voltage_temperature_pair":
+                            values = [numeric_values[0], numeric_values[1]]
+                            source_unit = "V"
+                            condition_notes = [
+                                "At minimum operating environment temperature (OEM footnote ②)",
+                                "At 25 °C environment temperature (OEM footnote ③)",
+                            ]
+                        else:
+                            values = [numeric_values[0], numeric_values[-1]]
+                            condition_notes = [
+                                "Lower bound of OEM range",
+                                "Upper bound of OEM range",
+                            ]
+
+                        if len(values) != len(definitions):
+                            continue
+                        for definition, numeric_value, condition_note in zip(
+                            definitions,
+                            values,
+                            condition_notes,
+                        ):
+                            normalized = _normalize_numeric_value(
+                                numeric_value,
+                                source_unit,
+                                definition.get("unit"),
+                            )
+                            if normalized is None:
+                                continue
+                            value, unit, unit_basis = normalized
+                            extracted_values.append(
+                                (definition, value, unit, unit_basis, condition_note)
+                            )
+                    else:
+                        parsed = _parse_attribute_value(
+                            cell_text,
+                            label,
+                            definitions[0],
+                        )
+                        if parsed is None:
+                            continue
+                        value, unit, unit_basis = parsed
+                        extracted_values.append(
+                            (definitions[0], value, unit, unit_basis, None)
+                        )
+
+                    previous_row = rows[row_index - 1] if row_index > 0 else []
                     column_header = selected_header
-                    if column_header is None:
-                        previous_row = rows[row_index - 1] if row_index > 0 else []
-                        if value_index < len(previous_row):
-                            column_header = str(previous_row[value_index] or "") or None
+                    if column_header is None and value_index < len(previous_row):
+                        column_header = (
+                            str(previous_row[value_index] or "") or None
+                        )
 
                     evidence_text = " | ".join(
                         str(cell).strip()
                         for cell in row
                         if cell is not None and str(cell).strip()
                     )
-                    candidates.append(
-                        {
-                            "attribute_id": attribute["id"],
-                            "label": attribute["label"],
-                            "value": value,
-                            "unit": unit,
-                            "original_value": cell_text,
-                            "unit_basis": unit_basis,
-                            "reference_condition": reference_condition,
-                            "verification_status": "UNVERIFIED_CANDIDATE",
-                            "evidence_text": evidence_text,
-                            "provenance": {
-                                "source_file": source_file,
-                                "page_number": page.get("page_number"),
-                                "table_name": table.get("table_name"),
-                                "table_number": table.get("table_number"),
-                                "row_index": row_index + 1,
-                                "column_index": value_index + 1,
-                                "column_header": column_header,
-                                "row_label": label,
-                                "extraction_method": "catalog_label_pdf_table",
-                                "parser_version": self.parser_version,
-                            },
-                        }
-                    )
+
+                    for definition, value, unit, unit_basis, condition_note in extracted_values:
+                        candidates.append(
+                            {
+                                "attribute_id": definition["id"],
+                                "label": definition["label"],
+                                "value": value,
+                                "unit": unit,
+                                "original_value": cell_text,
+                                "unit_basis": unit_basis,
+                                "reference_condition": (
+                                    condition_note or page_condition
+                                ),
+                                "verification_status": "UNVERIFIED_CANDIDATE",
+                                "evidence_text": evidence_text,
+                                "provenance": {
+                                    "source_file": source_file,
+                                    "page_number": page.get("page_number"),
+                                    "table_name": table.get("table_name"),
+                                    "table_number": table.get("table_number"),
+                                    "row_index": row_index + 1,
+                                    "column_index": value_index + 1,
+                                    "column_header": column_header,
+                                    "row_label": label,
+                                    "selected_model": target_model,
+                                    "extraction_method": "catalog_label_pdf_table",
+                                    "parser_version": self.parser_version,
+                                },
+                            }
+                        )
 
         return candidates
