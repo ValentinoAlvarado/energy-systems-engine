@@ -1,0 +1,249 @@
+from __future__ import annotations
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from energy_engine.catalog.registry import get_formulas
+
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
+_CATALOG_PATH = _REPOSITORY_ROOT / "data" / "catalogs" / "solar_variable_catalog.json"
+_VERIFIED_STATES = {
+    "VERIFIED_FROM_SOURCE",
+    "OEM_VERIFIED",
+    "VERIFIED_EXPERIMENTALLY",
+    "MEASURED",
+}
+
+
+@lru_cache(maxsize=1)
+def _catalog() -> dict[str, Any]:
+    with _CATALOG_PATH.open("r", encoding="utf-8") as stream:
+        return json.load(stream)
+
+
+def get_solar_variables() -> list[dict[str, Any]]:
+    return list(_catalog().get("variables", []))
+
+
+def get_solar_variable(variable_id: str) -> dict[str, Any] | None:
+    return next((item for item in get_solar_variables() if item.get("id") == variable_id), None)
+
+
+def get_variables_for_equation(equation_id: str) -> list[dict[str, Any]]:
+    return [
+        item for item in get_solar_variables()
+        if equation_id in item.get("equation_refs", [])
+    ]
+
+
+def filter_datasheet_candidates(
+    candidates: list[dict[str, Any]],
+    component_type_id: str | None = None,
+) -> list[dict[str, Any]]:
+    """Keep only candidates that feed a registered solar equation.
+
+    Returned values remain candidates. This function never verifies or assigns them.
+    """
+    registry = {item["id"]: item for item in get_solar_variables()}
+    result: list[dict[str, Any]] = []
+    for candidate in candidates:
+        variable_id = candidate.get("attribute_id")
+        definition = registry.get(variable_id)
+        if not definition or not definition.get("extract_from_datasheet"):
+            continue
+        component_types = definition.get("component_types", [])
+        if component_type_id and component_types and component_type_id not in component_types:
+            continue
+        item = dict(candidate)
+        item["candidate_usage"] = definition.get("resolution_policy", "REQUIRES_REVIEW")
+        item["equation_refs"] = list(definition.get("equation_refs", []))
+        result.append(item)
+    return result
+
+
+def validate_solar_variable_catalog() -> list[str]:
+    """Check that every formula input has a source policy and valid reverse references."""
+    issues: list[str] = []
+    variables = get_solar_variables()
+    by_id = {item.get("id"): item for item in variables}
+    formulas = get_formulas()
+    formula_ids = {item.get("id") for item in formulas}
+
+    if len(by_id) != len(variables):
+        issues.append("Duplicate solar variable IDs.")
+
+    for formula in formulas:
+        equation_id = formula["id"]
+        for variable_id in formula.get("inputs", []):
+            definition = by_id.get(variable_id)
+            if definition is None:
+                issues.append(f"{equation_id}: missing variable source policy for {variable_id}.")
+            elif equation_id not in definition.get("equation_refs", []):
+                issues.append(f"{variable_id}: missing reverse equation reference {equation_id}.")
+
+    for definition in variables:
+        for equation_id in definition.get("equation_refs", []):
+            if equation_id not in formula_ids:
+                issues.append(f"{definition.get('id')}: unknown equation reference {equation_id}.")
+        if definition.get("source_role") == "project_design_choice" and definition.get("extract_from_datasheet"):
+            issues.append(f"{definition.get('id')}: project design choice cannot be auto-extracted.")
+    return issues
+
+
+def _attribute_index(component_attributes: list[dict[str, Any]] | dict[str, Any]) -> dict[str, dict[str, Any]]:
+    if isinstance(component_attributes, dict):
+        result: dict[str, dict[str, Any]] = {}
+        for key, value in component_attributes.items():
+            if isinstance(value, dict):
+                result[key] = value
+            else:
+                result[key] = {"value": value}
+        return result
+    result = {}
+    for item in component_attributes:
+        key = item.get("attribute_id") or item.get("name") or item.get("id")
+        if key:
+            result[str(key)] = item
+    return result
+
+
+def resolve_equation_inputs(
+    equation_id: str,
+    *,
+    design_inputs: dict[str, Any] | None = None,
+    component_attributes: list[dict[str, Any]] | dict[str, Any] | None = None,
+    site_conditions: dict[str, Any] | None = None,
+    measurements: dict[str, Any] | None = None,
+    derived_values: dict[str, Any] | None = None,
+    scenario_values: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Resolve equation inputs without confusing project choices and OEM parameters.
+
+    Datasheet candidates that are not verified remain HOLD. Design choices are
+    resolved only from the project configuration; a datasheet cannot fill them.
+    """
+    formulas = {item["id"]: item for item in get_formulas()}
+    formula = formulas.get(equation_id)
+    if formula is None:
+        raise KeyError(f"Unknown solar equation: {equation_id}")
+
+    design = design_inputs or {}
+    attributes = _attribute_index(component_attributes or [])
+    site = site_conditions or {}
+    measured = measurements or {}
+    derived = derived_values or {}
+    scenario = scenario_values or {}
+
+    role_to_source = {
+        "project_design_choice": design,
+        "site_design_condition": design,
+        "project_design_assumption": design,
+        "project_design_input": design,
+        "project_design_limit_with_oem_ceiling": design,
+        "design_operating_condition": design,
+        "operating_condition": scenario or site,
+        "site_condition": site,
+        "measured_state": measured,
+        "measured_or_derived": measured,
+        "measured_or_calculated_operating_value": measured,
+        "derived_or_oem_crosscheck": derived,
+        "derived_or_measured_energy": derived,
+        "forecast_output": scenario,
+        "forecast_configuration": design,
+        "project_cost_input": design,
+        "project_financial_assumption": design,
+    }
+    output: dict[str, Any] = {}
+    missing: list[str] = []
+    unverified: list[str] = []
+
+    for variable_id in formula.get("inputs", []):
+        definition = get_solar_variable(variable_id)
+        if definition is None:
+            missing.append(variable_id)
+            output[variable_id] = {"status": "HOLD", "reason": "Variable sin política de origen."}
+            continue
+
+        role = definition["source_role"]
+        if role in {
+            "datasheet_parameter",
+            "datasheet_operating_curve",
+            "datasheet_or_load_operating_data",
+            "datasheet_parameter_or_test",
+            "material_reference_or_cable_datasheet",
+            "datasheet_or_system_rating",
+            "datasheet_or_system_configuration",
+            "derived_or_oem_crosscheck",
+            "project_design_limit_with_oem_ceiling",
+            "design_selection_with_datasheet_candidates",
+            "derived_or_measured_energy",
+            "datasheet_or_project_assumption",
+        }:
+            item = attributes.get(variable_id)
+            if item is None or item.get("value") is None:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "reason": "No existe un valor atribuido al componente seleccionado.",
+                }
+                missing.append(variable_id)
+                continue
+            verification = item.get("verification_status", "UNVERIFIED_CANDIDATE")
+            if verification not in _VERIFIED_STATES:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "value": item.get("value"),
+                    "unit": item.get("unit"),
+                    "verification_status": verification,
+                    "reason": "El valor extraído/manual no está verificado contra la fuente del componente.",
+                }
+                unverified.append(variable_id)
+                continue
+            output[variable_id] = {
+                "status": "READY",
+                "source_role": role,
+                "value": item.get("value"),
+                "unit": item.get("unit"),
+                "verification_status": verification,
+                "provenance": item.get("provenance") or item.get("source_reference"),
+            }
+            continue
+
+        source = role_to_source.get(role)
+        item = source.get(variable_id) if source is not None else None
+        if isinstance(item, dict):
+            value = item.get("value")
+            unit = item.get("unit")
+            provenance = item.get("provenance") or item.get("source")
+        else:
+            value = item
+            unit = definition.get("unit")
+            provenance = "PROJECT_OR_SCENARIO_INPUT" if item is not None else None
+
+        if value is None:
+            output[variable_id] = {
+                "status": "HOLD",
+                "source_role": role,
+                "reason": f"Falta la variable en su origen requerido ({role}).",
+            }
+            missing.append(variable_id)
+            continue
+
+        output[variable_id] = {
+            "status": "READY",
+            "source_role": role,
+            "value": value,
+            "unit": unit,
+            "provenance": provenance,
+        }
+
+    return {
+        "equation_id": equation_id,
+        "status": "READY" if not missing and not unverified else "HOLD",
+        "inputs": output,
+        "missing": missing,
+        "unverified": unverified,
+    }
