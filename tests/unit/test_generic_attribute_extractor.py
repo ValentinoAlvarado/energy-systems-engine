@@ -159,7 +159,13 @@ def test_epever_xtra_datasheet_extracts_selected_xtra2210n_xds2_values():
     pages = [
         {
             "page_number": 2,
-            "text": "XTRA-N Series Technical Specifications",
+            "text": (
+                "XTRA-N Series Technical Specifications\n"
+                "Advanced MPPT technology and ultra-fast tracking speed is up to 99.5 % guaranteed\n"
+                "Maximum DC/DC transfer efficiency is as high as 98 %, full load transfer efficiency is up to 97.4 %\n"
+                "Dustproof and waterproof design with IP32 protection class\n"
+                "Isolated RS485 communication port with 5V/200mA protected output, with standard Modbus protocol"
+            ),
             "tables": [
                 {
                     "table_number": 1,
@@ -261,6 +267,14 @@ def test_epever_xtra_datasheet_extracts_selected_xtra2210n_xds2_values():
                             "60S (Default)",
                             None,
                         ],
+                        [
+                            "Enclosure",
+                            None,
+                            None,
+                            None,
+                            "IP33",
+                            None,
+                        ],
                     ],
                 }
             ],
@@ -350,7 +364,21 @@ def test_epever_xtra_datasheet_extracts_selected_xtra2210n_xds2_values():
     assert by_id["self_consumption_by_system_voltage"][0]["value"] == "≤35mA(12V) ≤22mA(24V)"
     assert by_id["discharge_circuit_voltage_drop_max_v"][0]["value"] == 0.23
     assert by_id["rs485_interface_specification"][0]["value"] == "5VDC/200mA (RJ45)"
+    assert by_id["rs485_aux_output_voltage_v"][0]["value"] == 5.0
+    assert by_id["rs485_aux_output_current_ma"][0]["value"] == 200.0
     assert by_id["lcd_backlight_time_s"][0]["value"] == 60.0
+
+    assert by_id["mppt_tracking_efficiency_pct"][0]["value"] == 99.5
+    assert by_id["max_dc_dc_transfer_efficiency_pct"][0]["value"] == 98.0
+    assert by_id["full_load_transfer_efficiency_pct"][0]["value"] == 97.4
+    assert {item["value"] for item in by_id["ingress_protection_ip"]} == {
+        "IP32",
+        "IP33",
+    }
+    assert any(
+        item["provenance"].get("extraction_method") == "catalog_label_pdf_text"
+        for item in by_id["ingress_protection_ip"]
+    )
 
     assert by_id["dimensions_mm"][0]["value"] == "217×158×56.5"
     assert by_id["mounting_dimensions_mm"][0]["value"] == "160×149"
