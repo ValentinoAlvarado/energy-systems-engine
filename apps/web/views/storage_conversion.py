@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
+import math
 
 import streamlit as st
 
@@ -99,15 +100,28 @@ def _combine_limit_attributes(
             if (item.get("name") or item.get("attribute_id")) == name
             and item.get("value") is not None
         ]
-        verified = [
-            item for item in candidates
-            if item.get("verification_status") in _VERIFIED_STATES
-        ]
-        if verified:
-            limiting = min(verified, key=lambda item: float(item["value"]))
+        verified = []
+        invalid_verified = []
+        for item in candidates:
+            if item.get("verification_status") not in _VERIFIED_STATES:
+                continue
+            try:
+                numeric_value = float(item["value"])
+                if not math.isfinite(numeric_value):
+                    raise ValueError("non-finite value")
+            except (KeyError, TypeError, ValueError):
+                invalid_verified.append(item)
+                continue
+            verified.append((numeric_value, item))
+
+        if invalid_verified:
+            # A verified but malformed limit must block the equation, not be silently ignored.
+            merged[name] = dict(invalid_verified[-1])
+        elif verified:
+            limiting_value, limiting = min(verified, key=lambda pair: pair[0])
             merged[name] = {
                 "name": name,
-                "value": float(limiting["value"]),
+                "value": limiting_value,
                 "unit": limiting.get("unit"),
                 "verification_status": limiting.get("verification_status"),
                 "condition": limiting.get("condition"),
@@ -115,13 +129,13 @@ def _combine_limit_attributes(
                     "aggregation": "MINIMUM_OF_VERIFIED_BATTERY_AND_BMS_LIMITS",
                     "sources": [
                         {
-                            "value": item.get("value"),
+                            "value": value,
                             "unit": item.get("unit"),
                             "verification_status": item.get("verification_status"),
                             "condition": item.get("condition"),
                             "provenance": item.get("provenance"),
                         }
-                        for item in verified
+                        for value, item in verified
                     ],
                 },
             }
