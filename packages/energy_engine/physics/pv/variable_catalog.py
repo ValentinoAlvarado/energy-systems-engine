@@ -158,6 +158,7 @@ def resolve_equation_inputs(
     output: dict[str, Any] = {}
     missing: list[str] = []
     unverified: list[str] = []
+    failed: list[str] = []
 
     for variable_id in formula.get("inputs", []):
         definition = get_solar_variable(variable_id)
@@ -209,7 +210,7 @@ def resolve_equation_inputs(
                 "provenance": "USER_DESIGN_WITH_VERIFIED_OEM_CEILING",
             }
             if status == "FAIL":
-                missing.append(variable_id)
+                failed.append(variable_id)
             continue
 
         if role == "design_selection_with_datasheet_candidates":
@@ -418,8 +419,9 @@ def resolve_equation_inputs(
 
     return {
         "equation_id": equation_id,
-        "status": "READY" if not missing and not unverified else "HOLD",
+        "status": "FAIL" if failed else ("READY" if not missing and not unverified else "HOLD"),
         "inputs": output,
         "missing": missing,
         "unverified": unverified,
+        "failed": failed,
     }
