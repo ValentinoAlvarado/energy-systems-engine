@@ -26,7 +26,10 @@ def save_and_extract(uploaded_file, storage_dir: Path) -> dict:
     stored_path = storage_dir / f"{uuid4().hex}{suffix}"
     stored_path.write_bytes(content)
 
-    result = DatasheetIngestionPipeline().ingest_file(stored_path)
+    result = DatasheetIngestionPipeline().ingest_file(
+        stored_path,
+        source_name=original_name,
+    )
     result["original_name"] = original_name
     result["stored_name"] = stored_path.name
     result["stored_path"] = str(stored_path)
