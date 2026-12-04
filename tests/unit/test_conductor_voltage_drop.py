@@ -209,3 +209,145 @@ def test_equation_adapter_exposes_calculated_dc_output():
     assert report["status"] == "PASS"
     assert report["output"] == "dc_voltage_drop_v"
     assert report["value"] == pytest.approx(1.3792)
+
+
+
+def _verified_cable_material_attributes(include_reactance=True):
+    attributes = [
+        {
+            "name": "conductor_resistivity_ohm_m",
+            "value": 1.724e-8,
+            "unit": "Ω·m",
+            "condition": "Conductor material, 20 °C reference",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+            "provenance": {"source": "cable-datasheet.pdf", "page_or_section": "Table 3"},
+        },
+        {
+            "name": "conductor_temperature_coefficient_per_k",
+            "value": 0.00393,
+            "unit": "1/K",
+            "condition": "Linear coefficient around 20 °C",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+            "provenance": {"source": "cable-datasheet.pdf", "page_or_section": "Table 3"},
+        },
+        {
+            "name": "conductor_resistivity_reference_temperature_c",
+            "value": 20,
+            "unit": "°C",
+            "condition": "Reference for declared resistivity",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+            "provenance": {"source": "cable-datasheet.pdf", "page_or_section": "Table 3"},
+        },
+    ]
+    if include_reactance:
+        attributes.append(
+            {
+                "name": "reactance_ohm_per_km",
+                "value": 0.2,
+                "unit": "Ω/km",
+                "condition": "Single-phase loop effective value for stated cable arrangement",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {"source": "cable-datasheet.pdf", "page_or_section": "Table 5"},
+            }
+        )
+    return attributes
+
+
+def test_resolver_and_adapter_execute_dc_drop_only_with_verified_material_data():
+    from energy_engine.physics.pv.variable_catalog import resolve_equation_inputs
+
+    design = {
+        "cable_length_m": 10,
+        "conductor_cross_section_mm2": 2.5,
+        "parallel_conductor_runs_per_pole": 1,
+        "design_current_a": 10,
+        "circuit_nominal_voltage_v": 12,
+        "conductor_operating_temperature_c": 20,
+    }
+    resolved = resolve_equation_inputs(
+        "EQ-CABLE-001",
+        design_inputs=design,
+        component_attributes=_verified_cable_material_attributes(),
+    )
+    assert resolved["status"] == "READY"
+    values = {name: item["value"] for name, item in resolved["inputs"].items()}
+    report = evaluate_conductor_equation("EQ-CABLE-001", values)
+    assert report["status"] == "PASS"
+    assert report["value"] == pytest.approx(1.3792)
+
+
+def test_single_phase_ac_requires_reactance_with_geometry_provenance():
+    from energy_engine.physics.pv.variable_catalog import resolve_equation_inputs
+
+    design = {
+        "cable_length_m": 10,
+        "conductor_cross_section_mm2": 2.5,
+        "parallel_conductor_runs_per_pole": 1,
+        "design_current_a": 10,
+        "circuit_nominal_voltage_v": 230,
+        "conductor_operating_temperature_c": 20,
+        "power_factor": 0.8,
+        "power_factor_characteristic": "LAGGING",
+    }
+    unresolved = resolve_equation_inputs(
+        "EQ-CABLE-005",
+        design_inputs=design,
+        component_attributes=_verified_cable_material_attributes(include_reactance=False),
+    )
+    assert unresolved["status"] == "HOLD"
+    assert "reactance_ohm_per_km" in unresolved["missing"]
+
+    resolved = resolve_equation_inputs(
+        "EQ-CABLE-005",
+        design_inputs=design,
+        component_attributes=_verified_cable_material_attributes(include_reactance=True),
+    )
+    assert resolved["status"] == "READY"
+    values = {name: item["value"] for name, item in resolved["inputs"].items()}
+    report = evaluate_conductor_equation("EQ-CABLE-005", values)
+    assert report["status"] == "PASS"
+    assert report["output"] == "ac_single_phase_voltage_change_v"
+
+
+def test_three_phase_adapter_uses_balanced_three_phase_model():
+    values = {
+        "conductor_resistivity_ohm_m": 1.724e-8,
+        "conductor_temperature_coefficient_per_k": 0.00393,
+        "conductor_resistivity_reference_temperature_c": 20,
+        "conductor_operating_temperature_c": 20,
+        "cable_length_m": 10,
+        "conductor_cross_section_mm2": 2.5,
+        "design_current_a": 10,
+        "parallel_conductor_runs_per_pole": 1,
+        "circuit_nominal_voltage_v": 400,
+        "power_factor": 1,
+        "power_factor_characteristic": "LAGGING",
+        "reactance_ohm_per_km": 0.2,
+    }
+    report = evaluate_conductor_equation("EQ-CABLE-006", values)
+    assert report["status"] == "PASS"
+    assert report["output"] == "ac_three_phase_voltage_change_v"
+    assert report["details"]["system"] == "THREE_PHASE_BALANCED"
+
+
+def test_unverified_or_wrong_unit_cable_material_does_not_resolve():
+    from energy_engine.physics.pv.variable_catalog import resolve_equation_inputs
+
+    design = {
+        "cable_length_m": 10,
+        "conductor_cross_section_mm2": 2.5,
+        "parallel_conductor_runs_per_pole": 1,
+        "design_current_a": 10,
+        "circuit_nominal_voltage_v": 12,
+        "conductor_operating_temperature_c": 20,
+    }
+    attributes = _verified_cable_material_attributes()
+    attributes[0]["unit"] = "mΩ·m"
+    attributes[0]["verification_status"] = "UNVERIFIED_CANDIDATE"
+    report = resolve_equation_inputs(
+        "EQ-CABLE-001",
+        design_inputs=design,
+        component_attributes=attributes,
+    )
+    assert report["status"] == "HOLD"
+    assert "conductor_resistivity_ohm_m" in report["unverified"]
