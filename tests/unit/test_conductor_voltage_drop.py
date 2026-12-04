@@ -351,3 +351,10 @@ def test_unverified_or_wrong_unit_cable_material_does_not_resolve():
     )
     assert report["status"] == "HOLD"
     assert "conductor_resistivity_ohm_m" in report["unverified"]
+
+
+
+def test_conductor_streamlit_view_module_imports():
+    from apps.web.views.conductor_design import render_conductor_design_page
+
+    assert callable(render_conductor_design_page)
