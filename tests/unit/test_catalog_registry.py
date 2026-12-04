@@ -12,16 +12,13 @@ def test_all_component_and_formula_references_resolve():
     assert validate_catalogs() == []
 
 
-def test_catalog_registers_external_energy_component_families():
+def test_catalog_registers_solar_system_component_families():
     types = get_component_types()
     ids = {item["id"] for item in types}
 
     assert len(types) >= 25
     assert {
         "pv_module",
-        "wind_turbine",
-        "hydro_turbine",
-        "genset",
         "mppt_controller",
         "inverter",
         "hybrid_inverter",
@@ -72,11 +69,14 @@ def test_formula_catalog_exposes_component_and_attribute_dependencies():
     }
 
     assert "EQ-PV-001" in formula_ids
-    assert "EQ-HYD-001" in formula_ids
+    assert "EQ-HYD-001" not in formula_ids
+    assert "EQ-WIND-001" not in formula_ids
+    assert "EQ-GEN-001" not in formula_ids
     assert "EQ-ECON-001" in formula_ids
-    assert {"vmp_v", "imp_a", "water_flow_m3_s", "net_head_m"}.issubset(
+    assert {"vmp_v", "imp_a", "series_module_count", "parallel_string_count", "pv_loss_factor"}.issubset(
         input_ids
     )
+    assert "water_flow_m3_s" not in input_ids
     assert len(get_attributes()) >= 140
 
 
