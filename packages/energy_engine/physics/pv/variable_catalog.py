@@ -167,6 +167,187 @@ def resolve_equation_inputs(
             continue
 
         role = definition["source_role"]
+        if role == "project_design_limit_with_oem_ceiling":
+            chosen = design.get(variable_id)
+            oem_limit = attributes.get(variable_id)
+            if chosen is None:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "reason": "Falta la DoD elegida para el diseño.",
+                }
+                missing.append(variable_id)
+                continue
+            if oem_limit is None or oem_limit.get("value") is None:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "value": chosen,
+                    "reason": "Falta el límite máximo de DoD publicado por OEM/BMS.",
+                }
+                missing.append(variable_id)
+                continue
+            verification = oem_limit.get("verification_status", "UNVERIFIED_CANDIDATE")
+            if verification not in _VERIFIED_STATES:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "value": chosen,
+                    "oem_limit_candidate": oem_limit.get("value"),
+                    "verification_status": verification,
+                    "reason": "El límite DoD OEM aún no está verificado.",
+                }
+                unverified.append(variable_id)
+                continue
+            status = "READY" if float(chosen) <= float(oem_limit["value"]) else "FAIL"
+            output[variable_id] = {
+                "status": status,
+                "source_role": role,
+                "value": chosen,
+                "oem_limit": oem_limit["value"],
+                "unit": definition.get("unit"),
+                "provenance": "USER_DESIGN_WITH_VERIFIED_OEM_CEILING",
+            }
+            if status == "FAIL":
+                missing.append(variable_id)
+            continue
+
+        if role == "design_selection_with_datasheet_candidates":
+            chosen = design.get(variable_id)
+            if chosen is None:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "reason": "El diseñador debe seleccionar la sección del conductor; un valor extraído no se aplica automáticamente.",
+                }
+                missing.append(variable_id)
+                continue
+            candidate = attributes.get(variable_id)
+            output[variable_id] = {
+                "status": "READY",
+                "source_role": role,
+                "value": chosen,
+                "unit": definition.get("unit"),
+                "datasheet_candidate": candidate.get("value") if candidate else None,
+                "candidate_verification_status": candidate.get("verification_status") if candidate else None,
+                "provenance": "USER_SELECTED_DESIGN_VALUE",
+            }
+            continue
+
+        if role == "derived_or_oem_crosscheck":
+            calculated = derived.get(variable_id)
+            oem_reference = attributes.get(variable_id)
+            if calculated is not None:
+                output[variable_id] = {
+                    "status": "READY",
+                    "source_role": role,
+                    "value": calculated.get("value") if isinstance(calculated, dict) else calculated,
+                    "unit": calculated.get("unit") if isinstance(calculated, dict) else definition.get("unit"),
+                    "oem_crosscheck": oem_reference.get("value") if oem_reference else None,
+                    "provenance": "DERIVED_BY_PRECEDING_EQUATION",
+                }
+                continue
+            if oem_reference is not None and oem_reference.get("value") is not None:
+                verification = oem_reference.get("verification_status", "UNVERIFIED_CANDIDATE")
+                if verification in _VERIFIED_STATES:
+                    output[variable_id] = {
+                        "status": "READY",
+                        "source_role": role,
+                        "value": oem_reference.get("value"),
+                        "unit": oem_reference.get("unit"),
+                        "verification_status": verification,
+                        "provenance": oem_reference.get("provenance") or oem_reference.get("source_reference"),
+                        "note": "OEM reference used because the preceding derived value was not supplied.",
+                    }
+                    continue
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "value": oem_reference.get("value"),
+                    "verification_status": verification,
+                    "reason": "La referencia OEM existe, pero no está verificada.",
+                }
+                unverified.append(variable_id)
+                continue
+            output[variable_id] = {
+                "status": "HOLD",
+                "source_role": role,
+                "reason": "Falta el valor derivado y tampoco existe referencia OEM verificada.",
+            }
+            missing.append(variable_id)
+            continue
+
+        if role == "derived_or_measured_energy":
+            item = derived.get(variable_id)
+            if item is None:
+                item = measurements.get(variable_id)
+            if item is None:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "reason": "Falta la energía anual calculada o medida con frontera energética definida.",
+                }
+                missing.append(variable_id)
+                continue
+            if isinstance(item, dict):
+                output[variable_id] = {
+                    "status": "READY",
+                    "source_role": role,
+                    "value": item.get("value"),
+                    "unit": item.get("unit") or definition.get("unit"),
+                    "provenance": item.get("provenance"),
+                }
+            else:
+                output[variable_id] = {
+                    "status": "READY",
+                    "source_role": role,
+                    "value": item,
+                    "unit": definition.get("unit"),
+                    "provenance": "DERIVED_OR_MEASURED_ENERGY",
+                }
+            continue
+
+        if role == "datasheet_or_project_assumption":
+            candidate = attributes.get(variable_id)
+            if candidate and candidate.get("value") is not None:
+                verification = candidate.get("verification_status", "UNVERIFIED_CANDIDATE")
+                if verification in _VERIFIED_STATES:
+                    output[variable_id] = {
+                        "status": "READY",
+                        "source_role": role,
+                        "value": candidate.get("value"),
+                        "unit": candidate.get("unit"),
+                        "verification_status": verification,
+                        "provenance": candidate.get("provenance"),
+                    }
+                    continue
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "value": candidate.get("value"),
+                    "verification_status": verification,
+                    "reason": "El dato OEM candidato requiere verificación o sustitución por un supuesto de proyecto explícito.",
+                }
+                unverified.append(variable_id)
+                continue
+            item = design.get(variable_id)
+            if item is None:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "reason": "Falta el dato OEM verificado o el supuesto explícito de proyecto.",
+                }
+                missing.append(variable_id)
+                continue
+            output[variable_id] = {
+                "status": "READY",
+                "source_role": role,
+                "value": item.get("value") if isinstance(item, dict) else item,
+                "unit": item.get("unit") if isinstance(item, dict) else definition.get("unit"),
+                "provenance": item.get("provenance") if isinstance(item, dict) else "USER_PROJECT_ASSUMPTION",
+            }
+            continue
+
         if role in {
             "datasheet_parameter",
             "datasheet_operating_curve",
@@ -175,11 +356,6 @@ def resolve_equation_inputs(
             "material_reference_or_cable_datasheet",
             "datasheet_or_system_rating",
             "datasheet_or_system_configuration",
-            "derived_or_oem_crosscheck",
-            "project_design_limit_with_oem_ceiling",
-            "design_selection_with_datasheet_candidates",
-            "derived_or_measured_energy",
-            "datasheet_or_project_assumption",
         }:
             item = attributes.get(variable_id)
             if item is None or item.get("value") is None:
