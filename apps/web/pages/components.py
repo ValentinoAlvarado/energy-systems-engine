@@ -237,8 +237,9 @@ def render_components_page(repository_root: Path) -> None:
     with st.form(f"external-component-form-{component_type_id}"):
         st.markdown("**Identificación comercial**")
         c1, c2, c3 = st.columns(3)
-        is_epever_xtra_datasheet = (
-            "epever" in datasheet_upload.name.casefold()
+        is_epever_xtra_datasheet = bool(
+            datasheet_upload is not None
+            and "epever" in datasheet_upload.name.casefold()
             and "xtra" in datasheet_upload.name.casefold()
         )
         manufacturer = c1.text_input(
