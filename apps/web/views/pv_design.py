@@ -43,6 +43,7 @@ def _run_equation(
     equation_id: str,
     design: dict[str, Any],
     attributes: list[dict[str, Any]],
+    derived_values: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     measured = {}
     if design.get("cell_temperature_c") is not None:
@@ -54,6 +55,7 @@ def _run_equation(
         site_conditions=design,
         scenario_values=design,
         measurements=measured,
+        derived_values=derived_values or {},
     )
     if resolved["status"] != "READY":
         return resolved, None
@@ -251,9 +253,18 @@ def render_pv_design_page() -> None:
     )
 
     results = []
+    derived_values: dict[str, Any] = {}
     for equation_id, label in _EQUATIONS:
-        resolved, calculated = _run_equation(equation_id, design, attributes)
+        resolved, calculated = _run_equation(
+            equation_id, design, attributes, derived_values=derived_values
+        )
         if calculated and calculated["status"] == "PASS":
+            if equation_id == "EQ-PV-002":
+                derived_values["cell_temperature_c"] = {
+                    "value": calculated["value"],
+                    "unit": "°C",
+                    "provenance": "CALCULATED_BY_EQ-PV-002",
+                }
             results.append({
                 "Ecuación": equation_id,
                 "Cálculo": label,
