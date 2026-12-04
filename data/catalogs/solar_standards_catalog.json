@@ -1,0 +1,229 @@
+{
+  "schema_version": "1.0.0",
+  "scope": "solar_pv_electrical_installations",
+  "policy": "References below were named in the NotebookLM specification. The uploaded text does not provide enough edition, clause/table, page and source-document detail to treat its numerical factors as approved engineering rules.",
+  "standards": [
+    {
+      "id": "NEC-690",
+      "title": "NEC Article 690 — Solar Photovoltaic (PV) Systems",
+      "jurisdiction": "United States",
+      "edition": null,
+      "clauses": [
+        "690.7",
+        "690.8",
+        "690.9"
+      ],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "edition/year",
+        "exact subsection",
+        "official or licensed source",
+        "table or calculation method",
+        "page"
+      ]
+    },
+    {
+      "id": "IEC-60364-5-52",
+      "title": "IEC 60364-5-52 — Selection and erection of electrical equipment: wiring systems",
+      "jurisdiction": "International",
+      "edition": null,
+      "clauses": [
+        "Annex B / applicable ampacity tables"
+      ],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "edition/year",
+        "table number",
+        "installation method",
+        "conductor insulation/material",
+        "page"
+      ]
+    },
+    {
+      "id": "IEC-60364-7-712",
+      "title": "IEC 60364-7-712 — Solar photovoltaic (PV) power supply systems",
+      "jurisdiction": "International",
+      "edition": null,
+      "clauses": [],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "edition/year",
+        "exact clause",
+        "voltage/distance/SPD applicability",
+        "page"
+      ]
+    },
+    {
+      "id": "IEC-60269-6",
+      "title": "IEC 60269-6 — Fuse-links for photovoltaic energy systems",
+      "jurisdiction": "International",
+      "edition": null,
+      "clauses": [],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "edition/year",
+        "device category/rating",
+        "coordination clause",
+        "page"
+      ]
+    },
+    {
+      "id": "IEC-60364-4-41",
+      "title": "IEC 60364-4-41 — Protection against electric shock",
+      "jurisdiction": "International",
+      "edition": null,
+      "clauses": [],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "edition/year",
+        "earthing system and clause",
+        "RCD/IMD conditions",
+        "page"
+      ]
+    },
+    {
+      "id": "IEC-60364-4-43",
+      "title": "IEC 60364-4-43 — Protection against overcurrent",
+      "jurisdiction": "International",
+      "edition": null,
+      "clauses": [],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "edition/year",
+        "short-circuit clause",
+        "time-current/I²t requirements",
+        "page"
+      ]
+    },
+    {
+      "id": "IEC-61215",
+      "title": "IEC 61215 — Terrestrial photovoltaic modules: design qualification and type approval",
+      "jurisdiction": "International",
+      "edition": null,
+      "clauses": [],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "edition/year",
+        "test condition definition",
+        "test method/page"
+      ]
+    },
+    {
+      "id": "UNE-20460",
+      "title": "UNE 20460 series — Electrical installations in buildings",
+      "jurisdiction": "Spain",
+      "edition": null,
+      "clauses": [],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "exact part and edition",
+        "jurisdictional applicability",
+        "clause/table/page"
+      ]
+    },
+    {
+      "id": "EN-50618",
+      "title": "EN 50618 — Electric cables for photovoltaic systems",
+      "jurisdiction": "Europe",
+      "edition": null,
+      "clauses": [],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "edition/year",
+        "cable ratings and scope",
+        "manufacturer certificate/datasheet page"
+      ]
+    },
+    {
+      "id": "UNE-211002",
+      "title": "UNE 211002 — Cable reference cited in the NotebookLM specification",
+      "jurisdiction": "Spain",
+      "edition": null,
+      "clauses": [],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "exact title and edition",
+        "scope",
+        "clause/table/page"
+      ]
+    },
+    {
+      "id": "IEC-60898",
+      "title": "IEC 60898 — Circuit-breakers for overcurrent protection",
+      "jurisdiction": "International",
+      "edition": null,
+      "clauses": [],
+      "status": "PENDING_SOURCE",
+      "required_evidence": [
+        "edition/year",
+        "device scope/rating",
+        "breaking-capacity/time-current table/page"
+      ]
+    }
+  ],
+  "unverified_claims": [
+    {
+      "id": "CLAIM-NEC-125",
+      "claim": "Factor 1.25 for PV current",
+      "value": 1.25,
+      "status": "NOT_ENABLED_PENDING_SOURCE",
+      "required": "Exact NEC edition, subsection, conductor/device context and applicability."
+    },
+    {
+      "id": "CLAIM-NEC-156",
+      "claim": "Combined multiplier 1.25 × 1.25 = 1.56",
+      "value": 1.56,
+      "status": "NOT_ENABLED_PENDING_SOURCE",
+      "required": "Prove which two multipliers apply to the same circuit and ensure no double-counting."
+    },
+    {
+      "id": "CLAIM-VOLTAGE-DROP",
+      "claim": "3% PV, 1% battery, 3% AC voltage-drop limits",
+      "value": {
+        "pv_pct": 3,
+        "battery_pct": 1,
+        "ac_pct": 3
+      },
+      "status": "NOT_ENABLED_PENDING_SOURCE",
+      "required": "Code/design guidance, jurisdiction, circuit boundary and whether mandatory or recommendation."
+    },
+    {
+      "id": "CLAIM-THERMAL-K",
+      "claim": "K=115 Cu/PVC and K=143 Cu/XLPE/EPR",
+      "value": {
+        "cu_pvc": 115,
+        "cu_xlpe_epr": 143
+      },
+      "status": "NOT_ENABLED_PENDING_SOURCE",
+      "required": "Exact standard table, conductor material, insulation, initial/final temperatures and method scope."
+    },
+    {
+      "id": "CLAIM-SPD-120",
+      "claim": "SPD Uc at least 1.2 × cold string Voc",
+      "value": 1.2,
+      "status": "NOT_ENABLED_PENDING_SOURCE",
+      "required": "Exact SPD selection clause, system earthing and Ucpv definition."
+    },
+    {
+      "id": "CLAIM-SPD-10M",
+      "claim": "SPD required when PV cable route exceeds 10 m",
+      "value": 10,
+      "status": "NOT_ENABLED_PENDING_SOURCE",
+      "required": "Exact IEC/UNE clause and conditions for additional SPD location."
+    },
+    {
+      "id": "CLAIM-RCD-30MA-IT",
+      "claim": "30 mA RCD does not clear a first fault in an IT system",
+      "value": "30 mA",
+      "status": "CONTEXT_ONLY_PENDING_DESIGN",
+      "required": "System topology, inverter isolation, protective measures and applicable clause."
+    },
+    {
+      "id": "CLAIM-NE-PE-BOND",
+      "claim": "Create N-PE bond in main AC panel if inverter allows",
+      "value": null,
+      "status": "NOT_ENABLED_PENDING_OEM_AND_DESIGN",
+      "required": "Exact inverter manual, transfer/neutral switching arrangement, earthing design and jurisdiction."
+    }
+  ]
+}
