@@ -55,17 +55,28 @@ def evaluate_requirement(component: dict[str, Any], requirement: dict[str, Any])
                 "actual_unit": actual_unit,
                 "reason": f"No se puede convertir y comparar las unidades: {exc}",
             }
-    else:
-        try:
-            actual = float(value)
-            expected = float(requirement["value"])
-        except (TypeError, ValueError, KeyError):
-            if requirement.get("operator") == "==" and str(value) == str(requirement.get("value")):
-                actual = value
-                expected = requirement.get("value")
-            else:
-                return {**base, "status": "HOLD", "actual_value": value,
-                        "reason": "No se puede comparar el atributo como magnitud numérica."}
+    elif not actual_unit and not required_unit:
+        # Unitless numeric values are ambiguous: a missing unit must not turn
+        # an electrical/mechanical quantity into a dimensionless PASS.
+        if (
+            requirement.get("operator") == "=="
+            and isinstance(value, str)
+            and isinstance(requirement.get("value"), str)
+        ):
+            actual = value
+            expected = requirement["value"]
+        else:
+            return {
+                **base,
+                "status": "HOLD",
+                "actual_value": value,
+                "actual_unit": None,
+                "reason": (
+                    "No hay unidades declaradas. Una comparación numérica sin "
+                    "unidad puede ocultar dimensiones incompatibles; use unidades "
+                    "explícitas o una igualdad categórica de texto."
+                ),
+            }
 
     operator = requirement.get("operator")
     passed = {
