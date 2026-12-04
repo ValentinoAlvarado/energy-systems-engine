@@ -70,7 +70,7 @@
         "series_module_count",
         "voc_v",
         "temperature_coefficient_voc_per_k",
-        "minimum_ambient_temperature_c"
+        "design_cell_temperature_c"
       ],
       "output": "string_voc_cold_v",
       "components": [
@@ -82,8 +82,9 @@
         "disconnect_switch"
       ],
       "assumptions": [
-        "Módulos idénticos en serie y misma condición térmica.",
-        "Comparar por separado contra el rating máximo del módulo, tensión DC absoluta del equipo y rango MPPT."
+        "Ns es una variable de diseño del arreglo, no un atributo del módulo individual.",
+        "Usar temperatura mínima de célula de diseño; no sustituirla automáticamente por temperatura ambiente.",
+        "Comparar por separado contra rating máximo del sistema del módulo, tensión DC absoluta del equipo y ventana MPPT."
       ],
       "notes": "No confundir tensión máxima absoluta de entrada con ventana de seguimiento MPPT."
     },
@@ -121,7 +122,8 @@
         "maximum_power_w",
         "irradiance_w_m2",
         "temperature_coefficient_pmax_per_k",
-        "cell_temperature_c"
+        "cell_temperature_c",
+        "pv_loss_factor"
       ],
       "output": "pv_dc_power_estimate_w",
       "components": [
@@ -130,8 +132,9 @@
         "temperature_sensor"
       ],
       "assumptions": [
-        "f_loss debe definirse por pérdidas explícitas; no asumirlo sin datos.",
-        "Estimación cuasiestática, no simulación eléctrica ni garantía OEM."
+        "f_loss es un factor explícito de pérdidas entre 0 y 1 y debe proceder del presupuesto de pérdidas del proyecto; no asignar valor predeterminado.",
+        "Irradiancia y temperatura deben corresponder al mismo escenario temporal.",
+        "Estimación cuasiestática; no sustituye simulación eléctrica, curva I-V ni garantía OEM."
       ],
       "notes": "El pronóstico AutoGluon del proyecto es una fuente temporal distinta; no mezclar predicción con potencia medida o cálculo físico."
     },
@@ -215,7 +218,6 @@
       "components": [
         "inverter",
         "hybrid_inverter",
-        "genset",
         "ac_meter",
         "ac_motor"
       ],
@@ -272,87 +274,6 @@
       "notes": "Las pérdidas térmicas y la ampacidad se comprueban separadamente."
     },
     {
-      "id": "EQ-WIND-001",
-      "title": "Área barrida del rotor eólico",
-      "domain": "Eólico",
-      "equation": "A=\\pi\\frac{D^2}{4}",
-      "inputs": [
-        "rotor_diameter_m"
-      ],
-      "output": "swept_area_m2",
-      "components": [
-        "wind_turbine"
-      ],
-      "assumptions": [
-        "Rotor circular de eje horizontal; adaptar geometría para otros tipos."
-      ],
-      "notes": "Usar área OEM si la geometría no es circular."
-    },
-    {
-      "id": "EQ-WIND-002",
-      "title": "Potencia aerodinámica disponible en viento",
-      "domain": "Eólico",
-      "equation": "P_{wind}=\\frac{1}{2}\\rho A v^3 C_p\\eta",
-      "inputs": [
-        "air_density_kg_m3",
-        "swept_area_m2",
-        "wind_speed_m_s",
-        "power_coefficient_cp",
-        "conversion_efficiency_pct"
-      ],
-      "output": "wind_power_estimate_w",
-      "components": [
-        "wind_turbine",
-        "anemometer"
-      ],
-      "assumptions": [
-        "Estimación en régimen; Cp y η dependen de velocidad y punto operativo.",
-        "La curva de potencia OEM, límites cut-in/rated/cut-out y potencia nominal gobiernan la selección."
-      ],
-      "notes": "No extrapolar como potencia nominal constante ni superar límites físicos/OEM."
-    },
-    {
-      "id": "EQ-HYD-001",
-      "title": "Potencia eléctrica hidráulica estimada",
-      "domain": "Hidráulico",
-      "equation": "P=\\rho_w g Q H_{net}\\eta",
-      "inputs": [
-        "water_flow_m3_s",
-        "net_head_m",
-        "hydraulic_efficiency_pct",
-        "water_density_kg_m3",
-        "gravity_m_s2"
-      ],
-      "output": "hydro_power_estimate_w",
-      "components": [
-        "hydro_turbine",
-        "flow_meter"
-      ],
-      "assumptions": [
-        "ρw en kg/m³, g en m/s², Q en m³/s y Hnet en m.",
-        "η total debe incluir las etapas definidas (turbina/generador/convertidor)."
-      ],
-      "notes": "El caudal y la altura neta deben corresponder al mismo escenario operativo."
-    },
-    {
-      "id": "EQ-GEN-001",
-      "title": "Coste horario de combustible",
-      "domain": "Generación térmica",
-      "equation": "C_{fuel,h}=q_{fuel}[L/h]\\,p_{fuel}[PEN/L]",
-      "inputs": [
-        "fuel_consumption_l_h",
-        "fuel_price_pen_l"
-      ],
-      "output": "fuel_cost_pen_h",
-      "components": [
-        "genset"
-      ],
-      "assumptions": [
-        "Consumo y precio deben estar vinculados a carga, combustible, fecha y ubicación."
-      ],
-      "notes": "Para coste por kWh dividir por energía eléctrica útil en el mismo intervalo."
-    },
-    {
       "id": "EQ-LOAD-001",
       "title": "Potencia eléctrica de entrada a una carga motriz",
       "domain": "Cargas",
@@ -389,9 +310,6 @@
       "output": "net_present_cost_pen",
       "components": [
         "pv_module",
-        "wind_turbine",
-        "hydro_turbine",
-        "genset",
         "inverter",
         "battery",
         "mppt_controller"
@@ -419,9 +337,6 @@
       "output": "lcoe_pen_kwh",
       "components": [
         "pv_module",
-        "wind_turbine",
-        "hydro_turbine",
-        "genset",
         "battery"
       ],
       "assumptions": [
