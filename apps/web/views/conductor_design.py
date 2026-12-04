@@ -165,9 +165,19 @@ def render_conductor_design_page() -> None:
                 "SINGLE_PHASE": "EQ-CABLE-005",
                 "THREE_PHASE_BALANCED": "EQ-CABLE-006",
             }[system]
+            resolution_design = dict(design)
+            if system != "DC":
+                resolution_design["power_factor"] = {
+                    "value": design["power_factor"],
+                    "unit": "—",
+                    "provenance": {
+                        "source_or_measurement": pf_source.strip(),
+                        "condition": "AC operating scenario supplied by project designer",
+                    },
+                }
             resolved = resolve_equation_inputs(
                 equation_id,
-                design_inputs=design,
+                design_inputs=resolution_design,
                 component_attributes=attributes,
             )
             if resolved.get("status") != "READY":
