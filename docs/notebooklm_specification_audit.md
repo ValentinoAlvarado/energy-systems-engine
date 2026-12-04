@@ -48,10 +48,21 @@ Por eso esos casos no se cargan como fixtures que produzcan PASS automático. Se
 - **Fusibles:** verificar tensión DC, categoría gPV, corriente asignada, fusible máximo en serie del módulo, capacidad de interrupción, curva, I²t, corriente inversa y coordinación con el cable.
 - **SPD/RCD/tierra:** la selección depende de tensión máxima del sistema, esquema de puesta a tierra, topología de inversor, protección contra sobretensiones, manual OEM y normativa local. La unión N–PE nunca se debe ordenar automáticamente.
 
+## Estado de implementación posterior a la auditoría
+
+Se incorporaron y probaron en el núcleo Python:
+- Energía nominal por unidad y banco BESS serie/paralelo.
+- Energía útil con DoD/SOH y autonomía aproximada para carga AC constante.
+- Corriente de carga MPPT con eficiencia y tensión objetivo.
+- Corriente DC continua y pico de inversor con eficiencias separadas.
+- Verificación tri-estado de límite de corriente MPPT/batería y coordinación de corriente/duración surge inversor/BMS.
+
+Estas rutinas están disponibles en `physics/storage/battery_equations.py` y `physics/conversion/solar_converters.py`. La interfaz de Streamlit todavía no expone todos esos cálculos en un flujo integrado.
+
 ## Siguiente secuencia de implementación
 
-1. Incorporar ecuaciones ejecutables de banco BESS, corriente de carga MPPT e inversor continuo/pico con pruebas unitarias.
-2. Implementar el dimensionamiento de caída DC/AC con geometría de circuito y conversión de unidades verificadas.
-3. Integrar ampacidad, cortocircuito y selección de fusible/interruptor únicamente tras recibir tablas normativas completas y curvas OEM.
+1. Completar caída de tensión DC/AC con paralelismo, conversión Ω/km y geometría de circuito explícita.
+2. Completar ampacidad, derating, cortocircuito y selección de fusible/interruptor con tablas normativas exactas, curvas OEM, I²t y poder de corte.
+3. Integrar límites absolutos/MPPT/arranque y datos de batería/inversor en una evaluación de topología de sistema completa.
 4. Construir optimización discreta/MINLP con variables de selección reales, restricciones verificadas y función TCO con perfiles de energía/carga.
 5. Añadir persistencia PostgreSQL multiusuario y extracción semántica/OCR con revisión humana y procedencia.
