@@ -78,7 +78,45 @@ def _select_component(
 def _attrs(components: dict[str, dict[str, Any]], component_id: str | None) -> list[dict[str, Any]]:
     if component_id is None:
         return []
-    return list(components.get(component_id, {}).get("attributes", []))
+    component = components.get(component_id, {})
+    identity_complete = bool(
+        str(component.get("manufacturer") or "").strip()
+        and str(component.get("model") or "").strip()
+    )
+    condition_required = {
+        "capacity_ah",
+        "depth_of_discharge_max_pct",
+        "battery_charge_voltage_max_v",
+        "mppt_battery_voltage_max_v",
+        "battery_charge_current_max_a",
+        "mppt_charge_current_max_a",
+        "bms_peak_discharge_current_a",
+        "bms_peak_duration_s",
+        "mppt_efficiency_pct",
+        "inverter_continuous_power_w",
+        "inverter_efficiency_pct",
+        "inverter_surge_power_w",
+        "inverter_surge_efficiency_pct",
+        "inverter_surge_duration_s",
+    }
+    validated = []
+    for original in component.get("attributes", []):
+        item = dict(original)
+        name = item.get("name") or item.get("attribute_id")
+        reasons = []
+        if not identity_complete:
+            reasons.append("El componente requiere fabricante y modelo/MPN exactos.")
+        if name in condition_required and not str(item.get("condition") or "").strip():
+            reasons.append("Falta condición OEM (régimen, punto operativo, temperatura, SOC o duración, según el parámetro).")
+        if reasons:
+            provenance = item.get("provenance")
+            if not isinstance(provenance, dict):
+                provenance = {"source_detail": provenance}
+            provenance["calculation_gate"] = reasons
+            item["provenance"] = provenance
+            item["verification_status"] = "UNVERIFIED_CANDIDATE"
+        validated.append(item)
+    return validated
 
 
 def _validate_attribute_units(attributes: list[dict[str, Any]]) -> list[dict[str, Any]]:
