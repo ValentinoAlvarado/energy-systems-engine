@@ -1,11 +1,26 @@
-# Modelo de datos universal
+# Modelo de datos del proyecto solar
 
-Cada atributo técnico registra nombre canónico o nombre libre, valor numérico/textual, unidad, valor original, condición de referencia, incertidumbre cuando se conozca, estado de verificación y procedencia (documento, revisión, página, hoja, sección, tabla y evidencia).
+El proyecto separa cuatro niveles que no deben mezclarse:
 
-Fabricante, marca, modelo, categoría, tecnología, medios y tipos de puerto son metadatos libres; nunca se usan para decidir compatibilidad por sí solos.
+1. **Proyecto y decisiones de diseño:** topología solar, módulos en serie (Nₛ), strings en paralelo (Nₚ), longitudes reales, secciones seleccionadas, límites de DoD, escenarios y supuestos explícitos.
+2. **Componentes y datos OEM:** fabricante, MPN/variante, atributos de ficha, límites, tolerancias, condiciones de ensayo, puertos y evidencia documental.
+3. **Condiciones de sitio y operación:** temperatura ambiente/célula, irradiancia, perfiles de carga, corrientes y mediciones.
+4. **Resultados calculados:** salidas de ecuaciones y verificaciones derivadas, siempre con referencia a entradas y versión del modelo.
 
-Un componente contiene una colección de atributos y puertos. Un puerto define dirección, medio físico, señal, rango de tensión, límites de corriente/potencia, frecuencia/fases, protocolo/capa física y metadatos de terminal cuando correspondan. Los atributos adicionales permanecen disponibles para nuevos dominios.
+## Procedencia y verificación
 
-Las conexiones se modelan independientemente de los componentes y enlazan un puerto origen con un puerto destino más un punto de operación de diseño. Los requisitos del proyecto son objetos independientes que comparan atributos de cualquier componente.
+Cada atributo conserva valor original, unidad original, unidad normalizada, condición de operación, documento, revisión, página/hoja/tabla, fragmento de evidencia y estado. Los candidatos extraídos son UNVERIFIED_CANDIDATE; no se usan en cálculos críticos hasta su revisión.
 
-Desconocido no significa cero. Los candidatos documentales y valores manuales permanecen sin verificar. Solo valores contrastados con una fuente OEM trazable o una medición válida pueden cerrar restricciones críticas. Una regla no implementada o una magnitud ausente produce HOLD.
+## Reglas de resolución de variables
+
+El catálogo data/catalogs/solar_variable_catalog.json declara para cada entrada:
+- ecuaciones en las que participa;
+- rol de origen (diseño, OEM, sitio, medición o derivado);
+- si puede extraerse desde un datasheet;
+- si es editable por el usuario;
+- tipos de componente pertinentes;
+- política para utilizar la variable.
+
+Nₛ y Nₚ son decisiones del proyecto y no se extraen del datasheet del módulo. Voc, Isc, Vmp, Imp, Pmax, coeficientes térmicos, NOCT/NMOT y ratings de equipo se extraen como candidatos OEM. Irradiancia y temperatura operativa pertenecen al escenario o a mediciones. Las salidas derivadas se resuelven desde ecuaciones anteriores.
+
+Un dato desconocido no equivale a cero. Si falta una entrada requerida, si hay discrepancia de variante/condición o si la procedencia no está verificada, el estado es HOLD. Los resultados PASS de ecuaciones aisladas no certifican la instalación completa.
