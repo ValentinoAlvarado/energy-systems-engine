@@ -118,6 +118,7 @@ def resolve_equation_inputs(
     measurements: dict[str, Any] | None = None,
     derived_values: dict[str, Any] | None = None,
     scenario_values: dict[str, Any] | None = None,
+    normative_values: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Resolve equation inputs without confusing project choices and OEM parameters.
 
@@ -135,6 +136,7 @@ def resolve_equation_inputs(
     measured = measurements or {}
     derived = derived_values or {}
     scenario = scenario_values or {}
+    normative = normative_values or {}
     measured_or_derived = dict(derived)
     measured_or_derived.update(measured)
 
@@ -170,6 +172,61 @@ def resolve_equation_inputs(
             continue
 
         role = definition["source_role"]
+        if role == "normative_factor" or role == "normative_table_value":
+            item = normative.get(variable_id)
+            required = definition.get("required_provenance", [])
+            if not isinstance(item, dict) or item.get("value") is None:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "reason": "Falta el valor normativo y su referencia exacta.",
+                }
+                missing.append(variable_id)
+                continue
+            missing_metadata = [key for key in required if not item.get(key)]
+            if missing_metadata or item.get("verification_status") != "VERIFIED_NORMATIVE_SOURCE":
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "value": item.get("value"),
+                    "missing_normative_metadata": missing_metadata,
+                    "verification_status": item.get("verification_status"),
+                    "reason": "El factor/valor normativo requiere jurisdicción, edición, cláusula/tabla, documento, página y verificación.",
+                }
+                unverified.append(variable_id)
+                continue
+            output[variable_id] = {
+                "status": "READY",
+                "source_role": role,
+                "value": item.get("value"),
+                "unit": item.get("unit") or definition.get("unit"),
+                "provenance": {key: item.get(key) for key in required},
+                "verification_status": item.get("verification_status"),
+            }
+            continue
+
+        if role == "calculated_output":
+            item = derived.get(variable_id)
+            measurement_alias = "cell_temperature_measured_c" if variable_id == "cell_temperature_c" else None
+            if item is None and measurement_alias:
+                item = measured.get(measurement_alias)
+            if item is None:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "reason": "Falta el valor calculado por ecuación previa o la medición alternativa permitida.",
+                }
+                missing.append(variable_id)
+                continue
+            output[variable_id] = {
+                "status": "READY",
+                "source_role": role,
+                "value": item.get("value") if isinstance(item, dict) else item,
+                "unit": item.get("unit") if isinstance(item, dict) else definition.get("unit"),
+                "provenance": item.get("provenance") if isinstance(item, dict) else "PRIOR_EQUATION_OR_MEASUREMENT",
+            }
+            continue
+
         if role == "project_design_limit_with_oem_ceiling":
             chosen = design.get(variable_id)
             oem_limit = attributes.get(variable_id)
