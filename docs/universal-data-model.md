@@ -19,7 +19,7 @@ Nₛ y Nₚ son Clase A; nunca se extraen de la ficha de un módulo. La longitud
 
 Voc, Isc, Vmp, Imp, Pmax, coeficientes térmicos, NOCT/NMOT y ratings OEM son Clase B. La temperatura ambiente y la irradiancia de escenario son Clase C. Las temperaturas medidas son Clase D; las temperaturas calculadas por NOCT son Clase E. Pmax OEM y Vmp×Imp calculado se registran por separado.
 
-DoD seleccionada es Clase A, limitada por un valor máximo OEM/BMS Clase B verificado. Los factores de ampacidad, corriente normativa, caída máxima y constante térmica son Clase F; no se aceptan sin jurisdicción, edición, cláusula/tabla, documento y página.
+DoD seleccionada es Clase A y se compara con `depth_of_discharge_max_pct` (Clase B) verificada. El límite no se almacena bajo el mismo ID que la selección del diseñador. La tensión objetivo de carga también es Clase A y se comprueba contra `battery_charge_voltage_max_v` y `mppt_battery_voltage_max_v`, ambas Clase B; se utiliza el límite más restrictivo. Una ausencia o un dato sin verificar mantiene HOLD. Los factores de ampacidad, corriente normativa, caída máxima y constante térmica son Clase F; no se aceptan sin jurisdicción, edición, cláusula/tabla, documento y página.
 
 ## Procedencia y verificación
 
@@ -30,3 +30,10 @@ Cada valor conserva valor y unidad original, unidad normalizada, condición de o
 Las variables A se solicitan al proyecto; B se extraen como candidatos de la variante exacta; C se asignan al escenario; D se registran desde medición; E se calculan desde ecuaciones previas; F se resuelven con una fuente normativa exacta y verificada. Si falta una variable, unidad, variante, condición o fuente, estado HOLD. FAIL requiere incumplimiento demostrado.
 
 Los factores normativos citados pero no respaldados por edición/cláusula se mantienen inhabilitados en \`data/catalogs/solar_standards_catalog.json\`. La presencia de un número en un notebook no lo convierte en constante de cálculo del motor.
+
+
+## Integración BESS y conversión en la interfaz
+
+La vista **Almacenamiento y conversión** enlaza el resultado DC FV vigente de EQ-PV-006 con los modelos EQ-BAT-001 a EQ-BAT-004, EQ-MPPT-001/002 y EQ-INV-001/002/003. Las topologías de batería en serie/paralelo son decisiones de usuario; SOH se registra como medición con fuente/método/fecha. Los límites OEM de DoD, tensión de carga, corriente MPPT/batería y surge BMS se conservan separados y deben estar verificados.
+
+La interfaz agrega con criterio conservador los límites duplicados publicados por batería y BMS: para límites máximos utiliza el menor valor verificable. No transforma candidatos no verificados en datos válidos. La salida FV anterior se invalida al volver a ejecutar Configuración FV para evitar reutilizar un resultado obsoleto.
