@@ -247,9 +247,7 @@
       "extract_from_datasheet": false,
       "editable_by_user": true,
       "component_types": [],
-      "equation_refs": [
-        "EQ-PV-005"
-      ],
+      "equation_refs": [],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
       "description": "Temperatura de célula del escenario operativo, coherente con la irradiancia.",
       "variable_class": "C",
@@ -302,8 +300,8 @@
         "temperature_sensor"
       ],
       "equation_refs": [
-        "EQ-PV-002",
-        "EQ-PV-006"
+        "EQ-PV-006",
+        "EQ-PV-002"
       ],
       "resolution_policy": "CALCULATED_ONLY",
       "description": "Temperatura de célula medida o calculada mediante un modelo explícito.",
@@ -339,7 +337,8 @@
         "battery_rack"
       ],
       "equation_refs": [
-        "EQ-BAT-001"
+        "EQ-BAT-001",
+        "EQ-BAT-003"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
       "description": "Tensión nominal OEM, química y configuración exactas.",
@@ -358,7 +357,8 @@
         "battery_rack"
       ],
       "equation_refs": [
-        "EQ-BAT-001"
+        "EQ-BAT-001",
+        "EQ-BAT-003"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
       "description": "Capacidad OEM con régimen C, temperatura y tensión final.",
@@ -377,13 +377,15 @@
         "battery_rack"
       ],
       "equation_refs": [
-        "EQ-BAT-002"
+        "EQ-BAT-002",
+        "EQ-BAT-001"
       ],
       "resolution_policy": "CALCULATED_OUTPUT_WITH_INDEPENDENT_OEM_CROSSCHECK",
       "description": "Preferir el resultado de EQ-BAT-001; energía OEM solo como contraste independiente.",
       "variable_class": "E",
       "class_label": "Calculada",
-      "secondary_evidence_class": "B"
+      "secondary_evidence_class": "B",
+      "is_formula_output": true
     },
     {
       "id": "depth_of_discharge_pct",
@@ -484,7 +486,9 @@
         "dc_dc_converter"
       ],
       "equation_refs": [
-        "EQ-CONV-001"
+        "EQ-CONV-001",
+        "EQ-INV-001",
+        "EQ-INV-002"
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
       "description": "Límite mínimo OEM del puerto DC.",
@@ -896,8 +900,8 @@
       ],
       "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
       "description": "Degradación OEM o supuesto de escenario, manteniendo ambas procedencias separadas.",
-      "variable_class": "F",
-      "class_label": "Normativa / tabla"
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
     },
     {
       "id": "forecast_q10_w",
@@ -1359,8 +1363,8 @@
       "editable_by_user": false,
       "component_types": [],
       "equation_refs": [
-        "EQ-PV-005",
-        "EQ-PV-008"
+        "EQ-PV-008",
+        "EQ-PV-005"
       ],
       "resolution_policy": "CALCULATED_ONLY",
       "description": "Resultado calculado de corriente de cortocircuito del arreglo.",
@@ -1377,6 +1381,7 @@
       "editable_by_user": false,
       "component_types": [],
       "equation_refs": [
+        "EQ-MPPT-001",
         "EQ-PV-006"
       ],
       "resolution_policy": "CALCULATED_ONLY",
@@ -1384,6 +1389,440 @@
       "is_formula_output": true,
       "variable_class": "E",
       "class_label": "Calculada"
+    },
+    {
+      "id": "battery_modules_series_count",
+      "label": "Módulos de batería en serie",
+      "unit": "1",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "battery",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Módulos de batería en serie; decisión de topología del banco.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "battery_strings_parallel_count",
+      "label": "Strings de batería en paralelo",
+      "unit": "1",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "battery",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Strings de batería en paralelo; decisión de topología del banco.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "ac_load_power_w",
+      "label": "Potencia AC de carga",
+      "unit": "W",
+      "source_role": "project_design_input",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "electrical_load",
+        "ac_motor"
+      ],
+      "equation_refs": [
+        "EQ-BAT-004"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Potencia AC de carga del escenario; conservar régimen y perfil.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "inverter_efficiency_pct",
+      "label": "Eficiencia del inversor en el punto operativo",
+      "unit": "%",
+      "source_role": "datasheet_operating_curve",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-BAT-004",
+        "EQ-INV-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Eficiencia OEM a tensión/potencia/temperatura y modo correspondiente.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "battery_charge_voltage_target_v",
+      "label": "Tensión objetivo de carga de batería",
+      "unit": "V",
+      "source_role": "project_design_limit_with_oem_ceiling",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "mppt_controller",
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-001"
+      ],
+      "resolution_policy": "USER_DESIGN_VALUE_BOUNDED_BY_VERIFIED_OEM_LIMIT",
+      "description": "Setpoint de carga del proyecto, restringido a la ventana de carga OEM/BMS y del MPPT.",
+      "variable_class": "A",
+      "class_label": "Diseño / usuario",
+      "secondary_evidence_class": "B"
+    },
+    {
+      "id": "mppt_efficiency_pct",
+      "label": "Eficiencia del MPPT en punto operativo",
+      "unit": "%",
+      "source_role": "datasheet_operating_curve",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Eficiencia MPPT en el punto de operación correspondiente.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "mppt_charge_current_max_a",
+      "label": "Corriente máxima de carga del MPPT",
+      "unit": "A",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Corriente máxima OEM de carga del controlador.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "battery_charge_current_max_a",
+      "label": "Corriente máxima de carga de batería/BMS",
+      "unit": "A",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "bms",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Corriente máxima OEM/BMS de carga, con condiciones y temperatura.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "mppt_battery_charge_current_a",
+      "label": "Corriente calculada de carga MPPT a batería",
+      "unit": "A",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-002",
+        "EQ-MPPT-001"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Corriente calculada del MPPT hacia la batería.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "inverter_continuous_power_w",
+      "label": "Potencia continua de salida del inversor",
+      "unit": "W",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-001"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Potencia activa continua OEM; no confundir VA, pico o derating.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "inverter_surge_power_w",
+      "label": "Potencia pico/surge del inversor",
+      "unit": "W",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Potencia pico con duración y condición OEM.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "inverter_surge_efficiency_pct",
+      "label": "Eficiencia del inversor durante sobrecarga",
+      "unit": "%",
+      "source_role": "datasheet_operating_curve",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-002"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Eficiencia OEM específica durante el evento de sobrecarga.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "inverter_dc_current_continuous_a",
+      "label": "Corriente DC continua calculada del inversor",
+      "unit": "A",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-001"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Corriente DC calculada para potencia continua.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "inverter_dc_current_surge_a",
+      "label": "Corriente DC pico calculada del inversor",
+      "unit": "A",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-003",
+        "EQ-INV-002"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Corriente DC calculada para potencia pico.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "inverter_surge_duration_s",
+      "label": "Duración de sobrecarga del inversor",
+      "unit": "s",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-INV-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Tiempo máximo OEM asociado a la potencia pico.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "bms_peak_discharge_current_a",
+      "label": "Corriente pico de descarga permitida por BMS",
+      "unit": "A",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "bms",
+        "battery"
+      ],
+      "equation_refs": [
+        "EQ-INV-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Corriente de descarga pico permitida por BMS con condiciones.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "bms_peak_duration_s",
+      "label": "Duración máxima de corriente pico BMS",
+      "unit": "s",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "bms",
+        "battery"
+      ],
+      "equation_refs": [
+        "EQ-INV-003"
+      ],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
+      "description": "Duración máxima OEM/BMS para la corriente pico.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "battery_bank_nominal_energy_kwh",
+      "label": "Energía nominal del banco",
+      "unit": "kWh",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-003"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Energía nominal calculada del banco a partir de configuración serie/paralelo.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "battery_autonomy_hours",
+      "label": "Autonomía estimada de batería",
+      "unit": "h",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "inverter"
+      ],
+      "equation_refs": [
+        "EQ-BAT-004"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Autonomía aproximada para carga AC constante bajo eficiencia declarada.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "usable_energy_kwh",
+      "label": "Energía DC utilizable",
+      "unit": "kWh",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-BAT-004",
+        "EQ-BAT-002"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Energía útil aproximada a partir de DoD y SOH.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "mppt_battery_charge_limit_status",
+      "label": "Estado límite de corriente de carga MPPT/Batería",
+      "unit": "—",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-002"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Resultado tri-estado de la comparación de límites de corriente de carga.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
+    },
+    {
+      "id": "inverter_bms_surge_coordination_status",
+      "label": "Estado de coordinación de surge inversor/BMS",
+      "unit": "—",
+      "source_role": "calculated_output",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "inverter",
+        "battery",
+        "bms"
+      ],
+      "equation_refs": [
+        "EQ-INV-003"
+      ],
+      "resolution_policy": "CALCULATED_ONLY",
+      "description": "Resultado tri-estado de coordinación de corriente y duración de surge.",
+      "variable_class": "E",
+      "class_label": "Calculada",
+      "is_formula_output": true
     }
   ],
   "classification": {
