@@ -229,44 +229,72 @@ def resolve_equation_inputs(
 
         if role == "project_design_limit_with_oem_ceiling":
             chosen = design.get(variable_id)
-            oem_limit = attributes.get(variable_id)
+            limit_ids = definition.get("oem_limit_attribute_ids") or [
+                definition.get("oem_limit_attribute_id") or variable_id
+            ]
             if chosen is None:
                 output[variable_id] = {
                     "status": "HOLD",
                     "source_role": role,
-                    "reason": "Falta la DoD elegida para el diseño.",
+                    "required_oem_limit_attributes": limit_ids,
+                    "reason": "Falta el valor elegido por el diseñador.",
                 }
                 missing.append(variable_id)
                 continue
-            if oem_limit is None or oem_limit.get("value") is None:
-                output[variable_id] = {
-                    "status": "HOLD",
-                    "source_role": role,
-                    "value": chosen,
-                    "reason": "Falta el límite máximo de DoD publicado por OEM/BMS.",
-                }
-                missing.append(variable_id)
-                continue
-            verification = oem_limit.get("verification_status", "UNVERIFIED_CANDIDATE")
-            if verification not in _VERIFIED_STATES:
-                output[variable_id] = {
-                    "status": "HOLD",
-                    "source_role": role,
-                    "value": chosen,
-                    "oem_limit_candidate": oem_limit.get("value"),
+
+            limit_values = []
+            missing_limits = []
+            unverified_limits = []
+            for limit_id in limit_ids:
+                item = attributes.get(limit_id)
+                if item is None or item.get("value") is None:
+                    missing_limits.append(limit_id)
+                    continue
+                verification = item.get("verification_status", "UNVERIFIED_CANDIDATE")
+                if verification not in _VERIFIED_STATES:
+                    unverified_limits.append({
+                        "attribute_id": limit_id,
+                        "verification_status": verification,
+                        "candidate_value": item.get("value"),
+                    })
+                    continue
+                limit_values.append({
+                    "attribute_id": limit_id,
+                    "value": float(item["value"]),
+                    "unit": item.get("unit") or definition.get("unit"),
                     "verification_status": verification,
-                    "reason": "El límite DoD OEM aún no está verificado.",
+                    "provenance": item.get("provenance") or item.get("source_reference"),
+                    "condition": item.get("condition"),
+                })
+
+            if missing_limits or unverified_limits:
+                output[variable_id] = {
+                    "status": "HOLD",
+                    "source_role": role,
+                    "value": chosen,
+                    "missing_oem_limits": missing_limits,
+                    "unverified_oem_limits": unverified_limits,
+                    "reason": (
+                        "Faltan límites OEM requeridos o su evidencia no está verificada; "
+                        "no se puede validar el setpoint de diseño."
+                    ),
                 }
-                unverified.append(variable_id)
+                missing.extend(missing_limits)
+                unverified.extend(
+                    item["attribute_id"] for item in unverified_limits
+                )
                 continue
-            status = "READY" if float(chosen) <= float(oem_limit["value"]) else "FAIL"
+
+            limiting_value = min(item["value"] for item in limit_values)
+            status = "READY" if float(chosen) <= limiting_value else "FAIL"
             output[variable_id] = {
                 "status": status,
                 "source_role": role,
-                "value": chosen,
-                "oem_limit": oem_limit["value"],
+                "value": float(chosen),
+                "oem_limit": limiting_value,
+                "oem_limits": limit_values,
                 "unit": definition.get("unit"),
-                "provenance": "USER_DESIGN_WITH_VERIFIED_OEM_CEILING",
+                "provenance": "USER_DESIGN_BOUNDED_BY_ALL_VERIFIED_OEM_LIMITS",
             }
             if status == "FAIL":
                 failed.append(variable_id)
