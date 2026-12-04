@@ -66,7 +66,11 @@
         "cell_technology",
         "fire_class",
         "connector_type",
-        "temperature_coefficient_vmp_per_k"
+        "temperature_coefficient_vmp_per_k",
+        "temperature_coefficient_voc_absolute_v_per_k",
+        "temperature_coefficient_isc_absolute_a_per_k",
+        "temperature_coefficient_pmax_absolute_w_per_k",
+        "temperature_coefficient_vmp_absolute_v_per_k"
       ],
       "ports": [
         "DC+",
