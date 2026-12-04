@@ -17,7 +17,7 @@ _UNIT_PATTERN = (
 )
 _VALUE_RE = re.compile(r"[-+]?\d+(?:[.,]\d+)?(?:[eE][-+]?\d+)?")
 _UNIT_RE = re.compile(
-    rf"(?<![A-Za-z0-9])(?P<unit>{_UNIT_PATTERN})(?![A-Za-z0-9/])",
+    rf"(?<![A-Za-z])(?P<unit>{_UNIT_PATTERN})(?![A-Za-z0-9/])",
     re.IGNORECASE,
 )
 _CONDITION_RE = re.compile(r"\b(STC|NOCT|NMOT|CONTINUOUS|PEAK|SURGE)\b", re.I)
