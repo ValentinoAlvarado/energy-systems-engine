@@ -11,6 +11,7 @@ from energy_engine.catalog.registry import (
 
 
 _UNIT_PATTERN = (
+    r"%/°C|%/ºC|%/K|%/ºK|V/°C|V/ºC|V/K|A/°C|A/ºC|A/K|W/°C|W/ºC|W/K|"
     r"kWp|Wp|kW|MW|kV|mV|kWh|Wh|Ah|mAh|mA|W|V|A|"
     r"m3/h|m³/h|m3/s|m³/s|m/s|km/h|kg|g|mm2|mm²|cm2|cm²|m2|m²|"
     r"mm|cm|m|°C|ºC|C|%|Hz|kHz|Ω/km|ohm/km|bar|Pa"
@@ -237,6 +238,16 @@ def _conversion_factor(source_unit: str, target_unit: str) -> float | None:
         ("bar", "Pa"): 100000.0,
         ("kHz", "Hz"): 1000.0,
         ("ohm/km", "Ω/km"): 1.0,
+        ("%/°C", "1/K"): 0.01,
+        ("%/ºC", "1/K"): 0.01,
+        ("%/K", "1/K"): 0.01,
+        ("%/ºK", "1/K"): 0.01,
+        ("V/°C", "V/K"): 1.0,
+        ("V/ºC", "V/K"): 1.0,
+        ("A/°C", "A/K"): 1.0,
+        ("A/ºC", "A/K"): 1.0,
+        ("W/°C", "W/K"): 1.0,
+        ("W/ºC", "W/K"): 1.0,
     }
     for (candidate_source, candidate_target), factor in conversions.items():
         if (
@@ -452,6 +463,33 @@ class GenericAttributeExtractor:
                         definitions, mode = special
                     else:
                         definitions = [ordinary_attribute]  # type: ignore[list-item]
+                        # Preserve absolute OEM thermal coefficients as absolute data.
+                        # Relative catalogue coefficients are normalized only from
+                        # percentage-per-temperature units; V/K, A/K and W/K are
+                        # stored in dedicated attributes and normalized later using
+                        # the corresponding STC reference value.
+                        source_unit = _extract_unit(cell_text) or _extract_unit(label)
+                        absolute_targets = {
+                            ("temperature_coefficient_voc_per_k", "v/k"): "temperature_coefficient_voc_absolute_v_per_k",
+                            ("temperature_coefficient_voc_per_k", "v/°c"): "temperature_coefficient_voc_absolute_v_per_k",
+                            ("temperature_coefficient_voc_per_k", "v/ºc"): "temperature_coefficient_voc_absolute_v_per_k",
+                            ("temperature_coefficient_isc_per_k", "a/k"): "temperature_coefficient_isc_absolute_a_per_k",
+                            ("temperature_coefficient_isc_per_k", "a/°c"): "temperature_coefficient_isc_absolute_a_per_k",
+                            ("temperature_coefficient_isc_per_k", "a/ºc"): "temperature_coefficient_isc_absolute_a_per_k",
+                            ("temperature_coefficient_pmax_per_k", "w/k"): "temperature_coefficient_pmax_absolute_w_per_k",
+                            ("temperature_coefficient_pmax_per_k", "w/°c"): "temperature_coefficient_pmax_absolute_w_per_k",
+                            ("temperature_coefficient_pmax_per_k", "w/ºc"): "temperature_coefficient_pmax_absolute_w_per_k",
+                            ("temperature_coefficient_vmp_per_k", "v/k"): "temperature_coefficient_vmp_absolute_v_per_k",
+                            ("temperature_coefficient_vmp_per_k", "v/°c"): "temperature_coefficient_vmp_absolute_v_per_k",
+                            ("temperature_coefficient_vmp_per_k", "v/ºc"): "temperature_coefficient_vmp_absolute_v_per_k",
+                        }
+                        absolute_target = absolute_targets.get(
+                            (ordinary_attribute["id"], (source_unit or "").replace(" ", "").casefold())
+                        )
+                        if absolute_target:
+                            absolute_definition = attributes_by_id.get(absolute_target)
+                            if absolute_definition is not None:
+                                definitions = [absolute_definition]
 
                     extracted_values: list[tuple[dict[str, Any], Any, str | None, str, str | None]] = []
                     if mode == "rs485_specification":
