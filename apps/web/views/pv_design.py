@@ -17,7 +17,9 @@ _EQUATIONS = [
     ("EQ-PV-003", "Voc corregida por temperatura"),
     ("EQ-PV-004", "Voc de string en frío"),
     ("EQ-PV-005", "Isc del arreglo"),
-    ("EQ-PV-006", "Potencia DC FV estimada"),
+    ("EQ-PV-006", "Potencia DC FV estimada del arreglo"),
+    ("EQ-PV-007", "Vmp del string en caliente"),
+    ("EQ-PV-008", "Corriente normativa de diseño FV"),
 ]
 
 
@@ -46,8 +48,8 @@ def _run_equation(
     derived_values: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any] | None]:
     measured = {}
-    if design.get("cell_temperature_c") is not None:
-        measured["cell_temperature_c"] = design["cell_temperature_c"]
+    if design.get("cell_temperature_measured_c") is not None:
+        measured["cell_temperature_measured_c"] = design["cell_temperature_measured_c"]
     resolved = resolve_equation_inputs(
         equation_id,
         design_inputs=design,
@@ -113,12 +115,12 @@ def render_pv_design_page() -> None:
         )
         c6, c7, c8 = st.columns(3)
         operating_temp = c6.text_input(
-            "Temperatura de célula operativa (°C)",
-            value="" if design.get("operating_cell_temperature_c") is None else str(design["operating_cell_temperature_c"]),
+            "Temperatura máxima de célula del escenario (°C)",
+            value="" if design.get("maximum_cell_temperature_c") is None else str(design["maximum_cell_temperature_c"]),
         )
         measured_cell_temp = c7.text_input(
             "Temperatura de célula medida (°C)",
-            value="" if design.get("cell_temperature_c") is None else str(design["cell_temperature_c"]),
+            value="" if design.get("cell_temperature_measured_c") is None else str(design["cell_temperature_measured_c"]),
         )
         loss_factor = c8.text_input(
             "Factor de pérdidas FV (0–1)",
@@ -159,8 +161,8 @@ def render_pv_design_page() -> None:
                 "design_cell_temperature_c": _optional_float(min_cell_temp),
                 "ambient_temperature_c": _optional_float(ambient_temp),
                 "irradiance_w_m2": _optional_float(irradiance),
-                "operating_cell_temperature_c": _optional_float(operating_temp),
-                "cell_temperature_c": _optional_float(measured_cell_temp),
+                "maximum_cell_temperature_c": _optional_float(operating_temp),
+                "cell_temperature_measured_c": _optional_float(measured_cell_temp),
                 "pv_loss_factor": _optional_float(loss_factor),
                 "cable_length_m": _optional_float(cable_length),
                 "conductor_cross_section_mm2": _optional_float(cable_section),
@@ -208,6 +210,7 @@ def render_pv_design_page() -> None:
                         "Variable": item["label"],
                         "ID": item["id"],
                         "Unidad": item.get("unit"),
+                        "Clase": item.get("variable_class"),
                         "Rol": item["source_role"],
                         "Ecuaciones": ", ".join(item.get("equation_refs", [])),
                         "Extracción": "Sí, como candidato" if item["extract_from_datasheet"] else "No",
