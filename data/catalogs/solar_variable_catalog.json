@@ -302,7 +302,8 @@
         "temperature_sensor"
       ],
       "equation_refs": [
-        "EQ-PV-002"
+        "EQ-PV-002",
+        "EQ-PV-006"
       ],
       "resolution_policy": "CALCULATED_ONLY",
       "description": "Temperatura de célula medida o calculada mediante un modelo explícito.",
@@ -1358,7 +1359,8 @@
       "editable_by_user": false,
       "component_types": [],
       "equation_refs": [
-        "EQ-PV-005"
+        "EQ-PV-005",
+        "EQ-PV-008"
       ],
       "resolution_policy": "CALCULATED_ONLY",
       "description": "Resultado calculado de corriente de cortocircuito del arreglo.",
