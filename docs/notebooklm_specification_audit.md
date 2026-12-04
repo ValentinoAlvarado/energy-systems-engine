@@ -43,7 +43,7 @@ Por eso esos casos no se cargan como fixtures que produzcan PASS automático. Se
 - **MPPT:** calcular corriente de carga con potencia FV, eficiencia en el punto operativo y tensión real de carga/boost; limitar separadamente por corriente nominal del MPPT y corriente admisible de carga de la batería/BMS.
 - **Inversor:** calcular corriente DC continua y pico con tensión mínima de bus y eficiencias de operación específicas. La eficiencia pico no representa todos los puntos.
 - **Sobrecarga:** comparar corriente, potencia y duración de inversor con los límites continuos/pico del BMS. Si faltan curvas o ventanas temporales, HOLD.
-- **Caída de tensión:** convertir explícitamente Ω/km a Ω/m, aclarar si L es un trayecto, número de conductores paralelos por polo y sistema (DC, AC monofásico o trifásico). No reutilizar la fórmula monofásica en trifásico.
+- **Caída de tensión:** ya se implementaron EQ-CABLE-001 (DC de dos conductores), EQ-CABLE-005 (AC monofásica) y EQ-CABLE-006 (AC trifásica equilibrada). El motor exige L de un trayecto, sección elegida, conductores paralelos, resistividad de referencia, coeficiente y temperatura del conductor. Para AC exige PF, LAGGING/LEADING y reactancia efectiva de la geometría instalada. No reutiliza la fórmula monofásica en trifásico.
 - **Cortocircuito:** K depende de material, aislamiento y temperaturas inicial/final; t debe proceder de la curva real de despeje. La expresión adiabática no reemplaza capacidad de interrupción ni selectividad.
 - **Fusibles:** verificar tensión DC, categoría gPV, corriente asignada, fusible máximo en serie del módulo, capacidad de interrupción, curva, I²t, corriente inversa y coordinación con el cable.
 - **SPD/RCD/tierra:** la selección depende de tensión máxima del sistema, esquema de puesta a tierra, topología de inversor, protección contra sobretensiones, manual OEM y normativa local. La unión N–PE nunca se debe ordenar automáticamente.
@@ -61,8 +61,8 @@ Estas rutinas están disponibles en `physics/storage/battery_equations.py` y `ph
 
 ## Siguiente secuencia de implementación
 
-1. Completar caída de tensión DC/AC con paralelismo, conversión Ω/km y geometría de circuito explícita.
-2. Completar ampacidad, derating, cortocircuito y selección de fusible/interruptor con tablas normativas exactas, curvas OEM, I²t y poder de corte.
+1. Completar ampacidad, derating, cortocircuito y selección de fusible/interruptor con tablas normativas exactas, curvas OEM, I²t y poder de corte.
+2. Validar las propiedades OEM de resistividad/reactancia y geometría de paralelo con datasheets y casos comerciales reales, y extender la vista a estudios por fase cuando haya desequilibrio.
 3. Ampliar la evaluación de topología para restricciones de rango MPPT, arranque, simultaneidad, perfiles temporales y condiciones térmicas verificadas.
 4. Construir optimización discreta/MINLP con variables de selección reales, restricciones verificadas y función TCO con perfiles de energía/carga.
 5. Añadir persistencia PostgreSQL multiusuario y extracción semántica/OCR con revisión humana y procedencia.
@@ -73,3 +73,13 @@ Estas rutinas están disponibles en `physics/storage/battery_equations.py` y `ph
 La vista `Almacenamiento y conversión` conecta los cálculos del núcleo con componentes registrados del proyecto. La potencia FV de entrada se transfiere desde EQ-PV-006; no se introduce manualmente en la pantalla BESS. La topología de batería, DoD, SOH, carga AC y setpoint de tensión se capturan como variables de diseño/medición. Los límites de DoD y tensión de carga se modelan con IDs OEM distintos de las elecciones del usuario, y las restricciones de corriente y duración mantienen procedencia por equipo.
 
 Esta integración no cierra el dimensionador de conductores, protecciones, el estudio de cortocircuito ni el optimizador MINLP/TCO.
+
+
+## Implementación de conductores incorporada
+
+La biblioteca y la vista Streamlit **Conductores · caída de tensión** ejecutan:
+- EQ-CABLE-001: resistencia, caída DC de ida-retorno, porcentaje y pérdidas I²R.
+- EQ-CABLE-005: variación de tensión AC monofásica con reactancia efectiva de lazo.
+- EQ-CABLE-006: variación de tensión AC trifásica equilibrada con reactancia efectiva por fase.
+
+Los tres modelos requieren propiedades explícitas del material y temperaturas, sección/longitud/paralelismo del proyecto y corriente del escenario. No eligen automáticamente sección ni usan valores por defecto. EQ-CABLE-003/004, protecciones, coordinación y cumplimiento normativo continúan fuera del alcance implementado.
