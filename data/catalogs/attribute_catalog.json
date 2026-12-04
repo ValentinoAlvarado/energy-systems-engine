@@ -3180,6 +3180,112 @@
         "maximum battery charging voltage mppt",
         "tensión máxima de batería MPPT"
       ]
+    },
+    {
+      "id": "conductor_temperature_coefficient_per_k",
+      "label": "Coeficiente térmico de resistividad del conductor",
+      "unit": "1/K",
+      "dimension": "temperature_coefficient",
+      "value_type": "number",
+      "description": "Coeficiente lineal del material para corregir resistividad alrededor de su temperatura de referencia.",
+      "formula_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "conductor_resistivity_reference_temperature_c",
+      "label": "Temperatura de referencia de resistividad",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura a la que corresponde la resistividad de referencia del material.",
+      "formula_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "conductor_operating_temperature_c",
+      "label": "Temperatura de operación del conductor",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Temperatura del conductor en el escenario, medida o estimada explícitamente.",
+      "formula_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "circuit_nominal_voltage_v",
+      "label": "Tensión nominal del circuito",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión nominal para expresar la variación en porcentaje; trifásico línea-línea.",
+      "formula_refs": [
+        "EQ-CABLE-001",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "reactance_ohm_per_km",
+      "label": "Reactancia efectiva del circuito por kilómetro",
+      "unit": "Ω/km",
+      "dimension": "resistance",
+      "value_type": "number",
+      "description": "Reactancia efectiva, con configuración y geometría documentadas: lazo monofásico o por fase trifásica equilibrada.",
+      "formula_refs": [
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "power_factor_characteristic",
+      "label": "Carácter del factor de potencia",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "string",
+      "description": "LAGGING (inductivo) o LEADING (capacitivo).",
+      "formula_refs": [
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "ac_single_phase_voltage_change_v",
+      "label": "Variación de tensión AC monofásica",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Variación fasorial aproximada de tensión monofásica, con signo.",
+      "formula_refs": [
+        "EQ-CABLE-005"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "ac_three_phase_voltage_change_v",
+      "label": "Variación de tensión AC trifásica equilibrada",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Variación fasorial aproximada de tensión línea-línea en sistema equilibrado, con signo.",
+      "formula_refs": [
+        "EQ-CABLE-006"
+      ],
+      "aliases": []
     }
   ]
 }
