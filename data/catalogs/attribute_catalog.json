@@ -3709,6 +3709,30 @@
         "Line Capacitance",
         "Protection Capacitance"
       ]
+    },
+    {
+      "id": "operating_voltage_min_v",
+      "label": "Tensión mínima de operación",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior de tensión de alimentación declarado por el fabricante para operación normal.",
+      "aliases": [
+        "Minimum operating voltage",
+        "Operating voltage minimum"
+      ]
+    },
+    {
+      "id": "operating_voltage_max_v",
+      "label": "Tensión máxima de operación",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite superior de tensión de alimentación declarado por el fabricante para operación normal.",
+      "aliases": [
+        "Maximum operating voltage",
+        "Operating voltage maximum"
+      ]
     }
   ]
 }
