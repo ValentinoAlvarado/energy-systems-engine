@@ -21,6 +21,7 @@ from energy_engine.catalog.public_libraries import (
 from energy_engine.physics.pv.variable_catalog import get_solar_variables
 from energy_engine.selection.candidate_filter import evaluate_component_candidate
 from energy_engine.selection.system_validation import evaluate_system_engineering_readiness
+from energy_engine.selection.engineering_study_integration import attach_engineering_study_results
 from energy_engine.selection.design_constraints import (
     base_design_constraints,
     calculate_series_parallel_totals,
@@ -2336,6 +2337,11 @@ def _attach_engineering_validation(
         quantity_checks=quantity_report,
         topology_review=review_report,
         country=st.session_state.get("ese_project", {}).get("country"),
+    )
+    readiness = attach_engineering_study_results(
+        readiness,
+        st.session_state.get("ese_project", {}).get("engineering_studies", {}),
+        selected_components,
     )
 
     quantity_failures = sum(item.get("status") == "FAIL" for item in quantity_report)

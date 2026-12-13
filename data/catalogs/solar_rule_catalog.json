@@ -5,7 +5,8 @@
     "PASS": "All inputs and governing OEM/normative evidence are verified and the criterion is satisfied.",
     "FAIL": "A limit violation is demonstrated with verified values.",
     "HOLD": "A critical input, source, curve, normative mapping or implementation is missing; release is blocked.",
-    "WARNING": "A risk, caveat or design condition needs mitigation/acceptance; it is not an approval."
+    "WARNING": "A risk, caveat or design condition needs mitigation/acceptance; it is not an approval.",
+    "CALCULATION_PASS": "Arithmetic or physics model passed for the submitted inputs; this is not release approval."
   },
   "rules": [
     {
@@ -228,7 +229,255 @@
         "Cierre de acciones",
         "Planos, ensayos y aceptación"
       ]
+    },
+    {
+      "id": "CHECK-AMPACITY-IB-IN-IZ-I2",
+      "title": "Ampacidad corregida y coordinación de sobrecarga por circuito",
+      "inputs": [
+        "base_ampacity_a",
+        "correction_factors",
+        "design_current_a",
+        "protective_device_rating_a",
+        "conventional_operating_current_a",
+        "conventional_operating_factor"
+      ],
+      "criterion": "Ib ≤ In ≤ Iz, corregida con factores explícitos; I2 ≤ k2·Iz cuando los datos del dispositivo y estándar sean aplicables.",
+      "implementation": "energy_engine.physics.conductors.ampacity.corrected_ampacity; check_conductor_overload_coordination",
+      "status": "IMPLEMENTED_EXPLICIT_TABLE_ROW_AND_FACTOR_INPUT",
+      "required_evidence": [
+        "Fila de ampacidad IEC/CNE aplicable",
+        "Método de instalación/material/aislamiento",
+        "Temperatura y agrupamiento",
+        "I2/k2 del dispositivo exacto"
+      ]
+    },
+    {
+      "id": "CHECK-ADIABATIC-FAULT-THERMAL",
+      "title": "Soportabilidad térmica adiabática del conductor",
+      "inputs": [
+        "fault_current_a",
+        "clearing_time_s",
+        "thermal_k_a_sqrt_s_per_mm2",
+        "section_mm2"
+      ],
+      "criterion": "S ≥ Ik·√t/k con Ik, t y k compatibles con el sistema, tiempo de despeje y material/aislamiento.",
+      "implementation": "energy_engine.physics.protection.coordination.adiabatic_minimum_conductor_section",
+      "status": "IMPLEMENTED_EXPLICIT_K_AND_CLEARING_TIME",
+      "required_evidence": [
+        "Ik máximo y tiempo total de despeje",
+        "k según material/aislamiento y estado térmico",
+        "Curva OEM y protección",
+        "Cláusula/tabla normativa exacta"
+      ]
+    },
+    {
+      "id": "CHECK-OVERCURRENT-DEVICE",
+      "title": "Coordinación conductor-dispositivo y capacidad de corte",
+      "inputs": [
+        "design_current_a",
+        "device_rated_current_a",
+        "conductor_corrected_ampacity_a",
+        "prospective_fault_current_a",
+        "device_breaking_capacity_a"
+      ],
+      "criterion": "Ib ≤ In ≤ Iz; Icu/Icn no inferior a Ik prospectiva; I2/k2 cuando aplique.",
+      "implementation": "energy_engine.physics.protection.coordination.check_overcurrent_device",
+      "status": "IMPLEMENTED_EXPLICIT_DEVICE_RATING_AND_STANDARD_EVIDENCE",
+      "required_evidence": [
+        "Ficha y curvas del dispositivo",
+        "Icc máxima en el punto",
+        "Coordinación con conductor",
+        "Norma del dispositivo y de instalación"
+      ]
+    },
+    {
+      "id": "CHECK-TT-TN-DISCONNECTION",
+      "title": "Desconexión automática para esquemas TT/TN",
+      "inputs": [
+        "earth_electrode_resistance_ohm",
+        "residual_device_trip_current_a",
+        "allowable_touch_voltage_v",
+        "measured_fault_loop_impedance_ohm",
+        "protective_device_operating_current_a",
+        "maximum_disconnection_time_s"
+      ],
+      "criterion": "En TT revisar RA·IΔn ≤ UL y tiempo de disparo; en TN verificar Zs·Ia ≤ U0 y tiempo aplicable.",
+      "implementation": "energy_engine.physics.protection.coordination.check_tt_earth_fault_protection; check_tn_fault_loop_disconnection",
+      "status": "IMPLEMENTED_EXPLICIT_LIMITS_AND_MEASUREMENTS",
+      "required_evidence": [
+        "Medición RA/Zs/PE",
+        "Tipo y curva RCD/MCB/fusible",
+        "Tiempos de desconexión",
+        "Esquema real y cláusula aplicable"
+      ]
+    },
+    {
+      "id": "CHECK-SPD-UW-COORDINATION",
+      "title": "Coordinación de tensión de SPD con soportabilidad de equipo",
+      "inputs": [
+        "maximum_continuous_system_voltage_v",
+        "spd_maximum_continuous_operating_voltage_v",
+        "spd_protection_level_up_v",
+        "equipment_impulse_withstand_voltage_uw_v",
+        "connection_lead_voltage_rise_v"
+      ],
+      "criterion": "Uc/Ucpv cubre tensión continua máxima y Up efectivo (incluida contribución explícita de conexiones) ≤ Uw.",
+      "implementation": "energy_engine.physics.protection.coordination.check_spd_voltage_coordination",
+      "status": "IMPLEMENTED_EXPLICIT_OEM_INPUTS_RISK_STUDY_SEPARATE",
+      "required_evidence": [
+        "Datos del SPD exacto",
+        "Uw del equipo protegido",
+        "Longitud/impedancia de conexiones",
+        "Sistema de tierra y evaluación de riesgo"
+      ]
+    },
+    {
+      "id": "CHECK-BESS-TEMPORAL-DISPATCH",
+      "title": "Balance temporal BESS y energía no servida",
+      "inputs": [
+        "profile",
+        "nominal_energy_kwh",
+        "initial_soc_pct",
+        "minimum_soc_pct",
+        "maximum_soc_pct",
+        "maximum_charge_current_a",
+        "maximum_discharge_current_a"
+      ],
+      "criterion": "Integrar energía y SOC por paso temporal con eficiencias explícitas; limitar tensión, corriente y SOC, reportando unmet load y curtailment.",
+      "implementation": "energy_engine.physics.storage.dispatch.simulate_battery_dispatch",
+      "status": "IMPLEMENTED_ENERGY_DISPATCH_ELECTROCHEMICAL_VALIDATION_REQUIRED",
+      "required_evidence": [
+        "Perfil PV/carga temporal con frontera",
+        "Capacidad/DoD/SOH y eficiencias",
+        "Límites BMS por temperatura/SOC",
+        "Tensión bajo carga y reparto de corriente"
+      ]
+    },
+    {
+      "id": "CHECK-BATTERY-ECM-2RC",
+      "title": "Respuesta dinámica de batería con ECM 2RC",
+      "inputs": [
+        "open_circuit_voltage_v",
+        "ohmic_resistance_ohm",
+        "branch_1_resistance_ohm",
+        "branch_1_capacitance_f",
+        "branch_2_resistance_ohm",
+        "branch_2_capacitance_f",
+        "current_profile"
+      ],
+      "criterion": "Calcular tensión terminal transitoria con parámetros ECM identificados; el cálculo no libera sin validación experimental y envelope SOC/T/aging.",
+      "implementation": "energy_engine.physics.storage.dispatch.simulate_battery_pulse_2rc",
+      "status": "IMPLEMENTED_EXPLORATORY_RELEASE_HOLD_UNTIL_VALIDATED",
+      "required_evidence": [
+        "Ensayos OCV y pulsos",
+        "Identificación R0/R1C1/R2C2 por SOC/T",
+        "Validación fuera de muestra y envejecimiento",
+        "Umbrales BMS/inversor"
+      ]
+    },
+    {
+      "id": "CHECK-OEM-DERATING",
+      "title": "Derating OEM 1D/2D y límites ambientales",
+      "inputs": [
+        "curve_points",
+        "operating_temperature_c",
+        "site_altitude_m",
+        "relative_humidity_pct"
+      ],
+      "criterion": "Interpolar únicamente dentro de la curva/superficie OEM completa; no extrapolar; verificar límites de ambiente y MPN/revisión exactos.",
+      "implementation": "energy_engine.physics.thermal.derating.interpolate_oem_derating_curve; interpolate_oem_derating_surface; check_environmental_limits",
+      "status": "IMPLEMENTED_NO_EXTRAPOLATION_PER_MPN",
+      "required_evidence": [
+        "Curva OEM por MPN y revisión",
+        "Puntos de operación dentro del dominio",
+        "Montaje/ventilación/humedad/IP",
+        "Revisión de ingeniería"
+      ]
+    },
+    {
+      "id": "CHECK-MOTOR-START-EVENT",
+      "title": "Arranque de motor frente a capacidad transitoria de inversor",
+      "inputs": [
+        "measured_or_oem_starting_current_a",
+        "starting_duration_s",
+        "inverter_surge_current_limit_a",
+        "inverter_surge_duration_limit_s"
+      ],
+      "criterion": "Comparar corriente y duración medida/OEM con el sobre transitorio real; no usar multiplicadores genéricos.",
+      "implementation": "energy_engine.physics.loads.motor.evaluate_motor_start_event",
+      "status": "IMPLEMENTED_MEASURED_OR_OEM_START_DATA_REQUIRED",
+      "required_evidence": [
+        "Placa/curva motor y método de arranque",
+        "Iarranque(t), PF y tensión",
+        "Curva de sobrecarga del inversor",
+        "Ciclos y condición térmica"
+      ]
+    },
+    {
+      "id": "CHECK-LIFECYCLE-TCO-LCOE",
+      "title": "Coste de ciclo de vida y LCOE en PEN",
+      "inputs": [
+        "initial_capex_pen",
+        "annual_opex_pen",
+        "annual_maintenance_pen",
+        "annual_energy_delivered_kwh",
+        "replacement_events",
+        "discount_rate_pct"
+      ],
+      "criterion": "Calcular NPC/TCO y LCOE sobre flujos reales o nominales consistentes y energía entregada en frontera declarada.",
+      "implementation": "energy_engine.physics.economics.lifecycle.lifecycle_cost_analysis",
+      "status": "IMPLEMENTED_EXPLICIT_CASHFLOW_AND_REPLACEMENT_SCHEDULE",
+      "required_evidence": [
+        "CAPEX/OPEX y cotizaciones verificables",
+        "Base monetaria/FX real o nominal",
+        "Calendario de reposición",
+        "Frontera de energía AC y revisión"
+      ]
+    },
+    {
+      "id": "CHECK-BOM-LANDED-COST",
+      "title": "Cotización comercial y coste aterrizado para Perú",
+      "inputs": [
+        "manufacturer",
+        "mpn",
+        "supplier",
+        "quantity",
+        "unit_price",
+        "currency",
+        "quote_date",
+        "valid_until",
+        "incoterm",
+        "freight_cost_pen",
+        "import_taxes_pen"
+      ],
+      "criterion": "Validar MPN exacto, fecha/validez, moneda/FX, Incoterm/lugar, flete/tributos, stock, plazo, garantía y evidencia.",
+      "implementation": "energy_engine.physics.economics.lifecycle.validate_bom_quote",
+      "status": "IMPLEMENTED_EXPLICIT_LANDED_COST_NO_AUTOMATIC_TARIFF_OR_FX",
+      "required_evidence": [
+        "Oferta válida por MPN/cantidad",
+        "FX con fuente/fecha para moneda extranjera",
+        "Incoterm y lugar nombrado",
+        "Flete, tributos, garantía y entrega documentados"
+      ]
+    },
+    {
+      "id": "CHECK-COMPLIANCE-MATRIX",
+      "title": "Matriz de cumplimiento por requisito, cláusula y evidencia",
+      "inputs": [
+        "jurisdiction",
+        "required_standard_ids",
+        "rows"
+      ],
+      "criterion": "Cada requisito aplicable/No aplicable debe tener edición, cláusula, método, evidencia, revisor y fecha; No aplicable justificado.",
+      "implementation": "energy_engine.physics.compliance.matrix.evaluate_compliance_matrix",
+      "status": "IMPLEMENTED_REVIEWED_DECLARATIONS_REQUIRED",
+      "required_evidence": [
+        "Requisito/cláusula y edición exacta",
+        "Aplicabilidad con justificación",
+        "Plano/cálculo/ensayo y referencia",
+        "Responsable, fecha y revisión"
+      ]
     }
   ],
-  "release_policy": "A system-level PASS is only possible when applicable critical gates are closed with reviewed evidence. Candidate arithmetic or an OEM listing is not design approval."
+  "release_policy": "A system-level PASS is only possible when applicable critical gates are closed with reviewed evidence. Candidate arithmetic or an OEM listing is not design approval. Engineering study outputs are re-aggregated only after complete declared scope; every release decision remains scoped to entered circuits/MPNs and reviewed evidence."
 }

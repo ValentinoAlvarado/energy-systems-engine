@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "scope": "solar_pv_electrical_installations",
-  "policy": "Este registro identifica referencias técnicas y sus alcances. No constituye una matriz de cumplimiento: cada proyecto debe determinar jurisdicción, aplicabilidad, edición adoptada, cláusula/tabla, evidencia, cálculo, plano, ensayo y responsable. No se habilitan factores numéricos sin fuente normativa exacta.",
+  "policy": "Este registro identifica referencias técnicas y sus alcances. No constituye una matriz de cumplimiento: cada proyecto debe determinar jurisdicción, aplicabilidad, edición adoptada, cláusula/tabla, evidencia, cálculo, plano, ensayo y responsable. No se habilitan factores numéricos sin fuente normativa exacta. Los códigos nacionales CNE se catalogan como referencias de jurisdicción; el motor no determina automáticamente modificaciones ni aplicabilidad legal. IEC 61643-31 es sólo SPD de lado DC FV y declara que sistemas FV con almacenamiento no están cubiertos por esa parte.",
   "standards": [
     {
       "id": "NEC-690",
@@ -233,6 +233,156 @@
         "MPN, revisión y configuración instalada",
         "Edición adoptada por la jurisdicción",
         "Correspondencia con los requisitos particulares del tipo de inversor"
+      ]
+    },
+    {
+      "id": "IEC-60364-5-52-2009-AMD1-2024",
+      "title": "Low-voltage electrical installations — Part 5-52: Selection and erection of electrical equipment — Wiring systems",
+      "edition": "IEC 60364-5-52:2009+AMD1:2024 CSV, Edition 3.1",
+      "jurisdiction": "International",
+      "source_url": "https://webstore.iec.ch/en/publication/103734",
+      "scope": "Selección y montaje de sistemas de cableado, incluyendo criterios de instalación y caída de tensión. La aplicación de tablas de ampacidad exige método de instalación, material, aislamiento, temperatura, agrupamiento y condiciones exactas.",
+      "status": "CURRENT_CONSOLIDATED_SOURCE_APPLICABILITY_AND_TABLE_MAPPING_REQUIRED",
+      "required_evidence": [
+        "Método de instalación y referencia exacta de tabla",
+        "Material y aislamiento del conductor",
+        "Temperatura ambiente/operativa y agrupamiento",
+        "Cláusula, tabla, edición, página y adopción local"
+      ]
+    },
+    {
+      "id": "IEC-60364-4-43-2023",
+      "title": "Low-voltage electrical installations — Part 4-43: Protection for safety — Protection against overcurrent",
+      "edition": "IEC 60364-4-43:2023, Edition 4.0",
+      "jurisdiction": "International",
+      "source_url": "https://webstore.iec.ch/en/publication/28432",
+      "scope": "Protección de conductores activos y PEN/PEM/PEL frente a sobrecorriente y coordinación de medidas de protección. No suministra por sí sola curvas OEM de dispositivos.",
+      "status": "CURRENT_EDITION_LOCAL_ADOPTION_AND_CLAUSE_MAPPING_REQUIRED",
+      "required_evidence": [
+        "Cláusula aplicable y esquema de conductores",
+        "Característica tiempo-corriente del dispositivo",
+        "Corrientes de diseño y falla",
+        "Edición adoptada por jurisdicción y coordinación con instalación"
+      ]
+    },
+    {
+      "id": "IEC-60947-2-2024",
+      "title": "Low-voltage switchgear and controlgear — Part 2: Circuit-breakers",
+      "edition": "IEC 60947-2:2024, Edition 6.0",
+      "jurisdiction": "International",
+      "source_url": "https://webstore.iec.ch/en/publication/66277",
+      "scope": "Requisitos para interruptores automáticos de baja tensión destinados a personal instruido o calificado, dentro de los límites de tensión de la publicación.",
+      "status": "CURRENT_EDITION_DEVICE_CONFORMITY_AND_RATING_MAPPING_REQUIRED",
+      "required_evidence": [
+        "Icu/Ics/Icn según dispositivo y tensión",
+        "Curvas y ajustes térmico/magnético/electrónico",
+        "Categoría, polos y ratings",
+        "Certificado/ensayo del dispositivo exacto y coordinación"
+      ]
+    },
+    {
+      "id": "IEC-60269-6-2010-AMD1-2021",
+      "title": "Low-voltage fuses — Part 6: Supplementary requirements for fuse-links for the protection of solar photovoltaic energy systems",
+      "edition": "IEC 60269-6:2010+AMD1:2021 CSV, Edition 1.1",
+      "jurisdiction": "International",
+      "source_url": "https://webstore.iec.ch/en/publication/68843",
+      "scope": "Requisitos suplementarios para fusibles de strings y arrays FV hasta 1500 V DC; debe leerse junto con IEC 60269-1. No cubre por sí sola coordinación total con conductores, corriente inversa y sistema.",
+      "status": "CURRENT_CONSOLIDATED_SOURCE_DEVICE_AND_APPLICATION_MAPPING_REQUIRED",
+      "required_evidence": [
+        "Categoría gPV y ratings del fusible exacto",
+        "Isc/Voc y máximo fusible serie del módulo",
+        "Capacidad de corte e I²t",
+        "Cláusula/tabla y coordinación con cable y topología"
+      ]
+    },
+    {
+      "id": "IEC-61643-01-2024",
+      "title": "Low-voltage surge protective devices — Part 01: General requirements and test methods",
+      "edition": "IEC 61643-01:2024, Edition 1.0",
+      "jurisdiction": "International",
+      "source_url": "https://webstore.iec.ch/en/publication/65315",
+      "scope": "Requisitos comunes y ensayos generales para SPD conectados a circuitos/equipos hasta 1000 V AC RMS o 1500 V DC. Debe combinarse con la parte de producto pertinente.",
+      "status": "CURRENT_GENERAL_SPD_STANDARD_PRODUCT_PART_REQUIRED",
+      "required_evidence": [
+        "Parte de producto y aplicación AC/DC",
+        "Tipo y modo de protección",
+        "Uc/Ucpv, Up, corriente de descarga y coordinación",
+        "Sistema de tierra, riesgo y lugar de instalación"
+      ]
+    },
+    {
+      "id": "IEC-61643-11-2025-COR1-2026",
+      "title": "Low-voltage surge protective devices — Part 11: SPDs connected to AC low-voltage power systems",
+      "edition": "IEC 61643-11:2025+COR1:2026",
+      "jurisdiction": "International",
+      "source_url": "https://webstore.iec.ch/en/publication/117200",
+      "scope": "SPDs conectados a sistemas AC de baja tensión; no se debe aplicar a SPD del lado FV DC en sustitución de IEC 61643-31.",
+      "status": "CURRENT_CORRECTED_VERSION_AC_SPD_APPLICABILITY_REQUIRED",
+      "required_evidence": [
+        "Aplicación AC y tensión/frecuencia",
+        "Tipo, Uc, Up, modos, respaldo",
+        "Coordinación con Uw y longitud de conexiones",
+        "Edición/corrigendum y adopción local"
+      ]
+    },
+    {
+      "id": "IEC-61643-31-2018",
+      "title": "Low-voltage surge protective devices — Part 31: Requirements and test methods for SPDs for photovoltaic installations",
+      "edition": "IEC 61643-31:2018, Edition 1.0 (con corrigendum 2022 incorporado)",
+      "jurisdiction": "International",
+      "source_url": "https://webstore.iec.ch/en/publication/26931",
+      "scope": "SPD dedicados al lado DC FV hasta 1500 V DC. La publicación declara expresamente que SPDs para sistemas FV con almacenamiento (p. ej., baterías) no están cubiertos por esta parte.",
+      "status": "PV_DC_ONLY_EXCLUDES_STORAGE_SPD_SCOPE_REVIEW_REQUIRED",
+      "required_evidence": [
+        "Confirmar que el SPD se instala en lado DC FV",
+        "Ucpv, Up, corriente de descarga y ensayos",
+        "Sistema de tierra, cableado y coordinación",
+        "No usar como norma de producto para SPD del ramal batería"
+      ]
+    },
+    {
+      "id": "IEC-60364-4-41-2005-AMD1-2017-COR1-2018",
+      "title": "Low-voltage electrical installations — Part 4-41: Protection for safety — Protection against electric shock",
+      "edition": "IEC 60364-4-41:2005+AMD1:2017 CSV/COR1:2018, Edition 5.1",
+      "jurisdiction": "International",
+      "source_url": "https://webstore.iec.ch/en/publication/62743",
+      "scope": "Requisitos esenciales de protección contra choque eléctrico y coordinación con influencias externas. El alcance local exige comprobar adopción y partes nacionales complementarias.",
+      "status": "CURRENT_PUBLISHED_EDITION_LOCAL_ADOPTION_AND_CLAUSE_MAPPING_REQUIRED",
+      "required_evidence": [
+        "Esquema TT/TN/IT real",
+        "Condición de desconexión automática aplicable",
+        "Tiempo de desconexión y características del dispositivo",
+        "Mediciones, cláusula, edición y adopción local"
+      ]
+    },
+    {
+      "id": "CNE-UTILIZACION-RM-0037-2006-MEM",
+      "title": "Código Nacional de Electricidad — Utilización",
+      "edition": "RM N.° 0037-2006-MEM; vigencia indicada por MINEM desde 1 de julio de 2006",
+      "jurisdiction": "Peru",
+      "source_url": "https://www.gob.pe/institucion/minem/normas-legales/108855-0037-2006-mem",
+      "scope": "Código nacional para instalaciones de utilización. Deben comprobarse modificaciones, reglas complementarias, alcance de la instalación y requisitos de autoridad competente en la fecha del proyecto.",
+      "status": "PERU_NATIONAL_CODE_AMENDMENTS_AND_PROJECT_APPLICABILITY_REVIEW_REQUIRED",
+      "required_evidence": [
+        "Regla y sección exactas",
+        "Modificaciones y dispositivos aprobados posteriores",
+        "Tipo de instalación y tensión",
+        "Planos, cálculo, inspección y responsable"
+      ]
+    },
+    {
+      "id": "CNE-SUMINISTRO-RM-214-2011-MEM-DM",
+      "title": "Código Nacional de Electricidad — Suministro",
+      "edition": "RM N.° 214-2011-MEM/DM",
+      "jurisdiction": "Peru",
+      "source_url": "https://www.gob.pe/institucion/minem/normas-legales/4796310-214-2011-mem-dm",
+      "scope": "Código nacional de suministro. Su aplicabilidad dependerá de si el proyecto afecta redes/equipamiento de suministro y de reglas complementarias vigentes.",
+      "status": "PERU_NATIONAL_CODE_SCOPE_AND_AMENDMENT_REVIEW_REQUIRED",
+      "required_evidence": [
+        "Determinar si el proyecto cae dentro de CNE Suministro",
+        "Regla/tabla exacta y edición",
+        "Requisitos del operador/autoridad",
+        "Planos, cálculos y aprobaciones aplicables"
       ]
     }
   ],

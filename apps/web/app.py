@@ -234,6 +234,7 @@ ADVANCED_PAGE_OPTIONS = [
     "Configuración FV",
     "Almacenamiento y conversión",
     "Conductores · caída de tensión",
+    "Estudios técnicos y liberación",
     "Catálogo de componentes",
     "Documentación solar",
     "Arquitectura",
@@ -312,6 +313,9 @@ elif selected_page == "Almacenamiento y conversión":
 elif selected_page == "Conductores · caída de tensión":
     from apps.web.views.conductor_design import render_conductor_design_page
     render_conductor_design_page()
+elif selected_page == "Estudios técnicos y liberación":
+    from apps.web.views.engineering_studies import render_engineering_studies_page
+    render_engineering_studies_page()
 elif selected_page == "Catálogo de componentes":
     from apps.web.views.universal_workspace import render_universal_catalog_page
     render_universal_catalog_page()

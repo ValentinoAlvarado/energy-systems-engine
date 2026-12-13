@@ -112,6 +112,7 @@ def evaluate_system_engineering_readiness(
     quantity_checks: list[dict[str, Any]] | None = None,
     topology_review: list[dict[str, Any]] | None = None,
     country: str | None = None,
+    study_results: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a conservative, multi-discipline design-release review.
 
@@ -122,6 +123,7 @@ def evaluate_system_engineering_readiness(
     equations = equations or []
     quantity_checks = quantity_checks or []
     topology_review = topology_review or []
+    study_results = study_results or {}
     checks: list[dict[str, Any]] = []
 
     def add(
@@ -599,14 +601,28 @@ def evaluate_system_engineering_readiness(
         )
 
     cable = _first_component(selected_components, "cable")
+    conductor_study = study_results.get("conductor_protection") or {}
+    conductor_status = str(conductor_study.get("release_status") or "HOLD").upper()
+    if conductor_status not in {"PASS", "WARNING", "HOLD", "FAIL"}:
+        conductor_status = "HOLD"
+    scope_complete = conductor_study.get("scope_complete") is True
+    if conductor_status == "PASS" and not scope_complete:
+        conductor_status = "HOLD"
+    registered_circuits = conductor_study.get("registered_circuits", len(conductor_study.get("circuits", {})))
+    declared_circuits = conductor_study.get("declared_total_circuits")
     add(
         "CABLE-AMPACITY-DROP-FAULT",
         "Conductores",
         "Ampacidad, caída de tensión y cortocircuito",
-        "HOLD" if cable is None else "HOLD",
-        "No hay un estudio completo de conductores. La sección no se aprueba sin material, aislamiento, longitud, método de instalación, agrupamiento, temperatura, ampacidad corregida, caída de tensión y esfuerzo térmico de cortocircuito.",
+        conductor_status,
+        (
+            f"Estudio de circuitos registrado: {registered_circuits}/{declared_circuits} circuitos. "
+            "La liberación sólo es válida para el alcance declarado y las filas normativas/equipo que fueron revisadas."
+        ) if conductor_study else (
+            "No hay estudios de conductor por circuito. La sección no se aprueba sin material, aislamiento, longitud, método de instalación, agrupamiento, temperatura, ampacidad corregida, caída de tensión, Icc y tiempo de despeje."
+        ),
         severity="CRITICAL",
-        required_evidence="Memoria DC y AC por circuito, método de instalación, tablas normativas vigentes, Icc, tiempo de despeje y terminales.",
+        required_evidence="Registro de todos los circuitos DC/AC, método de instalación, tabla de ampacidad exacta, factores de corrección, ΔU, Icc mínimo/máximo, curva y tiempo de despeje, k adiabático y terminales.",
     )
 
     # 7. Protection, isolation, earthing and surge protection.
@@ -618,16 +634,165 @@ def evaluate_system_engineering_readiness(
         ("PROT-EARTHING", "Puesta a tierra y equipotencialidad", ("grounding_conductor", "protective_earth_bar", "protective_bonding_kit"), "Esquema IT/TN/TT, PE, continuidad, electrodos, equipotencialidad y coordinación OEM."),
         ("PROT-RCD", "Protección diferencial / vigilancia de aislamiento", ("rcd",), "Tipo de diferencial o IMD aplicable al inversor, topología de neutro, corrientes residuales y documentación OEM."),
     )
+    circuit_records = list((conductor_study.get("circuits") or {}).values())
+    dc_circuit_records = [item for item in circuit_records if str(item.get("circuit_domain") or "").upper() in {"PV-DC", "BATTERY-DC", "DC"}]
+    ac_circuit_records = [item for item in circuit_records if str(item.get("circuit_domain") or "").upper() in {"AC", "AC-LV"}]
+    gpv_study = study_results.get("pv_string_fuse") or {}
+    earth_study = study_results.get("earth_fault_protection") or {}
+    spd_study = study_results.get("spd_coordination") or {}
+
     for check_id, title, types, evidence in protection_gates:
         found = any(c.get("component_type_id") in types for c in selected_components.values())
+        status = "HOLD"
+        message = "No hay una validación cerrada de este subsistema. "
+        if check_id == "PROT-DC-OVERCURRENT":
+            device_statuses = [
+                str((item.get("protection_coordination") or {}).get("release_status") or "HOLD").upper()
+                for item in dc_circuit_records
+            ]
+            if not dc_circuit_records:
+                message += "Falta al menos un estudio de protección DC de los circuitos FV/batería aplicables."
+            elif any(value == "FAIL" for value in device_statuses):
+                status = "FAIL"
+                message += "Una o más coordinaciones DC incumplen los criterios introducidos."
+            elif any(value == "HOLD" for value in device_statuses) or not scope_complete:
+                message += "Los estudios DC están incompletos o sin evidencia revisada."
+            else:
+                status = "PASS" if all(value == "PASS" for value in device_statuses) else "WARNING"
+                message += "Las coordinaciones de sobrecorriente DC del alcance declarado tienen resultado revisado."
+            if gpv_study:
+                gpv_status = str(gpv_study.get("release_status") or "HOLD").upper()
+                if gpv_status in {"FAIL", "HOLD"}:
+                    status = "FAIL" if gpv_status == "FAIL" else "HOLD"
+                    message += f" Filtro gPV: {gpv_status}."
+        elif check_id == "PROT-AC-OVERCURRENT":
+            device_statuses = [
+                str((item.get("protection_coordination") or {}).get("release_status") or "HOLD").upper()
+                for item in ac_circuit_records
+            ]
+            if not ac_circuit_records:
+                message += "Falta al menos un estudio de protección de circuitos AC."
+            elif any(value == "FAIL" for value in device_statuses):
+                status = "FAIL"
+                message += "Una o más coordinaciones AC incumplen los criterios introducidos."
+            elif any(value == "HOLD" for value in device_statuses) or not scope_complete:
+                message += "Los estudios AC están incompletos o sin evidencia revisada."
+            else:
+                status = "PASS" if all(value == "PASS" for value in device_statuses) else "WARNING"
+                message += "Las coordinaciones de sobrecorriente AC del alcance declarado tienen resultado revisado."
+        elif check_id == "PROT-SPD":
+            status = str(spd_study.get("release_status") or "HOLD").upper()
+            message = (
+                "La coordinación de Uc/Ucpv y Up efectivo frente a Uw se calculó con datos y evidencia revisados."
+                if status == "PASS" else
+                "La coordinación SPD no está cerrada o incumple las relaciones declaradas. El cálculo no sustituye evaluación de riesgo, selección de tipo/ubicación ni coordinación de respaldo."
+            )
+        elif check_id == "PROT-EARTHING":
+            status = str(earth_study.get("release_status") or "HOLD").upper()
+            message = (
+                f"Verificación de desconexión automática para esquema {earth_study.get('scheme', 'declarado')} con los parámetros/ensayos introducidos."
+                if status == "PASS" else
+                "No se ha cerrado el estudio TT/TN con mediciones, curva del dispositivo y criterio normativo de la instalación."
+            )
+        elif check_id == "PROT-RCD":
+            if earth_study.get("scheme") == "TT":
+                status = str(earth_study.get("release_status") or "HOLD").upper()
+                message = "La condición RA·IΔn ≤ UL se ha comprobado con el diferencial y resistencia de electrodo declarados; faltan/pueden faltar los ensayos de tiempo de disparo."
+            else:
+                message += "La aplicabilidad del RCD/IMD, tipo y comportamiento del neutro debe documentarse para el inversor exacto; una prueba TN no determina automáticamente que el RCD sea N/A."
+        elif check_id == "PROT-ISOLATION":
+            message += "Hay un elemento en el BOM, pero falta comprobar su rating, categoría de utilización, capacidad de aislamiento y procedimiento de bloqueo."
         add(
             check_id,
             "Protecciones y seguridad",
             title,
-            "HOLD",
-            "No hay una validación cerrada de este subsistema. " + ("Hay un elemento en el BOM, pero falta comprobar rating, selección, coordinación e instalación." if found else "No se ha incorporado un elemento al BOM ni se ha documentado su aplicabilidad/no aplicabilidad."),
+            status,
+            message,
             severity="CRITICAL",
             required_evidence=evidence,
+        )
+
+    # Engineering-study integrations: temporal battery profile, pulse model, load starts and thermal derating.
+    battery_dispatch = study_results.get("battery_dispatch") or {}
+    if battery is not None:
+        dispatch_status = str(battery_dispatch.get("release_status") or "HOLD").upper()
+        add(
+            "BESS-DISPATCH-PROFILE",
+            "Almacenamiento",
+            "Balance temporal de energía, SOC y límites BMS",
+            dispatch_status if dispatch_status in {"PASS", "WARNING", "HOLD", "FAIL"} else "HOLD",
+            (
+                "El perfil temporal se ha calculado con eficiencias, límites de corriente y banda SOC explícitos."
+                if dispatch_status == "PASS" else
+                "Falta un perfil horario/subhorario, condiciones de batería/BMS o el escenario presenta energía no servida/corriente fuera del límite."
+            ),
+            severity="CRITICAL",
+            required_evidence="Perfil PV/carga con paso temporal y frontera definida, capacidad utilizable/DoD/SOH, eficiencias del punto operativo y corrientes BMS por MPN/revisión.",
+        )
+        pulse = study_results.get("battery_pulse_2rc") or {}
+        add(
+            "BESS-DYNAMIC-VOLTAGE-SAG",
+            "Almacenamiento",
+            "Respuesta dinámica de tensión bajo pulso (ECM 2RC)",
+            str(pulse.get("release_status") or "HOLD"),
+            "El modelo 2RC produce una tensión terminal mínima, pero requiere identificación/validación del ECM por SOC, temperatura, envejecimiento y MPN; no sustituye al BMS.",
+            severity="MAJOR",
+            required_evidence="OCV(SOC,T), R0, R1/C1, R2/C2 identificados por ensayo y validación fuera de muestra, curva de descarga y umbral/corte BMS.",
+        )
+    thermal_study = study_results.get("thermal_derating") or {}
+    if selected_components:
+        thermal_status = str(thermal_study.get("release_status") or "HOLD").upper()
+        add(
+            "THERMAL-OEM-DERATING",
+            "Térmico y ambiente",
+            "Derating OEM y límites ambientales combinados",
+            thermal_status if thermal_status in {"PASS", "WARNING", "HOLD", "FAIL"} else "HOLD",
+            "Se ha evaluado una curva OEM dentro de su dominio y los límites de temperatura/altitud/humedad declarados."
+            if thermal_status == "PASS" else
+            "Falta una curva de derating válida para cada equipo crítico, o el punto de sitio está fuera de la envolvente documentada.",
+            severity="CRITICAL",
+            required_evidence="Curvas OEM T×altitud cuando exista interacción, MPN/revisión, ventilación, humedad, IP, radiación solar, corrosión y montaje.",
+        )
+    motor_study = study_results.get("motor_start") or {}
+    if any(c.get("component_type_id") in {"ac_motor", "pump"} for c in selected_components.values()):
+        motor_status = str(motor_study.get("release_status") or "HOLD").upper()
+        add(
+            "LOAD-MOTOR-START",
+            "Cargas y conversión DC/AC",
+            "Arranque de motor/bomba frente al sobre transitorio",
+            motor_status if motor_status in {"PASS", "WARNING", "HOLD", "FAIL"} else "HOLD",
+            "La corriente y duración del arranque se contrastaron con el sobre transitorio suministrado del inversor."
+            if motor_status == "PASS" else
+            "El motor/bomba requiere corriente y duración de arranque medidas/OEM, PF de arranque y curvas del inversor/starter; no se usa un multiplicador genérico.",
+            severity="CRITICAL",
+            required_evidence="Placa y curva de motor, método de arranque, Iarranque(t), FP de arranque, tensión durante aceleración, límite P/I(t) del inversor y repetición de ciclos.",
+        )
+    lifecycle_study = study_results.get("lifecycle_economics") or {}
+    lifecycle_status = str(lifecycle_study.get("release_status") or "HOLD").upper()
+    add(
+        "BIZ-LIFECYCLE-COST",
+        "Empresa y ciclo de vida",
+        "TCO/NPC y LCOE con flujos anuales explícitos",
+        lifecycle_status if lifecycle_status in {"PASS", "WARNING", "HOLD", "FAIL"} else "HOLD",
+        "El análisis económico utiliza series anuales de OPEX, mantenimiento, reposiciones y energía AC entregada con base real/nominal declarada."
+        if lifecycle_status == "PASS" else
+        "Falta CAPEX trazable, calendario de reemplazo, energía entregada, base monetaria y revisión financiera/ingeniería.",
+        severity="MAJOR",
+        required_evidence="Cotizaciones vigentes, flujos reales/nominales consistentes, año base, energía a frontera AC definida, reposiciones y valor residual.",
+    )
+    selectivity = study_results.get("protection_selectivity") or {}
+    if selectivity:
+        selectivity_status = str(selectivity.get("release_status") or "HOLD").upper()
+        add(
+            "PROT-TIME-CURRENT-SELECTIVITY",
+            "Protecciones y seguridad",
+            "Selectividad por curvas tiempo-corriente",
+            selectivity_status if selectivity_status in {"PASS", "WARNING", "HOLD", "FAIL"} else "HOLD",
+            "Se han comparado curvas downstream/upstream en el intervalo de corrientes declarado."
+            if selectivity_status == "PASS" else
+            "La selectividad no ha sido demostrada en el rango completo de falla o las curvas no están validadas para settings/revisiones instaladas.",
+            severity="MAJOR",
+            required_evidence="Curvas OEM con tolerancias, configuración real, corriente de falla mínima/máxima, energía pasante y márgenes de selectividad.",
         )
 
     # 8. Thermal/environmental and product qualification.
@@ -730,22 +895,35 @@ def evaluate_system_engineering_readiness(
         required_evidence="Fabricante, MPN completo/sufijo, revisión HW/FW, ficha/manual, fecha, página, fragmento y revisión de ingeniería.",
     )
 
-    procurement_missing = []
-    for component in selected_components.values():
-        if not any(component.get(k) is not None for k in ("unit_price", "price", "cost_pen", "price_pen")):
-            procurement_missing.append(str(component.get("model") or component.get("component_id") or "Equipo"))
+    quote_register = study_results.get("commercial_bom") or {}
+    quotes = quote_register.get("quotes") or []
+    quote_by_mpn = {str(item.get("mpn") or "").strip().casefold(): item for item in quotes}
+    missing_quotes = [
+        str(component.get("model") or component.get("component_id") or "Equipo")
+        for component in selected_components.values()
+        if str(component.get("model") or "").strip().casefold() not in quote_by_mpn
+    ]
+    quote_statuses = [str(item.get("status") or "HOLD").upper() for item in quotes]
+    if no_selected_equipment:
+        commercial_status = "HOLD"
+        commercial_message = "No hay equipos seleccionados; todavía no existe una BOM que pueda costearse."
+    elif missing_quotes:
+        commercial_status = "HOLD"
+        commercial_message = "Faltan cotizaciones exactas para: " + ", ".join(missing_quotes[:8]) + "."
+    elif not quotes:
+        commercial_status = "HOLD"
+        commercial_message = "No se ha registrado ninguna cotización verificable."
+    else:
+        commercial_status = max(quote_statuses, key=lambda value: _STATUS_ORDER.get(value, 2))
+        commercial_message = "Las cotizaciones se han auditado con MPN, proveedor, vigencia, Incoterm, flete, impuestos, garantía y entrega."
     add(
         "BIZ-COMMERCIAL-BOM",
         "Empresa y ciclo de vida",
         "BOM costeada, disponibilidad y suministro",
-        "HOLD" if no_selected_equipment or procurement_missing else "WARNING",
-        "No hay equipos seleccionados; todavía no existe una BOM que pueda costearse."
-        if no_selected_equipment else
-        "No hay precio verificable para: " + ", ".join(procurement_missing[:8]) + "."
-        if procurement_missing else
-        "Hay precios cargados, pero deben verificarse vigencia, moneda, impuestos, stock y entrega.",
+        commercial_status if commercial_status in {"PASS", "WARNING", "HOLD", "FAIL"} else "HOLD",
+        commercial_message,
         severity="MAJOR",
-        required_evidence="Oferta/proveedor, fecha, moneda, impuestos, stock, lead time, Incoterm/entrega Perú, garantía y alternativa homologada.",
+        required_evidence="Oferta por MPN exacto y cantidad, precio/moneda, FX fechado, validez, stock, lead time, Incoterm y lugar, flete, tributos/importación, garantía y entrega Perú.",
     )
     add(
         "OPS-COMMISSIONING-MAINTENANCE",
