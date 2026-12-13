@@ -2281,7 +2281,7 @@ def _component_parameter_summary(
             str(record.get("unit") or definition.get("unit") or ""),
             str(record.get("verification_status") or "UNKNOWN"),
         ))
-        if len(output) >= 4:
+        if len(output) >= 8:
             break
     return output
 
@@ -2591,8 +2591,23 @@ def render_inverse_design_page() -> None:
                                 for name, value, unit, status in parameter_summary[:3]
                             )
                             st.markdown(chips)
+                            if len(parameter_summary) > 3:
+                                with st.expander("Más parámetros de ficha", expanded=False):
+                                    st.dataframe(
+                                        pd.DataFrame([
+                                            {
+                                                "Parámetro": name,
+                                                "Valor": value,
+                                                "Unidad": unit,
+                                                "Estado": status,
+                                            }
+                                            for name, value, unit, status in parameter_summary[3:]
+                                        ]),
+                                        width="stretch",
+                                        hide_index=True,
+                                    )
                         else:
-                            st.caption("Parámetros OEM pendientes de ficha técnica.")
+                            st.caption("Parámetros de ficha pendientes.")
 
                         quantity_by_slot = st.session_state.setdefault(
                             "inverse_component_quantities", {}
