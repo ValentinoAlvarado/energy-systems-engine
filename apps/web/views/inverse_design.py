@@ -51,7 +51,6 @@ from energy_engine.sourcing.supplier_search import (
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 _BASELINE_PATH = _REPOSITORY_ROOT / "data" / "reference_cases" / "ng-demo-165" / "device_selection_baseline.json"
-_EMBEDDED_ARCHITECTURE_PATH = _REPOSITORY_ROOT / "data" / "reference_cases" / "ng-demo-165" / "embedded_electronics_architecture.json"
 _ENGINEERING_RULES_PATH = _REPOSITORY_ROOT / "data" / "reference_cases" / "ng-demo-165" / "engineering_rules.json"
 
 _COMPONENT_TYPE_BY_ASSET = {
@@ -60,7 +59,6 @@ _COMPONENT_TYPE_BY_ASSET = {
     "battery": "battery",
     "inverter_dc_ac": "inverter",
     "ac_energy_meter": "ac_meter",
-    "embedded_data_acquisition_devkit": "embedded_data_acquisition_devkit",
 }
 _ATTRIBUTE_MAP = {
     "maximum_power_w": ("maximum_power_w", "W"),
@@ -84,6 +82,7 @@ _ROLE_SLOTS = (
     ("Sensor de irradiancia POA", "irradiance_sensor", "irradiance_sensor"),
     ("Sensor de temperatura", "temperature_sensor", "temperature_sensor"),
     ("Controlador de energía / EMS", "energy_controller", "energy_controller"),
+    ("Pasarela IoT industrial (solo cuando se requiera)", "industrial_iot_gateway", "industrial_iot_gateway"),
     # Equipos de conversión, cargas y distribución que dependen de la topología.
     ("Motor eléctrico AC", "ac_motor", "ac_motor"),
     ("Bomba eléctrica", "pump", "pump"),
@@ -170,6 +169,7 @@ _SLOT_SUPPLIER_FAMILY = {
     "irradiance_sensor": "Sensor de irradiancia",
     "temperature_sensor": "Sensor de temperatura",
     "energy_controller": "Controlador EMS",
+    "industrial_iot_gateway": "Pasarela IoT industrial",
     "electrical_load": "Carga eléctrica",
     "ac_motor": "Motor eléctrico AC",
     "pump": "Bomba eléctrica",
@@ -177,7 +177,6 @@ _SLOT_SUPPLIER_FAMILY = {
     "rs485_mppt": "Interfaz RS-485 aislada",
     "rs485_ac_meter": "Interfaz RS-485 aislada",
     "rs485_bms": "Interfaz RS-485 aislada",
-    "embedded_devkit": "Placa ESP32-S3 DevKit",
     "aux_dc_dc": "Convertidor DC/DC 12.8 V a 5 V",
     "aux_dc_protection": "Protección de entrada DC auxiliar",
     "aux_reverse_tvs": "Protección de polaridad inversa / TVS DC",
@@ -233,12 +232,12 @@ SUPPLIER_FAMILY_COMPONENT_TYPES = {
     "Sensor de irradiancia": "irradiance_sensor",
     "Sensor de temperatura": "temperature_sensor",
     "Controlador EMS": "energy_controller",
+    "Pasarela IoT industrial": "industrial_iot_gateway",
     "Carga eléctrica": "electrical_load",
     "Motor eléctrico AC": "ac_motor",
     "Bomba eléctrica": "pump",
     "Transformador de potencia": "transformer",
     "Interfaz RS-485 aislada": "rs485_transceiver",
-    "Placa ESP32-S3 DevKit": "embedded_data_acquisition_devkit",
     "Convertidor DC/DC 12.8 V a 5 V": "dc_dc_converter",
     "Protección de entrada DC auxiliar": "dc_input_protection",
     "Protección de polaridad inversa / TVS DC": "dc_input_protection",
@@ -282,12 +281,12 @@ FAMILY_REQUIREMENT_VARIABLES = {
     "Sensor de irradiancia": {"irradiance_w_m2"},
     "Sensor de temperatura": {"ambient_temperature_c", "operating_cell_temperature_c"},
     "Controlador EMS": set(),
+    "Pasarela IoT industrial": set(),
     "Carga eléctrica": {"ac_load_power_w", "load_surge_power_required_w"},
     "Motor eléctrico AC": {"motor_input_power_w", "starting_current_a"},
     "Bomba eléctrica": {"motor_input_power_w", "pump_flow_m3_h", "pump_head_m"},
     "Transformador de potencia": {"primary_voltage_v", "secondary_voltage_v"},
     "Interfaz RS-485 aislada": set(),
-    "Placa ESP32-S3 DevKit": set(),
     "Convertidor DC/DC 12.8 V a 5 V": {"battery_voltage_range_min_v", "battery_voltage_range_max_v"},
     "Protección de entrada DC auxiliar": {"battery_voltage_range_max_v"},
     "Filtro EMI DC": set(),
@@ -398,12 +397,12 @@ FAMILY_CANDIDATE_RULES = {
     "Sensor de irradiancia": [],
     "Sensor de temperatura": [],
     "Controlador EMS": [],
+    "Pasarela IoT industrial": [],
     "Carga eléctrica": [],
     "Motor eléctrico AC": [],
     "Bomba eléctrica": [],
     "Transformador de potencia": [],
     "Interfaz RS-485 aislada": [],
-    "Placa ESP32-S3 DevKit": [],
 }
 
 FAMILY_REQUIRED_VARIABLES = {
@@ -462,10 +461,6 @@ FAMILY_REQUIRED_VARIABLES = {
         "operating_temperature_max_c",
     ],
     "Medidor de energía AC": ["ac_voltage_v", "phase_count", "rated_current_a"],
-    "Placa ESP32-S3 DevKit": [
-        "logic_voltage_v", "operating_temperature_min_c",
-        "operating_temperature_max_c", "output_ripple_mv",
-    ],
 }
 
 
@@ -500,14 +495,19 @@ def _component_label(component: dict[str, Any]) -> str:
 
 _CONNECTIVITY_RELEVANT_TYPES = frozenset({
     "mppt_controller", "battery", "inverter", "hybrid_inverter", "bms",
-    "ac_meter", "dc_meter", "energy_controller",
+    "ac_meter", "dc_meter", "energy_controller", "industrial_iot_gateway",
 })
 
 
 def _connectivity_evidence_verified(profile: dict[str, Any]) -> bool:
     status = profile.get("verification_status")
     if status == "VERIFIED_FROM_SOURCE":
-        return bool(profile.get("source_reference") and profile.get("source_location") and profile.get("evidence_text"))
+        return bool(
+            profile.get("source_reference")
+            and profile.get("source_revision")
+            and profile.get("source_location")
+            and profile.get("evidence_text")
+        )
     if status == "VERIFIED_EXPERIMENTALLY":
         return bool(profile.get("source_reference") and profile.get("evidence_text"))
     return False
@@ -516,8 +516,16 @@ def _connectivity_evidence_verified(profile: dict[str, Any]) -> bool:
 def _connectivity_profile_state(profile: dict[str, Any]) -> str:
     implementation = profile.get("implementation_status", "UNKNOWN")
     verified = _connectivity_evidence_verified(profile)
+    usable_interface = bool(
+        profile.get("protocol")
+        and (profile.get("physical_layer") or profile.get("connector"))
+    )
+    telemetry_exposed = bool(
+        profile.get("telemetry_points")
+        or "telemetry_read" in (profile.get("capabilities") or [])
+    )
     if implementation == "INTEGRATED":
-        return "NATIVA_VERIFICADA" if verified else "NATIVA_HOLD"
+        return "NATIVA_VERIFICADA" if verified and usable_interface and telemetry_exposed else "NATIVA_HOLD"
     if implementation == "OPTIONAL_MODULE":
         return "MÓDULO_OPCIONAL_VERIFICADO" if verified else "MÓDULO_OPCIONAL_HOLD"
     if implementation == "GATEWAY_REQUIRED":
@@ -525,7 +533,6 @@ def _connectivity_profile_state(profile: dict[str, Any]) -> str:
     if implementation == "NOT_SUPPORTED":
         return "NO_SOPORTADA_VERIFICADA" if verified else "NO_SOPORTADA_HOLD"
     return "HOLD_SIN_CONFIRMAR"
-
 
 def _component_connectivity_summary(component: dict[str, Any]) -> str:
     profiles = component.get("connectivity_profiles") or []
@@ -683,6 +690,7 @@ def _seed_reference_case() -> tuple[int, int]:
                 "description": asset.get("notes", ""),
                 "attributes": [],
                 "ports": [],
+                "connectivity_profiles": [],
                 "document_ids": [],
                 "record_status": "REGISTERED_UNVERIFIED",
                 "selection_status": asset.get("selection_status", "SELECTED"),
@@ -764,6 +772,16 @@ def _seed_reference_case() -> tuple[int, int]:
                     "note": asset.get("notes", ""),
                 },
             })
+
+        profile_ids = {
+            item.get("profile_id")
+            for item in component.setdefault("connectivity_profiles", [])
+            if isinstance(item, dict)
+        }
+        for profile in asset.get("connectivity_profiles", []):
+            if isinstance(profile, dict) and profile.get("profile_id") not in profile_ids:
+                component["connectivity_profiles"].append(dict(profile))
+                profile_ids.add(profile["profile_id"])
 
         for reference in asset.get("reference_attributes", []):
             if not isinstance(reference, dict) or not reference.get("name"):
@@ -2291,56 +2309,6 @@ def _attach_engineering_validation(
     return result
 
 
-def _render_embedded_electronics_manifest() -> None:
-    st.markdown("**Subsistema electrónico empotrado**")
-    if not _EMBEDDED_ARCHITECTURE_PATH.is_file():
-        st.warning("No está disponible el manifiesto de arquitectura electrónica.")
-        return
-    with _EMBEDDED_ARCHITECTURE_PATH.open("r", encoding="utf-8") as stream:
-        manifest = json.load(stream)
-
-    comms = manifest.get("communications", [])
-    minimum = manifest.get("minimum_hardware", {})
-    st.caption(manifest.get("design_intent", "Arquitectura del subsistema de adquisición."))
-    metrics = st.columns(4)
-    metrics[0].metric("ESP32-S3 DevKit", "1")
-    metrics[1].metric("RS-485 obligatorios", str(sum(1 for item in comms if item.get("required"))))
-    metrics[2].metric("RS-485 opcional BMS", "1")
-    metrics[3].metric("Salida auxiliar", "5 V DC")
-    with st.expander("BOM funcional y criterios de selección", expanded=False):
-        rows = []
-        for key, item in minimum.items():
-            rows.append({
-                "Elemento": key.replace("_", " ").title(),
-                "Cantidad": str(item.get("quantity") if item.get("quantity") is not None else "Por determinar"),
-                "Tipo de catálogo": item.get("type_id", "—"),
-                "Estado": item.get("status", "SELECCIÓN PENDIENTE"),
-                "Criterios": "; ".join(item.get("requirements", [])),
-            })
-        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
-        st.markdown("**Buses de comunicación**")
-        st.dataframe(pd.DataFrame([
-            {
-                "Equipo": item.get("endpoint"),
-                "Interfaz": item.get("interface"),
-                "Cantidad": str(item.get("quantity") if item.get("quantity") is not None else "Por determinar"),
-                "Obligatorio": item.get("required"),
-                "Protocolo": item.get("protocol"),
-                "Estado": item.get("status"),
-            }
-            for item in comms
-        ]), width="stretch", hide_index=True)
-        st.markdown("**Reglas de diseño**")
-        for rule in manifest.get("bus_rules", []):
-            st.write(f"- {rule}")
-        st.markdown("**Prohibiciones eléctricas**")
-        for rule in manifest.get("prohibitions", []):
-            st.write(f"- {rule}")
-        st.markdown("**Puertas pendientes**")
-        for gate in manifest.get("open_gates", []):
-            st.write(f"- {gate}")
-
-
 def _attach_country_context(
     products: list[dict[str, Any]],
     *,
@@ -2615,6 +2583,21 @@ def _component_illustration_svg(component_type: str) -> str:
           <circle cx="140" cy="202" r="8" fill="#B52B2B"/><circle cx="170" cy="202" r="8" fill="#262B31"/>
           <text x="320" y="224" text-anchor="middle" font-size="11" fill="#637487">DC / AC · 500 W</text>
         """,
+        "industrial_iot_gateway": """
+          <rect x="115" y="62" width="410" height="132" rx="14" fill="#DCE4EA" stroke="#738495" stroke-width="5"/>
+          <rect x="145" y="82" width="105" height="88" rx="6" fill="#243B4B"/>
+          <text x="197" y="118" text-anchor="middle" fill="#D8E7EF" font-size="13" font-weight="700">IoT</text>
+          <text x="197" y="139" text-anchor="middle" fill="#D8E7EF" font-size="10">GATEWAY</text>
+          <rect x="275" y="84" width="58" height="34" rx="4" fill="#334F62"/>
+          <rect x="342" y="84" width="58" height="34" rx="4" fill="#334F62"/>
+          <rect x="409" y="84" width="82" height="34" rx="4" fill="#334F62"/>
+          <text x="304" y="106" text-anchor="middle" fill="#F0F4F7" font-size="9">ETH</text>
+          <text x="371" y="106" text-anchor="middle" fill="#F0F4F7" font-size="9">RS-485</text>
+          <text x="450" y="106" text-anchor="middle" fill="#F0F4F7" font-size="9">CAN</text>
+          <g fill="#1A8A63"><circle cx="287" cy="146" r="6"/><circle cx="312" cy="146" r="6"/><circle cx="337" cy="146" r="6"/></g>
+          <path d="M275 162h216" stroke="#96A4B0" stroke-width="4" stroke-linecap="round"/>
+          <text x="320" y="218" text-anchor="middle" fill="#637487" font-size="11">PASARELA COMERCIAL · ILUSTRACIÓN</text>
+        """,
         "ac_meter": """
           <rect x="245" y="15" width="150" height="205" rx="13" fill="#F2F4F6" stroke="#8B99A8" stroke-width="5"/>
           <rect x="262" y="34" width="116" height="26" rx="4" fill="#155B91"/>
@@ -2626,17 +2609,7 @@ def _component_illustration_svg(component_type: str) -> str:
           <g fill="#B7C0CA"><rect x="265" y="4" width="20" height="14" rx="2"/><rect x="355" y="4" width="20" height="14" rx="2"/><rect x="265" y="217" width="20" height="14" rx="2"/><rect x="355" y="217" width="20" height="14" rx="2"/></g>
           <text x="320" y="185" text-anchor="middle" fill="#536272" font-size="12">DIN · 1P</text>
         """,
-        "embedded_data_acquisition_devkit": """
-          <rect x="272" y="8" width="96" height="220" rx="12" fill="#173F35" stroke="#557A6D" stroke-width="5"/>
-          <rect x="289" y="22" width="62" height="62" rx="7" fill="#A9B5BE" stroke="#7C8790" stroke-width="3"/>
-          <rect x="298" y="31" width="44" height="44" rx="4" fill="#66737D"/>
-          <text x="320" y="57" text-anchor="middle" fill="#E8EEF1" font-size="10">ESP32-S3</text>
-          <rect x="300" y="101" width="40" height="29" rx="4" fill="#17232B" stroke="#8CA49B" stroke-width="2"/>
-          <rect x="301" y="150" width="38" height="18" rx="4" fill="#B9C2C9"/>
-          <rect x="300" y="195" width="40" height="24" rx="4" fill="#B9C2C9"/>
-          <g fill="#D6B76A"><circle cx="281" cy="95" r="3"/><circle cx="281" cy="111" r="3"/><circle cx="281" cy="127" r="3"/><circle cx="281" cy="143" r="3"/><circle cx="281" cy="159" r="3"/><circle cx="359" cy="95" r="3"/><circle cx="359" cy="111" r="3"/><circle cx="359" cy="127" r="3"/><circle cx="359" cy="143" r="3"/><circle cx="359" cy="159" r="3"/></g>
-          <text x="320" y="241" text-anchor="middle" fill="#637487" font-size="11">DEVKIT · ILUSTRACIÓN</text>
-        """,
+
         "rs485_mppt": """
           <rect x="120" y="55" width="400" height="132" rx="15" fill="#1C654B" stroke="#6D9885" stroke-width="5"/>
           <rect x="140" y="75" width="95" height="48" rx="6" fill="#D9C28C" stroke="#816F43" stroke-width="3"/>
