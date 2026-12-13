@@ -786,30 +786,6 @@
       ]
     },
     {
-      "id": "embedded_data_acquisition_devkit",
-      "label": "Placa de desarrollo / DevKit de adquisición",
-      "family": "communication",
-      "description": "Placa de desarrollo completa con MCU, alimentación y conectividad; la variante exacta debe identificarse.",
-      "attribute_ids": [
-        "logic_voltage_v",
-        "dc_input_voltage_min_v",
-        "dc_input_voltage_max_v",
-        "rated_power_w",
-        "communication_protocol",
-        "operating_temperature_min_c",
-        "operating_temperature_max_c",
-        "dimensions_mm"
-      ],
-      "ports": [
-        "USB/alimentación",
-        "UART0",
-        "UART1",
-        "UART2",
-        "GPIO de control",
-        "GND lógica"
-      ]
-    },
-    {
       "id": "dc_input_protection",
       "label": "Protección de entrada DC auxiliar",
       "family": "protection",
@@ -1030,24 +1006,45 @@
         "Puerta/placa",
         "Barra PE"
       ]
+    },
+    {
+      "id": "industrial_iot_gateway",
+      "label": "Pasarela IoT industrial",
+      "family": "communication",
+      "description": "Equipo comercial industrial/edge para interconectar equipos eléctricos y exponer telemetría mediante protocolos y redes documentados. Selección por MPN, interfaz, protocolo, rol, seguridad y conectividad upstream.",
+      "attribute_ids": [
+        "rated_power_w",
+        "dc_input_voltage_min_v",
+        "dc_input_voltage_max_v",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "Ethernet",
+        "RS-485",
+        "CAN",
+        "DI/DO",
+        "DC supply",
+        "PE"
+      ]
     }
   ],
   "note": "Registro extensible de equipos y componentes comerciales externos. Tener un tipo registrado no significa que su extracción automática desde datasheets esté implementada.",
   "connectivity_profile_contract": {
-    "description": "La conectividad se registra por equipo comercial exacto (fabricante, MPN y revisión), sin presuponer un MCU, gateway o transceptor externo.",
-    "implementation_statuses": [
+    "description": "La conectividad se registra por equipo comercial exacto (fabricante, MPN y revisión), sin presuponer MCU o firmware embebido.",
+    "statuses": [
       "INTEGRATED",
       "OPTIONAL_MODULE",
       "GATEWAY_REQUIRED",
       "NOT_SUPPORTED",
       "UNKNOWN"
     ],
-    "required_evidence_for_verified_source": [
-      "source_reference",
-      "source_revision",
-      "source_location",
-      "evidence_text"
+    "pass_requires": [
+      "interfaz física o conector",
+      "protocolo",
+      "puntos de telemetría/mapa de registros",
+      "revisión, ubicación y evidencia OEM o ensayo"
     ],
-    "rule": "Una conectividad opcional, un gateway requerido o una interfaz sin evidencia no se considera conectividad nativa integrada."
+    "rule": "Una interfaz opcional, gateway requerido o conectividad sin protocolo y telemetría verificables no equivalen a IoT nativa PASS."
   }
 }
