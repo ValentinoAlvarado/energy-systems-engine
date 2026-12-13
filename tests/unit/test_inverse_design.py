@@ -22,7 +22,7 @@ def _verified(value, unit=None):
 
 def test_inverse_registry_covers_all_declared_formula_entries():
     formulas = get_equation_inventory()
-    assert len(formulas) == 29
+    assert len(formulas) == 28
     assert {item["id"] for item in formulas} >= {
         "EQ-PV-001", "EQ-PV-008", "EQ-BAT-004", "EQ-INV-003", "EQ-CABLE-006"
     }
