@@ -40,7 +40,9 @@ For Streamlit deployment, the same names can be supplied via the deployment's se
 
 The page constructs a keyword query from the selected component family and only those derived variables relevant to that family. The user can add an MPN, manufacturer, or free-text qualifier. Mouser and Nexar are queried independently; failure of one provider does not suppress successful results from another.
 
-The providers return normalized supplier candidates. Raw supplier attribute labels and values are retained. They are not automatically translated into verified engineering variables. Until a datasheet or other approved evidence establishes the exact MPN, variant, test condition, units and source location, a candidate remains `SUPPLIER_CANDIDATE_UNVERIFIED`.
+The providers return normalized supplier candidates. Raw supplier attribute labels and values are retained. A raw attribute is mapped to a canonical engineering attribute only when its label exactly matches a catalog ID, label, explicit alias or a narrowly defined provider alias. Scalar values are converted to the canonical unit only when the provider value or attribute label supplies a parseable unit. Unknown units, duplicate aliases, ranges, tolerances and ambiguous values remain unmapped/HOLD.
+
+Mapped provider values carry `SUPPLIER_CATALOG_CANDIDATE`, not an OEM verification state. A preliminary requirement comparison can return `CANDIDATE_PASS`, `CANDIDATE_FAIL` or `HOLD`; these results only rank or screen catalogue candidates. They never become a final engineering PASS. Until a datasheet or other approved evidence establishes the exact MPN, variant, test condition, units and source location, a candidate remains `SUPPLIER_CANDIDATE_UNVERIFIED`.
 
 ## Technical acceptance gates
 
@@ -57,3 +59,24 @@ Price, stock and lead-time data are volatile commercial observations. Store prov
 ## Scope gap
 
 Mouser and Nexar focus on electronic components, semiconductors, protection, interconnects and automation products. Large PV modules, commercial MPPTs, off-grid inverters and LiFePO4 batteries often require manufacturer or specialist-distributor catalogs. Those families must use separate supplier adapters or an evidence-backed manual quotation workflow. The application must never manufacture catalog matches for products that a provider did not return.
+
+
+## Parametric candidate screening
+
+The inverse-design page derives only family-relevant preliminary constraints where an implemented equation and supplied input make the required value available. Examples include cold string Voc against a controller's absolute PV voltage rating, PV array Isc against the controller's declared short-circuit input limit, hot string Vmp against the lower MPPT tracking boundary, and calculated inverter current against a busbar rating. The auxiliary DC/DC search also includes the explicit 5 V output requirement of the acquisition branch and checks the converter input range against the known nominal battery voltage.
+
+A user can add further constraints from the universal attribute catalogue. Each filter stores a canonical attribute ID, operator, required value and unit. Candidate screening compares only mapped provider attributes with matching canonical units. Missing values, mismatched units or unmapped attributes remain HOLD. Protection-device screens are intentionally preliminary: fuse and breaker selection still require prospective fault current, cable ampacity, time-current curves, interrupting capacity and coordination. A rating comparison alone does not select a protective device.
+
+
+## OEM and specialist distributor records
+
+For PV modules, MPPT controllers, inverters, batteries and industrial products not indexed by the electronic-component aggregators, the page also provides a manual OEM/distributor record. It captures manufacturer, exact model/MPN, seller, product URL, datasheet URL, stock/availability, unit price, currency and quote reference. Each record is stamped with its UTC retrieval/entry time.
+
+A manually registered quote is declared commercial evidence only. It does not verify the technical parameters of the model. The user must still attach/read the exact datasheet and map its parameters into the canonical attribute catalogue. Price and stock remain time-dependent observations, not fixed component ratings.
+
+
+## Multiple offers and discrete system counts
+
+Results with the same manufacturer and MPN are grouped as one component identity. Each distributor/API/manual quote remains a separate offer under that identity, including seller, distributor SKU, stock, price breaks, currency, lead time, quote reference and UTC retrieval time. This makes alternative vendors comparable without duplicating the physical component in the BOM.
+
+Inverse calculations for series-module count, parallel-string count and battery module/string counts are treated as discrete decisions. When an algebraic inverse produces a non-integer value, the engine presents the adjacent integer candidates and does not propagate a fractional physical count. The operator must select an available integer candidate; the engine then recalculates the forward equations and records the selected count as an inferred design decision, not as an OEM specification.

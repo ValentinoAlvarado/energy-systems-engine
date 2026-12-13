@@ -176,3 +176,80 @@ def test_same_numeric_value_with_different_units_is_not_merged_without_conversio
     merged, conflicts = merge_design_inputs(components, manual)
     assert len(conflicts) == 1
     assert merged["rated_power_w"]["value"] is None
+
+
+
+def test_inverse_discrete_count_is_not_propagated_without_explicit_integer_choice():
+    known = {
+        "string_voc_cold_v": _verified(95.92, "V"),
+        "voc_v": _verified(22.0, "V"),
+        "temperature_coefficient_voc_per_k": _verified(-0.003, "1/K"),
+        "design_cell_temperature_c": _verified(-5.0, "°C"),
+    }
+    result = run_inverse_design(known)
+    equation = next(
+        item for item in result["equations"]
+        if item.get("equation_id") == "EQ-PV-004"
+    )
+    assert result["status"] == "INCOMPLETE_DISCRETE_DECISIONS"
+    assert result["pending_discrete_choices"] == ["EQ-PV-004"]
+    assert equation["needs_discrete_choice"] is True
+    assert equation["integer_candidates"] == [4]
+    assert "series_module_count" not in result["values"]
+    assert "series_module_count" not in result["calculated_variables"]
+
+
+def test_inverse_discrete_count_propagates_only_after_explicit_integer_choice():
+    known = {
+        "string_voc_cold_v": _verified(95.92, "V"),
+        "voc_v": _verified(22.0, "V"),
+        "temperature_coefficient_voc_per_k": _verified(-0.003, "1/K"),
+        "design_cell_temperature_c": _verified(-5.0, "°C"),
+    }
+    result = run_inverse_design(
+        known,
+        discrete_choices={"EQ-PV-004": 4},
+    )
+    record = result["values"]["series_module_count"]
+    assert record["value"] == 4
+    assert record["verification_status"] == "INFERRED_DISCRETE_CANDIDATE"
+    assert record["provenance"]["selected_integer_candidate"] == 4
+
+
+def test_inverse_discrete_count_rejects_an_integer_not_in_calculated_alternatives():
+    known = {
+        "string_voc_cold_v": _verified(95.92, "V"),
+        "voc_v": _verified(22.0, "V"),
+        "temperature_coefficient_voc_per_k": _verified(-0.003, "1/K"),
+        "design_cell_temperature_c": _verified(-5.0, "°C"),
+    }
+    result = run_inverse_design(
+        known,
+        discrete_choices={"EQ-PV-004": 6},
+    )
+    equation = next(
+        item for item in result["equations"]
+        if item.get("equation_id") == "EQ-PV-004"
+    )
+    assert equation["status"] == "HOLD"
+    assert "series_module_count" not in result["values"]
+
+
+
+def test_inverse_discrete_count_rejects_fractional_user_choice():
+    known = {
+        "string_voc_cold_v": _verified(95.92, "V"),
+        "voc_v": _verified(22.0, "V"),
+        "temperature_coefficient_voc_per_k": _verified(-0.003, "1/K"),
+        "design_cell_temperature_c": _verified(-5.0, "°C"),
+    }
+    result = run_inverse_design(
+        known,
+        discrete_choices={"EQ-PV-004": 4.5},
+    )
+    equation = next(
+        item for item in result["equations"]
+        if item.get("equation_id") == "EQ-PV-004"
+    )
+    assert equation["status"] == "HOLD"
+    assert "series_module_count" not in result["values"]

@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 import streamlit as st
 
+from energy_engine.catalog.registry import get_attributes
 from energy_engine.physics.pv.variable_catalog import get_solar_variables
 from energy_engine.selection.inverse_design import (
     build_component_requirements,
@@ -20,6 +23,7 @@ from energy_engine.selection.inverse_design import (
 from energy_engine.sourcing.supplier_search import (
     SupplierCredentials,
     build_parametric_search_query,
+    evaluate_candidate_constraints,
     provider_status,
     search_mouser,
     search_nexar,
@@ -89,7 +93,7 @@ SUPPLIER_FAMILY_COMPONENT_TYPES = {
 }
 FAMILY_REQUIREMENT_VARIABLES = {
     "Interfaz RS-485 aislada": set(),
-    "Convertidor DC/DC 12.8 V a 5 V": {"inverter_dc_current_continuous_a"},
+    "Convertidor DC/DC 12.8 V a 5 V": {"battery_voltage_nominal_v"},
     "Fusible DC de batería": {"inverter_dc_current_continuous_a", "inverter_dc_current_surge_a"},
     "Seccionador FV DC": {"string_voc_cold_v", "pv_design_current_a"},
     "Interruptor automático AC": {"ac_active_power_w"},
@@ -103,6 +107,54 @@ FAMILY_REQUIREMENT_VARIABLES = {
     "Inversor DC/AC": {"inverter_dc_current_continuous_a", "inverter_dc_current_surge_a"},
     "Módulo fotovoltaico": {"pv_dc_power_estimate_w", "string_voc_cold_v", "array_isc_a"},
     "Otro componente": set(),
+}
+
+
+FAMILY_CANDIDATE_RULES = {
+    "Fusible DC de batería": [
+        ("rated_current_a", "inverter_dc_current_continuous_a", ">="),
+        ("rated_voltage_v", "battery_voltage_max_v", ">="),
+    ],
+    "Seccionador FV DC": [
+        ("rated_voltage_v", "string_voc_cold_v", ">="),
+        ("rated_current_a", "pv_design_current_a", ">="),
+    ],
+    "Protector contra sobretensiones DC": [
+        ("continuous_operating_voltage_uc_v", "string_voc_cold_v", ">="),
+    ],
+    "Barra colectora DC": [
+        ("rated_current_a", "inverter_dc_current_continuous_a", ">="),
+    ],
+    "Cable fotovoltaico DC": [
+        ("cable_ampacity_a", "pv_design_current_a", ">="),
+    ],
+    "Conector fotovoltaico": [
+        ("rated_voltage_v", "string_voc_cold_v", ">="),
+        ("rated_current_a", "pv_design_current_a", ">="),
+    ],
+    "Controlador MPPT": [
+        ("pv_input_voltage_max_v", "string_voc_cold_v", ">="),
+        ("pv_short_circuit_current_max_a", "array_isc_a", ">="),
+        ("charge_current_max_a", "mppt_battery_charge_current_a", ">="),
+        ("mppt_voltage_min_v", "string_vmp_hot_v", "<="),
+        ("mppt_voltage_max_v", "string_vmp_hot_v", ">="),
+    ],
+    "Inversor DC/AC": [
+        ("rated_power_w", "ac_active_power_w", ">="),
+        ("surge_power_w", "inverter_surge_power_w", ">="),
+        ("dc_input_voltage_min_v", "battery_voltage_min_v", "<="),
+        ("dc_input_voltage_max_v", "battery_voltage_max_v", ">="),
+    ],
+    "Convertidor DC/DC 12.8 V a 5 V": [
+        ("dc_input_voltage_min_v", "battery_voltage_min_v", "<="),
+        ("dc_input_voltage_max_v", "battery_voltage_max_v", ">="),
+    ],
+    "Interfaz RS-485 aislada": [],
+    "Interruptor automático AC": [],
+    "Interruptor diferencial AC": [],
+    "Batería LiFePO4": [],
+    "Módulo fotovoltaico": [],
+    "Otro componente": [],
 }
 
 
@@ -285,6 +337,19 @@ def _add_manual_value() -> None:
             st.error("El valor debe ser finito.")
             return
 
+        variable_id = definition["id"]
+        discrete_variables = {
+            "series_module_count",
+            "parallel_string_count",
+            "battery_modules_series_count",
+            "battery_strings_parallel_count",
+        }
+        if variable_id in discrete_variables:
+            if value < 1 or not value.is_integer():
+                st.error("Esta variable representa una cantidad física discreta: ingresa un entero igual o mayor que 1.")
+                return
+            value = int(value)
+
         status = "USER_DECLARED_TARGET" if role.startswith("Objetivo") else verification
         provenance = {
             "source": source.strip() or None,
@@ -324,7 +389,6 @@ def _add_manual_value() -> None:
                 st.error("La evidencia normativa está incompleta: " + ", ".join(missing))
                 return
 
-        variable_id = definition["id"]
         current = st.session_state.setdefault("inverse_manual_values", {})
         current[variable_id] = {
             "value": value,
@@ -335,6 +399,8 @@ def _add_manual_value() -> None:
             "record_type": "design_target" if role.startswith("Objetivo") else "known_input",
         }
         st.session_state["inverse_manual_values"] = current
+        st.session_state.pop("inverse_design_result", None)
+        st.session_state.pop("inverse_supplier_results", None)
         st.success(f"Se agregó {variable_id} = {value} {definition.get('unit') or ''}.")
 
 
@@ -397,11 +463,125 @@ def _supplier_credentials() -> SupplierCredentials:
     )
 
 
+def _auto_supplier_constraints(
+    family_label: str,
+    result: dict[str, Any] | None,
+) -> dict[str, dict[str, Any]]:
+    result = result or {}
+    definitions = {item["id"]: item for item in get_attributes()}
+    values = result.get("values", {})
+    constraints: dict[str, dict[str, Any]] = {}
+
+    for attribute_id, variable_id, operator in FAMILY_CANDIDATE_RULES.get(family_label, []):
+        raw = values.get(variable_id)
+        if not isinstance(raw, dict) or raw.get("value") is None:
+            continue
+        definition = definitions.get(attribute_id)
+        if definition is None:
+            continue
+        constraints[attribute_id] = {
+            "value": raw["value"],
+            "unit": definition.get("unit"),
+            "operator": operator,
+            "source": "INVERSE_EQUATION",
+            "source_variable": variable_id,
+        }
+
+    if family_label == "Convertidor DC/DC 12.8 V a 5 V":
+        constraints["dc_output_voltage_v"] = {
+            "value": 5.0,
+            "unit": definitions.get("dc_output_voltage_v", {}).get("unit", "V"),
+            "operator": "==",
+            "source": "PROJECT_ARCHITECTURE_REQUIREMENT",
+            "source_variable": None,
+        }
+
+    if family_label in {"Módulo fotovoltaico", "Batería LiFePO4"}:
+        if family_label == "Módulo fotovoltaico":
+            energy_or_power_key = "pv_dc_power_estimate_w"
+            design_counts = ("series_module_count", "parallel_string_count")
+            candidate_attribute = "maximum_power_w"
+            candidate_unit = "W"
+        else:
+            energy_or_power_key = "battery_bank_nominal_energy_kwh"
+            design_counts = (
+                "battery_modules_series_count",
+                "battery_strings_parallel_count",
+            )
+            candidate_attribute = "nominal_energy_kwh"
+            candidate_unit = "kWh"
+
+        required_total = values.get(energy_or_power_key, {}).get("value")
+        counts = [values.get(key, {}).get("value") for key in design_counts]
+        try:
+            module_count = float(counts[0]) * float(counts[1])
+            required_per_module = float(required_total) / module_count
+        except (TypeError, ValueError, ZeroDivisionError):
+            required_per_module = None
+        if required_per_module is not None and math_is_finite(required_per_module):
+            constraints[candidate_attribute] = {
+                "value": required_per_module,
+                "unit": candidate_unit,
+                "operator": ">=",
+                "source": "INVERSE_EQUATION_PER_MODULE",
+                "source_variable": energy_or_power_key,
+                "design_count_variables": list(design_counts),
+            }
+
+    return constraints
+
+def _add_supplier_constraint() -> None:
+    definitions = get_attributes()
+    by_label = {
+        f"{item.get('label', item['id'])} · {item['id']} [{item.get('unit') or '—'}]": item
+        for item in definitions
+    }
+    with st.form("inverse-supplier-manual-constraint", clear_on_submit=True):
+        st.markdown("**Añadir una restricción paramétrica**")
+        selected_label = st.selectbox("Atributo del catálogo", list(by_label))
+        definition = by_label[selected_label]
+        categorical = definition.get("value_type") not in {"number", "integer"}
+        operators = ["=="] if categorical else [">=", "<=", "==", ">", "<"]
+        c1, c2 = st.columns([1, 2])
+        operator = c1.selectbox("Operador", operators)
+        raw_value = c2.text_input(
+            "Valor requerido",
+            placeholder="Ej. 60; 2.5; LiFePO4; Modbus RTU",
+        )
+        submitted = st.form_submit_button("Añadir restricción")
+    if not submitted:
+        return
+    token = raw_value.strip().replace(",", ".")
+    if not token:
+        st.error("La restricción requiere un valor.")
+        return
+    if categorical:
+        value: float | str = raw_value.strip()
+    else:
+        try:
+            value = float(token)
+        except ValueError:
+            st.error("El atributo requiere un valor numérico en la unidad del catálogo.")
+            return
+        if not math_is_finite(value):
+            st.error("El valor debe ser finito.")
+            return
+    current = dict(st.session_state.get("inverse_supplier_manual_constraints", {}))
+    current[definition["id"]] = {
+        "value": value,
+        "unit": definition.get("unit"),
+        "operator": operator,
+        "source": "USER_DEFINED_FILTER",
+    }
+    st.session_state["inverse_supplier_manual_constraints"] = current
+    st.success(f"Restricción añadida: {definition['id']} {operator} {value} {definition.get('unit') or ''}.")
+
+
 def _render_supplier_search(result: dict[str, Any] | None) -> None:
     st.subheader("5. Búsqueda comercial universal")
     st.caption(
-        "Busca componentes por familia, MPN y requisitos derivados. Los conectores Mouser y Nexar/Octopart "
-        "devuelven candidatos de catálogo; ninguna coincidencia de palabras equivale a conformidad técnica."
+        "Consulta catálogos de componentes y contrasta atributos que el proveedor realmente devuelve "
+        "contra restricciones derivadas o definidas por el usuario."
     )
     credentials = _supplier_credentials()
     statuses = provider_status(credentials)
@@ -417,18 +597,6 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
         use_container_width=True,
         hide_index=True,
     )
-
-    requirement_values: dict[str, Any] = {}
-    if result:
-        allowed_variables = FAMILY_REQUIREMENT_VARIABLES.get(family_label, set())
-        variable_units = {item["id"]: item.get("unit") for item in get_solar_variables()}
-        for variable_id in allowed_variables:
-            record = result.get("values", {}).get(variable_id)
-            if isinstance(record, dict) and record.get("value") is not None:
-                requirement_values[variable_id] = {
-                    "value": record.get("value"),
-                    "unit": record.get("unit") or variable_units.get(variable_id),
-                }
 
     family_options = [
         "Interfaz RS-485 aislada",
@@ -452,10 +620,75 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
         family_options,
         key="inverse_supplier_family",
     )
+
+    automatic_constraints = _auto_supplier_constraints(family_label, result)
+    manual_constraints = dict(st.session_state.get("inverse_supplier_manual_constraints", {}))
+    constraints = dict(automatic_constraints)
+    overridden = sorted(set(constraints).intersection(manual_constraints))
+    constraints.update(manual_constraints)
+
+    if automatic_constraints:
+        st.markdown("**Restricciones derivadas de ecuaciones**")
+        auto_rows = [
+            {
+                "Atributo comercial": item,
+                "Condición": f"{rule['operator']} {rule['value']} {rule.get('unit') or ''}",
+                "Origen": rule.get("source_variable"),
+            }
+            for item, rule in automatic_constraints.items()
+        ]
+        st.dataframe(pd.DataFrame(auto_rows), use_container_width=True, hide_index=True)
+    else:
+        st.info(
+            "No hay restricciones automáticas calculables para esta familia con los datos actuales. "
+            "Agrega criterios explícitos o utiliza una consulta MPN/descriptiva."
+        )
+    if overridden:
+        st.warning(
+            "Los filtros manuales reemplazan las condiciones automáticas para estos atributos: "
+            + ", ".join(overridden)
+        )
+
+    with st.expander("Definir o refinar filtros paramétricos", expanded=False):
+        _add_supplier_constraint()
+        current_filters = st.session_state.get("inverse_supplier_manual_constraints", {})
+        if current_filters:
+            definitions = {item["id"]: item for item in get_attributes()}
+            st.dataframe(
+                pd.DataFrame([
+                    {
+                        "Atributo": definitions.get(key, {}).get("label", key),
+                        "ID": key,
+                        "Condición": f"{rule['operator']} {rule['value']} {rule.get('unit') or ''}",
+                    }
+                    for key, rule in current_filters.items()
+                ]),
+                use_container_width=True,
+                hide_index=True,
+            )
+            remove_id = st.selectbox(
+                "Filtro manual que se retirará",
+                list(current_filters),
+                key="inverse-supplier-remove-filter-id",
+            )
+            if st.button("Retirar filtro manual", key="inverse-supplier-remove-filter"):
+                remaining = dict(current_filters)
+                remaining.pop(remove_id, None)
+                st.session_state["inverse_supplier_manual_constraints"] = remaining
+                st.rerun()
+
+    requirement_values = {
+        attribute_id: {
+            "value": rule.get("value"),
+            "unit": rule.get("unit"),
+            "operator": rule.get("operator"),
+        }
+        for attribute_id, rule in constraints.items()
+    }
     c1, c2 = st.columns([3, 1])
     custom_query = c1.text_input(
         "Búsqueda adicional / MPN / descripción",
-        placeholder="Ej. aislamiento 2.5 kVrms, 3.3 V logic, 9600 bps",
+        placeholder="Ej. aislamiento galvánico, 3.3 V logic, half-duplex, MPN exacto",
         key="inverse_supplier_query",
     )
     limit = c2.number_input(
@@ -466,19 +699,93 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
         step=1,
         key="inverse_supplier_limit",
     )
-    generated_query = build_parametric_search_query(
-        family_label, requirement_values, custom_query
-    )
+    generated_query = build_parametric_search_query(family_label, requirement_values, custom_query)
     st.caption(f"Consulta generada: {generated_query}")
+
+    with st.expander("Registrar un equipo o una oferta OEM / distribuidor", expanded=False):
+        st.caption(
+            "Úsalo para módulos FV, MPPT, inversores, baterías y equipos industriales que no estén "
+            "indexados en Mouser/Octopart. El registro es una cotización/candidato declarado, no verificación OEM."
+        )
+        with st.form("inverse-manual-supplier-candidate", clear_on_submit=True):
+            manufacturer = st.text_input("Fabricante", key="inverse-manual-manufacturer")
+            mpn = st.text_input("Modelo / MPN / código de fabricante", key="inverse-manual-mpn")
+            seller = st.text_input("Distribuidor / vendedor", key="inverse-manual-seller")
+            description = st.text_input("Descripción del producto", key="inverse-manual-description")
+            datasheet_url = st.text_input("URL de ficha técnica OEM", key="inverse-manual-datasheet")
+            product_url = st.text_input("URL de producto / cotización", key="inverse-manual-product-url")
+            availability = st.text_input("Disponibilidad / stock declarado", key="inverse-manual-stock")
+            c1, c2 = st.columns(2)
+            raw_price = c1.text_input("Precio unitario (opcional)", key="inverse-manual-price")
+            currency = c2.selectbox(
+                "Moneda",
+                ["USD", "PEN", "EUR", "CNY", "MXN", "BRL"],
+                key="inverse-manual-currency",
+            )
+            quote_reference = st.text_input("Referencia / número de cotización", key="inverse-manual-quote-reference")
+            submitted_manual_candidate = st.form_submit_button("Registrar candidato OEM / distribuidor")
+
+        if submitted_manual_candidate:
+            if not manufacturer.strip() and not mpn.strip():
+                st.error("Indica al menos el fabricante o el código/MPN del equipo.")
+            else:
+                unit_price = None
+                if raw_price.strip():
+                    try:
+                        unit_price = float(raw_price.strip().replace(",", "."))
+                    except ValueError:
+                        st.error("El precio debe ser numérico.")
+                        unit_price = -1.0
+                    if unit_price is not None and (unit_price < 0 or not math_is_finite(unit_price)):
+                        st.error("El precio debe ser finito y no negativo.")
+                        unit_price = -1.0
+                if unit_price != -1.0:
+                    manual_candidate = {
+                        "provider": "OEM / Distribuidor (manual)",
+                        "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
+                        "manufacturer": manufacturer.strip() or None,
+                        "mpn": mpn.strip() or None,
+                        "distributor_part_number": None,
+                        "description": description.strip() or None,
+                        "category": family_label,
+                        "datasheet_url": datasheet_url.strip() or None,
+                        "product_url": product_url.strip() or None,
+                        "image_url": None,
+                        "availability": availability.strip() or "Por cotizar",
+                        "stock_quantity": None,
+                        "lifecycle": None,
+                        "lead_time_days": None,
+                        "minimum_order_quantity": None,
+                        "order_multiple": None,
+                        "price_breaks": (
+                            [{"quantity": 1, "price": unit_price, "currency": currency}]
+                            if unit_price is not None else []
+                        ),
+                        "unit_price": unit_price,
+                        "currency": currency if unit_price is not None else None,
+                        "seller": seller.strip() or None,
+                        "quote_reference": quote_reference.strip() or None,
+                        "manual_quote": True,
+                        "attributes": {},
+                        "canonical_attributes": {},
+                        "unmapped_attributes": [],
+                        "search_query": generated_query,
+                        "raw_provider": {},
+                    }
+                    st.session_state.setdefault("inverse_supplier_results", []).append(manual_candidate)
+                    st.session_state["inverse_supplier_query_used"] = generated_query
+                    st.session_state["inverse_supplier_family_used"] = family_label
+                    st.session_state["inverse_supplier_constraints_used"] = constraints
+                    st.success("Candidato manual registrado en esta sesión como no verificado.")
+                    st.rerun()
 
     configured_sources = [
         item["provider"] for item in statuses
         if item["configured"] and item["provider"] in {"Mouser", "Nexar / Octopart"}
     ]
-    source_options = ["Mouser", "Nexar / Octopart"]
     selected_sources = st.multiselect(
         "Catálogos a consultar",
-        source_options,
+        ["Mouser", "Nexar / Octopart"],
         default=configured_sources,
         key="inverse_supplier_sources",
     )
@@ -519,6 +826,7 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
             st.session_state["inverse_supplier_errors"] = errors
             st.session_state["inverse_supplier_query_used"] = generated_query
             st.session_state["inverse_supplier_family_used"] = family_label
+            st.session_state["inverse_supplier_constraints_used"] = constraints
             st.rerun()
 
     for message in st.session_state.get("inverse_supplier_errors", []):
@@ -526,6 +834,20 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
 
     candidates = st.session_state.get("inverse_supplier_results", [])
     if candidates:
+        used_query = st.session_state.get("inverse_supplier_query_used")
+        if used_query and used_query != generated_query:
+            st.warning(
+                "Los resultados mostrados pertenecen a una consulta anterior. "
+                "Ejecuta nuevamente la búsqueda para evaluar con los filtros actuales."
+            )
+        evaluation_constraints = st.session_state.get(
+            "inverse_supplier_constraints_used",
+            constraints,
+        )
+        evaluations = [
+            evaluate_candidate_constraints(item, evaluation_constraints)
+            for item in candidates
+        ]
         rows = []
         for index, item in enumerate(candidates):
             prices = item.get("price_breaks") or []
@@ -533,8 +855,12 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                 f"{price.get('quantity') or '—'}+: {price.get('price')} {price.get('currency') or ''}"
                 for price in prices[:3]
             )
+            mapped = item.get("canonical_attributes") or {}
+            mapped_count = sum(record.get("value") is not None for record in mapped.values())
             rows.append({
                 "ID": index,
+                "Evaluación preliminar": evaluations[index].get("status"),
+                "Atributos mapeados": mapped_count,
                 "Fuente": item.get("provider"),
                 "Fabricante": item.get("manufacturer"),
                 "MPN": item.get("mpn"),
@@ -544,13 +870,15 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                 "Stock": item.get("stock_quantity") or item.get("availability"),
                 "Precio por tramo": price_text,
                 "Plazo (días)": item.get("lead_time_days") or item.get("lead_time"),
+                "Actualizado (UTC)": item.get("retrieved_at_utc"),
                 "Estado ciclo de vida": item.get("lifecycle"),
             })
         st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
         selected_index = st.selectbox(
-            "Candidato para incorporar al proyecto",
+            "Candidato para inspección / incorporación",
             list(range(len(candidates))),
             format_func=lambda value: (
+                f"{evaluations[value].get('status')} · "
                 f"{candidates[value].get('manufacturer') or 'Fabricante desconocido'} · "
                 f"{candidates[value].get('mpn') or 'MPN desconocido'} · "
                 f"{candidates[value].get('provider')}"
@@ -558,24 +886,84 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
             key="inverse_supplier_candidate",
         )
         selected_candidate = candidates[selected_index]
+        st.markdown(f"**Estado de contraste:** {evaluations[selected_index].get('status')}")
+        if evaluations[selected_index].get("checks"):
+            st.dataframe(
+                pd.DataFrame(evaluations[selected_index]["checks"]),
+                use_container_width=True,
+                hide_index=True,
+            )
+        if selected_candidate.get("unmapped_attributes"):
+            with st.expander("Atributos de catálogo sin mapeo canónico"):
+                st.dataframe(
+                    pd.DataFrame(selected_candidate["unmapped_attributes"]),
+                    use_container_width=True,
+                    hide_index=True,
+                )
         if selected_candidate.get("datasheet_url"):
             st.link_button("Abrir datasheet", selected_candidate["datasheet_url"])
         if selected_candidate.get("product_url"):
             st.link_button("Abrir oferta / producto", selected_candidate["product_url"])
 
         if st.button("Incorporar como candidato no verificado", key="inverse_supplier_add_candidate"):
-            component_id = "SUP:" + hashlib.sha256(
-                (
-                    str(selected_candidate.get("provider"))
-                    + "|"
-                    + str(selected_candidate.get("manufacturer"))
-                    + "|"
-                    + str(selected_candidate.get("mpn"))
-                ).encode("utf-8")
-            ).hexdigest()[:16]
+            manufacturer_key = (selected_candidate.get("manufacturer") or "").strip().casefold()
+            mpn_key = (selected_candidate.get("mpn") or "").strip().casefold()
+            if mpn_key:
+                identity_key = f"{manufacturer_key}|{mpn_key}"
+            else:
+                identity_key = "|".join([
+                    str(selected_candidate.get("provider") or ""),
+                    manufacturer_key,
+                    str(selected_candidate.get("description") or "").strip().casefold(),
+                ])
+            component_id = "SUP:" + hashlib.sha256(identity_key.encode("utf-8")).hexdigest()[:16]
+
+            offer_record = {
+                "provider": selected_candidate.get("provider"),
+                "distributor_part_number": selected_candidate.get("distributor_part_number"),
+                "seller": selected_candidate.get("seller"),
+                "availability": selected_candidate.get("availability"),
+                "stock_quantity": selected_candidate.get("stock_quantity"),
+                "price_breaks": selected_candidate.get("price_breaks") or [],
+                "lead_time": selected_candidate.get("lead_time_days") or selected_candidate.get("lead_time"),
+                "product_url": selected_candidate.get("product_url"),
+                "unit_price": selected_candidate.get("unit_price"),
+                "currency": selected_candidate.get("currency"),
+                "quote_reference": selected_candidate.get("quote_reference"),
+                "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),
+                "manual_quote": selected_candidate.get("manual_quote", False),
+                "candidate_evaluation": evaluations[selected_index],
+            }
+            offer_key = "|".join([
+                str(offer_record.get("provider") or ""),
+                str(offer_record.get("seller") or ""),
+                str(offer_record.get("distributor_part_number") or ""),
+                str(offer_record.get("quote_reference") or ""),
+                str(offer_record.get("product_url") or ""),
+                str(offer_record.get("price_breaks") or []),
+            ])
+
+            candidate_attributes = []
+            for variable_id, record in (selected_candidate.get("canonical_attributes") or {}).items():
+                if record.get("value") is None:
+                    continue
+                candidate_attributes.append({
+                    "name": variable_id,
+                    "value": record["value"],
+                    "unit": record.get("unit"),
+                    "verification_status": "SUPPLIER_CATALOG_CANDIDATE",
+                    "provenance": {
+                        "provider": selected_candidate.get("provider"),
+                        "mpn": selected_candidate.get("mpn"),
+                        "raw_label": record.get("raw_label"),
+                        "raw_value": record.get("raw_value"),
+                        "search_query": st.session_state.get("inverse_supplier_query_used"),
+                    },
+                })
+
             components = st.session_state.setdefault("ese_components", {})
             if component_id not in components:
-                components[component_id] = {
+                component = {
                     "component_id": component_id,
                     "category": st.session_state.get("inverse_supplier_family_used", family_label),
                     "component_type_id": SUPPLIER_FAMILY_COMPONENT_TYPES.get(st.session_state.get("inverse_supplier_family_used", family_label)),
@@ -583,18 +971,22 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                     "model": selected_candidate.get("mpn"),
                     "quantity": 1,
                     "description": selected_candidate.get("description"),
-                    "attributes": [],
+                    "attributes": candidate_attributes,
                     "source_catalog_attributes": selected_candidate.get("attributes") or {},
-                    "supplier_offer": {
+                    "canonical_catalog_attributes": selected_candidate.get("canonical_attributes") or {},
+                    "supplier_catalog_records": [{
                         "provider": selected_candidate.get("provider"),
-                        "distributor_part_number": selected_candidate.get("distributor_part_number"),
-                        "seller": selected_candidate.get("seller"),
-                        "availability": selected_candidate.get("availability"),
-                        "stock_quantity": selected_candidate.get("stock_quantity"),
-                        "price_breaks": selected_candidate.get("price_breaks") or [],
-                        "lead_time": selected_candidate.get("lead_time_days") or selected_candidate.get("lead_time"),
+                        "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),
+                        "raw_attributes": selected_candidate.get("attributes") or {},
+                        "canonical_attributes": selected_candidate.get("canonical_attributes") or {},
+                        "unmapped_attributes": selected_candidate.get("unmapped_attributes") or [],
+                        "datasheet_url": selected_candidate.get("datasheet_url"),
                         "product_url": selected_candidate.get("product_url"),
-                    },
+                        "candidate_evaluation": evaluations[selected_index],
+                    }],
+                    "supplier_offer": offer_record,
+                    "supplier_offers": [offer_record],
+                    "supplier_candidate_evaluation": evaluations[selected_index],
                     "document_ids": [],
                     "ports": [],
                     "record_status": "SUPPLIER_CANDIDATE_UNVERIFIED",
@@ -604,13 +996,49 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                         "query": st.session_state.get("inverse_supplier_query_used"),
                         "datasheet_url": selected_candidate.get("datasheet_url"),
                         "product_url": selected_candidate.get("product_url"),
-                        "retrieved_from_supplier_api": True,
+                        "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),
+                        "manual_quote": selected_candidate.get("manual_quote", False),
+                        "retrieved_from_supplier_api": not selected_candidate.get("manual_quote", False),
                     },
                 }
-                st.success(f"Candidato incorporado: {component_id}. Revisa su datasheet antes de utilizar atributos.")
-                st.rerun()
+                components[component_id] = component
+                message = f"Candidato incorporado: {component_id}."
             else:
-                st.info("Este candidato ya está registrado en el proyecto.")
+                component = components[component_id]
+                offers = list(component.get("supplier_offers") or [])
+                previous_keys = {
+                    "|".join([
+                        str(item.get("provider") or ""),
+                        str(item.get("seller") or ""),
+                        str(item.get("distributor_part_number") or ""),
+                        str(item.get("quote_reference") or ""),
+                        str(item.get("product_url") or ""),
+                        str(item.get("price_breaks") or []),
+                    ])
+                    for item in offers
+                }
+                if offer_key not in previous_keys:
+                    offers.append(offer_record)
+                    component["supplier_offers"] = offers
+                    component["supplier_offer"] = offer_record
+                    component.setdefault("supplier_catalog_records", []).append({
+                        "provider": selected_candidate.get("provider"),
+                        "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),
+                        "raw_attributes": selected_candidate.get("attributes") or {},
+                        "canonical_attributes": selected_candidate.get("canonical_attributes") or {},
+                        "unmapped_attributes": selected_candidate.get("unmapped_attributes") or [],
+                        "datasheet_url": selected_candidate.get("datasheet_url"),
+                        "product_url": selected_candidate.get("product_url"),
+                        "candidate_evaluation": evaluations[selected_index],
+                    })
+                    message = f"Oferta añadida al componente existente {component_id}."
+                else:
+                    message = "Esta oferta del mismo vendedor ya estaba registrada."
+
+            st.session_state["ese_components"] = components
+            st.success(message + " Revisa la ficha OEM antes de utilizar sus atributos.")
+            st.rerun()
+
     else:
         st.info("Todavía no hay resultados de búsqueda en esta sesión.")
 
@@ -620,6 +1048,7 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
         "catálogos OEM o distribuidores especializados. Esos productos se incorporan mediante documentación OEM "
         "y ofertas trazables; no se presentarán como resultados de Mouser si no aparecen en su API."
     )
+
 
 def render_inverse_design_page() -> None:
     st.header("Diseño inverso del sistema fotovoltaico")
@@ -680,6 +1109,14 @@ def render_inverse_design_page() -> None:
         for component_type, component_id in selected_ids.items()
         if component_id
     }
+
+    anchor_signature = tuple(sorted(selected_components.items()))
+    if st.session_state.get("inverse_anchor_signature") != anchor_signature:
+        st.session_state["inverse_anchor_signature"] = anchor_signature
+        st.session_state.pop("inverse_design_result", None)
+        st.session_state["inverse_discrete_choices"] = {}
+        st.session_state.pop("inverse_supplier_results", None)
+        st.session_state.pop("inverse_supplier_query_used", None)
     if selected_components:
         selected_rows = [
             {
@@ -696,6 +1133,19 @@ def render_inverse_design_page() -> None:
     manual_values = _manual_values()
     known_values, manual_conflicts = merge_design_inputs(component_values, manual_values)
     conflicts = component_conflicts + manual_conflicts
+    input_signature = tuple(sorted(
+        (
+            variable_id,
+            str(record.get("value")),
+            str(record.get("unit")),
+            str(record.get("verification_status")),
+        )
+        for variable_id, record in known_values.items()
+    ))
+    if st.session_state.get("inverse_input_signature") != input_signature:
+        st.session_state["inverse_input_signature"] = input_signature
+        st.session_state.pop("inverse_design_result", None)
+        st.session_state["inverse_discrete_choices"] = {}
 
     if conflicts:
         st.error(
@@ -718,6 +1168,7 @@ def render_inverse_design_page() -> None:
                 remaining.pop(manual_variable, None)
                 st.session_state["inverse_manual_values"] = remaining
                 st.session_state.pop("inverse_design_result", None)
+                st.session_state["inverse_discrete_choices"] = {}
                 st.rerun()
 
     st.subheader("2. Datos conocidos y objetivos de diseño")
@@ -743,6 +1194,11 @@ def render_inverse_design_page() -> None:
 
     st.subheader("3. Despejes inversos")
     inverse_choices = _render_equation_choices(known_values)
+    choice_signature = tuple(sorted(inverse_choices.items()))
+    if st.session_state.get("inverse_choice_signature") != choice_signature:
+        st.session_state["inverse_choice_signature"] = choice_signature
+        st.session_state.pop("inverse_design_result", None)
+        st.session_state["inverse_discrete_choices"] = {}
     st.caption(
         "Cuando una ecuación tiene su salida objetivo y una sola entrada desconocida, el motor la despeja automáticamente. "
         "Con varias incógnitas debes escoger explícitamente cuál resolver."
@@ -752,7 +1208,11 @@ def render_inverse_design_page() -> None:
         if conflicts:
             st.error("Ejecución bloqueada: primero resuelve los conflictos entre atributos.")
         else:
-            result = run_inverse_design(known_values, inverse_choices)
+            result = run_inverse_design(
+                known_values,
+                inverse_choices,
+                discrete_choices=st.session_state.get("inverse_discrete_choices", {}),
+            )
             st.session_state["inverse_design_result"] = result
             st.rerun()
 
@@ -772,6 +1232,53 @@ def render_inverse_design_page() -> None:
             f"{result['equation_count']} · Variables calculadas/inferidas: "
             f"{len(result['calculated_variables'])}"
         )
+
+        discrete_equations = [
+            item for item in result["equations"]
+            if item.get("integer_candidates")
+        ]
+        if discrete_equations:
+            if result.get("pending_discrete_choices"):
+                st.warning(
+                    "Hay cantidades discretas pendientes. No se propagarán módulos ni strings fraccionarios; "
+                    "elige una alternativa entera calculada y vuelve a ejecutar."
+                )
+            else:
+                st.caption(
+                    "Las cantidades enteras seleccionadas siguen siendo editables. "
+                    "Cambiar una alternativa vuelve a ejecutar la propagación del sistema."
+                )
+            next_discrete_choices = dict(st.session_state.get("inverse_discrete_choices", {}))
+            with st.form("inverse-discrete-choice-form"):
+                for equation in discrete_equations:
+                    equation_id = equation["equation_id"]
+                    candidates = [int(value) for value in equation["integer_candidates"]]
+                    options = ["Sin seleccionar"] + candidates
+                    current_choice = next_discrete_choices.get(equation_id)
+                    default_index = options.index(current_choice) if current_choice in options else 0
+                    selected_integer = st.selectbox(
+                        f"{equation_id} · {equation.get('solve_for')}",
+                        options,
+                        index=default_index,
+                        key=f"inverse-discrete-{equation_id}",
+                    )
+                    if selected_integer == "Sin seleccionar":
+                        next_discrete_choices.pop(equation_id, None)
+                    else:
+                        next_discrete_choices[equation_id] = int(selected_integer)
+                apply_discrete = st.form_submit_button(
+                    "Aplicar cantidades enteras y recalcular diseño",
+                    type="primary",
+                )
+            if apply_discrete:
+                st.session_state["inverse_discrete_choices"] = next_discrete_choices
+                updated_result = run_inverse_design(
+                    known_values,
+                    inverse_choices,
+                    discrete_choices=next_discrete_choices,
+                )
+                st.session_state["inverse_design_result"] = updated_result
+                st.rerun()
 
         labels = _variable_labels()
         derived_rows = []
@@ -804,6 +1311,8 @@ def render_inverse_design_page() -> None:
                 "Salida": item.get("output"),
                 "Valor": item.get("value"),
                 "Variable despejada": item.get("solve_for"),
+                "Alternativas enteras": ", ".join(str(value) for value in item.get("integer_candidates", [])),
+                "Entero seleccionado": item.get("selected_integer_value"),
                 "Datos faltantes": ", ".join(item.get("missing", [])),
                 "Diagnóstico": item.get("reason", ""),
             })

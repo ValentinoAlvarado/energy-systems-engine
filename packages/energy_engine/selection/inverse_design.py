@@ -685,11 +685,13 @@ def run_inverse_design(
     known_values: dict[str, Any],
     inverse_targets: dict[str, str] | None = None,
     *,
+    discrete_choices: dict[str, int] | None = None,
     max_iterations: int = 12,
 ) -> dict[str, Any]:
-    """Propagate forward and backward through every formula with explicit HOLD states."""
+    """Propagate equations; discrete inverse variables require explicit integer choices."""
     values = {name: _record(raw) for name, raw in known_values.items()}
     targets = inverse_targets or {}
+    selected_discrete = discrete_choices or {}
     formulas = get_formulas()
     results: dict[str, dict[str, Any]] = {}
     calculated: list[str] = []
@@ -733,6 +735,7 @@ def run_inverse_design(
                                 "solve_for": inverse_solve_for,
                                 "inverse_value": inverse_trace.get("value") if inverse_solve_for else None,
                                 "integer_candidates": inverse_trace.get("integer_candidates", []),
+                                "selected_integer_value": inverse_trace.get("selected_integer_value"),
                                 "inverse_provenance": (
                                     inverse_trace.get("value_record", {}).get("provenance", {})
                                     if inverse_solve_for else {}
@@ -802,7 +805,47 @@ def run_inverse_design(
                 **inverse,
             }
             if inverse.get("status") == "CANDIDATE":
-                values[solve_for] = inverse["value_record"]
+                if inverse.get("discrete_variable"):
+                    selected_integer = selected_discrete.get(equation_id)
+                    valid_candidates = inverse.get("integer_candidates", [])
+                    if selected_integer is None:
+                        results[equation_id]["needs_discrete_choice"] = True
+                        results[equation_id]["reason"] = (
+                            "El despeje produce una cantidad discreta. Selecciona una alternativa "
+                            "entera y vuelve a ejecutar antes de propagarla al resto del diseño."
+                        )
+                        continue
+                    if isinstance(selected_integer, bool):
+                        selected_numeric = math.nan
+                    else:
+                        try:
+                            selected_numeric = float(selected_integer)
+                        except (TypeError, ValueError):
+                            selected_numeric = math.nan
+                    if (
+                        not math.isfinite(selected_numeric)
+                        or not selected_numeric.is_integer()
+                        or int(selected_numeric) not in valid_candidates
+                    ):
+                        results[equation_id]["status"] = "HOLD"
+                        results[equation_id]["reason"] = (
+                            f"La elección {selected_integer} debe ser un entero incluido en "
+                            f"las alternativas calculadas: {valid_candidates}."
+                        )
+                        continue
+                    selected_integer = int(selected_numeric)
+                    selected_record = dict(inverse["value_record"])
+                    selected_record["value"] = selected_integer
+                    selected_record["verification_status"] = "INFERRED_DISCRETE_CANDIDATE"
+                    selected_provenance = dict(selected_record.get("provenance") or {})
+                    selected_provenance["selected_integer_candidate"] = selected_integer
+                    selected_provenance["algebraic_value_before_discretisation"] = inverse.get("value")
+                    selected_record["provenance"] = selected_provenance
+                    values[solve_for] = selected_record
+                    results[equation_id]["selected_integer_value"] = selected_integer
+                    results[equation_id]["needs_discrete_choice"] = False
+                else:
+                    values[solve_for] = inverse["value_record"]
                 calculated.append(solve_for)
                 changed = True
 
@@ -824,8 +867,19 @@ def run_inverse_design(
         for formula in formulas
     ]
     calculated_unique = list(dict.fromkeys(calculated))
+    pending_discrete = [
+        item["equation_id"]
+        for item in ordered_results
+        if item.get("needs_discrete_choice")
+    ]
+    overall_status = (
+        "INCOMPLETE_DISCRETE_DECISIONS" if pending_discrete
+        else "COMPLETED_WITH_HOLDS" if any(item.get("status") == "HOLD" for item in ordered_results)
+        else "COMPLETED"
+    )
     return {
-        "status": "COMPLETED_WITH_HOLDS" if any(item.get("status") == "HOLD" for item in ordered_results) else "COMPLETED",
+        "status": overall_status,
+        "pending_discrete_choices": pending_discrete,
         "iterations": iterations,
         "values": values,
         "calculated_variables": calculated_unique,

@@ -1,12 +1,21 @@
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from datetime import datetime, timezone
+from functools import lru_cache
 from typing import Any, Callable
+
+from pint import UnitRegistry
+
+from energy_engine.catalog.registry import get_attributes
 
 
 class SupplierSearchError(RuntimeError):
@@ -69,11 +78,252 @@ def _request_json(
     return parsed
 
 
+def _retrieved_at_utc() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
 def _as_text(value: Any) -> str | None:
     if value is None:
         return None
     text = str(value).strip()
     return text or None
+
+
+def _normalise_attribute_name(value: str) -> str:
+    ascii_value = unicodedata.normalize("NFKD", value.casefold())
+    ascii_value = "".join(char for char in ascii_value if not unicodedata.combining(char))
+    return re.sub(r"[^a-z0-9]+", " ", ascii_value).strip()
+
+
+_PROVIDER_ATTRIBUTE_ALIASES = {
+    "maximum input voltage": "dc_input_voltage_max_v",
+    "max input voltage": "dc_input_voltage_max_v",
+    "minimum input voltage": "dc_input_voltage_min_v",
+    "min input voltage": "dc_input_voltage_min_v",
+    "maximum output current": "dc_output_current_max_a",
+    "max output current": "dc_output_current_max_a",
+    "output current": "dc_output_current_max_a",
+    "maximum pv input voltage": "pv_input_voltage_max_v",
+    "max pv input voltage": "pv_input_voltage_max_v",
+    "maximum pv input current": "pv_input_current_max_a",
+    "max pv input current": "pv_input_current_max_a",
+    "maximum charge current": "charge_current_max_a",
+    "max charge current": "charge_current_max_a",
+    "surge power": "surge_power_w",
+    "peak power": "surge_power_w",
+}
+
+
+def _attribute_name_index() -> dict[str, dict[str, Any]]:
+    candidates: dict[str, list[dict[str, Any]]] = {}
+    for definition in get_attributes():
+        names = [
+            str(definition.get("id") or ""),
+            str(definition.get("label") or ""),
+            *[str(alias) for alias in definition.get("aliases", [])],
+        ]
+        for name in names:
+            normalized = _normalise_attribute_name(name)
+            if normalized:
+                candidates.setdefault(normalized, []).append(definition)
+
+    index: dict[str, dict[str, Any]] = {}
+    for name, definitions in candidates.items():
+        unique = {item["id"]: item for item in definitions if item.get("id")}
+        if len(unique) == 1:
+            index[name] = next(iter(unique.values()))
+    return index
+
+
+@lru_cache(maxsize=1)
+def _unit_registry() -> UnitRegistry:
+    return UnitRegistry(autoconvert_offset_to_baseunit=True)
+
+
+def _pint_unit(unit: str) -> str | None:
+    raw = unit.strip().casefold()
+    aliases = {
+        "v": "volt",
+        "vac": "volt",
+        "vdc": "volt",
+        "vrms": "volt",
+        "mv": "millivolt",
+        "kv": "kilovolt",
+        "a": "ampere",
+        "ma": "milliampere",
+        "ka": "kiloampere",
+        "w": "watt",
+        "mw": "milliwatt",
+        "kw": "kilowatt",
+        "va": "volt_ampere",
+        "ah": "ampere_hour",
+        "mah": "milliampere_hour",
+        "wh": "watt_hour",
+        "kwh": "kilowatt_hour",
+        "hz": "hertz",
+        "khz": "kilohertz",
+        "s": "second",
+        "ms": "millisecond",
+        "kg": "kilogram",
+        "g": "gram",
+        "m": "meter",
+        "mm": "millimeter",
+        "m2": "meter ** 2",
+        "m²": "meter ** 2",
+        "mm2": "millimeter ** 2",
+        "mm²": "millimeter ** 2",
+        "°c": "degC",
+        "celsius": "degC",
+        "%": "percent",
+        "1/k": "1 / kelvin",
+        "k^-1": "1 / kelvin",
+        "ohm": "ohm",
+        "ω": "ohm",
+        "ω/km": "ohm / kilometer",
+        "ω·m": "ohm * meter",
+        "ohm/km": "ohm / kilometer",
+        "cycles": "dimensionless",
+    }
+    return aliases.get(raw, unit)
+
+
+def _unit_hint_from_label(label: str) -> str | None:
+    match = re.search(r"\(([^()]+)\)\s*$|\[([^\[\]]+)\]\s*$", label.strip())
+    if not match:
+        return None
+    candidate = (match.group(1) or match.group(2) or "").strip()
+    return candidate if _pint_unit(candidate) else None
+
+
+def _parse_catalog_value(
+    raw_value: Any,
+    *,
+    raw_label: str,
+    target_unit: str,
+) -> tuple[int | float | str | None, str | None, str | None]:
+    if target_unit in {"—", "", "dimensionless"}:
+        if raw_value is None:
+            return None, None, "Valor vacío."
+        return str(raw_value).strip(), target_unit or "—", None
+
+    if isinstance(raw_value, bool) or raw_value is None:
+        return None, None, "Valor ausente o booleano."
+    if isinstance(raw_value, (int, float)):
+        numeric = float(raw_value)
+        source_unit = _unit_hint_from_label(raw_label)
+        if source_unit is None:
+            return None, None, "El proveedor no indicó unidad en el valor ni en la etiqueta."
+    else:
+        token = str(raw_value).strip()
+        match = re.fullmatch(
+            r"\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)\s*([^\d].*?)?\s*",
+            token,
+        )
+        if not match:
+            return None, None, "Formato no escalar (rango, tolerancia o texto); requiere revisión."
+        numeric = float(match.group(1))
+        source_unit = (match.group(2) or "").strip() or _unit_hint_from_label(raw_label)
+        if source_unit is None:
+            return None, None, "El proveedor no indicó unidad en el valor ni en la etiqueta."
+
+    source_unit_normalized = _pint_unit(source_unit)
+    target_unit_normalized = _pint_unit(target_unit)
+    try:
+        ureg = _unit_registry()
+        quantity = ureg.Quantity(numeric, source_unit_normalized)
+        converted = quantity.to(target_unit_normalized).magnitude
+    except Exception:
+        return None, None, (
+            f"No se pudo convertir la unidad de proveedor '{source_unit}' "
+            f"a la unidad canónica '{target_unit}'."
+        )
+    if not isinstance(converted, (int, float)) or not math.isfinite(float(converted)):
+        return None, None, "Conversión de unidad no finita."
+    return float(converted), target_unit, None
+
+
+def map_supplier_attributes_to_canonical(
+    raw_attributes: dict[str, Any],
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+    """Map only exact catalogue IDs/labels/aliases; preserve all unmapped evidence."""
+    name_index = _attribute_name_index()
+    canonical: dict[str, dict[str, Any]] = {}
+    unmapped: list[dict[str, Any]] = []
+
+    ambiguous_ids: set[str] = set()
+    definitions_by_id = {item["id"]: item for item in get_attributes() if item.get("id")}
+    for raw_label, raw_value in raw_attributes.items():
+        label_text = str(raw_label)
+        label_without_unit = re.sub(
+            r"\s*[\(\[][^\)\]]+[\)\]]\s*$", "", label_text
+        )
+        lookup_names = [
+            _normalise_attribute_name(label_text),
+            _normalise_attribute_name(label_without_unit),
+        ]
+        definition = next(
+            (name_index[name] for name in lookup_names if name in name_index),
+            None,
+        )
+        if definition is None:
+            definition_id = next(
+                (
+                    _PROVIDER_ATTRIBUTE_ALIASES[name]
+                    for name in lookup_names
+                    if name in _PROVIDER_ATTRIBUTE_ALIASES
+                ),
+                None,
+            )
+            definition = definitions_by_id.get(definition_id) if definition_id else None
+        if definition is None:
+            unmapped.append({
+                "raw_label": raw_label,
+                "raw_value": raw_value,
+                "reason": "Etiqueta no coincide con un ID, nombre o alias explícito del catálogo.",
+            })
+            continue
+
+        attribute_id = str(definition["id"])
+        if attribute_id in ambiguous_ids:
+            unmapped.append({
+                "raw_label": raw_label,
+                "raw_value": raw_value,
+                "reason": f"Parámetro duplicado o ambiguo para {attribute_id}; se bloquea la asignación.",
+            })
+            continue
+        if attribute_id in canonical:
+            canonical.pop(attribute_id, None)
+            ambiguous_ids.add(attribute_id)
+            unmapped.append({
+                "raw_label": raw_label,
+                "raw_value": raw_value,
+                "reason": f"Parámetro duplicado o ambiguo para {attribute_id}; se bloquea la asignación.",
+            })
+            continue
+
+        parsed, unit, error = _parse_catalog_value(
+            raw_value,
+            raw_label=str(raw_label),
+            target_unit=str(definition.get("unit") or "—"),
+        )
+        canonical[attribute_id] = {
+            "value": parsed,
+            "unit": unit,
+            "verification_status": "SUPPLIER_CATALOG_CANDIDATE" if error is None else "HOLD",
+            "raw_label": str(raw_label),
+            "raw_value": raw_value,
+            "attribute_definition": attribute_id,
+            "reason": error,
+        }
+        if error is not None:
+            unmapped.append({
+                "raw_label": raw_label,
+                "raw_value": raw_value,
+                "reason": error,
+                "candidate_attribute_id": attribute_id,
+            })
+
+    return canonical, unmapped
 
 
 def _mouser_prices(raw_prices: Any) -> list[dict[str, Any]]:
@@ -100,8 +350,10 @@ def normalize_mouser_product(product: dict[str, Any], query: str) -> dict[str, A
         if name and value:
             attributes[name] = value
 
+    canonical_attributes, unmapped_attributes = map_supplier_attributes_to_canonical(attributes)
     return {
         "provider": "Mouser",
+        "retrieved_at_utc": _retrieved_at_utc(),
         "manufacturer": _as_text(product.get("Manufacturer")),
         "mpn": _as_text(product.get("ManufacturerPartNumber")),
         "distributor_part_number": _as_text(product.get("MouserPartNumber")),
@@ -111,12 +363,19 @@ def normalize_mouser_product(product: dict[str, Any], query: str) -> dict[str, A
         "product_url": _as_text(product.get("ProductDetailUrl")),
         "image_url": _as_text(product.get("ImagePath")),
         "availability": _as_text(product.get("Availability")),
+        "stock_quantity": product.get("AvailabilityInStock"),
+        "availability_on_order": product.get("AvailabilityOnOrder") or [],
         "lifecycle": _as_text(product.get("LifecycleStatus")),
+        "is_discontinued": _as_text(product.get("IsDiscontinued")),
+        "suggested_replacement": _as_text(product.get("SuggestedReplacement")),
+        "rohs_status": _as_text(product.get("ROHSStatus")),
         "lead_time": _as_text(product.get("LeadTime")),
         "minimum_order_quantity": product.get("Min"),
         "order_multiple": product.get("Mult"),
         "price_breaks": _mouser_prices(product.get("PriceBreaks")),
         "attributes": attributes,
+        "canonical_attributes": canonical_attributes,
+        "unmapped_attributes": unmapped_attributes,
         "search_query": query,
         "raw_provider": product,
     }
@@ -159,7 +418,7 @@ def search_mouser(
     payload = {model: request_data}
     response = _request_json(url, method="POST", payload=payload, opener=opener)
     search_results = response.get("SearchResults") or {}
-    errors = search_results.get("Errors") or []
+    errors = response.get("Errors") or search_results.get("Errors") or []
     if errors:
         messages = "; ".join(
             _as_text(item.get("Message")) or str(item)
@@ -213,7 +472,7 @@ def _nexar_graphql_query(query: str, limit: int, country: str, currency: str) ->
         "query SupplierSearch { "
         f"supSearch(q: {q}, limit: {int(limit)}, country: {country_value}, currency: {currency_value}) {{ "
         "hits results { part { mpn shortDescription manufacturer { name } "
-        "sellers(authorizedOnly: true) { company { name } offers { clickUrl inventoryLevel "
+        "estimatedFactoryLeadDays sellers(authorizedOnly: true) { company { name } offers { clickUrl inventoryLevel "
         "factoryLeadDays prices { price currency quantity } } } } } } }"
     )
 
@@ -229,6 +488,7 @@ def normalize_nexar_part(part: dict[str, Any], query: str) -> list[dict[str, Any
         for offer in seller.get("offers") or []:
             normalized.append({
                 "provider": "Nexar / Octopart",
+                "retrieved_at_utc": _retrieved_at_utc(),
                 "manufacturer": _as_text(manufacturer),
                 "mpn": mpn,
                 "distributor_part_number": None,
@@ -240,7 +500,7 @@ def normalize_nexar_part(part: dict[str, Any], query: str) -> list[dict[str, Any
                 "availability": None,
                 "stock_quantity": offer.get("inventoryLevel"),
                 "lifecycle": None,
-                "lead_time_days": offer.get("factoryLeadDays"),
+                "lead_time_days": offer.get("factoryLeadDays") or part.get("estimatedFactoryLeadDays"),
                 "minimum_order_quantity": None,
                 "order_multiple": None,
                 "price_breaks": [
@@ -259,6 +519,7 @@ def normalize_nexar_part(part: dict[str, Any], query: str) -> list[dict[str, Any
     if not normalized:
         normalized.append({
             "provider": "Nexar / Octopart",
+            "retrieved_at_utc": _retrieved_at_utc(),
             "manufacturer": _as_text(manufacturer),
             "mpn": mpn,
             "distributor_part_number": None,
@@ -270,7 +531,7 @@ def normalize_nexar_part(part: dict[str, Any], query: str) -> list[dict[str, Any
             "availability": None,
             "stock_quantity": None,
             "lifecycle": None,
-            "lead_time_days": None,
+            "lead_time_days": part.get("estimatedFactoryLeadDays"),
             "minimum_order_quantity": None,
             "order_multiple": None,
             "price_breaks": [],
@@ -354,47 +615,38 @@ def build_parametric_search_query(
     requirements: dict[str, Any] | None = None,
     user_query: str | None = None,
 ) -> str:
-    """Build a traceable keyword query; do not present keyword matching as compliance."""
+    """Build a readable provider query; constraints are evaluated separately."""
     tokens = [component_family.strip()] if component_family.strip() else []
     if user_query and user_query.strip():
         tokens.insert(0, user_query.strip())
 
-    aliases = {
-        "rated_voltage_v": "V",
-        "maximum_voltage_v": "V",
-        "rated_current_a": "A",
-        "maximum_current_a": "A",
-        "rated_power_w": "W",
-        "continuous_power_w": "W",
-        "surge_power_w": "W",
-        "capacity_ah": "Ah",
-        "nominal_voltage_v": "V",
-        "cross_section_mm2": "mm2",
-        "breaking_capacity_ka": "kA",
-        "pv_dc_power_estimate_w": "W",
-        "mppt_battery_charge_current_a": "A",
-        "inverter_dc_current_continuous_a": "A",
-        "inverter_dc_current_surge_a": "A",
-        "battery_bank_nominal_energy_kwh": "kWh",
-        "dc_voltage_drop_v": "V",
-        "corrected_ampacity_a": "A",
-        "pv_design_current_a": "A",
-        "string_voc_cold_v": "V",
-        "string_vmp_hot_v": "V",
-        "array_isc_a": "A",
-        "ac_active_power_w": "W",
+    definitions = {item["id"]: item for item in get_attributes()}
+    operator_terms = {
+        ">=": "minimum",
+        "<=": "maximum",
+        ">": "above",
+        "<": "below",
+        "==": "exact",
     }
     for name, raw in (requirements or {}).items():
-        value = raw.get("value") if isinstance(raw, dict) else raw
-        unit = aliases.get(name)
+        rule = raw if isinstance(raw, dict) else {"value": raw}
+        value = rule.get("value")
         if value is None or isinstance(value, bool):
             continue
+        definition = definitions.get(name, {})
+        aliases = definition.get("aliases") or []
+        label = aliases[0] if aliases else definition.get("label") or name.replace("_", " ")
+        unit = rule.get("unit") or definition.get("unit")
+        operator = operator_terms.get(rule.get("operator"), "")
         if isinstance(value, (int, float)):
             formatted = f"{value:g}"
         else:
             formatted = str(value).strip()
         if formatted:
-            tokens.append(f"{name.replace('_', ' ')} {formatted}{' ' + unit if unit else ''}")
+            tokens.append(" ".join(
+                part for part in (operator, label, formatted, unit if unit and unit != "—" else "")
+                if part
+            ))
     return " ".join(tokens).strip()
 
 
@@ -403,12 +655,23 @@ def evaluate_candidate_constraints(
     constraints: dict[str, dict[str, Any]],
 ) -> dict[str, Any]:
     """Evaluate only exact numeric attributes that the provider actually returned."""
-    attributes = candidate.get("attributes") or {}
+    attributes = candidate.get("canonical_attributes") or candidate.get("attributes") or {}
     checks: list[dict[str, Any]] = []
     for name, rule in constraints.items():
-        actual = attributes.get(name)
+        actual_record = attributes.get(name)
+        actual = (
+            actual_record.get("value")
+            if isinstance(actual_record, dict)
+            else actual_record
+        )
         required = rule.get("value")
         operator = rule.get("operator", ">=")
+        expected_unit = str(rule.get("unit") or "").strip().casefold()
+        actual_unit = (
+            str(actual_record.get("unit") or "").strip().casefold()
+            if isinstance(actual_record, dict)
+            else ""
+        )
         if actual is None or required is None:
             checks.append({
                 "attribute": name,
@@ -418,17 +681,39 @@ def evaluate_candidate_constraints(
                 "reason": "El proveedor no devolvió el atributo normalizado; revisar ficha OEM.",
             })
             continue
-        try:
-            actual_value = float(actual)
-            required_value = float(required)
-        except (TypeError, ValueError):
+        if not expected_unit or actual_unit != expected_unit:
             checks.append({
                 "attribute": name,
                 "status": "HOLD",
                 "actual": actual,
+                "actual_unit": actual_unit or None,
                 "required": required,
-                "reason": "Atributo no numérico o unidad no normalizada.",
+                "required_unit": expected_unit,
+                "reason": "La unidad canónica requerida no está definida o no coincide con la del proveedor; no se compara sin conversión.",
             })
+            continue
+        try:
+            actual_value = float(actual)
+            required_value = float(required)
+        except (TypeError, ValueError):
+            if operator == "==":
+                passed = str(actual).strip().casefold() == str(required).strip().casefold()
+                checks.append({
+                    "attribute": name,
+                    "status": "CANDIDATE_PASS" if passed else "CANDIDATE_FAIL",
+                    "actual": actual,
+                    "required": required,
+                    "operator": operator,
+                    "reason": "Comparación categórica exacta; requiere verificación OEM.",
+                })
+            else:
+                checks.append({
+                    "attribute": name,
+                    "status": "HOLD",
+                    "actual": actual,
+                    "required": required,
+                    "reason": "Atributo no numérico; solo se admite comparación categórica exacta (==).",
+                })
             continue
         passed = {
             ">=": actual_value >= required_value,
@@ -447,6 +732,12 @@ def evaluate_candidate_constraints(
             "reason": "Comparación preliminar de catálogo; no sustituye evidencia OEM.",
         })
     statuses = {item["status"] for item in checks}
+    if not checks:
+        return {
+            "status": "HOLD",
+            "checks": [],
+            "reason": "No hay restricciones paramétricas; no se puede evaluar compatibilidad del candidato.",
+        }
     overall = (
         "CANDIDATE_FAIL" if "CANDIDATE_FAIL" in statuses
         else "HOLD" if "HOLD" in statuses
