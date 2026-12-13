@@ -13,6 +13,7 @@ import streamlit as st
 
 from energy_engine.catalog.registry import get_attributes
 from energy_engine.physics.pv.variable_catalog import get_solar_variables
+from energy_engine.selection.candidate_filter import evaluate_component_candidate
 from energy_engine.selection.design_constraints import (
     base_design_constraints,
     calculate_series_parallel_totals,
@@ -1968,6 +1969,132 @@ def _fetch_supplier_candidates(
     return found, errors
 
 
+def _build_live_selection_preview(
+    components: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """Rebuild the current equation state from widget selections before rendering filters."""
+    selected_ids: dict[str, str] = {}
+    selected_records: dict[str, dict[str, Any]] = {}
+    stored_quantities = st.session_state.get("inverse_component_quantities", {})
+
+    for _, _, slot_id in _ROLE_SLOTS:
+        component_id = st.session_state.get(f"inverse-anchor-{slot_id}")
+        if component_id not in components:
+            continue
+        component = components[component_id]
+        raw_quantity = st.session_state.get(
+            f"inverse-quantity-{slot_id}",
+            stored_quantities.get(slot_id, component.get("quantity", 1)),
+        )
+        try:
+            quantity = int(raw_quantity)
+        except (TypeError, ValueError):
+            quantity = 0
+        selected_ids[slot_id] = component_id
+        selected_records[slot_id] = {**component, "quantity": quantity}
+
+    component_values, component_conflicts = _selected_component_values(
+        components, selected_ids
+    )
+    manual_values = _manual_values()
+    known_values, manual_conflicts = merge_design_inputs(
+        component_values, manual_values
+    )
+    topology_seed = derive_selected_topology_values(selected_records)
+    known_values, topology_conflicts = merge_design_inputs(
+        known_values, topology_seed
+    )
+
+    attribute_units = {
+        item.get("id"): item.get("unit") or "—"
+        for item in get_attributes()
+        if item.get("id")
+    }
+    topology_definitions = (
+        (
+            "pv_module",
+            "series_module_count",
+            "parallel_string_count",
+        ),
+        (
+            "battery",
+            "battery_modules_series_count",
+            "battery_strings_parallel_count",
+        ),
+        (
+            "inverter",
+            "inverter_units_series_count",
+            "inverter_units_parallel_count",
+        ),
+    )
+    topology_choices: dict[str, dict[str, Any]] = {}
+    for component_type, series_variable, parallel_variable in topology_definitions:
+        choice = st.session_state.get(
+            f"inverse-topology-choice-{component_type}"
+        )
+        if not isinstance(choice, (tuple, list)) or len(choice) != 2:
+            continue
+        for variable_id, value in zip(
+            (series_variable, parallel_variable), choice
+        ):
+            topology_choices[variable_id] = {
+                "value": int(value),
+                "unit": attribute_units.get(variable_id, "—"),
+                "verification_status": "USER_DECLARED",
+                "provenance": {
+                    "method": "live selection filter preview",
+                    "component_type_id": component_type,
+                },
+            }
+
+    known_values, topology_choice_conflicts = merge_design_inputs(
+        known_values, topology_choices
+    )
+    conflicts = (
+        component_conflicts
+        + manual_conflicts
+        + topology_conflicts
+        + topology_choice_conflicts
+    )
+    if conflicts:
+        return {
+            "values": known_values,
+            "preview_status": "HOLD",
+            "preview_conflicts": conflicts,
+        }
+
+    inverse_targets: dict[str, str] = {}
+    for formula in get_equation_inventory():
+        equation_id = formula["id"]
+        output_id = formula["output"]
+        output = known_values.get(output_id)
+        if not isinstance(output, dict) or output.get("value") is None:
+            continue
+        missing = [
+            name
+            for name in formula.get("inputs", [])
+            if not isinstance(known_values.get(name), dict)
+            or known_values[name].get("value") is None
+        ]
+        available = [
+            name
+            for name in get_inverse_targets(equation_id)
+            if name in missing
+        ]
+        selected_target = st.session_state.get(f"inverse-choice-{equation_id}")
+        if selected_target in available:
+            inverse_targets[equation_id] = selected_target
+
+    preview = run_inverse_design(
+        known_values,
+        inverse_targets or None,
+        discrete_choices=st.session_state.get("inverse_discrete_choices", {}),
+    )
+    preview["preview_status"] = "READY"
+    preview["preview_conflicts"] = []
+    return preview
+
+
 def render_inverse_design_page() -> None:
     st.header("Diseño inverso del sistema fotovoltaico")
     st.caption(
@@ -2003,6 +2130,8 @@ def render_inverse_design_page() -> None:
                 st.error(f"No se pudo importar la línea base: {exc}")
 
     components = st.session_state.get("ese_components", {})
+    live_selection_preview = _build_live_selection_preview(components)
+    excluded_candidate_rows: list[dict[str, Any]] = []
     selected_ids: dict[str, str | None] = {}
     st.subheader("1. Selección libre de equipos")
     st.caption(
@@ -2023,17 +2152,98 @@ def render_inverse_design_page() -> None:
                     key for key, item in components.items()
                     if str(item.get("category", "")).casefold() == component_type.casefold()
                 ]
+
+            family_label = _SLOT_SUPPLIER_FAMILY.get(slot_id, "")
+            live_constraints = _auto_supplier_constraints(
+                family_label, live_selection_preview
+            )
+            candidate_evaluations = {
+                key: evaluate_component_candidate(components[key], live_constraints)
+                for key in compatible
+            } if live_constraints else {}
+            excluded_for_slot = [
+                key for key, evaluation in candidate_evaluations.items()
+                if evaluation.get("status") == "CANDIDATE_FAIL"
+            ]
+            current_component = st.session_state.get(f"inverse-anchor-{slot_id}")
+            visible_compatible = [
+                key for key in compatible
+                if not live_constraints
+                or candidate_evaluations[key].get("status") != "CANDIDATE_FAIL"
+            ]
+            current_is_incompatible = (
+                current_component in excluded_for_slot
+            )
+            if current_is_incompatible and current_component not in visible_compatible:
+                # Preserve the existing choice so a changed anchor cannot silently erase it.
+                visible_compatible.append(current_component)
+
+            if live_constraints:
+                pass_count = sum(
+                    evaluation.get("status") == "CANDIDATE_PASS"
+                    for evaluation in candidate_evaluations.values()
+                )
+                hold_count = sum(
+                    evaluation.get("status") == "HOLD"
+                    for evaluation in candidate_evaluations.values()
+                )
+                st.caption(
+                    f"Filtro derivado de ecuaciones: {pass_count} candidato(s) "
+                    f"pasan preliminarmente · {hold_count} en HOLD · "
+                    f"{len(excluded_for_slot)} excluidos por incumplimiento."
+                )
+            else:
+                st.caption(
+                    "Sin restricciones paramétricas calculables para esta categoría; "
+                    "se muestran todos los candidatos sin afirmar compatibilidad."
+                )
+
             with columns[index % 2]:
                 with st.container(border=True):
                     st.caption(label)
-                    options: list[str | None] = [None] + compatible
+
+                    def _format_local_component(value: str | None) -> str:
+                        if value is None:
+                            return "— Sin seleccionar —"
+                        status = candidate_evaluations.get(value, {}).get("status")
+                        prefix = {
+                            "CANDIDATE_PASS": "✓ FILTRO PRELIMINAR",
+                            "HOLD": "? HOLD · DATOS PENDIENTES",
+                            "CANDIDATE_FAIL": "✕ INCOMPATIBLE · SELECCIÓN ACTUAL",
+                        }.get(status, "")
+                        name = _component_label(components[value])
+                        return f"{prefix} · {name}" if prefix else name
+
+                    options: list[str | None] = [None] + visible_compatible
                     selected = st.selectbox(
                         "Equipo seleccionado",
                         options,
-                        format_func=lambda value: "— Sin seleccionar —" if value is None else _component_label(components[value]),
+                        format_func=_format_local_component,
                         key=f"inverse-anchor-{slot_id}",
                     )
                     selected_ids[slot_id] = selected
+                    if current_is_incompatible and selected == current_component:
+                        st.error(
+                            "La selección actual incumple al menos una restricción "
+                            "derivada de los demás equipos. Se conserva para que puedas "
+                            "reemplazarla explícitamente."
+                        )
+                    if excluded_for_slot:
+                        excluded_rows = [
+                            {
+                                "Rol": label,
+                                "Fabricante": components[key].get("manufacturer"),
+                                "Modelo": components[key].get("model"),
+                                "Estado": "CANDIDATE_FAIL",
+                                "Diagnóstico": "; ".join(
+                                    check.get("reason", "")
+                                    for check in candidate_evaluations[key].get("checks", [])
+                                    if check.get("status") == "CANDIDATE_FAIL"
+                                ),
+                            }
+                            for key in excluded_for_slot
+                        ]
+                        excluded_candidate_rows.extend(excluded_rows)
                     quantity_by_slot = st.session_state.setdefault("inverse_component_quantities", {})
                     if selected:
                         current_quantity = int(quantity_by_slot.get(slot_id, components[selected].get("quantity", 1)) or 1)
@@ -2064,6 +2274,22 @@ def render_inverse_design_page() -> None:
                         st.session_state["inverse_supplier_trigger_search"] = True
                         st.session_state["inverse_supplier_active_slot"] = slot_id
                         st.rerun()
+
+    if excluded_candidate_rows:
+        with st.expander(
+            "Candidatos locales excluidos por incompatibilidad paramétrica demostrada",
+            expanded=False,
+        ):
+            st.dataframe(
+                pd.DataFrame(excluded_candidate_rows),
+                use_container_width=True,
+                hide_index=True,
+            )
+    if live_selection_preview.get("preview_conflicts"):
+        st.warning(
+            "Los filtros dinámicos no se recalculan mientras existan conflictos entre "
+            "equipos o datos manuales. Resuelve primero la auditoría de valores."
+        )
 
     selected_components = {
         slot_id: component_id

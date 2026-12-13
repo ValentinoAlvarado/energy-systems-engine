@@ -17,6 +17,7 @@ from time import monotonic
 from pint import UnitRegistry
 
 from energy_engine.catalog.registry import get_attributes
+from energy_engine.selection.candidate_filter import evaluate_candidate_constraints
 
 
 class SupplierSearchError(RuntimeError):
@@ -779,101 +780,6 @@ def build_parametric_search_query(
             ))
     return " ".join(tokens).strip()
 
-
-def evaluate_candidate_constraints(
-    candidate: dict[str, Any],
-    constraints: dict[str, dict[str, Any]],
-) -> dict[str, Any]:
-    """Evaluate only exact numeric attributes that the provider actually returned."""
-    attributes = candidate.get("canonical_attributes") or candidate.get("attributes") or {}
-    checks: list[dict[str, Any]] = []
-    for name, rule in constraints.items():
-        actual_record = attributes.get(name)
-        actual = (
-            actual_record.get("value")
-            if isinstance(actual_record, dict)
-            else actual_record
-        )
-        required = rule.get("value")
-        operator = rule.get("operator", ">=")
-        expected_unit = str(rule.get("unit") or "").strip().casefold()
-        actual_unit = (
-            str(actual_record.get("unit") or "").strip().casefold()
-            if isinstance(actual_record, dict)
-            else ""
-        )
-        if actual is None or required is None:
-            checks.append({
-                "attribute": name,
-                "status": "HOLD",
-                "actual": actual,
-                "required": required,
-                "reason": "El proveedor no devolvió el atributo normalizado; revisar ficha OEM.",
-            })
-            continue
-        if not expected_unit or actual_unit != expected_unit:
-            checks.append({
-                "attribute": name,
-                "status": "HOLD",
-                "actual": actual,
-                "actual_unit": actual_unit or None,
-                "required": required,
-                "required_unit": expected_unit,
-                "reason": "La unidad canónica requerida no está definida o no coincide con la del proveedor; no se compara sin conversión.",
-            })
-            continue
-        try:
-            actual_value = float(actual)
-            required_value = float(required)
-        except (TypeError, ValueError):
-            if operator == "==":
-                passed = str(actual).strip().casefold() == str(required).strip().casefold()
-                checks.append({
-                    "attribute": name,
-                    "status": "CANDIDATE_PASS" if passed else "CANDIDATE_FAIL",
-                    "actual": actual,
-                    "required": required,
-                    "operator": operator,
-                    "reason": "Comparación categórica exacta; requiere verificación OEM.",
-                })
-            else:
-                checks.append({
-                    "attribute": name,
-                    "status": "HOLD",
-                    "actual": actual,
-                    "required": required,
-                    "reason": "Atributo no numérico; solo se admite comparación categórica exacta (==).",
-                })
-            continue
-        passed = {
-            ">=": actual_value >= required_value,
-            "<=": actual_value <= required_value,
-            ">": actual_value > required_value,
-            "<": actual_value < required_value,
-            "==": actual_value == required_value,
-        }.get(operator)
-        status = "HOLD" if passed is None else ("CANDIDATE_PASS" if passed else "CANDIDATE_FAIL")
-        checks.append({
-            "attribute": name,
-            "status": status,
-            "actual": actual_value,
-            "required": required_value,
-            "operator": operator,
-            "reason": "Comparación preliminar de catálogo; no sustituye evidencia OEM.",
-        })
-    statuses = {item["status"] for item in checks}
-    if not checks:
-        return {
-            "status": "HOLD",
-            "checks": [],
-            "reason": "No hay restricciones paramétricas; no se puede evaluar compatibilidad del candidato.",
-        }
-    overall = (
-        "CANDIDATE_FAIL" if "CANDIDATE_FAIL" in statuses
-        else "HOLD" if "HOLD" in statuses
-        else "CANDIDATE_PASS"
-    )
-    return {"status": overall, "checks": checks}
 
 
 _DIGIKEY_SITE_CODES = {

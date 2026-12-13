@@ -28,3 +28,8 @@ PASS requiere entradas suficientes y verificadas para la regla ejecutada. FAIL r
 ## Escalabilidad
 
 La persistencia compartida/multiusuario, el solver de optimización, la extracción semántica OEM general y el OCR no están completados. El workspace actual utiliza estado de sesión y exportación/importación JSON.
+
+
+## Selección paramétrica en inventario local y proveedores
+
+Los candidatos del inventario local y los resultados de Mouser, Nexar y DigiKey utilizan el mismo evaluador de restricciones. Las reglas se derivan de las variables calculadas por el motor y se comparan únicamente cuando existe atributo y unidad canónica coincidente. Los incumplimientos demostrados se excluyen de las opciones normales; los datos ausentes, unidades no coincidentes, valores no finitos o reglas no evaluables permanecen en HOLD. CANDIDATE_PASS es un filtro preliminar y nunca equivale a verificación OEM, coordinación de protecciones ni aprobación de diseño. La selección actual se conserva visible cuando pasa a FAIL para exigir una sustitución explícita y evitar cambios silenciosos.
