@@ -3953,6 +3953,97 @@
       "value_type": "text",
       "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
       "aliases": []
+    },
+    {
+      "id": "ptc_power_w",
+      "label": "Potencia a condiciones PTC",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia PVUSA Test Conditions. No intercambiar con Pmax a STC.",
+      "formula_refs": [],
+      "aliases": [
+        "ptc power",
+        "power at ptc"
+      ]
+    },
+    {
+      "id": "dc_input_voltage_nominal_v",
+      "label": "Tensión nominal de entrada DC del inversor",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Parámetro de tensión DC nominal del modelo de rendimiento; confirmar condiciones OEM.",
+      "formula_refs": [],
+      "aliases": [
+        "nominal dc input voltage",
+        "vdco"
+      ]
+    },
+    {
+      "id": "dc_input_current_max_a",
+      "label": "Corriente máxima de entrada DC del inversor",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Límite de corriente DC de entrada declarado por el modelo o ficha; confirmar si es por MPPT o total.",
+      "formula_refs": [],
+      "aliases": [
+        "maximum dc input current",
+        "idcmax"
+      ]
+    },
+    {
+      "id": "inverter_dc_power_at_max_ac_output_w",
+      "label": "Potencia DC a máxima salida AC (Pdco)",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Parámetro Pdco del modelo CEC/SAM; potencia DC de entrada asociada a Paco.",
+      "formula_refs": [],
+      "aliases": [
+        "pdco",
+        "dc power at paco"
+      ]
+    },
+    {
+      "id": "inverter_standby_power_w",
+      "label": "Potencia de standby del inversor",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Parámetro de espera Pso del modelo CEC/SAM.",
+      "formula_refs": [],
+      "aliases": [
+        "pso",
+        "standby power"
+      ]
+    },
+    {
+      "id": "inverter_night_tare_power_w",
+      "label": "Consumo nocturno en vacío del inversor",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Parámetro Pnt del modelo CEC/SAM.",
+      "formula_refs": [],
+      "aliases": [
+        "pnt",
+        "night tare power"
+      ]
+    },
+    {
+      "id": "cec_hybrid_model",
+      "label": "Clasificación híbrida CEC",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "boolean",
+      "description": "Indicador CEC/SAM de modelo híbrido; no acredita por sí mismo capacidad de operación aislada.",
+      "formula_refs": [],
+      "aliases": [
+        "cec hybrid",
+        "hybrid model flag"
+      ]
     }
   ]
 }
