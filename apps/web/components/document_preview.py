@@ -42,7 +42,7 @@ def render_document_preview(result: dict) -> None:
                     if rows:
                         st.dataframe(
                             rows,
-                            use_container_width=True,
+                            width="stretch",
                             hide_index=True,
                         )
                     else:
