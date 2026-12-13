@@ -34,8 +34,24 @@ def test_ng_demo_seed_preselects_five_electrical_roles_and_enriches_legacy_recor
     assert components["NG165:MPPT-001"]["image_url"]
     assert components["NG165:BESS-001"]["image_status"] == "EXACT_IMAGE_PENDING"
     assert components["NG165:INV-001"]["image_status"] == "FAMILY_VARIANT_REFERENCE"
-    assert components["NG165:MPPT-001"]["connectivity_profiles"][0]["verification_status"] == "UNVERIFIED"
-    assert components["NG165:MTR-AC-001"]["connectivity_profiles"][0]["protocol"] == "Modbus RTU"
+    mppt_profile = components["NG165:MPPT-001"]["connectivity_profiles"][0]
+    assert mppt_profile["verification_status"] == "VERIFIED_FROM_SOURCE"
+    assert mppt_profile["bus_segment"] == "EPEVER_RS485_115200"
+    assert mppt_profile["serial_configuration"]["baud_rate_bps"] == 115200
+
+    inverter_profile = components["NG165:INV-001"]["connectivity_profiles"][0]
+    assert inverter_profile["verification_status"] == "VERIFIED_FROM_SOURCE"
+    assert inverter_profile["bus_segment"] == "EPEVER_RS485_115200"
+    assert inverter_profile["serial_configuration"]["default_slave_address"] == 3
+
+    meter_profile = components["NG165:MTR-AC-001"]["connectivity_profiles"][0]
+    assert meter_profile["verification_status"] == "VERIFIED_FROM_SOURCE"
+    assert meter_profile["protocol"] == "Modbus RTU"
+    assert meter_profile["bus_segment"] == "EASTRON_RS485_9600"
+
+    battery_profile = components["NG165:BESS-001"]["connectivity_profiles"][0]
+    assert battery_profile["verification_status"] == "UNVERIFIED"
+    assert battery_profile["serial_configuration"] is None
 
     pv_attributes = {
         item.get("name"): item for item in components["NG165:PV-MOD-001"]["attributes"]
@@ -87,6 +103,12 @@ def test_ng_demo_seed_preselects_five_electrical_roles_and_enriches_legacy_recor
         "verification_status": "USER_DECLARED",
     })
 
+    # A session from the prior release may still contain an unverified
+    # connectivity profile. The reference baseline must promote it when
+    # documented source-backed evidence is now available.
+    mppt_profile["verification_status"] = "UNVERIFIED"
+    mppt_profile["connector"] = "RJ45 (legacy placeholder)"
+
     # Preserve a user-owned component selection and photograph on restore.
     components["USER:PV"] = {
         "component_id": "USER:PV",
@@ -106,6 +128,8 @@ def test_ng_demo_seed_preselects_five_electrical_roles_and_enriches_legacy_recor
 
     assert added_again == 0
     assert existing_again == 5
+    assert mppt_profile["verification_status"] == "VERIFIED_FROM_SOURCE"
+    assert mppt_profile["connector"].startswith("RJ45; pins 1/2 +5V")
     assert state["inverse-anchor-pv_module"] == "USER:PV"
     assert components["USER:PV"]["image_url"] == "https://example.invalid/user-owned-image.png"
     assert components["NG165:BESS-001"]["image_status"] == "EXACT_IMAGE_PENDING"
