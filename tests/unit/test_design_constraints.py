@@ -443,3 +443,16 @@ def test_inverter_parallel_topology_requires_oem_permission_review():
     evaluated = evaluate_topology_review_gates(values, gates)
     parallel = next(x for x in evaluated if x["gate_id"].endswith("PARALLEL-PERMISSION"))
     assert parallel["evaluation_status"] == "HOLD"
+
+
+
+def test_battery_factor_pairs_use_dimensionless_count_units():
+    options = enumerate_series_parallel_topologies(
+        4,
+        series_variable="battery_modules_series_count",
+        parallel_variable="battery_strings_parallel_count",
+        constraints=[],
+    )
+    assert [(item["series_count"], item["parallel_count"]) for item in options] == [
+        (1, 4), (2, 2), (4, 1)
+    ]

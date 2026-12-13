@@ -742,6 +742,11 @@ def enumerate_series_parallel_topologies(
         item for item in (constraints or [])
         if item.get("variable_id") in relevant_variables
     ]
+    attribute_definitions = {
+        item["id"]: item for item in get_attributes() if item.get("id")
+    }
+    series_unit = attribute_definitions.get(series_variable, {}).get("unit") or "—"
+    parallel_unit = attribute_definitions.get(parallel_variable, {}).get("unit") or "—"
     candidates: list[dict[str, Any]] = []
     for series_count in range(1, total_count + 1):
         if total_count % series_count:
@@ -750,12 +755,12 @@ def enumerate_series_parallel_topologies(
         test_values = {
             series_variable: {
                 "value": series_count,
-                "unit": "—",
+                "unit": series_unit,
                 "verification_status": "USER_SELECTED_TOPOLOGY_CANDIDATE",
             },
             parallel_variable: {
                 "value": parallel_count,
-                "unit": "—",
+                "unit": parallel_unit,
                 "verification_status": "USER_SELECTED_TOPOLOGY_CANDIDATE",
             },
         }
