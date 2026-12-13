@@ -162,6 +162,23 @@ st.markdown(
       [data-testid="stDataFrame"] [role="grid"] {
         font-size: .82rem;
       }
+
+      /* Product photos occupy one consistent visual slot across all cards. */
+      [data-testid="stImage"] {
+        height: 7.4rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        margin: .05rem 0 .25rem;
+      }
+      [data-testid="stImage"] img {
+        max-height: 7.1rem !important;
+        max-width: 100% !important;
+        width: auto !important;
+        object-fit: contain !important;
+      }
+
       [data-testid="stTabs"] {
         margin-top: .05rem;
       }
