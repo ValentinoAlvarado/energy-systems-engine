@@ -1708,7 +1708,7 @@ def _add_design_constraint() -> None:
 
 
 def _render_design_constraints() -> list[dict[str, Any]]:
-    st.subheader("Límites del proyecto")
+    st.markdown("**Restricciones del proyecto**")
     with st.expander("Añadir rango o límite HARD / SOFT", expanded=False):
         _add_design_constraint()
 
@@ -1775,22 +1775,20 @@ def _render_topology_factor_selectors(
             parallel_variable=parallel_variable,
             constraints=constraints,
         )
-        st.markdown(f"**Topología física · {label} · {quantity} unidades**")
+        st.markdown(f"**{label} · {quantity} unidades**")
         if not options:
-            st.error(
-                "No existe una combinación entera serie/paralelo que satisfaga las restricciones HARD actuales."
-            )
+            st.error("Sin combinación entera admisible para los límites HARD actuales.")
             continue
         choices: list[tuple[int, int] | None] = [None] + [
             (item["series_count"], item["parallel_count"])
             for item in options
         ]
         selected_choice = st.selectbox(
-            f"Selecciona Ns × Np · {label}",
+            f"Ns × Np · {label}",
             choices,
             format_func=lambda value: "Sin decidir" if value is None else f"{value[0]}S × {value[1]}P",
             key=f"inverse-topology-choice-{component_type}",
-            help="La cantidad comercial debe coincidir exactamente con Ns × Np. La compatibilidad eléctrica se comprueba después.",
+            help="Debe cumplirse cantidad física = Ns × Np. La autorización OEM se verifica por separado.",
         )
         if selected_choice is None:
             continue
@@ -1816,10 +1814,7 @@ def _render_topology_factor_selectors(
                 "commercial_quantity": quantity,
             },
         }
-        st.caption(
-            f"{quantity} unidades = {series_count} módulos por string × "
-            f"{parallel_count} strings en paralelo. Aún no implica compatibilidad eléctrica."
-        )
+        st.caption(f"{quantity} unidades · {series_count}S × {parallel_count}P · pendiente de validación OEM")
     return topology_values
 
 
@@ -1864,7 +1859,7 @@ def _attach_engineering_validation(
 
 
 def _render_embedded_electronics_manifest() -> None:
-    st.subheader("Subsistema electrónico empotrado")
+    st.markdown("**Subsistema electrónico empotrado**")
     if not _EMBEDDED_ARCHITECTURE_PATH.is_file():
         st.warning("No está disponible el manifiesto de arquitectura electrónica.")
         return
@@ -2280,6 +2275,18 @@ def _render_design_envelope(
             status = str(record.get("verification_status") or "UNKNOWN")
             provenance = record.get("provenance") or {}
 
+            if attribute_id.startswith(("maximum_", "max_")) and "_max_" not in attribute_id:
+                windows.append({
+                    "role": role,
+                    "parameter": label,
+                    "minimum": None,
+                    "maximum": value,
+                    "unit": unit,
+                    "status": status,
+                    "source": provenance.get("source_url") or provenance.get("source") or "Ficha pendiente",
+                })
+                continue
+
             if "_min_" in attribute_id:
                 maximum_id = attribute_id.replace("_min_", "_max_", 1)
                 maximum = records.get(maximum_id)
@@ -2678,10 +2685,11 @@ def render_inverse_design_page() -> None:
         + topology_constraints
         + user_design_constraints
     )
-    topology_user_values = _render_topology_factor_selectors(
-        selected_component_records,
-        active_design_constraints,
-    )
+    with st.expander("Topología · serie / paralelo", expanded=bool(selected_component_records)):
+        topology_user_values = _render_topology_factor_selectors(
+            selected_component_records,
+            active_design_constraints,
+        )
 
     with st.expander("Rangos de operación y límites documentados", expanded=True):
         _render_design_envelope(
@@ -2717,11 +2725,9 @@ def render_inverse_design_page() -> None:
         st.session_state["inverse_discrete_choices"] = {}
 
     if conflicts:
-        st.error(
-            "Hay valores contradictorios entre componentes seleccionados y/o datos manuales. "
-            "Las variables en conflicto quedan bloqueadas en HOLD; no se elige un valor automáticamente."
-        )
-        st.dataframe(pd.DataFrame(conflicts), width="stretch", hide_index=True)
+        st.error(f"{len(conflicts)} conflicto(s) de datos · síntesis bloqueada.")
+        with st.expander("Ver conflictos y resolver", expanded=True):
+            st.dataframe(pd.DataFrame(conflicts), width="stretch", hide_index=True)
 
     if manual_values:
         with st.expander("Administrar datos manuales de esta sesión"):
@@ -2740,46 +2746,53 @@ def render_inverse_design_page() -> None:
                 st.session_state["inverse_discrete_choices"] = {}
                 st.rerun()
 
-    st.markdown("**Comprobación de roles del subsistema empotrado**")
-    st.dataframe(
-        pd.DataFrame(embedded_selection_report),
-        width="stretch",
-        hide_index=True,
+    embedded_holds = sum(
+        1 for item in embedded_selection_report
+        if item.get("status") == "HOLD"
     )
-    _render_embedded_electronics_manifest()
+    embedded_fails = sum(
+        1 for item in embedded_selection_report
+        if item.get("status") == "FAIL"
+    )
+    with st.expander(
+        f"Electrónica empotrada · {embedded_fails} FAIL / {embedded_holds} HOLD",
+        expanded=False,
+    ):
+        st.dataframe(
+            pd.DataFrame(embedded_selection_report),
+            width="stretch",
+            hide_index=True,
+        )
+        _render_embedded_electronics_manifest()
 
-    st.subheader("3. Datos conocidos y objetivos de diseño")
-    st.caption(
-        "Los atributos disponibles de los componentes seleccionados se incorporan automáticamente. "
-        "Agrega condiciones del sitio, límites OEM verificados, cargas y objetivos de diseño."
-    )
+    st.subheader("Condiciones y objetivos")
     _add_manual_value()
 
-    if known_values:
-        labels = _variable_labels()
-        rows = []
-        for variable_id, record in known_values.items():
-            rows.append({
-                "Variable": labels.get(variable_id, variable_id),
-                "Valor": record.get("value"),
-                "Estado": record.get("verification_status", "UNKNOWN"),
-                "Origen": record.get("component") or record.get("provenance", {}).get("source") or record.get("record_type") or "Sin referencia",
-            })
-        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
-    else:
-        st.info("No hay datos técnicos cargados. La síntesis no asumirá valores predeterminados.")
+    with st.expander(f"Entradas conocidas y procedencia · {len(known_values)}", expanded=False):
+        if known_values:
+            labels = _variable_labels()
+            rows = []
+            for variable_id, record in known_values.items():
+                rows.append({
+                    "Variable": labels.get(variable_id, variable_id),
+                    "Valor": record.get("value"),
+                    "Unidad": record.get("unit") or "—",
+                    "Estado": record.get("verification_status", "UNKNOWN"),
+                    "Origen": record.get("component") or record.get("provenance", {}).get("source") or record.get("record_type") or "Sin referencia",
+                })
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        else:
+            st.caption("Sin datos técnicos cargados.")
 
-    st.subheader("4. Despejes inversos")
-    inverse_choices = _render_equation_choices(known_values)
+    with st.expander("Despejes inversos · avanzado", expanded=False):
+        inverse_choices = _render_equation_choices(known_values)
+    if "inverse_choices" not in locals():
+        inverse_choices = {}
     choice_signature = tuple(sorted(inverse_choices.items()))
     if st.session_state.get("inverse_choice_signature") != choice_signature:
         st.session_state["inverse_choice_signature"] = choice_signature
         st.session_state.pop("inverse_design_result", None)
         st.session_state["inverse_discrete_choices"] = {}
-    st.caption(
-        "Cuando una ecuación tiene su salida objetivo y una sola entrada desconocida, el motor la despeja automáticamente. "
-        "Con varias incógnitas debes escoger explícitamente cuál resolver."
-    )
 
     preview_result = None
     if not conflicts:
@@ -2796,9 +2809,9 @@ def render_inverse_design_page() -> None:
         )
         st.session_state["inverse_design_preview"] = preview_result
 
-    if st.button("Ejecutar propagación y auditoría de ingeniería", type="primary", width="stretch"):
+    if st.button("Calcular y verificar sistema", type="primary", width="stretch"):
         if conflicts:
-            st.error("Ejecución bloqueada: primero resuelve los conflictos entre atributos.")
+            st.error("Síntesis bloqueada · resuelve los conflictos de datos.")
         else:
             result = run_inverse_design(
                 known_values,
@@ -2837,7 +2850,7 @@ def render_inverse_design_page() -> None:
             f"{report.get('hard_failures', 0)} FAIL / {report.get('hard_holds', 0)} HOLD",
         )
         if result.get("design_constraints", {}).get("results"):
-            with st.expander("Auditoría de límites HARD/SOFT", expanded=True):
+            with st.expander("Límites HARD / SOFT · detalle", expanded=False):
                 st.dataframe(pd.DataFrame(report["results"]), width="stretch", hide_index=True)
         quantity_results = result.get("component_quantity_validation", {}).get("results", [])
         if quantity_results:
@@ -2845,7 +2858,7 @@ def render_inverse_design_page() -> None:
             st.dataframe(pd.DataFrame(quantity_results), width="stretch", hide_index=True)
         review_results = result.get("oem_topology_review", [])
         if review_results:
-            with st.expander("Puertas de compatibilidad OEM pendientes", expanded=True):
+            with st.expander("Verificaciones OEM pendientes", expanded=False):
                 st.dataframe(pd.DataFrame(review_results), width="stretch", hide_index=True)
         counts = {
             status: sum(item.get("status") == status for item in result["equations"])
@@ -2855,9 +2868,8 @@ def render_inverse_design_page() -> None:
         for col, status in zip(cols, ("PASS", "CANDIDATE", "FAIL", "HOLD")):
             col.metric(status, counts[status])
         st.caption(
-            f"Iteraciones: {result['iterations']} · Ecuaciones examinadas: "
-            f"{result['equation_count']} · Variables calculadas/inferidas: "
-            f"{len(result['calculated_variables'])}"
+            f"{result['equation_count']} ecuaciones · "
+            f"{len(result['calculated_variables'])} variables calculadas"
         )
 
         discrete_equations = [
@@ -2865,39 +2877,35 @@ def render_inverse_design_page() -> None:
             if item.get("integer_candidates")
         ]
         if discrete_equations:
-            if result.get("pending_discrete_choices"):
-                st.warning(
-                    "Hay cantidades discretas pendientes. No se propagarán módulos ni strings fraccionarios; "
-                    "elige una alternativa entera calculada y vuelve a ejecutar."
-                )
-            else:
-                st.caption(
-                    "Las cantidades enteras seleccionadas siguen siendo editables. "
-                    "Cambiar una alternativa vuelve a ejecutar la propagación del sistema."
-                )
             next_discrete_choices = dict(st.session_state.get("inverse_discrete_choices", {}))
-            with st.form("inverse-discrete-choice-form"):
-                for equation in discrete_equations:
-                    equation_id = equation["equation_id"]
-                    candidates = [int(value) for value in equation["integer_candidates"]]
-                    options = ["Sin seleccionar"] + candidates
-                    current_choice = next_discrete_choices.get(equation_id)
-                    default_index = options.index(current_choice) if current_choice in options else 0
-                    selected_integer = st.selectbox(
-                        f"{equation_id} · {equation.get('solve_for')}",
-                        options,
-                        index=default_index,
-                        key=f"inverse-discrete-{equation_id}",
+            with st.expander(
+                f"Configuración de cantidades enteras · {len(discrete_equations)} opciones",
+                expanded=bool(result.get("pending_discrete_choices")),
+            ):
+                if result.get("pending_discrete_choices"):
+                    st.warning("Hay cantidades enteras por decidir; no se aceptan strings fraccionarios.")
+                with st.form("inverse-discrete-choice-form"):
+                    for equation in discrete_equations:
+                        equation_id = equation["equation_id"]
+                        candidates = [int(value) for value in equation["integer_candidates"]]
+                        options = ["Sin seleccionar"] + candidates
+                        current_choice = next_discrete_choices.get(equation_id)
+                        default_index = options.index(current_choice) if current_choice in options else 0
+                        selected_integer = st.selectbox(
+                            f"{equation_id} · {equation.get('solve_for')}",
+                            options,
+                            index=default_index,
+                            key=f"inverse-discrete-{equation_id}",
+                        )
+                        if selected_integer == "Sin seleccionar":
+                            next_discrete_choices.pop(equation_id, None)
+                        else:
+                            next_discrete_choices[equation_id] = int(selected_integer)
+                    apply_discrete = st.form_submit_button(
+                        "Aplicar cantidades enteras y recalcular diseño",
+                        type="primary",
                     )
-                    if selected_integer == "Sin seleccionar":
-                        next_discrete_choices.pop(equation_id, None)
-                    else:
-                        next_discrete_choices[equation_id] = int(selected_integer)
-                apply_discrete = st.form_submit_button(
-                    "Aplicar cantidades enteras y recalcular diseño",
-                    type="primary",
-                )
-            if apply_discrete:
+                if apply_discrete:
                 st.session_state["inverse_discrete_choices"] = next_discrete_choices
                 updated_result = run_inverse_design(
                     known_values,
@@ -2913,49 +2921,48 @@ def render_inverse_design_page() -> None:
                 st.session_state["inverse_design_result"] = updated_result
                 st.rerun()
 
-        labels = _variable_labels()
-        derived_rows = []
-        for variable_id in result["calculated_variables"]:
-            record = result["values"].get(variable_id, {})
-            derived_rows.append({
-                "Variable": labels.get(variable_id, variable_id),
-                "Valor": record.get("value"),
-                "Unidad": record.get("unit") or "—",
-                "Estado": record.get("verification_status"),
-                "Ecuación": (record.get("provenance") or {}).get("equation_id"),
-            })
-        if derived_rows:
-            st.markdown("**Variables derivadas**")
-            st.dataframe(pd.DataFrame(derived_rows), width="stretch", hide_index=True)
-
-        requirement_rows = build_component_requirements(result)
-        if requirement_rows:
-            st.markdown("**Especificaciones derivadas para seleccionar los siguientes componentes**")
-            st.dataframe(pd.DataFrame(requirement_rows), width="stretch", hide_index=True)
-
-        equation_rows = []
-        for item in result["equations"]:
-            equation_rows.append({
-                "Ecuación": item.get("equation_id"),
-                "Nombre": item.get("title"),
-                "Estado": item.get("status"),
-                "Salida": item.get("output"),
-                "Valor": item.get("value"),
-                "Variable despejada": item.get("solve_for"),
-                "Alternativas enteras": ", ".join(str(value) for value in item.get("integer_candidates", [])),
-                "Entero seleccionado": item.get("selected_integer_value"),
-                "Datos faltantes": ", ".join(item.get("missing", [])),
-                "Diagnóstico": item.get("reason", ""),
-            })
-        st.markdown("**Auditoría completa de ecuaciones**")
-        st.dataframe(pd.DataFrame(equation_rows), width="stretch", hide_index=True)
-        st.download_button(
-            "Exportar resultado de ingeniería inversa JSON",
-            json.dumps(result, ensure_ascii=False, indent=2),
-            "ng-demo-165-inverse-design-result.json",
-            "application/json",
-        )
-
+        with st.expander("Trazabilidad · variables, ecuaciones y requisitos", expanded=False):
+            labels = _variable_labels()
+            derived_rows = []
+            for variable_id in result["calculated_variables"]:
+                record = result["values"].get(variable_id, {})
+                derived_rows.append({
+                    "Variable": labels.get(variable_id, variable_id),
+                    "Valor": record.get("value"),
+                    "Unidad": record.get("unit") or "—",
+                    "Estado": record.get("verification_status"),
+                    "Ecuación": (record.get("provenance") or {}).get("equation_id"),
+                })
+            if derived_rows:
+                st.dataframe(pd.DataFrame(derived_rows), width="stretch", hide_index=True)
+    
+            requirement_rows = build_component_requirements(result)
+            if requirement_rows:
+                st.markdown("**Siguientes requisitos de selección**")
+                st.dataframe(pd.DataFrame(requirement_rows), width="stretch", hide_index=True)
+    
+            equation_rows = []
+            for item in result["equations"]:
+                equation_rows.append({
+                    "Ecuación": item.get("equation_id"),
+                    "Nombre": item.get("title"),
+                    "Estado": item.get("status"),
+                    "Salida": item.get("output"),
+                    "Valor": item.get("value"),
+                    "Variable despejada": item.get("solve_for"),
+                    "Alternativas enteras": ", ".join(str(value) for value in item.get("integer_candidates", [])),
+                    "Entero seleccionado": item.get("selected_integer_value"),
+                    "Datos faltantes": ", ".join(item.get("missing", [])),
+                    "Diagnóstico": item.get("reason", ""),
+                })
+            st.dataframe(pd.DataFrame(equation_rows), width="stretch", hide_index=True)
+            st.download_button(
+                "Exportar resultado de ingeniería inversa JSON",
+                json.dumps(result, ensure_ascii=False, indent=2),
+                "ng-demo-165-inverse-design-result.json",
+                "application/json",
+            )
+    
     if st.checkbox(
         "Abrir búsqueda comercial avanzada y catálogos de proveedores",
         key="inverse_supplier_panel_open",
@@ -2985,41 +2992,33 @@ def render_inverse_design_page() -> None:
                 hide_index=True,
             )
 
-    st.divider()
-    st.subheader("6. Biblioteca completa de ecuaciones")
-    st.caption("Se incluyen todas las ecuaciones de la biblioteca de diseño. Las que todavía no tienen ejecutor quedan visibles con su estado real.")
-    formulas = get_equation_inventory()
-    formula_rows = []
-    for formula in formulas:
-        inverse_targets = get_inverse_targets(formula["id"])
-        formula_rows.append({
-            "ID": formula["id"],
-            "Dominio": formula["domain"],
-            "Ecuación": formula["title"],
-            "Expresión": formula["equation"],
-            "Entradas": ", ".join(formula.get("inputs", [])),
-            "Salida": formula["output"],
-            "Estado de implementación": formula.get("implementation_status"),
-            "Despejes inversos": ", ".join(inverse_targets) if inverse_targets else "No habilitados",
-        })
-    st.dataframe(pd.DataFrame(formula_rows), width="stretch", hide_index=True)
-    st.caption(f"Biblioteca de diseño: {len(formulas)} ecuaciones.")
-
-    st.subheader("7. Catálogo completo de modelos físicos")
-    domains = get_model_inventory()
-    model_rows = []
-    for domain in domains:
-        for equation in domain.get("equations", []):
-            model_rows.append({
-                "Dominio": domain.get("name"),
-                "ID": equation.get("id"),
-                "Modelo": equation.get("name"),
-                "Estado": equation.get("status"),
-                "Expresión": equation.get("equation"),
-                "Descripción": equation.get("description"),
+    with st.expander("Biblioteca de ecuaciones y modelos físicos", expanded=False):
+        formulas = get_equation_inventory()
+        formula_rows = []
+        for formula in formulas:
+            inverse_targets = get_inverse_targets(formula["id"])
+            formula_rows.append({
+                "ID": formula["id"],
+                "Dominio": formula["domain"],
+                "Ecuación": formula["title"],
+                "Expresión": formula["equation"],
+                "Entradas": ", ".join(formula.get("inputs", [])),
+                "Salida": formula["output"],
+                "Estado de implementación": formula.get("implementation_status"),
+                "Despejes inversos": ", ".join(inverse_targets) if inverse_targets else "No habilitados",
             })
-    st.dataframe(pd.DataFrame(model_rows), width="stretch", hide_index=True)
-    st.caption(
-        f"Catálogo físico: {len(domains)} dominios y {len(model_rows)} formulaciones. "
-        "Los modelos parciales o virtuales no se atribuyen a equipos comerciales sin evidencia."
-    )
+        st.dataframe(pd.DataFrame(formula_rows), width="stretch", hide_index=True)
+        st.markdown("**Modelos físicos**")
+        domains = get_model_inventory()
+        model_rows = []
+        for domain in domains:
+            for equation in domain.get("equations", []):
+                model_rows.append({
+                    "Dominio": domain.get("name"),
+                    "ID": equation.get("id"),
+                    "Modelo": equation.get("name"),
+                    "Estado": equation.get("status"),
+                    "Expresión": equation.get("equation"),
+                    "Descripción": equation.get("description"),
+                })
+        st.dataframe(pd.DataFrame(model_rows), width="stretch", hide_index=True)
