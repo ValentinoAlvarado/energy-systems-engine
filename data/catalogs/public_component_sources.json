@@ -57,5 +57,47 @@
     "sam_repository_license": "BSD-3-Clause",
     "note": "NREL SAM states that its current module and inverter CSV libraries may be copied for research and use with other models. Retain source attribution; review any third-party dataset notices before redistribution.",
     "attribution": "National Laboratory of the Rockies (NLR), System Advisor Model (SAM), CEC Modules and CEC Inverters libraries."
-  }
+  },
+  "external_public_directories": [
+    {
+      "id": "enf_panels",
+      "component_type": "pv_module",
+      "url": "https://www.enfsolar.com/pv/panel",
+      "coverage": "Worldwide solar panel product directory",
+      "access": "Public searchable directory; bulk Excel/API data sold separately.",
+      "bulk_import_enabled": false
+    },
+    {
+      "id": "enf_inverters",
+      "component_type": "inverter",
+      "url": "https://www.enfsolar.com/pv/inverter",
+      "coverage": "Worldwide solar inverter directory including on-grid, off-grid and hybrid classes",
+      "access": "Public searchable directory; bulk Excel/API data sold separately.",
+      "bulk_import_enabled": false
+    },
+    {
+      "id": "enf_storage",
+      "component_type": "battery",
+      "url": "https://www.enfsolar.com/pv/storage-system",
+      "coverage": "Solar storage systems and battery products",
+      "access": "Public searchable directory; bulk Excel/API data sold separately.",
+      "bulk_import_enabled": false
+    },
+    {
+      "id": "enf_charge_controllers",
+      "component_type": "mppt_controller",
+      "url": "https://www.enfsolar.com/pv/installation-accessories?type=charge_controllers",
+      "coverage": "Charge controller listings including MPPT and PWM",
+      "access": "Public searchable directory; bulk Excel/API data sold separately.",
+      "bulk_import_enabled": false
+    },
+    {
+      "id": "enf_installation_accessories",
+      "component_type": "protection_distribution",
+      "url": "https://www.enfsolar.com/pv/installation-accessories",
+      "coverage": "Cables, fuses, connectors, combiner boxes and accessories",
+      "access": "Public searchable directory; bulk Excel/API data sold separately.",
+      "bulk_import_enabled": false
+    }
+  ]
 }
