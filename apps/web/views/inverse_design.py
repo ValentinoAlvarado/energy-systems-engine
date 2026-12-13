@@ -1709,13 +1709,12 @@ def _add_design_constraint() -> None:
 
 
 def _render_design_constraints() -> list[dict[str, Any]]:
-    st.markdown("**Restricciones del proyecto**")
-    with st.expander("Añadir rango o límite HARD / SOFT", expanded=False):
-        _add_design_constraint()
-
     constraints = list(st.session_state.get("inverse_design_constraints", []))
-    if constraints:
-        with st.expander(f"{len(constraints)} límites personalizados · administrar", expanded=False):
+    label = f"Restricciones del proyecto · {len(constraints)}"
+    with st.expander(label, expanded=False):
+        _add_design_constraint()
+        constraints = list(st.session_state.get("inverse_design_constraints", []))
+        if constraints:
             labels = {item["id"]: item.get("label", item["id"]) for item in get_solar_variables()}
             rows = []
             for item in constraints:
@@ -1741,8 +1740,7 @@ def _render_design_constraints() -> list[dict[str, Any]]:
                 st.session_state["inverse_design_constraints"] = remaining
                 st.session_state.pop("inverse_design_result", None)
                 st.rerun()
-    return constraints
-
+    return list(st.session_state.get("inverse_design_constraints", []))
 
 
 def _render_topology_factor_selectors(
@@ -2549,8 +2547,11 @@ def render_inverse_design_page() -> None:
                         )
                         if parameter_summary:
                             chips = " · ".join(
-                                f"{name}: **{value} {unit}**"
-                                for name, value, unit, _ in parameter_summary[:3]
+                                (
+                                    f"{name}: **{value} {unit}** "
+                                    f"· {'OEM' if status == 'VERIFIED_FROM_SOURCE' else 'candidato' if status == 'UNVERIFIED_CANDIDATE' else 'revisar'}"
+                                )
+                                for name, value, unit, status in parameter_summary[:3]
                             )
                             st.markdown(chips)
                         else:
@@ -2646,10 +2647,13 @@ def render_inverse_design_page() -> None:
                 hide_index=True,
             )
     if live_selection_preview.get("preview_conflicts"):
-        st.warning(
-            "Los filtros dinámicos no se recalculan mientras existan conflictos entre "
-            "equipos o datos manuales. Resuelve primero la auditoría de valores."
-        )
+        st.warning("Datos en conflicto · filtros en pausa.")
+        with st.expander("Ver conflictos", expanded=False):
+            st.dataframe(
+                pd.DataFrame(live_selection_preview["preview_conflicts"]),
+                width="stretch",
+                hide_index=True,
+            )
 
     selected_components = {
         slot_id: component_id
@@ -2766,8 +2770,8 @@ def render_inverse_design_page() -> None:
         )
         _render_embedded_electronics_manifest()
 
-    st.subheader("Condiciones y objetivos")
-    _add_manual_value()
+    with st.expander("Condiciones del sitio, cargas y objetivos", expanded=False):
+        _add_manual_value()
 
     with st.expander(f"Entradas conocidas y procedencia · {len(known_values)}", expanded=False):
         if known_values:
@@ -2831,20 +2835,20 @@ def render_inverse_design_page() -> None:
     result = st.session_state.get("inverse_design_result")
     if result:
         st.divider()
-        st.subheader("5. Resultados de síntesis")
-        st.markdown(f"**Estado general de ingeniería: {result.get('engineering_status', 'HOLD')}**")
+        st.subheader("Resultado de ingeniería")
+        st.markdown(f"**{result.get('engineering_status', 'HOLD')}** · Estado global")
         report = result.get("design_constraints", {})
         totals = result.get("topology_totals", {})
         pv_col, battery_col, inverter_col = st.columns(3)
         pv_col.metric(
             "Campo FV",
             totals.get("pv_module_total_count") if totals.get("pv_module_total_count") is not None else "Por determinar",
-            help="Ns módulos por string × Np strings en paralelo.",
+            help="Cantidad de módulos FV instalada.",
         )
         battery_col.metric(
             "Banco BESS",
             totals.get("battery_module_total_count") if totals.get("battery_module_total_count") is not None else "Por determinar",
-            help="Módulos de batería en serie × strings paralelos.",
+            help="Cantidad de unidades de batería instaladas.",
         )
         inverter_col.metric(
             "Restricciones HARD",
@@ -2965,13 +2969,13 @@ def render_inverse_design_page() -> None:
             )
     
     if st.checkbox(
-        "Abrir búsqueda comercial avanzada y catálogos de proveedores",
+        "Búsqueda comercial · Mouser / Nexar / DigiKey",
         key="inverse_supplier_panel_open",
         help="Carga Mouser, Nexar y DigiKey solo cuando necesitas consultar alternativas comerciales.",
     ):
         _render_supplier_search(result or preview_result)
 
-    with st.expander("Activos en HOLD y dispositivos externos pendientes"):
+    with st.expander("Elementos pendientes / HOLD"):
         held_assets = st.session_state.get("inverse_held_assets", [])
         external_queue = st.session_state.get("inverse_external_queue", [])
         if held_assets:
