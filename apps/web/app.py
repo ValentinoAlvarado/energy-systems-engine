@@ -33,7 +33,7 @@ from energy_engine.catalog.registry import (
     validate_catalogs,
 )
 
-APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.2-VISUAL-ENGINEERING-DESIGNER"
+APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.3-DATASHEET-RANGES"
 
 st.set_page_config(
     page_title="Solar Energy Systems Engine",
