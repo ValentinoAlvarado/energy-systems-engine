@@ -10,22 +10,7 @@ if repository_root_string not in sys.path:
 
 import streamlit as st
 
-from apps.web.views.catalogs import render_attribute_catalog_page, render_formula_page
-from apps.web.views.comparison import render_comparison_page
-from apps.web.views.conductor_design import render_conductor_design_page
 from apps.web.views.inverse_design import render_inverse_design_page
-from apps.web.views.products import render_products_page
-from apps.web.views.pv_design import render_pv_design_page
-from apps.web.views.storage_conversion import render_storage_conversion_page
-from apps.web.views.universal_workspace import (
-    render_architecture_page,
-    render_audit_page,
-    render_compatibility_page,
-    render_documents_page,
-    render_project_page,
-    render_requirements_page,
-    render_universal_catalog_page,
-)
 from energy_engine.catalog.registry import (
     get_attributes,
     get_component_types,
@@ -300,7 +285,12 @@ with header:
 with meta:
     st.caption(f"Build {APP_BUILD_ID}")
 
-issues = validate_catalogs()
+@st.cache_data(show_spinner=False)
+def _cached_catalog_validation() -> tuple[str, ...]:
+    return tuple(validate_catalogs())
+
+
+issues = _cached_catalog_validation()
 if issues:
     st.error("El catálogo base presenta referencias inconsistentes. Las fórmulas afectadas no deben utilizarse.")
     with st.expander("Detalles"):
@@ -310,32 +300,46 @@ if issues:
 if selected_page == "Diseñador de sistema":
     render_inverse_design_page()
 elif selected_page == "Proyecto solar":
+    from apps.web.views.universal_workspace import render_project_page
     render_project_page()
 elif selected_page == "Configuración FV":
+    from apps.web.views.pv_design import render_pv_design_page
     render_pv_design_page()
 elif selected_page == "Almacenamiento y conversión":
+    from apps.web.views.storage_conversion import render_storage_conversion_page
     render_storage_conversion_page()
 elif selected_page == "Conductores · caída de tensión":
+    from apps.web.views.conductor_design import render_conductor_design_page
     render_conductor_design_page()
 elif selected_page == "Catálogo de componentes":
+    from apps.web.views.universal_workspace import render_universal_catalog_page
     render_universal_catalog_page()
 elif selected_page == "Documentación solar":
+    from apps.web.views.universal_workspace import render_documents_page
     render_documents_page()
 elif selected_page == "Arquitectura":
+    from apps.web.views.universal_workspace import render_architecture_page
     render_architecture_page()
 elif selected_page == "Compatibilidad eléctrica":
+    from apps.web.views.universal_workspace import render_compatibility_page
     render_compatibility_page()
 elif selected_page == "Requisitos y selección":
+    from apps.web.views.universal_workspace import render_requirements_page
     render_requirements_page()
 elif selected_page == "Auditoría y BOM":
+    from apps.web.views.universal_workspace import render_audit_page
     render_audit_page()
 elif selected_page == "Modelos y ecuaciones":
+    from apps.web.views.catalogs import render_formula_page
     render_formula_page(REPOSITORY_ROOT)
 elif selected_page == "Catálogo de atributos":
+    from apps.web.views.catalogs import render_attribute_catalog_page
     render_attribute_catalog_page()
 elif selected_page == "Datasheets de módulos FV":
+    from apps.web.views.products import render_products_page
     render_products_page(REPOSITORY_ROOT)
 elif selected_page == "Comparación de módulos FV":
+    from apps.web.views.comparison import render_comparison_page
     render_comparison_page()
 
 st.divider()
