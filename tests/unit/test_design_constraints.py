@@ -456,3 +456,39 @@ def test_battery_factor_pairs_use_dimensionless_count_units():
     assert [(item["series_count"], item["parallel_count"]) for item in options] == [
         (1, 4), (2, 2), (4, 1)
     ]
+
+def test_single_litech_battery_has_admissible_1s1p_topology_with_ip500():
+    selected = {
+        "battery": {
+            "manufacturer": "LiTech",
+            "model": "LP12100GB001",
+            "component_type_id": "battery",
+            "quantity": 1,
+        },
+        "inverter": {
+            "manufacturer": "EPEVER",
+            "model": "IP500-12-Plus",
+            "component_type_id": "inverter",
+            "quantity": 1,
+        },
+    }
+    component_constraints, _ = derive_selected_component_constraints(selected)
+    active_constraints = base_design_constraints() + component_constraints
+
+    base_report = evaluate_design_constraints(
+        {
+            "battery_modules_series_count": _value(1, "1"),
+            "battery_strings_parallel_count": _value(1, "1"),
+        },
+        active_constraints,
+    )
+    assert base_report["status"] == "PASS"
+
+    options = enumerate_series_parallel_topologies(
+        1,
+        series_variable="battery_modules_series_count",
+        parallel_variable="battery_strings_parallel_count",
+        constraints=active_constraints,
+    )
+    assert [(item["series_count"], item["parallel_count"]) for item in options] == [(1, 1)]
+

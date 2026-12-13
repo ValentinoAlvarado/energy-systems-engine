@@ -180,7 +180,12 @@ def evaluate_design_constraints(
 
 
 def base_design_constraints() -> list[dict[str, Any]]:
-    """Minimum physically meaningful counts; project-specific maxima are separate rules."""
+    """Minimum physically meaningful counts using each variable's canonical unit."""
+    canonical_units = {
+        item["id"]: str(item.get("unit") or "—")
+        for item in get_attributes()
+        if item.get("id")
+    }
     constraints: list[dict[str, Any]] = []
     for variable_id in sorted(_INTEGER_VARIABLES):
         if variable_id in {"inverter_units_series_count", "inverter_units_parallel_count", "mppt_controller_unit_count"}:
@@ -190,7 +195,7 @@ def base_design_constraints() -> list[dict[str, Any]]:
             "variable_id": variable_id,
             "operator": ">=",
             "value": 1,
-            "unit": "—",
+            "unit": canonical_units.get(variable_id, "—"),
             "severity": "HARD",
             "source": "BASE_PHYSICAL_DISCRETENESS",
             "source_reference": "Positive integer equipment counts",
