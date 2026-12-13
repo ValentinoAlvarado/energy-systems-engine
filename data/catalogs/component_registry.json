@@ -954,6 +954,100 @@
         "B",
         "bias+ / bias- si diseñado"
       ]
+    },
+    {
+      "id": "isolated_dc_dc_converter",
+      "label": "Convertidor DC/DC aislado",
+      "family": "conversion",
+      "description": "Convertidor DC/DC con barrera galvánica y salida de campo aislada para interfaz RS-485.",
+      "attribute_ids": [
+        "dc_input_voltage_min_v",
+        "dc_input_voltage_max_v",
+        "dc_output_voltage_v",
+        "dc_output_current_max_a",
+        "conversion_efficiency_pct",
+        "galvanic_isolation_voltage_v",
+        "output_ripple_mv",
+        "quiescent_current_ma",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "DC IN+/-",
+        "DC OUT+/- aislado"
+      ]
+    },
+    {
+      "id": "rs485_esd_protection",
+      "label": "Protección ESD / sobretensión RS-485",
+      "family": "protection",
+      "description": "Protección de líneas A/B frente a ESD y transitorios sin degradar la integridad de señal.",
+      "attribute_ids": [
+        "esd_contact_discharge_kv",
+        "esd_air_discharge_kv",
+        "surge_line_to_ground_kv",
+        "signal_capacitance_pf",
+        "surge_protection_voltage_up_v",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "RS-485 A/B lado línea",
+        "RS-485 A/B lado protegido",
+        "PE/chasis según diseño"
+      ]
+    },
+    {
+      "id": "protective_earth_bar",
+      "label": "Barra PE / tierra",
+      "family": "protection",
+      "description": "Barra equipotencial de protección para terminación de conductores PE y unión de chasis.",
+      "attribute_ids": [
+        "rated_current_a",
+        "conductor_cross_section_mm2",
+        "conductor_material",
+        "terminal_specification",
+        "terminal_pitch_mm"
+      ],
+      "ports": [
+        "PE IN",
+        "PE OUT"
+      ]
+    },
+    {
+      "id": "grounding_conductor",
+      "label": "Conductor de protección PE",
+      "family": "conductor",
+      "description": "Conductor de protección dimensionado por corriente de falla y tiempo de despeje.",
+      "attribute_ids": [
+        "conductor_material",
+        "conductor_cross_section_mm2",
+        "cable_ampacity_a",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "PE extremo 1",
+        "PE extremo 2"
+      ]
+    },
+    {
+      "id": "protective_bonding_kit",
+      "label": "Kit de unión equipotencial",
+      "family": "protection",
+      "description": "Accesorios de unión equipotencial entre envolvente, puerta, placa de montaje y barra PE.",
+      "attribute_ids": [
+        "conductor_material",
+        "conductor_cross_section_mm2",
+        "rated_current_a",
+        "terminal_specification",
+        "terminal_pitch_mm"
+      ],
+      "ports": [
+        "Chasis",
+        "Puerta/placa",
+        "Barra PE"
+      ]
     }
   ],
   "note": "Registro extensible de equipos y componentes comerciales externos. Tener un tipo registrado no significa que su extracción automática desde datasheets esté implementada."

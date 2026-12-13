@@ -3010,6 +3010,42 @@
       "equation_refs": [],
       "variable_class": "A",
       "class_label": "Diseño / carga"
+    },
+    {
+      "id": "battery_voltage_range_min_v",
+      "label": "Límite inferior del rango de tensión de batería",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "battery",
+        "inverter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXACT_OEM_VARIANT",
+      "description": "Límite inferior OEM del rango de tensión admitido por el sistema de batería/controlador.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "battery_voltage_range_max_v",
+      "label": "Límite superior del rango de tensión de batería",
+      "unit": "V",
+      "source_role": "datasheet_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": false,
+      "component_types": [
+        "mppt_controller",
+        "battery",
+        "inverter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXACT_OEM_VARIANT",
+      "description": "Límite superior OEM del rango de tensión admitido por el sistema de batería/controlador.",
+      "variable_class": "B",
+      "class_label": "OEM / datasheet"
     }
   ],
   "classification": {

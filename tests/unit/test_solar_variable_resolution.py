@@ -384,3 +384,32 @@ def test_esd_supplier_parameters_map_with_explicit_units():
     assert canonical["esd_air_discharge_kv"]["value"] == 15
     assert canonical["signal_capacitance_pf"]["value"] == 0.5
     assert unmapped == []
+
+
+
+def test_inverse_design_candidate_families_are_catalog_complete():
+    from apps.web.views.inverse_design import (
+        FAMILY_CANDIDATE_RULES,
+        FAMILY_REQUIRED_VARIABLES,
+        SUPPLIER_FAMILY_COMPONENT_TYPES,
+        _ROLE_SLOTS,
+    )
+    from energy_engine.catalog.registry import get_attributes, get_component_types
+    from energy_engine.physics.pv.variable_catalog import get_solar_variables
+
+    attribute_ids = {item["id"] for item in get_attributes()}
+    variable_ids = {item["id"] for item in get_solar_variables()}
+    component_type_ids = {item["id"] for item in get_component_types()}
+
+    assert all(component_type in component_type_ids for _, component_type, _ in _ROLE_SLOTS)
+    assert all(component_type in component_type_ids for component_type in SUPPLIER_FAMILY_COMPONENT_TYPES.values() if component_type)
+    assert all(
+        attribute_id in attribute_ids and variable_id in variable_ids
+        for rules in FAMILY_CANDIDATE_RULES.values()
+        for attribute_id, variable_id, _operator in rules
+    )
+    assert all(
+        variable_id in variable_ids
+        for variables in FAMILY_REQUIRED_VARIABLES.values()
+        for variable_id in variables
+    )
