@@ -171,30 +171,6 @@
           }
         },
         {
-          "name": "battery_voltage_min_v",
-          "value": 12,
-          "unit": "V",
-          "verification_status": "UNVERIFIED_CANDIDATE",
-          "provenance": {
-            "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Sistema nominal soportado 12/24 V; confirmar condiciones exactas en manual OEM.",
-            "reviewed_by_engineering": false
-          }
-        },
-        {
-          "name": "battery_voltage_max_v",
-          "value": 24,
-          "unit": "V",
-          "verification_status": "UNVERIFIED_CANDIDATE",
-          "provenance": {
-            "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Sistema nominal soportado 12/24 V; confirmar condiciones exactas en manual OEM.",
-            "reviewed_by_engineering": false
-          }
-        },
-        {
           "name": "pv_input_voltage_max_v",
           "value": 100,
           "unit": "V",
@@ -203,6 +179,21 @@
             "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
             "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
             "note": "Voc máxima indicada por codificación de familia XTRA2210N; verificar manual de la revisión concreta.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "system_nominal_voltage_options",
+          "value": [
+            12,
+            24
+          ],
+          "unit": "V",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
+            "source_location": "XTRA2210N-XDS2 product listing; 12/24 V battery-system options.",
+            "note": "Discrete nominal battery-system options; not a continuous 12–24 V operating window. Confirm exact hardware/manual revision.",
             "reviewed_by_engineering": false
           }
         }
