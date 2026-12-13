@@ -930,16 +930,37 @@ def _manual_values() -> dict[str, dict[str, Any]]:
     return dict(st.session_state.get("inverse_manual_values", {}))
 
 
+def _reset_manual_value_on_variable_change() -> None:
+    """Avoid carrying a numeric value from one physical dimension to another."""
+    st.session_state["inverse_add_raw_value"] = ""
+
+
 def _add_manual_value() -> None:
     variables = get_solar_variables()
     by_label = {f"{item.get('label', item['id'])} · {item['id']}": item for item in variables}
+
+    # Keep the selector outside the form so its change triggers an immediate rerun.
+    # The unit is rendered as text, not as a disabled widget whose stale value can persist.
+    variable_label = st.selectbox(
+        "Variable",
+        list(by_label),
+        key="inverse_add_variable",
+        on_change=_reset_manual_value_on_variable_change,
+    )
+    definition = by_label[variable_label]
+    unit = str(definition.get("unit") or "—")
+
     with st.form("inverse-design-add-parameter", clear_on_submit=True):
         st.markdown("**Agregar un dato técnico o un objetivo de diseño**")
-        variable_label = st.selectbox("Variable", list(by_label), key="inverse_add_variable")
-        definition = by_label[variable_label]
         c1, c2 = st.columns([2, 1])
-        raw_value = c1.text_input("Valor numérico", placeholder="No se aplican valores predeterminados")
-        c2.text_input("Unidad del catálogo", value=definition.get("unit") or "—", disabled=True)
+        raw_value = c1.text_input(
+            f"Valor numérico ({unit})",
+            key="inverse_add_raw_value",
+            placeholder="No se aplican valores predeterminados",
+        )
+        with c2:
+            st.caption("Unidad del catálogo")
+            st.markdown(f"**{unit}**")
         role = st.selectbox(
             "Tipo de dato",
             ["Dato conocido", "Objetivo de diseño / salida requerida"],
