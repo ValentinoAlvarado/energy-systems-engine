@@ -955,6 +955,9 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                 str(offer_record.get("distributor_part_number") or ""),
                 str(offer_record.get("quote_reference") or ""),
                 str(offer_record.get("product_url") or ""),
+                str(offer_record.get("availability") or ""),
+                str(offer_record.get("stock_quantity") or ""),
+                str(offer_record.get("lead_time") or ""),
                 str(offer_record.get("price_breaks") or []),
             ])
 
@@ -1028,6 +1031,9 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                         str(item.get("distributor_part_number") or ""),
                         str(item.get("quote_reference") or ""),
                         str(item.get("product_url") or ""),
+                        str(item.get("availability") or ""),
+                        str(item.get("stock_quantity") or ""),
+                        str(item.get("lead_time") or ""),
                         str(item.get("price_breaks") or []),
                     ])
                     for item in offers
@@ -1036,6 +1042,7 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                     offers.append(offer_record)
                     component["supplier_offers"] = offers
                     component["supplier_offer"] = offer_record
+                    component["supplier_candidate_evaluation"] = evaluations[selected_index]
                     component.setdefault("supplier_catalog_records", []).append({
                         "provider": selected_candidate.get("provider"),
                         "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),

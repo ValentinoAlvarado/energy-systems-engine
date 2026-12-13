@@ -337,3 +337,34 @@ def test_nexar_exact_mpn_query_uses_mpn_matching_operation():
     )
     assert 'supSearchMpn(q: "ISO1410DWR"' in query
     assert "supSearch(" not in query
+
+
+
+def test_nexar_exact_mpn_search_discards_near_matches():
+    responses = [
+        _Response({"access_token": "test-access-token"}),
+        _Response({
+            "data": {
+                "supSearchMpn": {
+                    "hits": 2,
+                    "results": [
+                        {"part": {"mpn": "ISO1410DWR", "manufacturer": {"name": "Texas Instruments"}}},
+                        {"part": {"mpn": "ISO1410DWRQ1", "manufacturer": {"name": "Texas Instruments"}}},
+                    ],
+                }
+            }
+        }),
+    ]
+
+    def opener(_request, timeout=20):
+        return responses.pop(0)
+
+    results = search_nexar(
+        "ISO1410DWR",
+        client_id="test-client-id",
+        client_secret="test-client-secret",
+        exact_mpn=True,
+        opener=opener,
+    )
+    assert len(results) == 1
+    assert results[0]["mpn"] == "ISO1410DWR"

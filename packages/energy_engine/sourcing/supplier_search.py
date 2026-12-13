@@ -638,6 +638,12 @@ def search_nexar(
         part = item.get("part") or {}
         if isinstance(part, dict):
             results.extend(normalize_nexar_part(part, query))
+    if exact_mpn:
+        requested_mpn = query.strip().casefold()
+        results = [
+            item for item in results
+            if (item.get("mpn") or "").strip().casefold() == requested_mpn
+        ]
     return results
 
 
