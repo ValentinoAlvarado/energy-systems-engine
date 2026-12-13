@@ -1,0 +1,108 @@
+from __future__ import annotations
+
+import pytest
+
+from energy_engine.selection.inverse_design import (
+    get_equation_inventory,
+    get_model_inventory,
+    run_inverse_design,
+    solve_inverse_equation,
+)
+
+
+def _verified(value, unit=None):
+    return {
+        "value": value,
+        "unit": unit,
+        "verification_status": "VERIFIED_FROM_SOURCE",
+        "provenance": {"source": "fixture.pdf", "source_location": "p. 1, table 1"},
+    }
+
+
+def test_inverse_registry_covers_all_declared_formula_entries():
+    formulas = get_equation_inventory()
+    assert len(formulas) == 29
+    assert {item["id"] for item in formulas} >= {
+        "EQ-PV-001", "EQ-PV-008", "EQ-BAT-004", "EQ-INV-003", "EQ-CABLE-006"
+    }
+
+
+def test_physical_model_catalog_exposes_all_six_domains():
+    domains = get_model_inventory()
+    assert len(domains) == 6
+    assert sum(len(domain.get("equations", [])) for domain in domains) == 33
+
+
+def test_inverse_pv_mpp_solves_for_vmp_and_marks_inferred_candidate():
+    result = solve_inverse_equation(
+        "EQ-PV-001",
+        {"maximum_power_calculated_w": 165, "imp_a": _verified(9.17)},
+        "vmp_v",
+    )
+    assert result["status"] == "CANDIDATE"
+    assert result["value"] == pytest.approx(165 / 9.17)
+    assert result["value_record"]["verification_status"] == "INFERRED"
+
+
+def test_inverse_pv_string_voltage_solves_module_count_as_non_integer_candidate():
+    result = solve_inverse_equation(
+        "EQ-PV-004",
+        {
+            "string_voc_cold_v": _verified(80),
+            "voc_v": _verified(22.0),
+            "temperature_coefficient_voc_per_k": _verified(-0.003),
+            "design_cell_temperature_c": _verified(-5),
+        },
+        "series_module_count",
+    )
+    assert result["status"] == "CANDIDATE"
+    assert result["discrete_variable"] is True
+    assert result["integer_candidate_ceiling"] >= 1
+
+
+def test_inverse_normative_equation_stays_on_hold_without_complete_provenance():
+    result = solve_inverse_equation(
+        "EQ-PV-008",
+        {
+            "pv_design_current_a": _verified(12),
+            "array_isc_a": _verified(10),
+            "pv_circuit_design_factor": {
+                "value": 1.25,
+                "verification_status": "USER_DECLARED",
+            },
+        },
+        "array_isc_a",
+    )
+    assert result["status"] == "HOLD"
+
+
+def test_forward_propagation_keeps_calculated_outputs_separate_from_oem_data():
+    result = run_inverse_design({
+        "vmp_v": _verified(18.0, "V"),
+        "imp_a": _verified(9.0, "A"),
+    })
+    assert result["values"]["maximum_power_calculated_w"]["value"] == pytest.approx(162.0)
+    assert result["values"]["maximum_power_calculated_w"]["verification_status"] == "CALCULATED_FROM_VERIFIED_INPUTS"
+
+
+def test_categorical_inputs_are_preserved_for_inverse_conductor_equations():
+    result = solve_inverse_equation(
+        "EQ-CABLE-005",
+        {
+            "ac_single_phase_voltage_change_v": _verified(2.0),
+            "conductor_resistivity_ohm_m": _verified(1.724e-8),
+            "conductor_temperature_coefficient_per_k": _verified(0.00393),
+            "conductor_resistivity_reference_temperature_c": _verified(20.0),
+            "conductor_operating_temperature_c": _verified(20.0),
+            "cable_length_m": _verified(10.0),
+            "circuit_nominal_voltage_v": _verified(230.0),
+            "design_current_a": _verified(10.0),
+            "parallel_conductor_runs_per_pole": _verified(1),
+            "power_factor": _verified(0.8),
+            "power_factor_characteristic": {"value": "LAGGING", "verification_status": "USER_DECLARED"},
+            "reactance_ohm_per_km": _verified(0.2),
+        },
+        "conductor_cross_section_mm2",
+    )
+    assert result["status"] == "CANDIDATE"
+    assert result["value"] > 0

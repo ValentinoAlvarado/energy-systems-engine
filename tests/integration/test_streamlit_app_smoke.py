@@ -11,3 +11,4 @@ def test_streamlit_app_starts_on_project_workspace():
     assert app.title[0].value == "Solar Energy Systems Engine"
     assert "Proyecto solar" in app.radio[0].options
     assert "Configuración FV" in app.radio[0].options
+    assert "Diseño inverso solar" in app.radio[0].options

@@ -80,3 +80,28 @@ Punto de entrada Streamlit: `apps/web/app.py`. El workspace actual usa estado de
 
 
 La vista **Almacenamiento y conversión** está integrada con EQ-PV-006 y con los modelos BESS/MPPT/inversor/BMS. Los setpoints del usuario se contrastan con límites OEM independientes y verificados; no se utilizan eficiencias, SOH, DoD ni límites de tensión predeterminados.
+
+
+## Diseño inverso y búsqueda comercial
+
+La vista **Diseño inverso solar** reúne selección de componentes ancla, objetivos, entradas A–F, propagación algebraica explícita y generación de requisitos para los equipos pendientes. Conserva la distinción entre datos OEM verificados, objetivos de diseño, mediciones, valores calculados e información normativa.
+
+La página muestra la biblioteca completa de 29 ecuaciones de diseño y los 33 modelos físicos registrados en los seis dominios. La disponibilidad de una ecuación en el catálogo no implica que tenga un solver validado: los modelos sin implementación suficiente, con varias soluciones o con datos normativos incompletos permanecen en HOLD. Los despejes inversos implementados se enumeran por ecuación y sus resultados se registran como candidatos inferidos; nunca se transforman automáticamente en datos OEM.
+
+### Búsqueda de proveedores
+
+El módulo de sourcing usa adaptadores de catálogo con un esquema normalizado:
+
+- **Mouser Search API v2:** búsqueda por palabra clave y datos de producto, MPN, fabricante, disponibilidad, datasheet y tramos de precio.
+- **Nexar / Octopart Supply API:** búsqueda por palabra clave con resultados de componentes y ofertas de distribuidores, inventario, precios y plazo de fábrica.
+- **Catálogos OEM y distribuidores especializados:** registro documental trazable cuando las familias industriales/energéticas no están indexadas por los agregadores de componentes electrónicos.
+
+Configura las credenciales fuera del repositorio:
+
+    MOUSER_API_KEY=...
+    NEXAR_CLIENT_ID=...
+    NEXAR_CLIENT_SECRET=...
+
+También pueden configurarse en `.streamlit/secrets.toml` para un despliegue administrado. No guardar credenciales reales en Git. Consulta `docs/supplier-catalog-search.md` para el alcance, el flujo de búsqueda y los límites.
+
+Un resultado de catálogo es un **candidato**, no una aprobación. La coincidencia por palabras clave no confirma tensión, corriente, capacidad de corte, aislamiento, condiciones térmicas ni compatibilidad con los puertos del sistema. La aprobación exige el MPN exacto, ficha técnica, variante, condición, unidad y evidencia revisable.

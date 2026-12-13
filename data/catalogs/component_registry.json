@@ -772,6 +772,19 @@
         "salida q0.1/q0.5/q0.9",
         "API/inferencia"
       ]
+    },
+    {
+      "id": "rs485_transceiver",
+      "label": "Transceptor / interfaz RS-485 aislada",
+      "family": "communication",
+      "description": "Interfaz física de comunicaciones RS-485, con o sin aislamiento galvánico. La variante y el método de aislamiento deben documentarse.",
+      "attribute_ids": [],
+      "ports": [
+        "bus RS-485 A/B",
+        "lado lógico UART",
+        "alimentación",
+        "referencia/PE según fabricante"
+      ]
     }
   ],
   "note": "Registro extensible de equipos y componentes comerciales externos. Tener un tipo registrado no significa que su extracción automática desde datasheets esté implementada."

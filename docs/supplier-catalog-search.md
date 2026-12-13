@@ -1,0 +1,59 @@
+# Universal supplier catalog search
+
+## Purpose
+
+The **Diseño inverso solar** page can query commercial catalogs after it derives requirements from selected components, design targets and operating scenarios. Supplier search is a sourcing step, not a technical approval step.
+
+## Providers
+
+### Mouser Search API v2
+
+The adapter uses the v2 keyword endpoint or keyword-plus-manufacturer endpoint. It normalizes the manufacturer, MPN, Mouser distributor part number, description, category, datasheet URL, product URL, availability, lifecycle, lead time, MOQ, price breaks and raw product attributes.
+
+Mouser's API documentation describes keyword and part-number searches, up to 50 results per request, and product data that includes MPN, manufacturer, availability, datasheet, lifecycle, lead time and price breaks. API key registration and usage limits are governed by Mouser.
+
+- API documentation: https://api.mouser.com/api/docs/ui/index?urls.primaryName=api%2Fdocs%2FV2
+- API access: https://www.mouser.com/en/api-search/
+
+### Nexar / Octopart Supply API
+
+The adapter uses OAuth 2.0 client credentials and the GraphQL `supSearch` query. It expands each part into distributor-offer rows and preserves seller, inventory level, price breaks, currency, click-through URL and factory lead time.
+
+- API overview: https://www.altium.com/documentation/altium-developer-center/octopart/api
+- Search: https://www.altium.com/documentation/altium-developer-center/octopart/api/search
+- Authorization: https://www.altium.com/documentation/altium-developer-center/octopart/api/authorization
+- Developer portal: https://portal.nexar.com/
+
+Nexar/Octopart is a multi-distributor supply-chain search service for electronic components. It is not a universal catalog of photovoltaic modules, commercial MPPT controllers, inverters or residential batteries.
+
+## Configuration
+
+Set the credentials in process environment variables:
+
+    MOUSER_API_KEY=
+    NEXAR_CLIENT_ID=
+    NEXAR_CLIENT_SECRET=
+
+For Streamlit deployment, the same names can be supplied via the deployment's secrets manager or `.streamlit/secrets.toml`. The secrets file containing real credentials remains untracked and must never be committed.
+
+## Search and inverse design
+
+The page constructs a keyword query from the selected component family and only those derived variables relevant to that family. The user can add an MPN, manufacturer, or free-text qualifier. Mouser and Nexar are queried independently; failure of one provider does not suppress successful results from another.
+
+The providers return normalized supplier candidates. Raw supplier attribute labels and values are retained. They are not automatically translated into verified engineering variables. Until a datasheet or other approved evidence establishes the exact MPN, variant, test condition, units and source location, a candidate remains `SUPPLIER_CANDIDATE_UNVERIFIED`.
+
+## Technical acceptance gates
+
+1. **Discovery:** a keyword, category or MPN match has been returned by a provider.
+2. **Identity:** confirm manufacturer and exact MPN / variant.
+3. **Evidence:** retrieve and parse the OEM datasheet and retain revision, page/table, original value, unit and test condition.
+4. **Mapping:** map source attributes into canonical engineering variables without losing original source data.
+5. **Verification:** verify each critical OEM parameter and port/interface from the original evidence.
+6. **Compatibility:** re-run forward and inverse equations, operating-window limits, electrical interfaces and applicable normative checks.
+7. **Selection:** promote the candidate to a selected component only after the relevant engineering gates are satisfied.
+
+Price, stock and lead-time data are volatile commercial observations. Store provider name, seller, retrieval time, currency, quantity break, URL and any regional qualification. Do not treat an API quote as a delivered price in Peru unless shipping, tax, currency conversion, and availability for the Peruvian destination are separately verified.
+
+## Scope gap
+
+Mouser and Nexar focus on electronic components, semiconductors, protection, interconnects and automation products. Large PV modules, commercial MPPTs, off-grid inverters and LiFePO4 batteries often require manufacturer or specialist-distributor catalogs. Those families must use separate supplier adapters or an evidence-backed manual quotation workflow. The application must never manufacture catalog matches for products that a provider did not return.

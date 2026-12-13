@@ -13,6 +13,7 @@ import streamlit as st
 from apps.web.views.catalogs import render_attribute_catalog_page, render_formula_page
 from apps.web.views.comparison import render_comparison_page
 from apps.web.views.conductor_design import render_conductor_design_page
+from apps.web.views.inverse_design import render_inverse_design_page
 from apps.web.views.products import render_products_page
 from apps.web.views.pv_design import render_pv_design_page
 from apps.web.views.storage_conversion import render_storage_conversion_page
@@ -32,7 +33,7 @@ from energy_engine.catalog.registry import (
     validate_catalogs,
 )
 
-APP_BUILD_ID = "ESE-SOLAR-ENGINE-1.1"
+APP_BUILD_ID = "ESE-SOLAR-ENGINE-1.2-INVERSE-DESIGN"
 
 st.set_page_config(
     page_title="Solar Energy Systems Engine",
@@ -75,6 +76,7 @@ for key, value in SESSION_DEFAULTS.items():
         st.session_state[key] = value
 
 page_options = [
+    "Diseño inverso solar",
     "Proyecto solar",
     "Configuración FV",
     "Almacenamiento y conversión",
@@ -121,7 +123,9 @@ if issues:
         for issue in issues:
             st.write(f"- {issue}")
 
-if selected_page == "Proyecto solar":
+if selected_page == "Diseño inverso solar":
+    render_inverse_design_page()
+elif selected_page == "Proyecto solar":
     render_project_page()
 elif selected_page == "Configuración FV":
     render_pv_design_page()
