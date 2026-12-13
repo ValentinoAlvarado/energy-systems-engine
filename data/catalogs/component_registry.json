@@ -74,7 +74,8 @@
         "temperature_coefficient_voc_absolute_v_per_k",
         "temperature_coefficient_isc_absolute_a_per_k",
         "temperature_coefficient_pmax_absolute_w_per_k",
-        "temperature_coefficient_vmp_absolute_v_per_k"
+        "temperature_coefficient_vmp_absolute_v_per_k",
+        "ptc_power_w"
       ],
       "ports": [
         "DC+",
@@ -172,7 +173,13 @@
         "inverter_surge_power_w",
         "inverter_surge_efficiency_pct",
         "inverter_surge_duration_s",
-        "inverter_efficiency_pct"
+        "inverter_efficiency_pct",
+        "dc_input_voltage_nominal_v",
+        "dc_input_current_max_a",
+        "inverter_dc_power_at_max_ac_output_w",
+        "inverter_standby_power_w",
+        "inverter_night_tare_power_w",
+        "cec_hybrid_model"
       ],
       "ports": [
         "DC+/-",
