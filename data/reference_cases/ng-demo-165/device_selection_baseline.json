@@ -29,7 +29,111 @@
         "Maximum system voltage and maximum series fuse rating",
         "Connector type and terminal details"
       ],
-      "notes": "The 165 W project rating is recorded as the selected module rating. Electrical limits and temperature coefficients are not certified by this baseline."
+      "notes": "The 165 W project rating is recorded as the selected module rating. Electrical limits and temperature coefficients are not certified by this baseline.",
+      "visual": {
+        "image_url": "https://bsg-i.nbxc.com/product/7d/ca/96/11ac0b7e0847f5fb76746a0c43.jpg%4095Q.webp",
+        "image_status": "REFERENCE_ONLY",
+        "image_caption": "Imagen referencial de módulo FV de 165 W; no identifica el MPN CSUN165-36M.",
+        "image_source_url": "https://www.pvsolarchina.com/wp-content/uploads/2011/10/Monocrystalline-Solar-Panel-SSA165W-36M.pdf"
+      },
+      "reference_attributes": [
+        {
+          "name": "vmp_v",
+          "value": 18.95,
+          "unit": "V",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Tensión de máxima potencia; tabla CSUN165-36M.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "imp_a",
+          "value": 8.71,
+          "unit": "A",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Corriente de máxima potencia; tabla CSUN165-36M.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "voc_v",
+          "value": 22.35,
+          "unit": "V",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Tensión de circuito abierto; tabla CSUN165-36M.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "isc_a",
+          "value": 9.15,
+          "unit": "A",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Corriente de cortocircuito; tabla CSUN165-36M.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "power_tolerance_pct",
+          "value": 3,
+          "unit": "%",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Tolerancia común publicada para la gama; interpretada como ±3%.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "maximum_system_voltage_v",
+          "value": 1000,
+          "unit": "V",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Tensión máxima de sistema publicada para la gama.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "maximum_series_fuse_a",
+          "value": 15,
+          "unit": "A",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Fusible máximo publicado para el módulo.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "weight_kg",
+          "value": 12.5,
+          "unit": "kg",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Masa publicada para CSUN165-36M.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
     },
     {
       "asset_id": "MPPT-001",
@@ -46,7 +150,63 @@
         "Rated charge current and supported battery profile",
         "Communication interface, protocol, connector pinout and isolation requirements"
       ],
-      "notes": "Do not substitute data from another XTRA2210N variant without confirming equivalence."
+      "notes": "Do not substitute data from another XTRA2210N variant without confirming equivalence.",
+      "visual": {
+        "image_url": "https://solarpanel.vip/cdn/shop/products/XTRA_2210N-XDS2.webp?v=1658581430&width=1445",
+        "image_status": "MODEL_LISTING",
+        "image_caption": "Imagen de listado para XTRA2210N-XDS2; revisar revisión y etiqueta del equipo.",
+        "image_source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve"
+      },
+      "reference_attributes": [
+        {
+          "name": "charge_current_max_a",
+          "value": 20,
+          "unit": "A",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Corriente nominal de carga indicada por clasificación XTRA2210N.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "battery_voltage_min_v",
+          "value": 12,
+          "unit": "V",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Sistema nominal soportado 12/24 V; confirmar condiciones exactas en manual OEM.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "battery_voltage_max_v",
+          "value": 24,
+          "unit": "V",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Sistema nominal soportado 12/24 V; confirmar condiciones exactas en manual OEM.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pv_input_voltage_max_v",
+          "value": 100,
+          "unit": "V",
+          "verification_status": "UNVERIFIED_CANDIDATE",
+          "provenance": {
+            "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Voc máxima indicada por codificación de familia XTRA2210N; verificar manual de la revisión concreta.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
     },
     {
       "asset_id": "BESS-001",
@@ -69,7 +229,63 @@
         "Temperature operating and charging limits",
         "Short-circuit protection characteristics and terminal specifications"
       ],
-      "notes": "The integrated BMS is part of the selected battery. Its current-time limits must be compared with the inverter surge envelope."
+      "notes": "The integrated BMS is part of the selected battery. Its current-time limits must be compared with the inverter surge envelope.",
+      "visual": {
+        "image_url": null,
+        "image_status": "EXACT_IMAGE_PENDING",
+        "image_caption": "Fotografía exacta del LP12100GB001 pendiente.",
+        "image_source_url": "https://litechpower.com/es/producto/litech-power-lifepo4-12v-12-8v-100ah-golf-cart-battery-lp12100gb001/"
+      },
+      "reference_attributes": [
+        {
+          "name": "battery_voltage_min_v",
+          "value": 10,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://litechpower.com/es/producto/litech-power-lifepo4-12v-12-8v-100ah-golf-cart-battery-lp12100gb001/",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Extremo inferior del rango de tensión del fabricante.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "battery_voltage_max_v",
+          "value": 14.6,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://litechpower.com/es/producto/litech-power-lifepo4-12v-12-8v-100ah-golf-cart-battery-lp12100gb001/",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Extremo superior del rango de tensión del fabricante.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "nominal_energy_kwh",
+          "value": 1.28,
+          "unit": "kWh",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://litechpower.com/es/producto/litech-power-lifepo4-12v-12-8v-100ah-golf-cart-battery-lp12100gb001/",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Energía nominal publicada por fabricante.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "discharge_current_max_a",
+          "value": 100,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://litechpower.com/es/producto/litech-power-lifepo4-12v-12-8v-100ah-golf-cart-battery-lp12100gb001/",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Corriente máxima de descarga continua publicada por fabricante.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
     },
     {
       "asset_id": "INV-001",
@@ -90,7 +306,27 @@
         "AC output voltage, frequency, waveform and neutral arrangement",
         "Earthing, neutral-earth bonding and residual-current protection instructions"
       ],
-      "notes": "The project ratings are recorded as previously selected design values; surge coordination remains pending against the battery BMS current-time curve."
+      "notes": "The project ratings are recorded as previously selected design values; surge coordination remains pending against the battery BMS current-time curve.",
+      "visual": {
+        "image_url": "https://www.exasoft.cz/epever-ipower-ip500-12-plus-t-menic-12v-230v-0-5kw-cista-sinus_ie16512987.jpg",
+        "image_status": "FAMILY_VARIANT_REFERENCE",
+        "image_caption": "Imagen de la familia iPower Plus; el sufijo -T de la imagen no confirma la variante IP500-12-Plus.",
+        "image_source_url": "https://www.exasoft.cz/epever-ipower-ip500-12-plus-t-menic-12v-230v-0-5kw-cista-sinus_d409147.html"
+      },
+      "reference_attributes": [
+        {
+          "name": "inverter_surge_duration_s",
+          "value": 5,
+          "unit": "s",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/2108/IPower-Plus-Manual-EN-V2.1.pdf",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Potencia de sobrecarga 1000 W durante 5 s, según manual EPEVER.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
     },
     {
       "asset_id": "MTR-AC-001",
@@ -106,7 +342,63 @@
         "RS-485 physical interface and Modbus RTU register map",
         "Supply and environmental requirements"
       ],
-      "notes": "The meter is intended for AC-side measurement. Confirm the exact suffix and communications variant before procurement."
+      "notes": "The meter is intended for AC-side measurement. Confirm the exact suffix and communications variant before procurement.",
+      "visual": {
+        "image_url": "https://www.eastrongroup.com/eastrongroup/2024/04/25/sdm120-m-5-3.png",
+        "image_status": "OEM_FAMILY_IMAGE",
+        "image_caption": "Imagen oficial de la familia SDM120-M; confirmar sufijo MID exacto.",
+        "image_source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html"
+      },
+      "reference_attributes": [
+        {
+          "name": "ac_voltage_v",
+          "value": 230,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Tensión nominal publicada por Eastron.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "rated_current_a",
+          "value": 5,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Corriente Ib/Iref publicada por Eastron; no es el máximo directo.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "operating_voltage_min_v",
+          "value": 100,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Límite inferior de tensión operativa publicada por Eastron.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "operating_voltage_max_v",
+          "value": 277,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
+            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
+            "note": "Límite superior de tensión operativa publicada por Eastron.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
     },
     {
       "asset_id": "DAQ-001",
@@ -121,7 +413,14 @@
         "GPIO allocation and electrical limits",
         "USB and programming interface"
       ],
-      "notes": "The exact DevKit variant must be identified. GPIO/ADC pins must not be connected directly to PV, battery bus, inverter DC or AC mains."
+      "notes": "The exact DevKit variant must be identified. GPIO/ADC pins must not be connected directly to PV, battery bus, inverter DC or AC mains.",
+      "visual": {
+        "image_url": "https://www.espressif.com/sites/default/files/dev-board/ESP32-S3-DevKitC-1%20%E5%B0%8F.png",
+        "image_status": "OEM_FAMILY_IMAGE",
+        "image_caption": "Imagen oficial ESP32-S3-DevKitC-1; variante y revisión de la placa todavía por identificar.",
+        "image_source_url": "https://www.espressif.com/en/products/devkits/esp32-devkitc/overview"
+      },
+      "reference_attributes": []
     }
   ],
   "held_assets": [
