@@ -333,3 +333,54 @@ def test_all_physical_count_attributes_are_integer_valued():
         if item.get("dimension") == "count" and item.get("value_type") != "integer"
     ]
     assert invalid == []
+
+
+
+def test_battery_candidate_current_requirements_are_divided_by_parallel_strings():
+    from apps.web.views.inverse_design import _auto_supplier_constraints
+
+    result = {
+        "values": {
+            "battery_bank_nominal_energy_kwh": {"value": 5.12, "unit": "kWh"},
+            "battery_modules_series_count": {"value": 1, "unit": "1"},
+            "battery_strings_parallel_count": {"value": 2, "unit": "1"},
+            "inverter_dc_current_continuous_a": {"value": 100, "unit": "A"},
+            "mppt_battery_charge_current_a": {"value": 40, "unit": "A"},
+        }
+    }
+    constraints = _auto_supplier_constraints("Batería LiFePO4", result)
+    assert constraints["nominal_energy_kwh"]["value"] == 2.56
+    assert constraints["discharge_current_max_a"]["value"] == 50
+    assert constraints["charge_current_max_a"]["value"] == 20
+
+
+def test_inverter_candidate_uses_load_transient_not_selected_inverter_rating():
+    from apps.web.views.inverse_design import _auto_supplier_constraints
+
+    result = {
+        "values": {
+            "ac_load_power_w": {"value": 350, "unit": "W"},
+            "load_surge_power_required_w": {"value": 700, "unit": "W"},
+            "load_surge_duration_required_s": {"value": 3, "unit": "s"},
+            "battery_terminal_voltage_under_load_min_v": {"value": 11.2, "unit": "V"},
+            "battery_voltage_range_max_v": {"value": 14.6, "unit": "V"},
+        }
+    }
+    constraints = _auto_supplier_constraints("Inversor DC/AC", result)
+    assert constraints["surge_power_w"]["value"] == 700
+    assert constraints["inverter_surge_duration_s"]["value"] == 3
+
+
+
+def test_esd_supplier_parameters_map_with_explicit_units():
+    from energy_engine.sourcing.supplier_search import map_supplier_attributes_to_canonical
+
+    canonical, unmapped = map_supplier_attributes_to_canonical({
+        "ESD Contact Discharge": "8 kV",
+        "ESD Air Discharge": "15 kV",
+        "Line Capacitance": "0.5 pF",
+    })
+    assert canonical["esd_contact_discharge_kv"]["value"] == 8
+    assert canonical["esd_air_discharge_kv"]["value"] == 15
+    assert canonical["signal_capacitance_pf"]["value"] == 0.5
+    assert unmapped == []

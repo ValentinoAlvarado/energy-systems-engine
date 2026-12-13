@@ -2435,6 +2435,581 @@
       "description": "Variación fasorial aproximada de tensión línea-línea en sistema equilibrado, con signo.",
       "variable_class": "E",
       "class_label": "Calculado"
+    },
+    {
+      "id": "logic_voltage_v",
+      "label": "Tensión lógica de interfaz",
+      "unit": "V",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_transceiver",
+        "embedded_data_acquisition_devkit"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Parámetro de compatibilidad eléctrica de la interfaz lógica; el dominio ESP32-S3 utiliza lógica de 3.3 V.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "galvanic_isolation_voltage_v",
+      "label": "Tensión de aislamiento galvánico",
+      "unit": "V",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_transceiver",
+        "isolated_dc_dc_converter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Nivel de aislamiento declarado por el OEM; el umbral requerido debe provenir del estudio de aislamiento.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "data_rate_mbps",
+      "label": "Velocidad máxima de datos",
+      "unit": "Mbit/s",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_transceiver"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Velocidad máxima soportada por el transceptor; compararla con la tasa Modbus configurada.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "rs485_transceiver_channel_count",
+      "label": "Canales RS-485 independientes",
+      "unit": "—",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_transceiver"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Cantidad de canales transceptores independientes por dispositivo comercial.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "rs485_common_mode_min_v",
+      "label": "Límite inferior de modo común RS-485",
+      "unit": "V",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_transceiver"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Límite inferior de tensión de modo común declarado por el fabricante.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "rs485_common_mode_max_v",
+      "label": "Límite superior de modo común RS-485",
+      "unit": "V",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_transceiver"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Límite superior de tensión de modo común declarado por el fabricante.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "rs485_termination_resistance_ohm",
+      "label": "Resistencia de terminación RS-485",
+      "unit": "Ω",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_termination_network",
+        "rs485_transceiver"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Resistencia de terminación integrada o externa; debe coincidir con la impedancia característica del cable.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "filter_attenuation_db",
+      "label": "Atenuación del filtro EMI",
+      "unit": "dB",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "emi_filter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Atenuación declarada en función de la frecuencia y modo común/diferencial.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "output_ripple_mv",
+      "label": "Rizado de salida",
+      "unit": "mV",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "dc_dc_converter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Rizado pico a pico de salida del convertidor DC/DC.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "quiescent_current_ma",
+      "label": "Corriente en vacío",
+      "unit": "mA",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_transceiver",
+        "dc_dc_converter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Consumo propio del módulo sin carga externa.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "terminal_pitch_mm",
+      "label": "Paso entre terminales",
+      "unit": "mm",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "terminal_block",
+        "connector"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Paso mecánico entre terminales para compatibilidad de montaje.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "connector_type",
+      "label": "Tipo de conector",
+      "unit": "—",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "connector",
+        "terminal_block"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Familia/interfaz mecánica del conector.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "ingress_protection_ip",
+      "label": "Grado de protección IP",
+      "unit": "—",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "electronic_enclosure"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Grado IP declarado; requiere objetivo ambiental de instalación.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "operating_temperature_min_c",
+      "label": "Temperatura mínima de operación",
+      "unit": "°C",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_transceiver",
+        "dc_dc_converter",
+        "emi_filter",
+        "electronic_enclosure",
+        "embedded_data_acquisition_devkit"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Límite inferior de temperatura de operación.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "operating_temperature_max_c",
+      "label": "Temperatura máxima de operación",
+      "unit": "°C",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_transceiver",
+        "dc_dc_converter",
+        "emi_filter",
+        "electronic_enclosure",
+        "embedded_data_acquisition_devkit"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Límite superior de temperatura de operación.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "residual_current_trip_ma",
+      "label": "Corriente diferencial residual",
+      "unit": "mA",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rcd"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Sensibilidad nominal de disparo del dispositivo diferencial.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "rated_voltage_v",
+      "label": "Tensión nominal",
+      "unit": "V",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "dc_fuse",
+        "circuit_breaker",
+        "connector",
+        "terminal_block",
+        "ac_meter",
+        "distribution_board"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Tensión nominal del componente y tipo de corriente AC/DC.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "breaking_capacity_ka",
+      "label": "Poder de corte",
+      "unit": "kA",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "dc_fuse",
+        "circuit_breaker"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Capacidad de interrupción declarada para la tensión y tipo de corriente correspondientes.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "cable_ampacity_a",
+      "label": "Capacidad de corriente del cable",
+      "unit": "A",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "cable",
+        "grounding_conductor"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Ampacidad del conductor bajo método de instalación, temperatura y agrupamiento declarados.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "continuous_operating_voltage_uc_v",
+      "label": "Tensión máxima continua Uc",
+      "unit": "V",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "spd"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Tensión máxima continua admisible del SPD.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "surge_protection_voltage_up_v",
+      "label": "Nivel de protección Up",
+      "unit": "V",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "spd"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Nivel de protección residual del SPD.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "rs485_interface_specification",
+      "label": "Especificación de interfaz RS485",
+      "unit": "—",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_transceiver",
+        "mppt_controller",
+        "ac_meter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Modo half/full duplex, aislamiento, terminales y compatibilidad lógica documentados.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "pole_count",
+      "label": "Número de polos",
+      "unit": "—",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "circuit_breaker",
+        "rcd",
+        "disconnect_switch"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Número de polos del dispositivo de maniobra/protección.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "trip_curve",
+      "label": "Curva de disparo",
+      "unit": "—",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "circuit_breaker"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Curva/tiempo de disparo declarada por el fabricante.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "maximum_series_fuse_a",
+      "label": "Fusible máximo en serie",
+      "unit": "A",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Corriente nominal máxima del fusible de protección en serie del módulo.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "auxiliary_5v_current_required_a",
+      "label": "Corriente requerida del riel auxiliar de 5 V",
+      "unit": "A",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "dc_dc_converter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Demanda continua/pico agregada del DevKit y módulos auxiliares en el riel de 5 V.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "auxiliary_dc_input_current_required_a",
+      "label": "Corriente requerida de entrada DC auxiliar",
+      "unit": "A",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "dc_dc_converter",
+        "dc_fuse",
+        "emi_filter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Corriente de entrada del convertidor calculada desde potencia de salida, eficiencia y tensión mínima.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "auxiliary_branch_fault_current_ka",
+      "label": "Corriente de cortocircuito prospectiva de rama auxiliar",
+      "unit": "kA",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "dc_fuse"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Corriente de cortocircuito prospectiva en el punto de instalación para coordinar el poder de corte.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "esd_contact_discharge_kv",
+      "label": "Nivel ESD de descarga por contacto",
+      "unit": "kV",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_esd_protection"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Nivel de inmunidad de descarga por contacto especificado por OEM.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "esd_air_discharge_kv",
+      "label": "Nivel ESD de descarga por aire",
+      "unit": "kV",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_esd_protection"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Nivel de inmunidad de descarga por aire especificado por OEM.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "surge_line_to_ground_kv",
+      "label": "Inmunidad a sobretensión línea-tierra",
+      "unit": "kV",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_esd_protection"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Nivel de inmunidad a sobretensión línea-tierra especificado por OEM.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "signal_capacitance_pf",
+      "label": "Capacitancia de protección de línea",
+      "unit": "pF",
+      "source_role": "project_design_input_or_oem_parameter",
+      "extract_from_datasheet": true,
+      "editable_by_user": true,
+      "component_types": [
+        "rs485_esd_protection"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE_OR_USER_REQUIREMENT",
+      "description": "Capacitancia parásita de la protección sobre las líneas A/B.",
+      "variable_class": "A",
+      "class_label": "Diseño / requisito técnico"
+    },
+    {
+      "id": "load_surge_power_required_w",
+      "label": "Potencia de arranque requerida de la carga",
+      "unit": "W",
+      "source_role": "project_load_transient_requirement",
+      "component_types": [
+        "electrical_load",
+        "ac_motor",
+        "inverter"
+      ],
+      "description": "Potencia transitoria requerida por las cargas; no inferirla de la potencia nominal continua.",
+      "resolution_policy": "REQUIRES_LOAD_STARTING_PROFILE",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "equation_refs": [],
+      "variable_class": "A",
+      "class_label": "Diseño / carga"
+    },
+    {
+      "id": "load_surge_duration_required_s",
+      "label": "Duración requerida de potencia de arranque",
+      "unit": "s",
+      "source_role": "project_load_transient_requirement",
+      "component_types": [
+        "electrical_load",
+        "ac_motor",
+        "inverter"
+      ],
+      "description": "Duración del evento transitorio de carga.",
+      "resolution_policy": "REQUIRES_LOAD_STARTING_PROFILE",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "equation_refs": [],
+      "variable_class": "A",
+      "class_label": "Diseño / carga"
     }
   ],
   "classification": {

@@ -237,23 +237,21 @@ FAMILY_CANDIDATE_RULES = {
         ("mppt_voltage_min_v", "string_vmp_hot_v", "<="),
         ("mppt_voltage_max_v", "string_vmp_hot_v", ">="),
     ],
-    "Batería LiFePO4": [
-        ("discharge_current_max_a", "inverter_dc_current_continuous_a", ">="),
-        ("charge_current_max_a", "mppt_battery_charge_current_a", ">="),
-        ("nominal_energy_kwh", "battery_bank_nominal_energy_kwh", ">="),
-    ],
+    "Batería LiFePO4": [],
     "BMS externo": [
         ("bms_current_max_a", "inverter_dc_current_surge_a", ">="),
     ],
     "Inversor DC/AC": [
         ("ac_output_power_w", "ac_load_power_w", ">="),
-        ("surge_power_w", "inverter_surge_power_w", ">="),
+        ("surge_power_w", "load_surge_power_required_w", ">="),
+        ("inverter_surge_duration_s", "load_surge_duration_required_s", ">="),
         ("dc_input_voltage_min_v", "battery_terminal_voltage_under_load_min_v", "<="),
         ("dc_input_voltage_max_v", "battery_voltage_range_max_v", ">="),
     ],
     "Convertidor DC/DC 12.8 V a 5 V": [
         ("dc_input_voltage_min_v", "battery_voltage_range_min_v", "<="),
         ("dc_input_voltage_max_v", "battery_voltage_range_max_v", ">="),
+        ("dc_output_current_max_a", "auxiliary_5v_current_required_a", ">="),
     ],
     "Convertidor DC/DC aislado RS-485": [],
     "Protección de entrada DC auxiliar": [
@@ -319,6 +317,71 @@ FAMILY_CANDIDATE_RULES = {
     "Interfaz RS-485 aislada": [],
     "Placa ESP32-S3 DevKit": [],
 }
+
+FAMILY_REQUIRED_VARIABLES = {
+    "Módulo fotovoltaico": [
+        "pv_dc_power_estimate_w", "series_module_count", "parallel_string_count",
+        "design_cell_temperature_c", "maximum_cell_temperature_c",
+    ],
+    "Controlador MPPT": [
+        "string_voc_cold_v", "array_isc_a", "string_vmp_hot_v",
+        "mppt_battery_charge_current_a", "battery_charge_voltage_target_v",
+    ],
+    "Batería LiFePO4": [
+        "battery_bank_nominal_energy_kwh", "battery_modules_series_count",
+        "battery_strings_parallel_count", "inverter_dc_current_continuous_a", "mppt_battery_charge_current_a", "battery_voltage_range_min_v",
+        "battery_voltage_range_max_v",
+    ],
+    "Inversor DC/AC": [
+        "ac_load_power_w", "load_surge_power_required_w",
+        "load_surge_duration_required_s", "battery_terminal_voltage_under_load_min_v",
+        "battery_voltage_range_max_v",
+    ],
+    "Convertidor DC/DC 12.8 V a 5 V": [
+        "battery_voltage_range_min_v", "battery_voltage_range_max_v",
+        "auxiliary_5v_current_required_a",
+    ],
+    "Convertidor DC/DC aislado RS-485": [
+        "battery_voltage_range_min_v", "battery_voltage_range_max_v",
+        "galvanic_isolation_voltage_v",
+    ],
+    "Interfaz RS-485 aislada": [
+        "logic_voltage_v", "rs485_transceiver_channel_count", "data_rate_mbps",
+        "galvanic_isolation_voltage_v", "rs485_common_mode_min_v",
+        "rs485_common_mode_max_v",
+    ],
+    "Protección ESD RS-485": [
+        "esd_contact_discharge_kv", "esd_air_discharge_kv",
+        "surge_line_to_ground_kv", "signal_capacitance_pf",
+    ],
+    "Fusible DC rama auxiliar": [
+        "battery_voltage_range_max_v", "auxiliary_dc_input_current_required_a",
+        "auxiliary_branch_fault_current_ka",
+    ],
+    "Filtro EMI DC": [
+        "battery_voltage_range_max_v", "auxiliary_dc_input_current_required_a",
+        "filter_attenuation_db",
+    ],
+    "Interruptor diferencial AC": [
+        "ac_voltage_v", "phase_count", "residual_current_trip_ma",
+    ],
+    "Conector eléctrico": ["rated_current_a", "rated_voltage_v", "connector_type"],
+    "Bornera / terminal": ["rated_current_a", "rated_voltage_v", "terminal_pitch_mm"],
+    "Cable de comunicaciones RS-485": ["conductor_cross_section_mm2", "cable_ampacity_a"],
+    "Terminación RS-485": ["rs485_termination_resistance_ohm"],
+    "Envolvente electrónica": [
+        "ingress_protection_ip", "operating_temperature_min_c",
+        "operating_temperature_max_c",
+    ],
+    "Medidor de energía AC": ["ac_voltage_v", "phase_count", "rated_current_a"],
+    "Placa ESP32-S3 DevKit": [
+        "logic_voltage_v", "operating_temperature_min_c",
+        "operating_temperature_max_c", "output_ripple_mv",
+    ],
+}
+
+
+
 
 
 def _flatten_product_fields(value: Any, prefix: str = "") -> list[tuple[str, str]]:
@@ -737,6 +800,35 @@ def _auto_supplier_constraints(
                 "design_count_variables": list(design_counts),
             }
 
+        if family_label == "Batería LiFePO4":
+            parallel_count = values.get("battery_strings_parallel_count", {}).get("value")
+            current_requirements = (
+                ("discharge_current_max_a", "inverter_dc_current_continuous_a"),
+                ("charge_current_max_a", "mppt_battery_charge_current_a"),
+            )
+            try:
+                parallel_count = float(parallel_count)
+                if parallel_count <= 0 or not parallel_count.is_integer():
+                    raise ValueError("parallel count must be a positive integer")
+            except (TypeError, ValueError):
+                parallel_count = None
+            if parallel_count is not None:
+                for candidate_attribute, system_variable in current_requirements:
+                    total_current = values.get(system_variable, {}).get("value")
+                    try:
+                        per_pack_current = float(total_current) / parallel_count
+                    except (TypeError, ValueError, ZeroDivisionError):
+                        continue
+                    if math_is_finite(per_pack_current):
+                        constraints[candidate_attribute] = {
+                            "value": per_pack_current,
+                            "unit": definitions.get(candidate_attribute, {}).get("unit"),
+                            "operator": ">=",
+                            "source": "INVERSE_EQUATION_PER_PARALLEL_BATTERY_STRING",
+                            "source_variable": system_variable,
+                            "parallel_string_count": int(parallel_count),
+                        }
+
     return constraints
 
 def _add_supplier_constraint() -> None:
@@ -918,6 +1010,23 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
         )
     if overridden:
         st.warning("Los filtros manuales sustituyen los automáticos para: " + ", ".join(overridden))
+
+    required_variables = FAMILY_REQUIRED_VARIABLES.get(family_label, [])
+    current_values = (result or {}).get("values", {})
+    missing_required = [
+        variable_id for variable_id in required_variables
+        if not isinstance(current_values.get(variable_id), dict)
+        or current_values[variable_id].get("value") is None
+    ]
+    if missing_required:
+        labels = _variable_labels()
+        st.warning(
+            "La búsqueda todavía no puede aplicar todos los filtros de ingeniería. "
+            "Faltan parámetros de diseño/OEM: "
+            + "; ".join(labels.get(item, item) for item in missing_required)
+            + ". Completa los datos conocidos o incorpora primero un equipo ancla; "
+            "los candidatos seguirán en HOLD cuando la compatibilidad no pueda demostrarse."
+        )
 
     with st.expander("Definir o refinar filtros paramétricos", expanded=False):
         _add_supplier_constraint()

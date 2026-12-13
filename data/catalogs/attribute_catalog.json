@@ -351,7 +351,9 @@
       "description": "Rating máximo de protección en serie OEM.",
       "formula_refs": [],
       "aliases": [
-        "pv.maximum_series_fuse"
+        "pv.maximum_series_fuse",
+        "Maximum Series Fuse Rating",
+        "Maximum Series Fuse"
       ]
     },
     {
@@ -443,7 +445,9 @@
       "description": "Familia y variante del conector.",
       "formula_refs": [],
       "aliases": [
-        "pv.connector_type"
+        "pv.connector_type",
+        "Connector Type",
+        "Connection Type"
       ]
     },
     {
@@ -1002,7 +1006,9 @@
         "rated voltage",
         "nominal voltage",
         "tensión nominal",
-        "tension asignada"
+        "tension asignada",
+        "Rated Voltage",
+        "Working Voltage"
       ]
     },
     {
@@ -1034,7 +1040,10 @@
         "breaking capacity",
         "short circuit breaking capacity",
         "interrupting capacity",
-        "poder de corte"
+        "poder de corte",
+        "Breaking Capacity",
+        "Interrupting Capacity",
+        "Icu"
       ]
     },
     {
@@ -1047,7 +1056,9 @@
       "formula_refs": [],
       "aliases": [
         "number of poles",
-        "número de polos"
+        "número de polos",
+        "Number of Poles",
+        "Poles"
       ]
     },
     {
@@ -1061,7 +1072,9 @@
       "aliases": [
         "trip curve",
         "tripping characteristic",
-        "curva de disparo"
+        "curva de disparo",
+        "Trip Curve",
+        "Time-Current Curve"
       ]
     },
     {
@@ -1076,7 +1089,9 @@
         "maximum continuous operating voltage",
         "continuous operating voltage",
         "uc voltage",
-        "mcov"
+        "mcov",
+        "Maximum Continuous Operating Voltage",
+        "Uc"
       ]
     },
     {
@@ -1091,7 +1106,9 @@
         "voltage protection level",
         "protection level",
         "up voltage",
-        "let-through voltage"
+        "let-through voltage",
+        "Voltage Protection Level",
+        "Up"
       ]
     },
     {
@@ -1107,7 +1124,9 @@
         "residual current",
         "trip current",
         "i delta n",
-        "iΔn"
+        "iΔn",
+        "Rated Residual Operating Current",
+        "Residual Current Sensitivity"
       ]
     },
     {
@@ -1208,7 +1227,9 @@
         "current carrying capacity",
         "ampacity",
         "maximum conductor current",
-        "capacidad de corriente del cable"
+        "capacidad de corriente del cable",
+        "Ampacity",
+        "Current Carrying Capacity"
       ]
     },
     {
@@ -1526,7 +1547,9 @@
       "aliases": [
         "minimum operating temperature",
         "operating temperature minimum",
-        "min ambient operating temperature"
+        "min ambient operating temperature",
+        "Operating Temperature Minimum",
+        "Minimum Operating Temperature"
       ]
     },
     {
@@ -1540,7 +1563,9 @@
       "aliases": [
         "maximum operating temperature",
         "operating temperature maximum",
-        "max ambient operating temperature"
+        "max ambient operating temperature",
+        "Operating Temperature Maximum",
+        "Maximum Operating Temperature"
       ]
     },
     {
@@ -1557,7 +1582,9 @@
         "degree of protection",
         "protection class ip",
         "enclosure",
-        "protection class"
+        "protection class",
+        "IP Rating",
+        "IP Code"
       ]
     },
     {
@@ -2154,7 +2181,9 @@
       "formula_refs": [],
       "aliases": [
         "rs485 interface",
-        "rs485 communication interface"
+        "rs485 communication interface",
+        "RS-485 Interface",
+        "Interface Standard"
       ]
     },
     {
@@ -3339,7 +3368,10 @@
       "aliases": [
         "logic voltage",
         "uart logic voltage",
-        "logic-side voltage"
+        "logic-side voltage",
+        "VIO",
+        "Logic Supply Voltage",
+        "Logic Input Voltage"
       ]
     },
     {
@@ -3353,7 +3385,10 @@
       "aliases": [
         "isolation voltage",
         "galvanic isolation voltage",
-        "isolation test voltage"
+        "isolation test voltage",
+        "Isolation Voltage",
+        "Working Isolation Voltage",
+        "Barrier Isolation Voltage"
       ]
     },
     {
@@ -3367,7 +3402,9 @@
       "aliases": [
         "data rate",
         "maximum data rate",
-        "bit rate"
+        "bit rate",
+        "Maximum Data Rate",
+        "Data Rate (Mbit/s)"
       ]
     },
     {
@@ -3380,7 +3417,9 @@
       "formula_refs": [],
       "aliases": [
         "rs485 channels",
-        "transceiver channels"
+        "transceiver channels",
+        "Transceiver Channels",
+        "Number of RS-485 Channels"
       ]
     },
     {
@@ -3393,7 +3432,9 @@
       "formula_refs": [],
       "aliases": [
         "common mode voltage min",
-        "rs485 common mode minimum"
+        "rs485 common mode minimum",
+        "Common Mode Voltage Minimum",
+        "Common Mode Range Minimum"
       ]
     },
     {
@@ -3406,7 +3447,9 @@
       "formula_refs": [],
       "aliases": [
         "common mode voltage max",
-        "rs485 common mode maximum"
+        "rs485 common mode maximum",
+        "Common Mode Voltage Maximum",
+        "Common Mode Range Maximum"
       ]
     },
     {
@@ -3419,7 +3462,9 @@
       "formula_refs": [],
       "aliases": [
         "rs485 termination resistance",
-        "bus termination resistor"
+        "bus termination resistor",
+        "Termination Resistance",
+        "RS-485 Termination Resistor"
       ]
     },
     {
@@ -3432,7 +3477,9 @@
       "formula_refs": [],
       "aliases": [
         "output ripple",
-        "ripple voltage"
+        "ripple voltage",
+        "Output Ripple",
+        "Ripple Voltage"
       ]
     },
     {
@@ -3445,7 +3492,9 @@
       "formula_refs": [],
       "aliases": [
         "quiescent current",
-        "no load current"
+        "no load current",
+        "Quiescent Current",
+        "No Load Current"
       ]
     },
     {
@@ -3458,7 +3507,9 @@
       "formula_refs": [],
       "aliases": [
         "filter attenuation",
-        "insertion loss"
+        "insertion loss",
+        "EMI Filter Attenuation",
+        "Insertion Loss"
       ]
     },
     {
@@ -3471,7 +3522,9 @@
       "formula_refs": [],
       "aliases": [
         "terminal pitch",
-        "pitch"
+        "pitch",
+        "Terminal Pitch",
+        "Pitch"
       ]
     },
     {
@@ -3554,6 +3607,106 @@
         "battery voltage at inverter terminals under load",
         "minimum loaded battery voltage",
         "tensión mínima bajo carga en inversor"
+      ]
+    },
+    {
+      "id": "load_surge_power_required_w",
+      "label": "Potencia de arranque requerida de la carga",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia transitoria requerida por las cargas durante arranque o sobrecarga; debe provenir de medición o ficha de carga.",
+      "aliases": [
+        "load starting power",
+        "required surge power",
+        "starting load power"
+      ]
+    },
+    {
+      "id": "load_surge_duration_required_s",
+      "label": "Duración requerida de potencia de arranque",
+      "unit": "s",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Duración de la demanda transitoria que debe soportar el inversor.",
+      "aliases": [
+        "required surge duration",
+        "starting duration"
+      ]
+    },
+    {
+      "id": "auxiliary_5v_current_required_a",
+      "label": "Corriente de diseño requerida en riel auxiliar de 5 V",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente máxima calculada/requerida de la rama de 5 V.",
+      "aliases": []
+    },
+    {
+      "id": "auxiliary_dc_input_current_required_a",
+      "label": "Corriente de entrada requerida del convertidor auxiliar",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de entrada DC requerida para el convertidor auxiliar, con eficiencia y tensión mínima.",
+      "aliases": []
+    },
+    {
+      "id": "auxiliary_branch_fault_current_ka",
+      "label": "Corriente de cortocircuito prospectiva de rama auxiliar",
+      "unit": "kA",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente prospectiva en el punto de instalación para verificar poder de corte del fusible.",
+      "aliases": []
+    },
+    {
+      "id": "esd_contact_discharge_kv",
+      "label": "Nivel ESD de descarga por contacto",
+      "unit": "kV",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Nivel de inmunidad ESD por descarga de contacto declarado por el fabricante.",
+      "aliases": [
+        "ESD Contact Discharge",
+        "IEC 61000-4-2 Contact Discharge"
+      ]
+    },
+    {
+      "id": "esd_air_discharge_kv",
+      "label": "Nivel ESD de descarga por aire",
+      "unit": "kV",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Nivel de inmunidad ESD por descarga de aire declarado por el fabricante.",
+      "aliases": [
+        "ESD Air Discharge",
+        "IEC 61000-4-2 Air Discharge"
+      ]
+    },
+    {
+      "id": "surge_line_to_ground_kv",
+      "label": "Inmunidad a sobretensión línea-tierra",
+      "unit": "kV",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Nivel de ensayo de sobretensión línea-tierra declarado por el fabricante.",
+      "aliases": [
+        "Surge Line to Ground",
+        "Line-to-Ground Surge"
+      ]
+    },
+    {
+      "id": "signal_capacitance_pf",
+      "label": "Capacitancia de protección de línea",
+      "unit": "pF",
+      "dimension": "capacitance",
+      "value_type": "number",
+      "description": "Capacitancia parásita de la protección sobre las líneas de comunicación.",
+      "aliases": [
+        "Line Capacitance",
+        "Protection Capacitance"
       ]
     }
   ]
