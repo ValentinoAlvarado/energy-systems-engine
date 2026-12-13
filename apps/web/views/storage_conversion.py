@@ -530,7 +530,7 @@ def render_storage_conversion_page() -> None:
     )
     results.append(_result_row("EQ-INV-003", "Coordinación de corriente y duración de surge con BMS", resolved, calc))
 
-    st.dataframe(results, use_container_width=True, hide_index=True)
+    st.dataframe(results, width="stretch", hide_index=True)
     st.caption(
         "PASS solo confirma la ecuación o comparación indicada con datos resueltos. "
         "No certifica dimensionamiento de conductores, protecciones, autonomía dinámica, "
@@ -559,6 +559,6 @@ def render_storage_conversion_page() -> None:
                     }
                     for item in attributes
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
