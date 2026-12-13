@@ -1708,45 +1708,38 @@ def _add_design_constraint() -> None:
 
 
 def _render_design_constraints() -> list[dict[str, Any]]:
-    st.subheader("2. Límites, cantidades y prohibiciones")
-    st.caption(
-        "Establece cotas físicas y preferencias. Los límites HARD bloquean configuraciones que los excedan; "
-        "los SOFT se conservan como advertencias. Nunca se recorta una cantidad automáticamente."
-    )
-    with st.expander("Añadir límite / rango / lista de valores", expanded=False):
+    st.subheader("Límites del proyecto")
+    with st.expander("Añadir rango o límite HARD / SOFT", expanded=False):
         _add_design_constraint()
 
     constraints = list(st.session_state.get("inverse_design_constraints", []))
     if constraints:
-        labels = {item["id"]: item.get("label", item["id"]) for item in get_solar_variables()}
-        rows = []
-        for item in constraints:
-            if item["operator"] == "between":
-                target = f"{item.get('lower')} … {item.get('upper')} {item.get('unit') or ''}"
-            elif item["operator"] in {"in", "not_in"}:
-                target = "; ".join(str(value) for value in item.get("values", []))
-            else:
-                target = f"{item.get('value')} {item.get('unit') or ''}"
-            rows.append({
-                "ID": item.get("constraint_id"),
-                "Variable": labels.get(item["variable_id"], item["variable_id"]),
-                "Regla": item["operator"],
-                "Límite": target,
-                "Tipo": item.get("severity"),
-            })
-        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
-        remove_id = st.selectbox(
-            "Restricción a retirar",
-            [item["constraint_id"] for item in constraints],
-            key="inverse-remove-design-constraint",
-        )
-        if st.button("Retirar restricción", key="inverse-remove-design-constraint-button"):
-            remaining = [item for item in constraints if item["constraint_id"] != remove_id]
-            st.session_state["inverse_design_constraints"] = remaining
-            st.session_state.pop("inverse_design_result", None)
-            st.rerun()
-    else:
-        st.caption("No hay restricciones personalizadas. Se aplican las reglas base de cantidades físicas enteras.")
+        with st.expander(f"{len(constraints)} límites personalizados · administrar", expanded=False):
+            labels = {item["id"]: item.get("label", item["id"]) for item in get_solar_variables()}
+            rows = []
+            for item in constraints:
+                if item["operator"] == "between":
+                    target = f"{item.get('lower')} – {item.get('upper')} {item.get('unit') or ''}"
+                elif item["operator"] in {"in", "not_in"}:
+                    target = "; ".join(str(value) for value in item.get("values", []))
+                else:
+                    target = f"{item.get('value')} {item.get('unit') or ''}"
+                rows.append({
+                    "Variable": labels.get(item["variable_id"], item["variable_id"]),
+                    "Rango / límite": target,
+                    "Severidad": item.get("severity"),
+                })
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+            remove_id = st.selectbox(
+                "Límite a retirar",
+                [item["constraint_id"] for item in constraints],
+                key="inverse-remove-design-constraint",
+            )
+            if st.button("Retirar límite", key="inverse-remove-design-constraint-button"):
+                remaining = [item for item in constraints if item["constraint_id"] != remove_id]
+                st.session_state["inverse_design_constraints"] = remaining
+                st.session_state.pop("inverse_design_result", None)
+                st.rerun()
     return constraints
 
 
@@ -2408,31 +2401,14 @@ def _render_design_envelope(
 
 def render_inverse_design_page() -> None:
     st.header("Diseñador de sistema")
-    st.caption(
-        "Un solo espacio de trabajo para seleccionar equipos comerciales, definir topologías, "
-        "propagar ecuaciones y auditar la configuración completa."
-    )
-    with st.expander("Cómo usar el diseñador", expanded=False):
+    st.caption("Selección comercial · rangos de operación · topología · verificación")
+
+    with st.expander("Guía rápida", expanded=False):
         st.markdown(
-            """
-            1. **Carga un caso de referencia** o registra componentes en
-               *Herramientas avanzadas → Catálogo de componentes*.
-            2. **Selecciona cualquier equipo principal**: módulo FV, MPPT, batería,
-               inversor, medidor o electrónica de control. No hay un orden obligatorio.
-            3. **Busca un modelo comercial** desde el campo del componente. Las
-               restricciones derivadas estrechan los resultados cuando existen datos y
-               unidades suficientes; lo que no se puede demostrar queda en HOLD.
-            4. **Declara cantidades y topologías**: unidades físicas, módulos por string,
-               strings en paralelo y ramas admitidas por el fabricante.
-            5. **Introduce condiciones y ejecuta la síntesis** para revisar cálculos,
-               compatibilidad, protecciones pendientes y lista de materiales.
-            """
+            "Selecciona cualquier equipo. Las tarjetas muestran datos disponibles y "
+            "ventanas documentadas; busca alternativas desde cada tarjeta. "
+            "Los límites no documentados permanecen pendientes."
         )
-    st.info(
-        "Este es el espacio principal del proyecto. Las herramientas avanzadas sirven "
-        "para registrar fichas, estudiar conductores o consultar modelos; no son pasos "
-        "obligatorios de navegación. Los datos OEM o normativos ausentes permanecen en HOLD."
-    )
 
     components: dict[str, dict[str, Any]] = st.session_state.setdefault("ese_components", {})
     if st.session_state.pop("inverse_reveal_auxiliary_on_next_run", False):
@@ -2451,15 +2427,21 @@ def render_inverse_design_page() -> None:
             if pending_slot not in _CORE_ROLE_SLOT_IDS:
                 st.session_state["inverse_show_auxiliary_components"] = True
             st.session_state["inverse_supplier_panel_open"] = True
-    with st.expander("Cargar caso de referencia NG-DEMO-165", expanded=not bool(components)):
-        st.write(
-            "Importa la selección inicial ya registrada en la línea base del proyecto: "
-            "CSUN165-36M, XTRA2210N-XDS2, LP12100GB001, IP500-12-Plus, SDM120-M MID y ESP32-S3 DevKit."
-        )
-        if st.button("Cargar componentes seleccionados de NG-DEMO-165", type="primary"):
+    reference_col, action_col = st.columns([4, 1.35], vertical_alignment="center")
+    with reference_col:
+        st.markdown("**Caso de referencia · NG-DEMO-165**")
+        st.caption("6 equipos de partida · valores de ficha con estado y procedencia")
+    with action_col:
+        if st.button(
+            "Cargar / restaurar",
+            type="primary",
+            width="stretch",
+            key="load-ng-demo-165",
+        ):
             try:
                 added, existing = _seed_reference_case()
-                st.success(f"Activos incorporados: {added}. Ya existían: {existing}.")
+                st.session_state["ese_project"]["name"] = "NG-DEMO-165"
+                st.success(f"{added} incorporados · {existing} ya existentes.")
                 st.rerun()
             except (OSError, ValueError, KeyError) as exc:
                 st.error(f"No se pudo importar la línea base: {exc}")
@@ -2468,45 +2450,24 @@ def render_inverse_design_page() -> None:
     live_selection_preview = _build_live_selection_preview(components)
     excluded_candidate_rows: list[dict[str, Any]] = []
     selected_ids: dict[str, str | None] = {}
-    st.subheader("1. Selección libre de equipos")
-    st.caption(
-        "No existe un orden obligatorio. Puedes fijar primero el inversor, la batería, el MPPT, "
-        "los módulos FV o cualquier equipo auxiliar; las restricciones se propagan desde cada ancla."
-    )
+    st.subheader("Equipos principales")
+    st.caption("Puedes comenzar por cualquier equipo; los filtros se actualizan con los datos disponibles.")
     if not components:
-        st.warning(
-            "Todavía no hay componentes en este proyecto. Carga NG-DEMO-165 arriba o "
-            "registra tus equipos en Herramientas avanzadas → Catálogo de componentes; "
-            "después regresa aquí para dimensionarlos en este mismo espacio."
-        )
+        st.info("Importa NG-DEMO-165 para cargar los seis equipos de prueba, o registra equipos propios en el catálogo.")
     else:
         show_auxiliary_components = st.checkbox(
-            "Mostrar protecciones, cableado, distribución y hardware auxiliar",
+            "Mostrar protecciones, cableado y hardware auxiliar",
             value=False,
             key="inverse_show_auxiliary_components",
-            help=(
-                "Abre los 33 roles auxiliares del BOM. Los equipos seleccionados se "
-                "conservan aunque cierres esta sección."
-            ),
         )
-        if not show_auxiliary_components:
-            hidden_selected = sum(
-                1
-                for _, _, slot_id in _ROLE_SLOTS
-                if slot_id not in _CORE_ROLE_SLOT_IDS
-                and st.session_state.get(f"inverse-anchor-{slot_id}") in components
-            )
-            st.caption(
-                f"Vista inicial reducida a los equipos principales. "
-                f"{hidden_selected} componente(s) auxiliar(es) ya seleccionado(s) permanecen en el proyecto."
-            )
-        columns = st.columns(2)
+        card_columns = st.columns(3)
         for index, (label, component_type, slot_id) in enumerate(_ROLE_SLOTS):
             if slot_id not in _CORE_ROLE_SLOT_IDS and not show_auxiliary_components:
                 existing_selection = st.session_state.get(f"inverse-anchor-{slot_id}")
                 if existing_selection in components:
                     selected_ids[slot_id] = existing_selection
                 continue
+
             compatible = [
                 key for key, item in components.items()
                 if item.get("component_type_id") == component_type
@@ -2535,82 +2496,67 @@ def render_inverse_design_page() -> None:
                 if not live_constraints
                 or candidate_evaluations[key].get("status") != "CANDIDATE_FAIL"
             ]
-            current_is_incompatible = (
-                current_component in excluded_for_slot
-            )
+            current_is_incompatible = current_component in excluded_for_slot
             if current_is_incompatible and current_component not in visible_compatible:
-                # Preserve the existing choice so a changed anchor cannot silently erase it.
                 visible_compatible.append(current_component)
 
-            if live_constraints:
-                pass_count = sum(
-                    evaluation.get("status") == "CANDIDATE_PASS"
-                    for evaluation in candidate_evaluations.values()
-                )
-                hold_count = sum(
-                    evaluation.get("status") == "HOLD"
-                    for evaluation in candidate_evaluations.values()
-                )
-                st.caption(
-                    f"Filtro derivado de ecuaciones: {pass_count} candidato(s) "
-                    f"pasan preliminarmente · {hold_count} en HOLD · "
-                    f"{len(excluded_for_slot)} excluidos por incumplimiento."
-                )
-            else:
-                st.caption(
-                    "Sin restricciones paramétricas calculables para esta categoría; "
-                    "se muestran todos los candidatos sin afirmar compatibilidad."
-                )
-
-            with columns[index % 2]:
+            with card_columns[index % 3]:
                 with st.container(border=True):
-                    st.caption(label)
+                    _render_component_visual(
+                        components.get(current_component),
+                        component_type=component_type,
+                        width=118,
+                    )
+                    st.markdown(f"**{label}**")
 
                     def _format_local_component(value: str | None) -> str:
                         if value is None:
                             return "— Sin seleccionar —"
                         status = candidate_evaluations.get(value, {}).get("status")
                         prefix = {
-                            "CANDIDATE_PASS": "✓ FILTRO PRELIMINAR",
-                            "HOLD": "? HOLD · DATOS PENDIENTES",
-                            "CANDIDATE_FAIL": "✕ INCOMPATIBLE · SELECCIÓN ACTUAL",
+                            "CANDIDATE_PASS": "✓ Filtro preliminar",
+                            "HOLD": "◷ Datos pendientes",
+                            "CANDIDATE_FAIL": "✕ Incompatible",
                         }.get(status, "")
                         name = _component_label(components[value])
                         return f"{prefix} · {name}" if prefix else name
 
                     options: list[str | None] = [None] + visible_compatible
                     selected = st.selectbox(
-                        "Equipo seleccionado",
+                        "Fabricante / modelo",
                         options,
                         format_func=_format_local_component,
                         key=f"inverse-anchor-{slot_id}",
                     )
                     selected_ids[slot_id] = selected
-                    if current_is_incompatible and selected == current_component:
-                        st.error(
-                            "La selección actual incumple al menos una restricción "
-                            "derivada de los demás equipos. Se conserva para que puedas "
-                            "reemplazarla explícitamente."
-                        )
-                    if excluded_for_slot:
-                        excluded_rows = [
-                            {
-                                "Rol": label,
-                                "Fabricante": components[key].get("manufacturer"),
-                                "Modelo": components[key].get("model"),
-                                "Estado": "CANDIDATE_FAIL",
-                                "Diagnóstico": "; ".join(
-                                    check.get("reason", "")
-                                    for check in candidate_evaluations[key].get("checks", [])
-                                    if check.get("status") == "CANDIDATE_FAIL"
-                                ),
-                            }
-                            for key in excluded_for_slot
-                        ]
-                        excluded_candidate_rows.extend(excluded_rows)
-                    quantity_by_slot = st.session_state.setdefault("inverse_component_quantities", {})
+
                     if selected:
-                        current_quantity = int(quantity_by_slot.get(slot_id, components[selected].get("quantity", 1)) or 1)
+                        selected_component = components[selected]
+                        st.caption(
+                            f"{selected_component.get('manufacturer') or 'Fabricante pendiente'}"
+                            f" · {selected_component.get('model') or 'MPN pendiente'}"
+                        )
+                        parameter_summary = _component_parameter_summary(
+                            selected_component, slot_id
+                        )
+                        if parameter_summary:
+                            chips = " · ".join(
+                                f"{name}: **{value} {unit}**"
+                                for name, value, unit, _ in parameter_summary[:3]
+                            )
+                            st.markdown(chips)
+                        else:
+                            st.caption("Parámetros OEM pendientes de ficha técnica.")
+
+                        quantity_by_slot = st.session_state.setdefault(
+                            "inverse_component_quantities", {}
+                        )
+                        current_quantity = int(
+                            quantity_by_slot.get(
+                                slot_id,
+                                selected_component.get("quantity", 1),
+                            ) or 1
+                        )
                         quantity_by_slot[slot_id] = st.number_input(
                             "Unidades físicas",
                             min_value=1,
@@ -2618,30 +2564,68 @@ def render_inverse_design_page() -> None:
                             value=current_quantity,
                             step=1,
                             key=f"inverse-quantity-{slot_id}",
-                            help="Cantidad comercial/física de este MPN. La conexión en serie/paralelo se define por separado.",
                         )
-                    search_col, mpn_col, button_col = st.columns([2.2, 1.5, 0.9])
-                    search_text = search_col.text_input(
-                        "Buscar producto",
-                        placeholder="Modelo o característica",
-                        key=f"inverse-slot-query-{slot_id}",
-                    )
-                    exact_mpn = mpn_col.text_input(
-                        "MPN exacto",
-                        placeholder="Código",
-                        key=f"inverse-slot-mpn-{slot_id}",
-                    )
-                    if button_col.button("Buscar", key=f"inverse-slot-search-{slot_id}", width="stretch"):
-                        st.session_state["inverse_supplier_family"] = _SLOT_SUPPLIER_FAMILY[slot_id]
-                        st.session_state["inverse_supplier_query"] = search_text
-                        st.session_state["inverse_supplier_mpn"] = exact_mpn
-                        st.session_state["inverse_supplier_trigger_search"] = True
-                        st.session_state["inverse_supplier_active_slot"] = slot_id
-                        st.session_state["inverse_reveal_auxiliary_on_next_run"] = (
-                            slot_id not in _CORE_ROLE_SLOT_IDS
+                        if current_is_incompatible and selected == current_component:
+                            st.error("La selección actual incumple una restricción derivada.")
+                        if candidate_evaluations.get(selected, {}).get("status") == "HOLD":
+                            st.caption("HOLD · falta evidencia para afirmar compatibilidad.")
+                    else:
+                        st.caption("Selecciona un modelo registrado o busca uno comercial.")
+
+                    if live_constraints:
+                        pass_count = sum(
+                            item.get("status") == "CANDIDATE_PASS"
+                            for item in candidate_evaluations.values()
                         )
-                        st.session_state["inverse_reveal_supplier_panel_on_next_run"] = True
-                        st.rerun()
+                        hold_count = sum(
+                            item.get("status") == "HOLD"
+                            for item in candidate_evaluations.values()
+                        )
+                        st.caption(f"{pass_count} filtros preliminares · {hold_count} en HOLD")
+
+                    with st.expander("Buscar alternativa comercial", expanded=False):
+                        search_text = st.text_input(
+                            "Descripción / característica",
+                            placeholder="Modelo o parámetro",
+                            key=f"inverse-slot-query-{slot_id}",
+                        )
+                        exact_mpn = st.text_input(
+                            "MPN exacto",
+                            placeholder="Código del fabricante",
+                            key=f"inverse-slot-mpn-{slot_id}",
+                        )
+                        if st.button(
+                            "Consultar proveedores",
+                            key=f"inverse-slot-search-{slot_id}",
+                            width="stretch",
+                        ):
+                            st.session_state["inverse_supplier_family"] = family_label
+                            st.session_state["inverse_supplier_query"] = search_text
+                            st.session_state["inverse_supplier_mpn"] = exact_mpn
+                            st.session_state["inverse_supplier_trigger_search"] = True
+                            st.session_state["inverse_supplier_active_slot"] = slot_id
+                            st.session_state["inverse_reveal_auxiliary_on_next_run"] = (
+                                slot_id not in _CORE_ROLE_SLOT_IDS
+                            )
+                            st.session_state["inverse_reveal_supplier_panel_on_next_run"] = True
+                            st.rerun()
+
+            if excluded_for_slot:
+                excluded_rows = [
+                    {
+                        "Rol": label,
+                        "Fabricante": components[key].get("manufacturer"),
+                        "Modelo": components[key].get("model"),
+                        "Estado": "CANDIDATE_FAIL",
+                        "Diagnóstico": "; ".join(
+                            check.get("reason", "")
+                            for check in candidate_evaluations[key].get("checks", [])
+                            if check.get("status") == "CANDIDATE_FAIL"
+                        ),
+                    }
+                    for key in excluded_for_slot
+                ]
+                excluded_candidate_rows.extend(excluded_rows)
 
     if excluded_candidate_rows:
         with st.expander(
@@ -2678,21 +2662,6 @@ def render_inverse_design_page() -> None:
         st.session_state.pop("inverse_supplier_results", None)
         st.session_state.pop("inverse_supplier_query_used", None)
 
-    if selected_components:
-        selected_rows = [
-            {
-                "Rol": next(label for label, _, slot_id in _ROLE_SLOTS if slot_id == slot),
-                "Fabricante": components[component_id].get("manufacturer"),
-                "Modelo": components[component_id].get("model"),
-                "Cantidad física": int(st.session_state.get("inverse_component_quantities", {}).get(
-                    slot, components[component_id].get("quantity", 1)
-                )),
-                "Estado": components[component_id].get("record_status"),
-            }
-            for slot, component_id in selected_components.items()
-        ]
-        st.dataframe(pd.DataFrame(selected_rows), width="stretch", hide_index=True)
-
     selected_component_records = {
         slot: {
             **components[component_id],
@@ -2713,6 +2682,12 @@ def render_inverse_design_page() -> None:
         selected_component_records,
         active_design_constraints,
     )
+
+    with st.expander("Rangos de operación y límites documentados", expanded=True):
+        _render_design_envelope(
+            selected_component_records,
+            active_design_constraints,
+        )
 
     component_values, component_conflicts = _selected_component_values(components, selected_components)
     manual_values = _manual_values()
