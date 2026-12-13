@@ -632,7 +632,8 @@ def search_nexar(
         raise SupplierSearchError(messages or "Nexar devolvió errores GraphQL.")
 
     data = response.get("data") or {}
-    search = data.get("supSearch") or {}
+    search_field = "supSearchMpn" if exact_mpn else "supSearch"
+    search = data.get(search_field) or {}
     results = []
     for item in search.get("results") or []:
         part = item.get("part") or {}
