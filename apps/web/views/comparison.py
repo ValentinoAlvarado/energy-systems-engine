@@ -35,7 +35,7 @@ def render_comparison_page() -> None:
             )
             rows = build_pv_comparison_rows(pv_products, requirements)
             frame = pd.DataFrame(rows)
-            st.dataframe(frame, use_container_width=True, hide_index=True)
+            st.dataframe(frame, width="stretch", hide_index=True)
             st.download_button(
                 "Exportar CSV de comparación",
                 frame.to_csv(index=False).encode("utf-8-sig"),
@@ -110,7 +110,7 @@ def render_comparison_page() -> None:
             if check_rows:
                 st.dataframe(
                     check_rows,
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True,
                 )
 
@@ -154,7 +154,7 @@ def render_comparison_page() -> None:
                         }
                         for item in ranking
                     ],
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True,
                 )
             else:
@@ -208,7 +208,7 @@ def render_comparison_page() -> None:
 
             st.dataframe(
                 comparison_rows,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
             st.info(
