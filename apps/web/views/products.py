@@ -200,7 +200,7 @@ def render_products_page(repository_root: Path) -> None:
                             submitted = st.form_submit_button(
                                 "Registrar producto",
                                 type="primary",
-                                use_container_width=True,
+                                width="stretch",
                             )
 
                         if submitted:
@@ -252,7 +252,7 @@ def render_products_page(repository_root: Path) -> None:
                 }
                 for item in products
             ],
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
