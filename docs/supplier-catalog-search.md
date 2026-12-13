@@ -103,3 +103,17 @@ catálogo de producción.
 ### Nexar: imagen, datasheet y especificaciones
 
 La consulta GraphQL solicita `bestImage`, `bestDatasheet`, `specs` y datos de oferta. Estos campos pueden depender del esquema y del plan habilitado en Nexar. Si el API rechaza un campo opcional, el conector reduce la consulta en niveles y conserva la búsqueda base; no convierte una ausencia de imagen o datasheet en un dato inventado. La respuesta original se conserva para auditoría.
+
+
+## Open public performance libraries (no API credentials)
+
+The equipment cards also search the public NREL/NatLabRockies SAM CEC CSVs directly. This path is independent from Mouser/Nexar/DigiKey and does not require provider secrets.
+
+- CEC PV modules: `deploy/libraries/CEC Modules.csv`; source URL is recorded in `data/catalogs/public_component_sources.json`. Snapshot inspected for build 2.7: version 2026.7.3, 21,677 rows, source data date 2026-06-23.
+- CEC inverters: `deploy/libraries/CEC Inverters.csv`; 2,343 rows in the source snapshot inspected for build 2.7.
+
+The files are loaded only when a user expands the public-catalog search and runs a query. Streamlit caches each downloaded DataFrame for 24 hours. Search matches manufacturer and model-name tokens, then converts the selected source row into the component schema. The raw source columns and dataset provenance are retained.
+
+Every imported row is `PUBLIC_DATABASE_CANDIDATE`. CEC/SAM is a model-performance database, not a universally complete commercial MPN register. In particular, CEC inverters are primarily grid-connected performance records and do not establish off-grid compatibility, battery integration, surge rating, islanding or backup operation. A candidate remains unverified until the exact OEM model/variant and datasheet are checked.
+
+For global solar-directory scale, commercial databases such as ENF advertise much larger coverage, but their downloadable Excel datasets/API are subscription products. The application must not reproduce or scrape a paywalled export. See `docs/public-component-catalogs.md` for coverage boundaries and source URLs.
