@@ -25,12 +25,35 @@ def test_ng_demo_165_populates_visual_cards_and_parameter_windows():
     load_button.click().run()
 
     assert len(app.exception) == 0
-    component_selectors = [
-        item for item in app.selectbox
-        if item.label == "Fabricante / modelo"
-    ]
-    assert len(component_selectors) >= 6
+    components = app.session_state["ese_components"]
+    assert len(components) == 6
+    assert components["NG165:PV-MOD-001"]["image_url"]
     assert any(
         "Rangos de operación y límites documentados" in item.label
         for item in app.expander
     )
+
+    # Simulate a component registered by the earlier version of the app.
+    battery = dict(components["NG165:BESS-001"])
+    battery["image_status"] = None
+    battery["image_caption"] = None
+    battery["attributes"] = [
+        item for item in battery.get("attributes", [])
+        if item.get("name") not in {"battery_voltage_min_v", "battery_voltage_max_v"}
+    ]
+    components["NG165:BESS-001"] = battery
+    app.session_state["ese_components"] = components
+
+    load_button = next(
+        button for button in app.button
+        if button.label == "Cargar / restaurar"
+    )
+    load_button.click().run()
+
+    restored_battery = app.session_state["ese_components"]["NG165:BESS-001"]
+    assert restored_battery["image_status"] == "EXACT_IMAGE_PENDING"
+    assert restored_battery["image_caption"]
+    restored_names = {
+        item.get("name") for item in restored_battery.get("attributes", [])
+    }
+    assert {"battery_voltage_min_v", "battery_voltage_max_v"} <= restored_names
