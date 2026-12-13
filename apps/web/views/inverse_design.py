@@ -14,6 +14,7 @@ from energy_engine.selection.inverse_design import (
     get_equation_inventory,
     get_inverse_targets,
     get_model_inventory,
+    merge_design_inputs,
     run_inverse_design,
 )
 from energy_engine.sourcing.supplier_search import (
@@ -691,13 +692,33 @@ def render_inverse_design_page() -> None:
         ]
         st.dataframe(pd.DataFrame(selected_rows), use_container_width=True, hide_index=True)
 
-    component_values, conflicts = _selected_component_values(components, selected_components)
+    component_values, component_conflicts = _selected_component_values(components, selected_components)
     manual_values = _manual_values()
-    known_values = dict(component_values)
-    known_values.update(manual_values)
+    known_values, manual_conflicts = merge_design_inputs(component_values, manual_values)
+    conflicts = component_conflicts + manual_conflicts
+
     if conflicts:
-        st.error("Hay valores contradictorios entre componentes seleccionados. Resuelve estos conflictos antes de aceptar un diseño.")
+        st.error(
+            "Hay valores contradictorios entre componentes seleccionados y/o datos manuales. "
+            "Las variables en conflicto quedan bloqueadas en HOLD; no se elige un valor automáticamente."
+        )
         st.dataframe(pd.DataFrame(conflicts), use_container_width=True, hide_index=True)
+
+    if manual_values:
+        with st.expander("Administrar datos manuales de esta sesión"):
+            manual_labels = _variable_labels()
+            manual_variable = st.selectbox(
+                "Dato manual que se retirará",
+                list(manual_values),
+                format_func=lambda value: manual_labels.get(value, value),
+                key="inverse-remove-manual-variable",
+            )
+            if st.button("Retirar dato manual", key="inverse-remove-manual"):
+                remaining = dict(st.session_state.get("inverse_manual_values", {}))
+                remaining.pop(manual_variable, None)
+                st.session_state["inverse_manual_values"] = remaining
+                st.session_state.pop("inverse_design_result", None)
+                st.rerun()
 
     st.subheader("2. Datos conocidos y objetivos de diseño")
     st.caption(

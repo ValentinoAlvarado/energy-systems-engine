@@ -5,6 +5,7 @@ import pytest
 from energy_engine.selection.inverse_design import (
     get_equation_inventory,
     get_model_inventory,
+    merge_design_inputs,
     run_inverse_design,
     solve_inverse_equation,
 )
@@ -106,3 +107,72 @@ def test_categorical_inputs_are_preserved_for_inverse_conductor_equations():
     )
     assert result["status"] == "CANDIDATE"
     assert result["value"] > 0
+
+
+
+def test_manual_value_does_not_silently_override_selected_component_conflict():
+    components = {
+        "vmp_v": {
+            "value": 18.0,
+            "unit": "V",
+            "verification_status": "UNVERIFIED_CANDIDATE",
+            "component": "PV selected",
+        }
+    }
+    manual = {
+        "vmp_v": {
+            "value": 20.0,
+            "unit": "V",
+            "verification_status": "USER_DECLARED",
+            "record_type": "known_input",
+        }
+    }
+    merged, conflicts = merge_design_inputs(components, manual)
+    assert len(conflicts) == 1
+    assert merged["vmp_v"]["value"] is None
+    assert merged["vmp_v"]["verification_status"] == "CONFLICT"
+
+
+def test_identical_component_and_manual_values_preserve_both_sources_and_strongest_status():
+    components = {
+        "vmp_v": {
+            "value": 18.0,
+            "unit": "V",
+            "verification_status": "UNVERIFIED_CANDIDATE",
+            "provenance": {"source": "catalog.pdf"},
+            "component": "PV selected",
+        }
+    }
+    manual = {
+        "vmp_v": {
+            "value": 18.0 + 1e-12,
+            "unit": "V",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+            "provenance": {"source": "oem-datasheet.pdf", "source_location": "page 2"},
+            "record_type": "known_input",
+        }
+    }
+    merged, conflicts = merge_design_inputs(components, manual)
+    assert conflicts == []
+    assert merged["vmp_v"]["verification_status"] == "VERIFIED_FROM_SOURCE"
+    assert len(merged["vmp_v"]["alternate_sources"]) == 2
+
+
+def test_same_numeric_value_with_different_units_is_not_merged_without_conversion():
+    components = {
+        "rated_power_w": {
+            "value": 500.0,
+            "unit": "W",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+        }
+    }
+    manual = {
+        "rated_power_w": {
+            "value": 500.0,
+            "unit": "kW",
+            "verification_status": "USER_DECLARED",
+        }
+    }
+    merged, conflicts = merge_design_inputs(components, manual)
+    assert len(conflicts) == 1
+    assert merged["rated_power_w"]["value"] is None

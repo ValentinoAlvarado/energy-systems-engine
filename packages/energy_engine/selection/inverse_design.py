@@ -126,6 +126,109 @@ def _plain_values(records: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def _verification_rank(record: dict[str, Any]) -> int:
+    status = str(record.get("verification_status", "UNKNOWN"))
+    return {
+        "VERIFIED_FROM_SOURCE": 5,
+        "VERIFIED_NORMATIVE_SOURCE": 5,
+        "OEM_VERIFIED": 5,
+        "VERIFIED_EXPERIMENTALLY": 5,
+        "MEASURED": 5,
+        "CALCULATED_FROM_VERIFIED_INPUTS": 4,
+        "INFERRED": 2,
+        "USER_DECLARED_TARGET": 2,
+        "USER_DECLARED": 1,
+        "UNVERIFIED_CANDIDATE": 0,
+        "UNKNOWN": 0,
+    }.get(status, 0)
+
+
+def _same_engineering_value(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    left_unit = str(left.get("unit") or "").strip().casefold()
+    right_unit = str(right.get("unit") or "").strip().casefold()
+    if left_unit != right_unit:
+        return False
+
+    left_value = left.get("value")
+    right_value = right.get("value")
+    if left_value is None or right_value is None:
+        return False
+    if isinstance(left_value, bool) or isinstance(right_value, bool):
+        return left_value is right_value
+
+    try:
+        left_number = float(left_value)
+        right_number = float(right_value)
+    except (TypeError, ValueError):
+        return left_value == right_value
+
+    if not math.isfinite(left_number) or not math.isfinite(right_number):
+        return False
+    tolerance = max(1e-9, max(abs(left_number), abs(right_number)) * 1e-9)
+    return abs(left_number - right_number) <= tolerance
+
+
+def merge_design_inputs(
+    component_values: dict[str, dict[str, Any]],
+    manual_values: dict[str, dict[str, Any]],
+) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+    """Merge component/manual inputs without silently overriding disagreements.
+
+    Equal values with equal units retain the strongest verification state and
+    both provenance records. Conflicting values or units are blocked as HOLD.
+    """
+    merged = {key: dict(value) for key, value in component_values.items()}
+    conflicts: list[dict[str, Any]] = []
+
+    for variable_id, manual_record in manual_values.items():
+        manual = dict(manual_record)
+        component = merged.get(variable_id)
+        if component is None:
+            merged[variable_id] = manual
+            continue
+        if not _same_engineering_value(component, manual):
+            conflict = {
+                "variable_id": variable_id,
+                "component_value": component.get("value"),
+                "component_unit": component.get("unit"),
+                "component_status": component.get("verification_status", "UNKNOWN"),
+                "manual_value": manual.get("value"),
+                "manual_unit": manual.get("unit"),
+                "manual_status": manual.get("verification_status", "UNKNOWN"),
+            }
+            conflicts.append(conflict)
+            merged[variable_id] = {
+                "value": None,
+                "unit": component.get("unit") or manual.get("unit"),
+                "verification_status": "CONFLICT",
+                "provenance": {"conflict": conflict},
+            }
+            continue
+
+        preferred = (
+            manual
+            if _verification_rank(manual) > _verification_rank(component)
+            else component
+        )
+        combined = dict(preferred)
+        combined["alternate_sources"] = [
+            {
+                "verification_status": component.get("verification_status", "UNKNOWN"),
+                "provenance": component.get("provenance", {}),
+                "component_id": component.get("component_id"),
+                "component": component.get("component"),
+            },
+            {
+                "verification_status": manual.get("verification_status", "UNKNOWN"),
+                "provenance": manual.get("provenance", {}),
+                "record_type": manual.get("record_type"),
+            },
+        ]
+        merged[variable_id] = combined
+
+    return merged, conflicts
+
+
 def _is_verified(records: dict[str, Any], variable_ids: tuple[str, ...] | list[str]) -> bool:
     for variable_id in variable_ids:
         item = _record(records[variable_id])
