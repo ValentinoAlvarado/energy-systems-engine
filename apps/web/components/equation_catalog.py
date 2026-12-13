@@ -51,7 +51,7 @@ def render_equation_catalog(path: Path) -> None:
                     st.markdown("**Variables y magnitudes**")
                     st.dataframe(
                         variables,
-                        use_container_width=True,
+                        width="stretch",
                         hide_index=True,
                     )
 
