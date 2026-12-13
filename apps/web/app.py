@@ -33,7 +33,7 @@ from energy_engine.catalog.registry import (
     validate_catalogs,
 )
 
-APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.7-PUBLIC-CEC-CATALOGS"
+APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.8-GLOBAL-CATALOG-DISCOVERY"
 
 st.set_page_config(
     page_title="Solar Energy Systems Engine",
