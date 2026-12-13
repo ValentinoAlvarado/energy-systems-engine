@@ -1655,9 +1655,10 @@ def _render_topology_factor_selectors(
         if selected_choice is None:
             continue
         series_count, parallel_count = selected_choice
+        topology_unit = "1" if component_type == "battery" else "—"
         topology_values[series_variable] = {
             "value": series_count,
-            "unit": "—",
+            "unit": topology_unit,
             "verification_status": "USER_DECLARED",
             "provenance": {
                 "method": "integer factor pair of selected commercial quantity",
@@ -1667,7 +1668,7 @@ def _render_topology_factor_selectors(
         }
         topology_values[parallel_variable] = {
             "value": parallel_count,
-            "unit": "—",
+            "unit": topology_unit,
             "verification_status": "USER_DECLARED",
             "provenance": {
                 "method": "integer factor pair of selected commercial quantity",

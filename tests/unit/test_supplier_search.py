@@ -179,7 +179,7 @@ def test_candidate_constraint_holds_when_required_unit_is_not_declared():
 
 def test_provider_status_reports_missing_credentials_without_secrets():
     status = provider_status(SupplierCredentials())
-    assert len(status) == 3
+    assert len(status) == 4
     assert status[0]["configured"] is False
     assert status[1]["configured"] is False
     assert "MOUSER_API_KEY" in status[0]["credential"]
@@ -369,3 +369,104 @@ def test_nexar_exact_mpn_search_discards_near_matches():
     )
     assert len(results) == 1
     assert results[0]["mpn"] == "ISO1410DWR"
+
+
+
+def test_digikey_oauth_and_keyword_search_normalize_regional_product():
+    from energy_engine.sourcing.supplier_search import search_digikey
+
+    captured = []
+    payloads = [
+        {"access_token": "test-token", "expires_in": 600, "token_type": "Bearer"},
+        {
+            "Products": [{
+                "Manufacturer": {"Name": "Texas Instruments"},
+                "ManufacturerProductNumber": "ISO1410DWR",
+                "Description": {"ProductDescription": "Isolated RS-485 transceiver"},
+                "ProductUrl": "https://www.digikey.com/product-detail/test",
+                "DatasheetUrl": "https://example.test/datasheet.pdf",
+                "PhotoUrl": "https://example.test/image.png",
+                "QuantityAvailable": 120,
+                "ProductStatus": {"Status": "Active"},
+                "Parameters": [
+                    {"ParameterText": "Isolation Voltage", "ValueText": "2.5 kVrms"},
+                    {"ParameterText": "Supply Voltage", "ValueText": "3.3 V"},
+                ],
+                "ProductVariations": [{
+                    "DigiKeyProductNumber": "296-ISO1410DWR-ND",
+                    "PackageType": {"Name": "Tape & Reel"},
+                    "StandardPricing": [{"BreakQuantity": 1, "UnitPrice": 4.2, "TotalPrice": 4.2}],
+                    "QuantityAvailableforPackageType": 120,
+                    "MinimumOrderQuantity": 1,
+                    "StandardPackage": 2000,
+                    "Supplier": {"Name": "DigiKey"},
+                }],
+                "Classifications": {"RohsStatus": "RoHS Compliant"},
+            }],
+            "SearchLocaleUsed": {"Site": "US", "Currency": "USD"},
+        },
+    ]
+    def opener(request, timeout=20):
+        captured.append(request)
+        return _Response(payloads.pop(0))
+
+    results = search_digikey(
+        "ISO1410DWR",
+        client_id="test-client",
+        client_secret="test-secret",
+        destination_country="US",
+        currency="USD",
+        exact_mpn=True,
+        opener=opener,
+    )
+    assert len(results) == 1
+    assert results[0]["provider"] == "DigiKey"
+    assert results[0]["mpn"] == "ISO1410DWR"
+    assert results[0]["image_url"].endswith("image.png")
+    assert results[0]["stock_quantity"] == 120
+    assert results[0]["price_breaks"][0]["price"] == 4.2
+    assert results[0]["attributes"]["Supply Voltage"] == "3.3 V"
+    assert any(
+        item["raw_label"] == "Supply Voltage"
+        for item in results[0]["unmapped_attributes"]
+    )
+    assert captured[0].full_url.endswith("/v1/oauth2/token")
+    assert captured[1].full_url.endswith("/products/v4/search/keyword")
+    assert captured[1].get_header("X-digikey-locale-site") == "US"
+
+
+def test_digikey_does_not_silently_substitute_peru_with_us_market():
+    from energy_engine.sourcing.supplier_search import SupplierSearchError, search_digikey
+
+    with pytest.raises(SupplierSearchError, match="no dispone de un sitio regional"):
+        search_digikey(
+            "MPN-123",
+            client_id="test-client",
+            client_secret="test-secret",
+            destination_country="PE",
+            currency="PEN",
+        )
+
+
+def test_digikey_exact_mpn_search_rejects_partial_or_different_mpn():
+    from energy_engine.sourcing.supplier_search import search_digikey
+
+    payloads = [
+        {"access_token": "test-token", "expires_in": 600},
+        {"Products": [
+            {"Manufacturer": {"Name": "Maker A"}, "ManufacturerProductNumber": "ABC1234"},
+            {"Manufacturer": {"Name": "Maker B"}, "ManufacturerProductNumber": "ABC123"},
+        ], "SearchLocaleUsed": {"Site": "US", "Currency": "USD"}},
+    ]
+    def opener(request, timeout=20):
+        return _Response(payloads.pop(0))
+
+    results = search_digikey(
+        "ABC123",
+        client_id="client-2",
+        client_secret="secret-2",
+        destination_country="US",
+        exact_mpn=True,
+        opener=opener,
+    )
+    assert [item["mpn"] for item in results] == ["ABC123"]

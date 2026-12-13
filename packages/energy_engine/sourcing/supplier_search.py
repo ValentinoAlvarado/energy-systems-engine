@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import lru_cache
 from typing import Any, Callable
+from time import monotonic
 
 from pint import UnitRegistry
 
@@ -27,6 +28,8 @@ class SupplierCredentials:
     mouser_api_key: str | None = None
     nexar_client_id: str | None = None
     nexar_client_secret: str | None = None
+    digikey_client_id: str | None = None
+    digikey_client_secret: str | None = None
 
     @classmethod
     def from_environment(cls) -> "SupplierCredentials":
@@ -34,6 +37,8 @@ class SupplierCredentials:
             mouser_api_key=os.getenv("MOUSER_API_KEY"),
             nexar_client_id=os.getenv("NEXAR_CLIENT_ID"),
             nexar_client_secret=os.getenv("NEXAR_CLIENT_SECRET"),
+            digikey_client_id=os.getenv("DIGIKEY_CLIENT_ID"),
+            digikey_client_secret=os.getenv("DIGIKEY_CLIENT_SECRET"),
         )
 
 
@@ -664,6 +669,12 @@ def provider_status(credentials: SupplierCredentials | None = None) -> list[dict
             "credential": "NEXAR_CLIENT_ID / NEXAR_CLIENT_SECRET",
         },
         {
+            "provider": "DigiKey",
+            "configured": bool(credentials.digikey_client_id and credentials.digikey_client_secret),
+            "scope": "Catálogo electrónico con búsqueda por MPN, atributos, stock, precios, datasheet e imágenes; disponibilidad regional solo en sitios soportados.",
+            "credential": "DIGIKEY_CLIENT_ID / DIGIKEY_CLIENT_SECRET",
+        },
+        {
             "provider": "Catálogo OEM / distribuidor",
             "configured": True,
             "scope": "Registro manual trazable para módulos FV, MPPT, inversores, baterías, medidores y equipos no indexados en agregadores electrónicos.",
@@ -806,3 +817,218 @@ def evaluate_candidate_constraints(
         else "CANDIDATE_PASS"
     )
     return {"status": overall, "checks": checks}
+
+
+_DIGIKEY_SITE_CODES = {
+    "AT", "AU", "BE", "BG", "BR", "CA", "CH", "CN", "CZ", "DE", "DK", "EE",
+    "ES", "FI", "FR", "GR", "HK", "HU", "IE", "IL", "IN", "IT", "JP", "KR",
+    "LT", "LU", "LV", "MY", "NL", "NO", "NZ", "PH", "PL", "PT", "RO", "SE",
+    "SG", "SI", "SK", "TH", "TW", "UK", "US", "VN", "ZA",
+}
+_DIGIKEY_CURRENCIES = {
+    "AUD", "CAD", "CHF", "CNY", "CZK", "DKK", "EUR", "GBP", "HKD", "HUF",
+    "ILS", "INR", "JPY", "KRW", "MYR", "NOK", "NZD", "PHP", "PLN", "RON",
+    "SEK", "SGD", "THB", "TWD", "USD", "ZAR",
+}
+_DIGIKEY_TOKEN_CACHE: dict[tuple[str, str], tuple[str, float]] = {}
+
+
+def _digikey_access_token(
+    client_id: str,
+    client_secret: str,
+    *,
+    opener: Callable[..., Any] | None = None,
+) -> str:
+    key = (client_id, client_secret)
+    cached = _DIGIKEY_TOKEN_CACHE.get(key)
+    if cached and cached[1] > monotonic() + 45:
+        return cached[0]
+
+    payload = urllib.parse.urlencode({
+        "client_id": client_id,
+        "client_secret": client_secret,
+        "grant_type": "client_credentials",
+    }).encode("utf-8")
+    request = urllib.request.Request(
+        "https://api.digikey.com/v1/oauth2/token",
+        data=payload,
+        headers={"Accept": "application/json", "Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    try:
+        with (opener or urllib.request.urlopen)(request, timeout=20) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(1200).decode("utf-8", errors="replace")
+        raise SupplierSearchError(f"DigiKey OAuth respondió HTTP {exc.code}: {detail}") from exc
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise SupplierSearchError(f"No se pudo obtener token OAuth de DigiKey: {exc}") from exc
+    try:
+        token_data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise SupplierSearchError("DigiKey OAuth devolvió una respuesta no JSON válida.") from exc
+    token = _as_text(token_data.get("access_token")) if isinstance(token_data, dict) else None
+    if not token:
+        raise SupplierSearchError("DigiKey OAuth no devolvió access_token.")
+    try:
+        expires_in = max(60, int(token_data.get("expires_in", 600)))
+    except (TypeError, ValueError):
+        expires_in = 600
+    if opener is None:
+        _DIGIKEY_TOKEN_CACHE[key] = (token, monotonic() + expires_in)
+    return token
+
+
+def normalize_digikey_product(product: dict[str, Any], query: str, currency: str) -> list[dict[str, Any]]:
+    description_block = product.get("Description") or {}
+    description = _as_text(description_block.get("ProductDescription"))
+    detailed_description = _as_text(description_block.get("DetailedDescription"))
+    raw_parameters: dict[str, Any] = {}
+    for parameter in product.get("Parameters") or []:
+        if not isinstance(parameter, dict):
+            continue
+        label = _as_text(parameter.get("ParameterText")) or _as_text(parameter.get("ParameterId"))
+        value = _as_text(parameter.get("ValueText"))
+        if label and value:
+            raw_parameters[label] = value
+    canonical, unmapped = map_supplier_attributes_to_canonical(raw_parameters)
+    manufacturer = (product.get("Manufacturer") or {}).get("Name")
+    mpn = _as_text(product.get("ManufacturerProductNumber"))
+    status = (product.get("ProductStatus") or {}).get("Status")
+    classifications = product.get("Classifications") or {}
+    variations = product.get("ProductVariations") or []
+    if not variations:
+        variations = [{}]
+    normalized: list[dict[str, Any]] = []
+    for variation in variations:
+        supplier = (variation.get("Supplier") or {}).get("Name")
+        package = (variation.get("PackageType") or {}).get("Name")
+        price_breaks = [
+            {
+                "quantity": price.get("BreakQuantity"),
+                "price": price.get("UnitPrice"),
+                "total_price": price.get("TotalPrice"),
+                "currency": currency,
+            }
+            for price in (variation.get("StandardPricing") or [])
+            if isinstance(price, dict)
+        ]
+        normalized.append({
+            "provider": "DigiKey",
+            "retrieved_at_utc": _retrieved_at_utc(),
+            "manufacturer": _as_text(manufacturer),
+            "mpn": mpn,
+            "distributor_part_number": _as_text(variation.get("DigiKeyProductNumber")),
+            "description": detailed_description or description,
+            "category": _as_text((product.get("Category") or {}).get("Name")),
+            "datasheet_url": _as_text(product.get("DatasheetUrl")),
+            "product_url": _as_text(product.get("ProductUrl")),
+            "image_url": _as_text(product.get("PhotoUrl")),
+            "availability": _as_text(status),
+            "stock_quantity": variation.get("QuantityAvailableforPackageType", product.get("QuantityAvailable")),
+            "availability_on_order": product.get("ManufacturerPublicQuantity"),
+            "lifecycle": _as_text(status),
+            "is_discontinued": bool(product.get("Discontinued")),
+            "is_end_of_life": bool(product.get("EndOfLife")),
+            "ncnr": bool(product.get("Ncnr")),
+            "normally_stocking": bool(product.get("NormallyStocking")),
+            "backorder_not_allowed": bool(product.get("BackOrderNotAllowed")),
+            "lead_time": _as_text(product.get("ManufacturerLeadWeeks")),
+            "minimum_order_quantity": variation.get("MinimumOrderQuantity"),
+            "order_multiple": variation.get("StandardPackage"),
+            "price_breaks": price_breaks,
+            "seller": _as_text(supplier),
+            "package_type": _as_text(package),
+            "rohs_status": _as_text(classifications.get("RohsStatus")),
+            "reach_status": _as_text(classifications.get("ReachStatus")),
+            "shipping_info": _as_text(product.get("ShippingInfo")),
+            "attributes": raw_parameters,
+            "canonical_attributes": canonical,
+            "unmapped_attributes": unmapped,
+            "search_query": query,
+            "raw_provider": {"product": product, "variation": variation},
+        })
+    return normalized
+
+
+def search_digikey(
+    query: str,
+    *,
+    client_id: str,
+    client_secret: str,
+    destination_country: str = "US",
+    currency: str = "USD",
+    limit: int = 20,
+    exact_mpn: bool = False,
+    refresh_details: bool = True,
+    opener: Callable[..., Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Search DigiKey Product Information V4 for a supported regional site.
+
+    DigiKey's site code is a catalogue/pricing locale, not proof of delivery.
+    Unsupported countries (including Peru) are not silently mapped to another market.
+    """
+    site = str(destination_country or "").strip().upper()
+    site = "UK" if site == "GB" else site
+    if site not in _DIGIKEY_SITE_CODES:
+        raise SupplierSearchError(
+            f"DigiKey no dispone de un sitio regional para {destination_country!r}; "
+            "no se consulta otro país como sustituto. Usa otro proveedor o una cotización OEM."
+        )
+    if not str(query or "").strip():
+        raise SupplierSearchError("La búsqueda DigiKey requiere una consulta o MPN.")
+    token = _digikey_access_token(client_id, client_secret, opener=opener)
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "X-DIGIKEY-Client-Id": client_id,
+        "X-DIGIKEY-Locale-Site": site,
+        "X-DIGIKEY-Locale-Language": "en",
+    }
+    requested_currency = str(currency or "").strip().upper()
+    if requested_currency in _DIGIKEY_CURRENCIES:
+        headers["X-DIGIKEY-Locale-Currency"] = requested_currency
+    payload = {
+        "Keywords": str(query).strip(),
+        "Limit": max(1, min(int(limit), 50)),
+        "Offset": 0,
+    }
+    response = _request_json(
+        "https://api.digikey.com/products/v4/search/keyword",
+        method="POST",
+        headers=headers,
+        payload=payload,
+        timeout=25,
+        opener=opener,
+    )
+    products = list(response.get("ExactMatches") or []) + list(response.get("Products") or [])
+    seen: set[tuple[str, str]] = set()
+    normalized: list[dict[str, Any]] = []
+    actual_currency = (
+        (response.get("SearchLocaleUsed") or {}).get("Currency")
+        or requested_currency
+        or "USD"
+    )
+    for product in products:
+        if not isinstance(product, dict):
+            continue
+        mpn = _as_text(product.get("ManufacturerProductNumber"))
+        if exact_mpn and (not mpn or mpn.casefold() != query.strip().casefold()):
+            continue
+        identity = (
+            str((product.get("Manufacturer") or {}).get("Name") or "").casefold(),
+            str(mpn or "").casefold(),
+        )
+        if identity in seen:
+            continue
+        seen.add(identity)
+        for item in normalize_digikey_product(product, query, actual_currency):
+            item["market_context_country"] = site
+            item["market_context_currency"] = actual_currency
+            item["delivery_country"] = destination_country
+            item["delivery_status"] = "REGIONAL_INVENTORY_CONTEXT_ONLY"
+            item["delivery_confirmed"] = False
+            item["commercial_data_freshness"] = "LIVE_API_RESPONSE"
+            normalized.append(item)
+    return normalized[: max(1, min(int(limit), 50))]
+
+

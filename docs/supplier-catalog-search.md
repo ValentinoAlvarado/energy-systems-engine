@@ -85,3 +85,16 @@ Inverse calculations for series-module count, parallel-string count and battery 
 ## Exact manufacturer part-number lookup
 
 The page separates an optional **exact MPN** input from free-text keyword search. When supplied, the Mouser adapter calls the part-number endpoint with exact matching and filters the response again against the requested MPN/distributor part number. Nexar uses `supSearchMpn` for a known MPN and `supSearch` for description/category/partial-number discovery. Electrical constraints are still evaluated after retrieval; an exact part-number match does not by itself establish compatibility.
+
+
+## DigiKey Product Information V4
+
+DigiKey se consulta mediante OAuth 2.0 de dos patas y Product Information V4. Configura
+`DIGIKEY_CLIENT_ID` y `DIGIKEY_CLIENT_SECRET` como secretos del servidor. La búsqueda
+usa el sitio regional y la moneda declarados por el usuario; no sustituye un país no
+soportado por Estados Unidos ni interpreta el sitio de catálogo como confirmación de envío.
+El MPN exacto se filtra por igualdad literal sobre `ManufacturerProductNumber`.
+La respuesta conserva imagen, datasheet, atributos, precio por cantidad, stock, paquete,
+clasificación RoHS/REACH y payload original. La API requiere una aplicación de producción
+habilitada para Product Information V4; las credenciales sandbox no garantizan acceso al
+catálogo de producción.
