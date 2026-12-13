@@ -924,6 +924,31 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                     for label, value in labels
                 )
                 details_col.markdown(chips, unsafe_allow_html=True)
+                technical_labels = []
+                for attribute_id, record in mapped.items():
+                    if not isinstance(record, dict) or record.get("value") is None:
+                        continue
+                    definition = next(
+                        (
+                            attribute for attribute in get_attributes()
+                            if attribute.get("id") == attribute_id
+                        ),
+                        {},
+                    )
+                    attribute_label = definition.get("label") or attribute_id
+                    attribute_unit = record.get("unit") or definition.get("unit") or ""
+                    technical_labels.append(
+                        f"<span style='display:inline-block;border:1px solid rgba(128,128,128,.25);"
+                        f"border-radius:3px;padding:1px 5px;margin:2px 3px 2px 0;font-size:10px;'>"
+                        f"{html.escape(str(attribute_label))}: "
+                        f"<b>{html.escape(str(record.get('value')))} "
+                        f"{html.escape(str(attribute_unit))}</b></span>"
+                    )
+                if technical_labels:
+                    details_col.markdown(
+                        " ".join(technical_labels),
+                        unsafe_allow_html=True,
+                    )
                 if item.get("datasheet_url"):
                     details_col.markdown(f"[Datasheet]({item['datasheet_url']})")
         selected_index = st.selectbox(
