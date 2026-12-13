@@ -33,7 +33,7 @@ from energy_engine.catalog.registry import (
     validate_catalogs,
 )
 
-APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.0-INTEGRATED-WORKSPACE"
+APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.1-COMPACT-FULL-WIDTH"
 
 st.set_page_config(
     page_title="Solar Energy Systems Engine",
@@ -45,11 +45,130 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-      .block-container { max-width: 1540px; padding-top: 1.2rem; padding-bottom: 2rem; }
-      [data-testid="stSidebar"] { border-right: 1px solid rgba(128,128,128,.22); }
-      [data-testid="stMetric"] { border: 1px solid rgba(128,128,128,.24); border-radius: 9px; padding: .55rem .75rem; }
-      [data-testid="stExpander"] { border-radius: 8px; }
-      div.stButton > button, div.stDownloadButton > button { border-radius: 7px; }
+      /* ESE compact engineering workspace: full-width, consistent density. */
+      .block-container,
+      [data-testid="stMainBlockContainer"] {
+        width: 100%;
+        max-width: none !important;
+        padding-top: .55rem !important;
+        padding-bottom: .85rem !important;
+        padding-left: clamp(.8rem, 1.35vw, 1.35rem) !important;
+        padding-right: clamp(.8rem, 1.35vw, 1.35rem) !important;
+      }
+
+      [data-testid="stSidebar"] {
+        border-right: 1px solid rgba(128,128,128,.22);
+      }
+      [data-testid="stSidebar"] > div:first-child {
+        padding-top: .8rem;
+      }
+
+      /* One typography scale across all modules. */
+      .stApp, .stApp p, .stApp label, .stApp li {
+        line-height: 1.35;
+      }
+      .stApp p {
+        margin-top: 0;
+        margin-bottom: .32rem;
+      }
+      .stApp h1 {
+        font-size: 1.65rem !important;
+        line-height: 1.16 !important;
+        margin-top: .1rem !important;
+        margin-bottom: .25rem !important;
+      }
+      .stApp h2 {
+        font-size: 1.32rem !important;
+        line-height: 1.2 !important;
+        margin-top: .55rem !important;
+        margin-bottom: .28rem !important;
+      }
+      .stApp h3 {
+        font-size: 1.08rem !important;
+        line-height: 1.22 !important;
+        margin-top: .42rem !important;
+        margin-bottom: .22rem !important;
+      }
+      .stCaption, [data-testid="stCaptionContainer"] {
+        font-size: .78rem;
+        line-height: 1.3;
+        margin-top: 0;
+        margin-bottom: .15rem;
+      }
+
+      /* Compact, predictable vertical and horizontal rhythm. */
+      [data-testid="stVerticalBlock"] {
+        gap: .48rem !important;
+      }
+      [data-testid="stHorizontalBlock"] {
+        gap: .7rem !important;
+        align-items: flex-start;
+      }
+      [data-testid="stElementContainer"] {
+        margin-bottom: .08rem !important;
+      }
+      hr {
+        margin: .55rem 0 !important;
+      }
+
+      /* Uniform surfaces and metrics. */
+      [data-testid="stMetric"] {
+        border: 1px solid rgba(128,128,128,.22);
+        border-radius: 7px;
+        padding: .38rem .58rem;
+        min-height: 4.2rem;
+      }
+      [data-testid="stMetricLabel"] {
+        font-size: .76rem;
+      }
+      [data-testid="stMetricValue"] {
+        font-size: 1.35rem;
+      }
+      [data-testid="stExpander"] {
+        border: 1px solid rgba(128,128,128,.2);
+        border-radius: 7px;
+      }
+      [data-testid="stExpander"] summary {
+        padding: .48rem .68rem;
+        font-size: .88rem;
+      }
+      [data-testid="stAlert"] {
+        padding: .55rem .75rem;
+        border-radius: 7px;
+      }
+
+      /* Inputs, buttons and tables share the same compact geometry. */
+      div[data-baseweb="input"] > div,
+      div[data-baseweb="select"] > div {
+        min-height: 2.25rem;
+        border-radius: 6px;
+      }
+      textarea {
+        border-radius: 6px !important;
+      }
+      div.stButton > button,
+      div.stDownloadButton > button,
+      [data-testid="stFormSubmitButton"] button {
+        min-height: 2.15rem;
+        padding: .32rem .72rem;
+        border-radius: 6px;
+        font-size: .86rem;
+      }
+      [data-testid="stDataFrame"],
+      [data-testid="stTable"] {
+        margin-top: .12rem;
+        margin-bottom: .28rem;
+      }
+      [data-testid="stDataFrame"] [role="grid"] {
+        font-size: .82rem;
+      }
+      [data-testid="stTabs"] {
+        margin-top: .05rem;
+      }
+      [data-testid="stTab"] {
+        padding: .42rem .72rem;
+        font-size: .86rem;
+      }
     </style>
     """,
     unsafe_allow_html=True,
