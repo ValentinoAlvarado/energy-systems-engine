@@ -373,16 +373,33 @@
           "physical_layer": "RS-485",
           "protocol": "Modbus RTU",
           "communication_role": "SLAVE_SERVER",
-          "capabilities": [],
-          "telemetry_points": [],
-          "connector": "RJ45 (pinout de variante XDS2 pendiente)",
-          "register_map_reference": null,
-          "documentation_reference": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
-          "verification_status": "UNVERIFIED",
-          "source_reference": "EPEVER XTRA-N datasheet",
-          "source_revision": "Revisión física exacta pendiente",
-          "source_location": "Sección RS-485; verificar sufijo XDS2, pinout y mapa de registros",
-          "evidence_text": "La familia documenta una interfaz RS-485; la variante exacta, pinout y mapa de registros requieren confirmación OEM."
+          "capabilities": [
+            "telemetry_read"
+          ],
+          "telemetry_points": [
+            "pv_array_voltage_v (0x3100, scale 0.01)",
+            "pv_array_current_a (0x3101, scale 0.01)",
+            "pv_array_power_w (0x3102-0x3103, 32-bit, scale 0.01)",
+            "battery_rated_charge_current_a (0x3005, scale 0.01)",
+            "battery_rated_voltage_v (0x3004, scale 0.01)"
+          ],
+          "connector": "RJ45; pins 1/2 +5V, 3/4 RS485-B, 5/6 RS485-A, 7/8 GND",
+          "register_map_reference": "EPEVER XTRA/TRIRON/TracerAN Controller Communication Instruction V2.6; 0x3100-0x3103, 0x3004-0x3005",
+          "documentation_reference": "https://www.epever.com/wp-content/uploads/2021/04/XTRA-N-Manual-EN-V4.8.pdf",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "source_reference": "EPEVER XTRA-N Manual EN V4.8 + XTRA/TRIRON/TracerAN Controller Communication Instruction V2.6 (rehosted document copy)",
+          "source_revision": "XTRA-N Manual EN V4.8; Communication Instruction V2.6",
+          "source_location": "Manual p.5: RJ45 pin definition; Communication Instruction: Modbus RTU, default ID 1, 115200 bit/s, 8N1, real-time registers 0x3100-0x3103 and rated parameters 0x3004-0x3005",
+          "evidence_text": "XTRA2210N is included in the XTRA-N manual. The documented RJ45 interface assigns pins 1/2 +5V, 3/4 B, 5/6 A, 7/8 GND. The controller communication instruction defines Modbus RTU, default slave ID 1 and 115200 bit/s, 8 data bits, 1 stop bit. Do not connect the +5V pins to the PCB supply or parallel them with another device's +5V output.",
+          "bus_segment": "EPEVER_RS485_115200",
+          "serial_configuration": {
+            "protocol": "Modbus RTU",
+            "baud_rate_bps": 115200,
+            "data_bits": 8,
+            "parity": "none",
+            "stop_bits": 1,
+            "default_slave_address": 1
+          }
         }
       ]
     },
@@ -474,6 +491,28 @@
             "note": "La fuente no indica duración de pico; coordinación con el surge del inversor permanece HOLD.",
             "reviewed_by_engineering": false
           }
+        }
+      ],
+      "connectivity_profiles": [
+        {
+          "profile_id": "NG165-BESS-001-COMM-01",
+          "interface_name": "BMS integrado · comunicaciones declaradas",
+          "implementation_status": "INTEGRATED",
+          "physical_layer": "RS-485/RS-232 (alternativas anunciadas; conector sin identificar)",
+          "protocol": "Modbus (transporte/variante no confirmados)",
+          "communication_role": "SLAVE_SERVER",
+          "capabilities": [],
+          "telemetry_points": [],
+          "connector": "No especificado en la página de producto; solicitar pinout del MPN LP12100GB001",
+          "register_map_reference": null,
+          "documentation_reference": "https://litechpower.com/es/producto/lifepo4-12v-12-8v-100ah-battery-pack-lp12100gb001/",
+          "verification_status": "UNVERIFIED",
+          "source_reference": "LiTech Power LP12100GB001 product page",
+          "source_revision": "Product page captured 2026-12-13; full datasheet download requires account access",
+          "source_location": "Product description and communications specifications",
+          "evidence_text": "The manufacturer page declares an integrated BMS and lists CANBus, Modbus RS-485/232, UART and Bluetooth. It does not publish the exact connector pinout, serial settings, device address, register map, maximum charge current or 320 A peak duration. Do not route or power this port until the manufacturer supplies the exact interface document.",
+          "bus_segment": "BESS_COMM_RESERVED",
+          "serial_configuration": null
         }
       ]
     },
@@ -627,6 +666,45 @@
             "source_location": "Technical Specifications → Output voltage, 220 VAC ±3%; 230 VAC −7%/+3%.",
             "note": "Opciones nominales; conservar tolerancias de la ficha.",
             "reviewed_by_engineering": false
+          }
+        }
+      ],
+      "connectivity_profiles": [
+        {
+          "profile_id": "NG165-INV-001-COMM-01",
+          "interface_name": "Puerto RS-485 de supervisión",
+          "implementation_status": "INTEGRATED",
+          "physical_layer": "RS-485",
+          "protocol": "Modbus RTU",
+          "communication_role": "SLAVE_SERVER",
+          "capabilities": [
+            "telemetry_read"
+          ],
+          "telemetry_points": [
+            "dc_input_voltage_v (0x3108, scale 0.01)",
+            "dc_input_current_a (0x3109, scale 0.01)",
+            "ac_output_voltage_v (0x310C, scale 0.01)",
+            "ac_output_current_a (0x310D, scale 0.01)",
+            "ac_output_power_w (0x310E-0x310F, 32-bit, scale 0.01)",
+            "inverter_temperature_c (0x3111, scale 0.01)",
+            "heatsink_temperature_c (0x3112, scale 0.01)"
+          ],
+          "connector": "RJ45; pins 1/2 +5V, 3/4 RS485-B, 5/6 RS485-A, 7/8 GND",
+          "register_map_reference": "EPEVER Inverter Communication Protocol V1.0; input registers 0x3108-0x3112",
+          "documentation_reference": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "source_reference": "EPEVER IPower-Plus Manual EN V3.4 + Inverter Communication Protocol V1.0 (rehosted document copy)",
+          "source_revision": "IPower-Plus Manual EN V3.4; Inverter Communication Protocol V1.0",
+          "source_location": "Manual section RS485 communication port / RJ45 pin definition; protocol p.1: Modbus RTU, default ID 3, 115200 bit/s, 8N1; input registers 0x3108-0x3112",
+          "evidence_text": "The IPower-Plus family manual documents the RJ45 RS485 port and its pin definition. The inverter communication protocol identifies IP-Plus compatibility, Modbus RTU, default slave ID 3 and 115200 bit/s, 8N1. The exact IP500-12-Plus DC variant is separately identified in the OEM datasheet. Do not connect the RJ45 +5V pins to the PCB supply.",
+          "bus_segment": "EPEVER_RS485_115200",
+          "serial_configuration": {
+            "protocol": "Modbus RTU",
+            "baud_rate_bps": 115200,
+            "data_bits": 8,
+            "parity": "none",
+            "stop_bits": 1,
+            "default_slave_address": 3
           }
         }
       ]
@@ -829,21 +907,31 @@
             "telemetry_read"
           ],
           "telemetry_points": [
-            "active_energy",
-            "voltage",
-            "current",
-            "active_power",
-            "power_factor",
-            "frequency"
+            "voltage_v (input register 30001 / start 0x0000)",
+            "current_a (input register 30007 / start 0x0006)",
+            "active_power_w (input register 30013 / start 0x000C)",
+            "power_factor (input register 30031 / start 0x001E)",
+            "frequency_hz (input register 30071 / start 0x0046)",
+            "import_active_energy_kwh (input register 30073 / start 0x0048)",
+            "export_active_energy_kwh (input register 30075 / start 0x004A)"
           ],
-          "connector": "Terminal block",
-          "register_map_reference": null,
-          "documentation_reference": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
-          "verification_status": "UNVERIFIED",
-          "source_reference": "Eastron SDM120-M MID product page",
-          "source_revision": "Sufijo/revisión de comunicación exactos pendientes",
-          "source_location": "Modbus Communications; verificar variante instalada y mapa de registros",
-          "evidence_text": "La página OEM declara Modbus; la variante recibida, el mapa de registros y la configuración serie deben confirmarse."
+          "connector": "Terminal block: 9 = RS485 B-, 10 = RS485 A+",
+          "register_map_reference": "Eastron SDM120-M User Manual V1.0, Modbus input register map p.10",
+          "documentation_reference": "https://es.eastrongroup.com/eastrongroup/2025/03/22/eastronsdm120-musermanualv1.0.pdf",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "source_reference": "Eastron SDM120-M User Manual V1.0 and SDM120-M MID OEM product page",
+          "source_revision": "User Manual V1.0",
+          "source_location": "Wiring diagram p.9: terminal 9 B-, 10 A+; communications p.7: Modbus RTU, ID 1, 9600 bit/s, 8N1, parity none; input register map p.10",
+          "evidence_text": "The OEM manual documents RS485 Modbus RTU, terminal 9 B- and terminal 10 A+, default address 1, 9600 bit/s, no parity and one stop bit. The OEM register map identifies voltage, current, active power, power factor, frequency, import energy and export energy input registers.",
+          "bus_segment": "EASTRON_RS485_9600",
+          "serial_configuration": {
+            "protocol": "Modbus RTU",
+            "baud_rate_bps": 9600,
+            "data_bits": 8,
+            "parity": "none",
+            "stop_bits": 1,
+            "default_slave_address": 1
+          }
         }
       ]
     }
