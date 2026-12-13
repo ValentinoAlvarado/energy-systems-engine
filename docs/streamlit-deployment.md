@@ -5,7 +5,7 @@
 - GitHub repository: `ValentinoAlvarado/energy-systems-engine`
 - Development branch: `feat/universal-engineering-mainline-v1`
 - Entrypoint: `apps/web/app.py`
-- Build marker: `ESE-SOLAR-ENGINE-2.5-LOCAL-VECTOR-FALLBACKS`
+- Build marker: `ESE-SOLAR-ENGINE-2.6-LOCAL-INVENTORY-SUPPLIER-UX`
 - Cloud runtime observed in the 2026-12-13 logs: Python 3.14.11
 - Streamlit observed in the same deployment: 1.68.0
 
@@ -65,7 +65,7 @@ Community Cloud's Python version is selected in deployment Advanced settings. A 
 
 ## Acceptance checks after deployment
 
-1. The build marker reads `ESE-SOLAR-ENGINE-2.5-LOCAL-VECTOR-FALLBACKS`.
+1. The build marker reads `ESE-SOLAR-ENGINE-2.6-LOCAL-INVENTORY-SUPPLIER-UX`.
 2. Primary navigation contains `Diseñador de sistema` and `Herramientas avanzadas`.
 3. Loading NG-DEMO-165 preselects the six equipment cards.
 4. Each card distinguishes OEM-verified data from candidates and pending evidence.
