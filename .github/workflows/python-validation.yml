@@ -2,9 +2,9 @@ name: Python validation
 
 on:
   push:
-    branches: [main]
+    branches: [feat/main]
   pull_request:
-    branches: [main]
+    branches: [feat/main]
   workflow_dispatch:
 
 permissions:

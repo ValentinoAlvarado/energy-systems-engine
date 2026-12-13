@@ -77,11 +77,12 @@ class ConnectivityProfile(BaseModel):
         if self.verification_status == "VERIFIED_FROM_SOURCE":
             if not (
                 self.source_reference
+                and self.source_revision
                 and self.source_location
                 and self.evidence_text
             ):
                 raise ValueError(
-                    "Source verification requires source_reference, "
+                    "Source verification requires source_reference, source_revision, "
                     "source_location, and evidence_text"
                 )
         elif self.verification_status == "VERIFIED_EXPERIMENTALLY":

@@ -499,7 +499,7 @@ def _component_label(component: dict[str, Any]) -> str:
 
 
 _CONNECTIVITY_RELEVANT_TYPES = frozenset({
-    "mppt_controller", "inverter", "hybrid_inverter", "bms",
+    "mppt_controller", "battery", "inverter", "hybrid_inverter", "bms",
     "ac_meter", "dc_meter", "energy_controller",
 })
 
@@ -3069,6 +3069,19 @@ def render_inverse_design_page() -> None:
                 if existing_selection in components:
                     selected_ids[slot_id] = existing_selection
                 continue
+
+            if slot_id == "dc_meter":
+                st.divider()
+                st.subheader("Instrumentación y observabilidad comercial")
+                st.caption("Medidores, transformadores de corriente, sensores y EMS; selecciona capacidades reales de cada fabricante.")
+            elif slot_id == "ac_motor":
+                st.divider()
+                st.subheader("Cargas y transformación")
+                st.caption("Motores, bombas y transformadores comerciales asociados a la topología.")
+            elif slot_id == "pv_string_fuse":
+                st.divider()
+                st.subheader("Protección, maniobra y distribución")
+                st.caption("Los ratings deben verificarse contra tensión, corriente, cortocircuito, instalación y norma aplicable.")
 
             compatible = [
                 key for key, item in components.items()
