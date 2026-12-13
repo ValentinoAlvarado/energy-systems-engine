@@ -5,7 +5,7 @@
 - GitHub repository: `ValentinoAlvarado/energy-systems-engine`
 - Development branch: `feat/universal-engineering-mainline-v1`
 - Entrypoint: `apps/web/app.py`
-- Build marker: `ESE-SOLAR-ENGINE-2.4-CENTERED-PRODUCT-MEDIA`
+- Build marker: `ESE-SOLAR-ENGINE-2.5-LOCAL-VECTOR-FALLBACKS`
 - Cloud runtime observed in the 2026-12-13 logs: Python 3.14.11
 - Streamlit observed in the same deployment: 1.68.0
 
@@ -30,11 +30,11 @@ The system designer is compact and image-first:
 
 Use **Cargar / restaurar** to add and preselect the six baseline devices. Repeating restore enriches missing datasheet attributes and reference images while preserving user-edited component values, images and alternative selections.
 
-Image layout uses a consistent 10.2 rem media frame with full-width rendering and `object-fit: contain`; the image is centered and not cropped. The source status is shown as a compact caption. The current visual evidence statuses are:
+Image layout uses a full-width 10.2 rem HTML media frame. External product photos render as contained background images over a local inline SVG category illustration; unavailable or blocked external URLs therefore fall back to a clean technical illustration instead of a broken-image icon.  The source status is shown as a compact caption. The current visual evidence statuses are:
 - **CSUN165-36M:** illustrative 165 W PV panel image, not an exact MPN photograph.
 - **EPEVER XTRA2210N-XDS2:** product-listing image for the specific XDS2 listing; verify the exact delivered hardware revision against the label/manual. Battery system choices are discrete 12 V and 24 V; do not interpret them as a continuous 12–24 V operating range.
 - **LiTech LP12100GB001:** exact product image remains pending; no visually similar 12 V / 100 Ah battery is substituted.
-- **EPEVER IP500-12-Plus:** family image from an adjacent -T variant; it is explicitly labelled as a variant reference.
+- **EPEVER IP500-12-Plus:** family image from the adjacent IP500-12-Plus-E variant; it is explicitly labelled as a variant reference.
 - **Eastron SDM120-M MID:** official manufacturer product image. Manufacturer-published operating voltage is 85–276 V AC, rated current Ib/Iref is 5 A, and maximum direct current Imax is 45 A. These are distinct ratings.
 - **Espressif ESP32-S3-DevKitC-1:** official manufacturer board image; exact Flash/PSRAM suffix (for example N8R8/N16R8) still needs confirmation.
 
@@ -48,7 +48,7 @@ Community Cloud's Python version is selected in deployment Advanced settings. A 
 
 ## Acceptance checks after deployment
 
-1. The build marker reads `ESE-SOLAR-ENGINE-2.4-CENTERED-PRODUCT-MEDIA`.
+1. The build marker reads `ESE-SOLAR-ENGINE-2.5-LOCAL-VECTOR-FALLBACKS`.
 2. Primary navigation contains `Diseñador de sistema` and `Herramientas avanzadas`.
 3. Loading NG-DEMO-165 preselects the six equipment cards.
 4. Each card distinguishes OEM-verified data from candidates and pending evidence.
