@@ -33,7 +33,7 @@ from energy_engine.catalog.registry import (
     validate_catalogs,
 )
 
-APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.5-LOCAL-VECTOR-FALLBACKS"
+APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.6-LOCAL-INVENTORY-SUPPLIER-UX"
 
 st.set_page_config(
     page_title="Solar Energy Systems Engine",
