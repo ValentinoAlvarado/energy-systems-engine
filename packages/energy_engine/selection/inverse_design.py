@@ -175,7 +175,11 @@ def _inverse_value(
     values: dict[str, Any],
 ) -> float:
     y = values[get_formula_output(equation_id)]
-    v = values
+    v = dict(values)
+    # Some inverse branches assign local variables before testing solve_for.
+    # Supply a neutral placeholder for the unknown; the selected branch must
+    # derive its value only from the remaining known inputs and the target.
+    v.setdefault(solve_for, 1.0)
     if equation_id == "EQ-PV-001":
         return y / _positive(v["imp_a"], "Imp") if solve_for == "vmp_v" else y / _positive(v["vmp_v"], "Vmp")
 
