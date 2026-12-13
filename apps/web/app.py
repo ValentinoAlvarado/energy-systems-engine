@@ -33,7 +33,7 @@ from energy_engine.catalog.registry import (
     validate_catalogs,
 )
 
-APP_BUILD_ID = "ESE-SOLAR-ENGINE-1.3-STARTUP-OPTIMIZED"
+APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.0-INTEGRATED-WORKSPACE"
 
 st.set_page_config(
     page_title="Solar Energy Systems Engine",
@@ -75,14 +75,7 @@ for key, value in SESSION_DEFAULTS.items():
     if key not in st.session_state:
         st.session_state[key] = value
 
-def _navigate_to(page: str) -> None:
-    """Switch the sidebar radio before the next Streamlit rerun."""
-    st.session_state["ese_navigation"] = page
-
-
-page_options = [
-    "Inicio",
-    "Diseño inverso solar",
+ADVANCED_PAGE_OPTIONS = [
     "Proyecto solar",
     "Configuración FV",
     "Almacenamiento y conversión",
@@ -101,24 +94,33 @@ page_options = [
 
 with st.sidebar:
     st.markdown("## ☀️ Solar Energy Systems Engine")
-    st.caption("Diseño y validación de sistemas fotovoltaicos")
-    selected_page = st.radio(
-        "Módulos",
-        page_options,
+    st.caption("Diseño, selección y verificación eléctrica")
+    selected_workspace = st.radio(
+        "Espacio de trabajo",
+        ["Diseñador de sistema", "Herramientas avanzadas"],
         index=0,
-        key="ese_navigation",
+        key="ese_primary_navigation_v2",
         label_visibility="collapsed",
     )
+    if selected_workspace == "Diseñador de sistema":
+        selected_page = "Diseñador de sistema"
+    else:
+        selected_page = st.selectbox(
+            "Herramienta",
+            ADVANCED_PAGE_OPTIONS,
+            key="ese_advanced_tool_v1",
+        )
     st.divider()
-    st.caption("Catálogo técnico solar")
-    c1, c2 = st.columns(2)
-    c1.metric("Tipos base", len(get_component_types()))
-    c2.metric("Atributos base", len(get_attributes()))
-    c3, c4 = st.columns(2)
-    c3.metric("Modelos", len(get_formulas()))
-    c4.metric("Equipos del proyecto", len(st.session_state["ese_components"]))
+    with st.expander("Estado del catálogo", expanded=False):
+        c1, c2 = st.columns(2)
+        c1.metric("Tipos", len(get_component_types()))
+        c2.metric("Atributos", len(get_attributes()))
+        c3, c4 = st.columns(2)
+        c3.metric("Ecuaciones", len(get_formulas()))
+        c4.metric("Equipos del proyecto", len(st.session_state["ese_components"]))
     st.caption(
-        "Los fabricantes y modelos son libres. El motor distingue decisiones de diseño, parámetros OEM y condiciones de operación."
+        "La selección principal vive en un único proyecto. Las herramientas avanzadas "
+        "amplían el análisis sin fragmentar el configurador."
     )
 
 header, meta = st.columns([5, 1])
@@ -135,24 +137,7 @@ if issues:
         for issue in issues:
             st.write(f"- {issue}")
 
-if selected_page == "Inicio":
-    st.subheader("Entorno de ingeniería")
-    st.write(
-        "Diseña y verifica el sistema por etapas. El espacio inicial es ligero; "
-        "los catálogos y selectores avanzados se cargan al abrir cada módulo."
-    )
-    home_metrics = st.columns(4)
-    home_metrics[0].metric("Tipos de componente", len(get_component_types()))
-    home_metrics[1].metric("Atributos técnicos", len(get_attributes()))
-    home_metrics[2].metric("Ecuaciones registradas", len(get_formulas()))
-    home_metrics[3].metric("Equipos en el proyecto", len(st.session_state["ese_components"]))
-    st.markdown("### Accesos de trabajo")
-    home_columns = st.columns(3)
-    home_columns[0].button("Abrir diseño inverso", width="stretch", on_click=_navigate_to, args=("Diseño inverso solar",))
-    home_columns[1].button("Configurar proyecto", width="stretch", on_click=_navigate_to, args=("Proyecto solar",))
-    home_columns[2].button("Ver catálogo de componentes", width="stretch", on_click=_navigate_to, args=("Catálogo de componentes",))
-    st.info("El diseño inverso permite comenzar por cualquier equipo. Las alternativas auxiliares, las búsquedas comerciales y las auditorías completas se mantienen disponibles dentro de sus módulos.")
-elif selected_page == "Diseño inverso solar":
+if selected_page == "Diseñador de sistema":
     render_inverse_design_page()
 elif selected_page == "Proyecto solar":
     render_project_page()
