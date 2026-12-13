@@ -5,7 +5,7 @@
 - GitHub repository: `ValentinoAlvarado/energy-systems-engine`
 - Development branch: `feat/universal-engineering-mainline-v1`
 - Entrypoint: `apps/web/app.py`
-- Build marker: `ESE-SOLAR-ENGINE-2.6-LOCAL-INVENTORY-SUPPLIER-UX`
+- Build marker: `ESE-SOLAR-ENGINE-2.7-PUBLIC-CEC-CATALOGS`
 - Cloud runtime observed in the 2026-12-13 logs: Python 3.14.11
 - Streamlit observed in the same deployment: 1.68.0
 
@@ -25,6 +25,21 @@ The system designer is compact and image-first:
 - Generic integer-count constraints are not shown as operating windows.
 - Series/parallel factors and detailed engineering checks live in their own inspectors.
 - Equations, data provenance, BOM and complete audit tables remain available without crowding the selection workflow.
+
+## Public model catalogs — no API key
+
+The equipment cards include an embedded public-source search for two performance libraries published in the National Laboratory of the Rockies' System Advisor Model (SAM) repository:
+
+- **PV modules:** current CEC Modules CSV snapshot, version 2026.7.3 (source snapshot date 2026-06-23), 21,677 rows.
+- **Inverters:** CEC Inverters CSV snapshot, 2,343 rows.
+
+Both files are fetched from the public `NatLabRockies/SAM` GitHub repository and cached by Streamlit for 24 hours. They require no Mouser, Nexar, DigiKey or other API credentials. A matching row can be imported directly into the project inventory and selected for its corresponding role.
+
+The CEC inverter library is primarily a grid-connected performance-model library. It must not be treated as an off-grid/hybrid equipment catalog. Every imported record is `PUBLIC_DATABASE_CANDIDATE`, never OEM-verified. Manufacturer, exact product MPN/variant, surge capability, battery compatibility, isolation, protection ratings and all missing fields require exact datasheet verification.
+
+Other product families (MPPT charge controllers, batteries, BMS, protection, RS-485 transceivers, meters, cabling and balance-of-system hardware) do not have equivalent complete, openly licensed worldwide CSV libraries in this integration. They remain searchable through compatible public manufacturer references, user/imported datasheets, and distributor search adapters. Paid global product databases exist; do not scrape or redistribute subscription-only catalogs.
+
+Source manifest: `data/catalogs/public_component_sources.json`. Technical details: `docs/public-component-catalogs.md`.
 
 ## Local equipment selector vs. supplier search
 
@@ -65,7 +80,7 @@ Community Cloud's Python version is selected in deployment Advanced settings. A 
 
 ## Acceptance checks after deployment
 
-1. The build marker reads `ESE-SOLAR-ENGINE-2.6-LOCAL-INVENTORY-SUPPLIER-UX`.
+1. The build marker reads `ESE-SOLAR-ENGINE-2.7-PUBLIC-CEC-CATALOGS`.
 2. Primary navigation contains `Diseñador de sistema` and `Herramientas avanzadas`.
 3. Loading NG-DEMO-165 preselects the six equipment cards.
 4. Each card distinguishes OEM-verified data from candidates and pending evidence.
