@@ -5,56 +5,58 @@
 - GitHub repository: `ValentinoAlvarado/energy-systems-engine`
 - Development branch: `feat/universal-engineering-mainline-v1`
 - Entrypoint: `apps/web/app.py`
-- Build marker: `ESE-SOLAR-ENGINE-2.2-VISUAL-ENGINEERING-DESIGNER`
+- Build marker: `ESE-SOLAR-ENGINE-2.3-DATASHEET-RANGES`
 - Cloud runtime observed in the 2026-12-13 logs: Python 3.14.11
 - Streamlit observed in the same deployment: 1.68.0
 
-The default branch `main` is not the current development target. Deploy the feature branch explicitly.
+Do not deploy `main`; the development target is the feature branch above.
 
 ## Primary workflow
 
-The app opens directly in **Diseñador de sistema**. Secondary pages are grouped under **Herramientas avanzadas**.
+The app opens in **Diseñador de sistema**. Secondary modules are grouped under **Herramientas avanzadas**.
 
-The system designer is image-first and compact:
-- Three-column cards for primary component roles.
-- Product image status distinguishes exact-model image, family/third-party reference and image pending.
-- Each card displays the selected manufacturer/MPN, key datasheet attributes, verification status, physical quantity and a collapsed commercial search.
-- Auxiliary BOM roles remain available on demand.
-- Topology controls expose integer series/parallel factor pairs.
-- The operating-window panel only displays documented minimum/maximum limits and explicit project constraints. Nominal ratings are not automatically interpreted as operating ranges.
-- Full datasheet parameters, input provenance, equations, manifests and engineering audit tables remain available in collapsed inspectors.
+The system designer is compact and image-first:
+- Three-column equipment cards for the main roles.
+- Manufacturer, MPN, up to three key datasheet parameters and physical quantity on the card.
+- Additional parameters and commercial search remain collapsed until opened.
+- Evidence status is explicit: OEM source, unverified candidate, or review pending.
+- Operating limits render as MIN/MAX endpoints and source links; the connector is visual only and does not imply a percentage scale.
+- Nominal ratings are not automatically converted to continuous ranges.
+- Generic integer-count constraints are not shown as operating windows.
+- Series/parallel factors and detailed engineering checks live in their own inspectors.
+- Equations, data provenance, BOM and complete audit tables remain available without crowding the selection workflow.
 
 ## NG-DEMO-165 reference case
 
-Use **Cargar / restaurar** to add the six baseline components. Repeating the action enriches existing records with missing image and sourced-attribute metadata without overwriting user-entered values.
+Use **Cargar / restaurar** to add and preselect the six baseline devices. Repeating restore enriches missing datasheet attributes and reference images while preserving user-edited component values, images and alternative selections.
 
-Known image limitations are explicitly labelled:
-- CSUN165-36M: generic 165 W PV panel image is illustrative, not exact MPN photography.
-- XTRA2210N-XDS2: product-listing image; confirm hardware revision against OEM label/manual.
-- LP12100GB001: exact product image pending; do not substitute another 12 V / 100 Ah battery.
-- IP500-12-Plus: family image uses an adjacent -T variant and is labelled as such.
-- SDM120-M MID: Eastron family image; verify the exact MID marking.
-- ESP32-S3 DevKit: Espressif family image; exact DevKitC/revision to be confirmed.
+The current visual evidence statuses are:
+- **CSUN165-36M:** illustrative 165 W PV panel image, not an exact MPN photograph.
+- **EPEVER XTRA2210N-XDS2:** product-listing image for the specific XDS2 listing; verify the exact delivered hardware revision against the label/manual. Battery system choices are discrete 12 V and 24 V; do not interpret them as a continuous 12–24 V operating range.
+- **LiTech LP12100GB001:** exact product image remains pending; no visually similar 12 V / 100 Ah battery is substituted.
+- **EPEVER IP500-12-Plus:** family image from an adjacent -T variant; it is explicitly labelled as a variant reference.
+- **Eastron SDM120-M MID:** official manufacturer product image. Manufacturer-published operating voltage is 85–276 V AC, rated current Ib/Iref is 5 A, and maximum direct current Imax is 45 A. These are distinct ratings.
+- **Espressif ESP32-S3-DevKitC-1:** official manufacturer board image; exact Flash/PSRAM suffix (for example N8R8/N16R8) still needs confirmation.
 
-The product parameter states and source references are stored with each reference attribute. A source-backed value is not automatically a complete engineering approval.
+The attribute catalogue includes the parameters displayed in the reference case. A source-backed datum is not by itself a full system-level compatibility approval.
 
 ## Runtime and validation
 
-The Cloud logs show Python 3.14.11. CI therefore validates Python 3.13 on Windows and Ubuntu, plus Python 3.14 on Ubuntu.
+The Cloud logs show Python 3.14.11. CI validates Python 3.13 on Windows and Ubuntu, plus Python 3.14 on Ubuntu.
 
 Community Cloud's Python version is selected in deployment Advanced settings. A repository commit cannot switch the runtime of an existing deployment in place.
 
 ## Acceptance checks after deployment
 
-1. The build marker reads `ESE-SOLAR-ENGINE-2.2-VISUAL-ENGINEERING-DESIGNER`.
-2. The primary navigation contains only `Diseñador de sistema` and `Herramientas avanzadas`.
-3. Loading NG-DEMO-165 shows six reference assets and populates the role cards.
-4. Each card distinguishes OEM-verified data from candidate values and missing evidence.
-5. The operating-window cards show only real documented bounds or explicit project limits.
-6. Battery nominal-voltage choices on the XTRA controller are represented as discrete 12 V and 24 V options, not a continuous 12–24 V range.
-7. The series/parallel controls preserve integer unit counts and still require OEM topology verification.
-8. PASS/FAIL/HOLD semantics remain unchanged.
+1. The build marker reads `ESE-SOLAR-ENGINE-2.3-DATASHEET-RANGES`.
+2. Primary navigation contains `Diseñador de sistema` and `Herramientas avanzadas`.
+3. Loading NG-DEMO-165 preselects the six equipment cards.
+4. Each card distinguishes OEM-verified data from candidates and pending evidence.
+5. The range panel shows only documented limits and explicit design constraints.
+6. The XTRA battery-system nominal options are discrete 12 V and 24 V choices.
+7. SDM120-M MID shows 85–276 V AC, 5 A Ib/Iref and 45 A Imax separately.
+8. Topology selections remain integer and require OEM approval where series/parallel operation is not explicitly authorized.
 
 ## Cloud logs
 
-Use **Manage app → Cloud logs → Download log**. If the current app has a blank page while logs end at `Uvicorn server started` without a Python exception, investigate the Community Cloud health/static-asset/WebSocket routes. A code-only change cannot repair a platform-side routing failure.
+Use **Manage app → Cloud logs → Download log**. If the page is blank while logs end at `Uvicorn server started` without a Python exception, check Community Cloud health/static-asset/WebSocket routes. A code-only change cannot repair a platform-side routing fault.
