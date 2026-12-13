@@ -1,26 +1,38 @@
 # Streamlit Community Cloud deployment
 
-## Canonical coordinates
+## Canonical deployment coordinates
 
-- GitHub repository: \`ValentinoAlvarado/energy-systems-engine\`
-- Branch: \`feat/pv-parameter-extraction-v0.1\`
-- Entrypoint: \`apps/web/app.py\`
-- Build marker: \`ESE-2026.12.04-EPEVER-CELL-GEOMETRY-02\`
+- GitHub repository: `ValentinoAlvarado/energy-systems-engine`
+- Development branch: `feat/universal-engineering-mainline-v1`
+- Entrypoint: `apps/web/app.py`
+- Build marker: `ESE-SOLAR-ENGINE-1.3-STARTUP-OPTIMIZED`
+- Cloud runtime observed in the 2026-12-13 logs: Python 3.14.11
+- Streamlit observed in the same deployment: 1.68.0
 
-The repository default branch is currently \`main\`. It is not the current development target for the modular ESE application. Deploy the feature branch explicitly.
+The default branch `main` is not the current development target. Deploy the feature branch explicitly.
+
+## Startup policy
+
+The app opens on a lightweight landing page. The inverse-design workspace and its optional BOM/search panels are loaded only after the user opens them. The full set of engineering selectors remains available; auxiliary selections are retained when the auxiliary panel is collapsed.
+
+## Runtime and dependency validation
+
+The deployment logs show that Community Cloud installed the app successfully and started Uvicorn. The project therefore tests Python 3.13 on Windows and Ubuntu, plus Python 3.14 on Ubuntu to match the observed cloud runtime.
+
+Community Cloud's Python version is selected in the deployment's Advanced settings. Changing the Python version of an already-deployed app requires recreating the deployment; a repository file cannot switch the existing runtime in place. Do not delete/recreate the app merely to address a blank loading page when the server logs already show a successful start.
 
 ## Acceptance checks after deployment
 
-1. The left sidebar contains only the five ESE modules: Productos, Componentes externos, Atributos, Fórmulas, Comparación.
-2. Streamlit's automatically discovered page list (\`app\`, \`catalogs\`, \`comparison\`, \`components\`, \`products\`) is absent.
-3. The header shows build marker \`ESE-2026.12.04-EPEVER-CELL-GEOMETRY-02\`.
-4. Catalog counters show 37 component types, 194 attributes and 20 formulas.
-5. Selecting \`Conversión → Controlador MPPT\` preselects \`XTRA2210N-XDS2\`.
-6. Uploading the EPEVER XTRA datasheet shows detected base model headers and a candidate extraction summary.
-7. If the extractor returns zero candidates, expand \`Diagnóstico de extracción · tablas originales recuperadas\` and inspect the exact PDF table rows. Do not manually populate the equipment record until the model column and extracted values have been reviewed.
+1. The browser first shows the lightweight `Inicio` workspace instead of rendering every component-search widget.
+2. The sidebar contains `Diseño inverso solar`, `Proyecto solar`, `Configuración FV`, `Almacenamiento y conversión`, `Conductores`, catalogs, documentation and audit modules.
+3. Opening `Diseño inverso solar` initially shows the principal generation, storage, conversion and acquisition roles.
+4. Enabling `Mostrar protecciones, cableado, distribución y hardware auxiliar` exposes every auxiliary BOM role.
+5. Search results, component selections, quantities and topology decisions remain in the session when panels are collapsed.
+6. The embedded-electronics manifest renders quantities without mixed numeric/text Arrow columns.
+7. PASS/FAIL/HOLD semantics remain unchanged; an incomplete supplier candidate is not an engineering PASS.
 
-## Reboot and logs
+## Cloud logs and platform diagnosis
 
-Use Streamlit Community Cloud's Manage app panel to inspect Cloud logs and reboot after confirming the deployed repository coordinates. Compare the checked-out commit against the feature branch HEAD in GitHub.
+Use **Manage app → Cloud logs → Download log**. The 2026-12-13 incident log shows dependency processing completed, Uvicorn started, and the first script render emitted deprecation/Arrow warnings but no Python traceback. Those warnings are corrected in the current code; they do not, by themselves, prove the cause of a browser-side spinner.
 
-A reboot does not correct an incorrectly configured repository, branch or entrypoint. If the app is attached to different GitHub coordinates, redeploy with the canonical coordinates above.
+If the current commit still produces a blank page while the logs end at `Uvicorn server started` without an application exception, test the Community Cloud health/static-asset/WebSocket routes and escalate to Streamlit Community Cloud support. A code change cannot repair a platform-side routing failure.
