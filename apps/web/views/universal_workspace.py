@@ -183,7 +183,7 @@ def render_documents_page() -> None:
                         }
                         for _, item in visible_candidates
                     ],
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True,
                 )
                 st.warning("La detección de etiqueta/valor/unidad es una sugerencia. Confirma el modelo exacto, condición de operación, significado físico y evidencia antes de marcar un dato como verificado.")
@@ -313,7 +313,7 @@ def render_documents_page() -> None:
                 if record.get("text"):
                     st.text(record["text"][:8000])
                 for table in record.get("tables", []):
-                    st.dataframe(table.get("rows", []), use_container_width=True, hide_index=True)
+                    st.dataframe(table.get("rows", []), width="stretch", hide_index=True)
 
     if documents:
         payload = json.dumps(documents, ensure_ascii=False, indent=2)
@@ -416,7 +416,7 @@ def render_universal_catalog_page() -> None:
                                        "page_or_section": page.strip() or None, "evidence": evidence.strip() or None},
                     })
                     st.success("Atributo añadido. Los valores no verificados no cerrarán requisitos críticos.")
-            st.dataframe(components[selected_id]["attributes"], use_container_width=True, hide_index=True)
+            st.dataframe(components[selected_id]["attributes"], width="stretch", hide_index=True)
 
     with tabs[2]:
         if not options:
@@ -498,7 +498,7 @@ def render_universal_catalog_page() -> None:
                         st.success("Puerto añadido al componente.")
                     except (TypeError, ValueError) as exc:
                         st.error(f"Puerto inválido: {exc}")
-            st.dataframe(components[selected_id]["ports"], use_container_width=True, hide_index=True)
+            st.dataframe(components[selected_id]["ports"], width="stretch", hide_index=True)
 
     with tabs[3]:
         if not components:
@@ -517,7 +517,7 @@ def render_universal_catalog_page() -> None:
                     "Cantidad": item["quantity"],
                     "Estado": item["record_status"],
                 })
-            st.dataframe(rows, use_container_width=True, hide_index=True)
+            st.dataframe(rows, width="stretch", hide_index=True)
         if components:
             payload = json.dumps(list(components.values()), ensure_ascii=False, indent=2)
             st.download_button("Exportar catálogo de equipos JSON", payload, "ese-component-catalog.json", "application/json")
@@ -609,7 +609,7 @@ def render_architecture_page() -> None:
             "P diseño": edge["design_point"].get("power_w"),
         })
     if rows:
-        st.dataframe(rows, use_container_width=True, hide_index=True)
+        st.dataframe(rows, width="stretch", hide_index=True)
         connection_ids = [edge["connection_id"] for edge in st.session_state["ese_connections"]]
         remove_id = st.selectbox("Conexión que se retirará", connection_ids, key="ese-remove-edge")
         if st.button("Retirar conexión"):
@@ -657,7 +657,7 @@ def render_compatibility_page() -> None:
                 st.write({"Regla": check.rule_id, "Evaluación": check.title,
                           "Estado": check.status, "Diagnóstico": check.message,
                           "Evidencia": check.evidence})
-    st.dataframe(table, use_container_width=True, hide_index=True)
+    st.dataframe(table, width="stretch", hide_index=True)
     st.download_button("Exportar matriz de compatibilidad CSV",
                        pd.DataFrame(table).to_csv(index=False).encode("utf-8-sig"),
                        "ese-compatibility-matrix.csv", "text/csv")
@@ -696,7 +696,7 @@ def render_requirements_page() -> None:
     requirements = st.session_state["ese_requirements"]
     if requirements:
         st.subheader("Requisitos configurados")
-        st.dataframe(requirements, use_container_width=True, hide_index=True)
+        st.dataframe(requirements, width="stretch", hide_index=True)
         results = []
         for component in components.values():
             for requirement in requirements:
@@ -705,7 +705,7 @@ def render_requirements_page() -> None:
                 results.append(result)
         if results:
             st.subheader("Evaluación por equipo")
-            st.dataframe(results, use_container_width=True, hide_index=True)
+            st.dataframe(results, width="stretch", hide_index=True)
             frame = pd.DataFrame(results)
             st.download_button("Exportar evaluación CSV", frame.to_csv(index=False).encode("utf-8-sig"),
                                "ese-requirement-evaluation.csv", "text/csv")
@@ -743,7 +743,7 @@ def render_audit_page() -> None:
         })
     st.subheader("Lista de materiales")
     if bom:
-        st.dataframe(bom, use_container_width=True, hide_index=True)
+        st.dataframe(bom, width="stretch", hide_index=True)
     else:
         st.info("La BOM está vacía.")
     snapshot = {
