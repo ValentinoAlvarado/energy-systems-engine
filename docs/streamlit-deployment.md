@@ -26,6 +26,23 @@ The system designer is compact and image-first:
 - Series/parallel factors and detailed engineering checks live in their own inspectors.
 - Equations, data provenance, BOM and complete audit tables remain available without crowding the selection workflow.
 
+## Local equipment selector vs. supplier search
+
+The card selectboxes are intentionally a **project-local inventory selector**, not a live distributor search. With a fresh NG-DEMO-165 project they contain the one baseline MPN registered for each primary role. The first option, `— Quitar selección —`, clears the role; it is not a device.
+
+To add alternative models:
+1. Expand **Buscar otras marcas / MPN** on the relevant equipment card.
+2. Enter a description and/or exact MPN, then select **Consultar catálogos externos**.
+3. The supplier-search panel opens with provider results and source/credential status.
+4. Review the MPN, datasheet, attributes and supplier data, then add it as an unverified candidate to the project. It will then appear in that role's local selector.
+
+Mouser, Nexar/Octopart and DigiKey require their API credentials in Streamlit Community Cloud **Manage app → Settings → Secrets**:
+- `MOUSER_API_KEY`
+- `NEXAR_CLIENT_ID` and `NEXAR_CLIENT_SECRET`
+- `DIGIKEY_CLIENT_ID` and `DIGIKEY_CLIENT_SECRET`
+
+If no API is configured, the local selector still works but no live supplier alternatives can be retrieved. OEM/distributor equipment not indexed by those aggregators can be registered through **Registrar oferta OEM / distribuidor no indexada** in the supplier-search panel. Supplier candidates remain unverified until their exact MPN and datasheet are checked.
+
 ## NG-DEMO-165 reference case
 
 Use **Cargar / restaurar** to add and preselect the six baseline devices. Repeating restore enriches missing datasheet attributes and reference images while preserving user-edited component values, images and alternative selections.
