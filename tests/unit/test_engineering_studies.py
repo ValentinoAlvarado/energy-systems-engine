@@ -589,7 +589,7 @@ def test_motor_current_and_transient_event_require_measured_or_oem_data():
         line_voltage_v=230,
         phase_count=1,
     )
-    assert rated["rated_line_current_a"] == pytest.approx(4.529)
+    assert rated["rated_line_current_a"] == pytest.approx(4.528985507, rel=1e-7)
     start = evaluate_motor_start_event(
         measured_or_oem_starting_current_a=40,
         starting_duration_s=1.2,
