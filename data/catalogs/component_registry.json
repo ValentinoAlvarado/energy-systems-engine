@@ -763,31 +763,6 @@
       ]
     },
     {
-      "id": "pv_forecast_model",
-      "label": "Modelo de pronóstico fotovoltaico",
-      "family": "software",
-      "description": "Servicio/modelo probabilístico FV versionado; no es un equipo eléctrico.",
-      "attribute_ids": [
-        "forecast_q10_w",
-        "forecast_q50_w",
-        "forecast_q90_w",
-        "forecast_interval_hours",
-        "forecast_model_version",
-        "forecast_issue_time_utc",
-        "forecast_horizon_hours",
-        "forecast_resolution_minutes",
-        "forecast_plant_id",
-        "forecast_covariate_source",
-        "forecast_backtest_windows"
-      ],
-      "ports": [
-        "datos históricos",
-        "covariables exógenas",
-        "salida q0.1/q0.5/q0.9",
-        "API/inferencia"
-      ]
-    },
-    {
       "id": "rs485_transceiver",
       "label": "Transceptor / interfaz RS-485 aislada",
       "family": "communication",
@@ -1057,5 +1032,22 @@
       ]
     }
   ],
-  "note": "Registro extensible de equipos y componentes comerciales externos. Tener un tipo registrado no significa que su extracción automática desde datasheets esté implementada."
+  "note": "Registro extensible de equipos y componentes comerciales externos. Tener un tipo registrado no significa que su extracción automática desde datasheets esté implementada.",
+  "connectivity_profile_contract": {
+    "description": "La conectividad se registra por equipo comercial exacto (fabricante, MPN y revisión), sin presuponer un MCU, gateway o transceptor externo.",
+    "implementation_statuses": [
+      "INTEGRATED",
+      "OPTIONAL_MODULE",
+      "GATEWAY_REQUIRED",
+      "NOT_SUPPORTED",
+      "UNKNOWN"
+    ],
+    "required_evidence_for_verified_source": [
+      "source_reference",
+      "source_revision",
+      "source_location",
+      "evidence_text"
+    ],
+    "rule": "Una conectividad opcional, un gateway requerido o una interfaz sin evidencia no se considera conectividad nativa integrada."
+  }
 }

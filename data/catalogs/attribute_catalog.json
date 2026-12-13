@@ -129,7 +129,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Tolerancia declarada por fabricante.",
-      "formula_refs": [],
       "aliases": [
         "pv.power_tolerance"
       ]
@@ -265,7 +264,6 @@
       "dimension": "temperature",
       "value_type": "number",
       "description": "Temperatura ambiente mínima del sitio; se utiliza como condición ambiental, no como sustituto automático de temperatura mínima de célula.",
-      "formula_refs": [],
       "aliases": [
         "minimum ambient temperature",
         "lowest ambient temperature",
@@ -349,7 +347,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Rating máximo de protección en serie OEM.",
-      "formula_refs": [],
       "aliases": [
         "pv.maximum_series_fuse",
         "Maximum Series Fuse Rating",
@@ -380,7 +377,6 @@
       "dimension": "length",
       "value_type": "text",
       "description": "Largo × ancho × espesor.",
-      "formula_refs": [],
       "aliases": [
         "pv.dimensions",
         "dimension",
@@ -394,7 +390,6 @@
       "dimension": "mass",
       "value_type": "number",
       "description": "Masa del componente.",
-      "formula_refs": [],
       "aliases": [
         "pv.weight",
         "weight"
@@ -407,7 +402,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Número de células por módulo.",
-      "formula_refs": [],
       "aliases": [
         "pv.cell_count"
       ]
@@ -419,7 +413,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Tecnología de fabricación.",
-      "formula_refs": [],
       "aliases": [
         "pv.cell_technology"
       ]
@@ -431,7 +424,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Clasificación declarada.",
-      "formula_refs": [],
       "aliases": [
         "pv.fire_class"
       ]
@@ -443,7 +435,6 @@
       "dimension": "interface",
       "value_type": "text",
       "description": "Familia y variante del conector.",
-      "formula_refs": [],
       "aliases": [
         "pv.connector_type",
         "Connector Type",
@@ -457,7 +448,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Máximo absoluto o límite de entrada FV; distinguir del rango MPPT.",
-      "formula_refs": [],
       "aliases": [
         "maximum pv input voltage",
         "max pv voltage",
@@ -474,7 +464,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite inferior de ventana MPPT.",
-      "formula_refs": [],
       "aliases": [
         "mppt voltage range minimum",
         "mppt min voltage",
@@ -489,7 +478,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite superior de ventana MPPT.",
-      "formula_refs": [],
       "aliases": [
         "mppt voltage range maximum",
         "mppt max voltage",
@@ -505,7 +493,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Límite de corriente de entrada; indicar por MPPT o total.",
-      "formula_refs": [],
       "aliases": [
         "maximum pv input current",
         "max pv input current",
@@ -519,7 +506,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Máxima Isc de arreglo admisible en la entrada.",
-      "formula_refs": [],
       "aliases": [
         "maximum pv short circuit current",
         "maximum pv isc",
@@ -553,7 +539,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite inferior de batería.",
-      "formula_refs": [],
       "aliases": [
         "minimum battery voltage",
         "battery voltage min",
@@ -567,7 +552,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite superior de batería.",
-      "formula_refs": [],
       "aliases": [
         "maximum battery voltage",
         "battery voltage max",
@@ -650,7 +634,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente de carga admisible.",
-      "formula_refs": [],
       "aliases": [
         "maximum charge current",
         "max charging current",
@@ -667,7 +650,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente de descarga admisible.",
-      "formula_refs": [],
       "aliases": [
         "maximum discharge current",
         "max discharging current",
@@ -698,7 +680,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Ciclos a DoD, temperatura y criterio de fin de vida declarados.",
-      "formula_refs": [],
       "aliases": [
         "cycle life",
         "number of cycles",
@@ -713,7 +694,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Química electroquímica.",
-      "formula_refs": [],
       "aliases": [
         "battery chemistry",
         "cell chemistry",
@@ -728,7 +708,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Número de celdas en serie.",
-      "formula_refs": [],
       "aliases": [
         "cells in series",
         "number of cells in series",
@@ -743,7 +722,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite de tensión de carga BMS.",
-      "formula_refs": [],
       "aliases": [
         "maximum charge voltage",
         "charge voltage limit",
@@ -758,7 +736,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite inferior de descarga BMS.",
-      "formula_refs": [],
       "aliases": [
         "minimum discharge voltage",
         "discharge cutoff voltage",
@@ -773,7 +750,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente continua máxima BMS.",
-      "formula_refs": [],
       "aliases": [
         "maximum continuous current bms",
         "bms continuous current",
@@ -856,7 +832,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente máxima de salida.",
-      "formula_refs": [],
       "aliases": [
         "maximum dc output current",
         "dc output current",
@@ -887,7 +862,6 @@
       "dimension": "apparent_power",
       "value_type": "number",
       "description": "Potencia aparente nominal.",
-      "formula_refs": [],
       "aliases": [
         "rated apparent power",
         "nominal apparent power",
@@ -918,7 +892,6 @@
       "dimension": "frequency",
       "value_type": "number",
       "description": "Frecuencia nominal.",
-      "formula_refs": [],
       "aliases": [
         "rated frequency",
         "nominal frequency",
@@ -971,7 +944,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "THD de tensión o corriente; identificar magnitud.",
-      "formula_refs": [],
       "aliases": [
         "total harmonic distortion",
         "voltage thd",
@@ -986,7 +958,6 @@
       "dimension": "power",
       "value_type": "number",
       "description": "Potencia y duración de sobrecarga.",
-      "formula_refs": [],
       "aliases": [
         "surge power",
         "peak power",
@@ -1001,7 +972,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Tensión asignada del componente.",
-      "formula_refs": [],
       "aliases": [
         "rated voltage",
         "nominal voltage",
@@ -1035,7 +1005,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Capacidad de interrupción a tensión y norma declaradas.",
-      "formula_refs": [],
       "aliases": [
         "breaking capacity",
         "short circuit breaking capacity",
@@ -1053,7 +1022,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Cantidad de polos.",
-      "formula_refs": [],
       "aliases": [
         "number of poles",
         "número de polos",
@@ -1068,7 +1036,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Curva y norma del dispositivo.",
-      "formula_refs": [],
       "aliases": [
         "trip curve",
         "tripping characteristic",
@@ -1084,7 +1051,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Tensión continua de operación SPD.",
-      "formula_refs": [],
       "aliases": [
         "maximum continuous operating voltage",
         "continuous operating voltage",
@@ -1101,7 +1067,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Nivel de protección de tensión SPD.",
-      "formula_refs": [],
       "aliases": [
         "voltage protection level",
         "protection level",
@@ -1118,7 +1083,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Sensibilidad de disparo RCD.",
-      "formula_refs": [],
       "aliases": [
         "rated residual operating current",
         "residual current",
@@ -1222,7 +1186,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Ampacidad según instalación, agrupamiento y temperatura.",
-      "formula_refs": [],
       "aliases": [
         "current carrying capacity",
         "ampacity",
@@ -1239,7 +1202,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Criterio de diseño del proyecto.",
-      "formula_refs": [],
       "aliases": [
         "maximum voltage drop",
         "allowable voltage drop",
@@ -1253,7 +1215,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Clase de exactitud del medidor.",
-      "formula_refs": [],
       "aliases": [
         "accuracy class",
         "measurement class",
@@ -1267,7 +1228,6 @@
       "dimension": "mixed",
       "value_type": "number",
       "description": "Límite inferior con magnitud/unidad asociada.",
-      "formula_refs": [],
       "aliases": [
         "measurement range minimum",
         "lower measurement range",
@@ -1282,7 +1242,6 @@
       "dimension": "mixed",
       "value_type": "number",
       "description": "Límite superior con magnitud/unidad asociada.",
-      "formula_refs": [],
       "aliases": [
         "measurement range maximum",
         "upper measurement range",
@@ -1297,7 +1256,6 @@
       "dimension": "frequency",
       "value_type": "number",
       "description": "Frecuencia de adquisición.",
-      "formula_refs": [],
       "aliases": [
         "sampling rate",
         "sample frequency",
@@ -1311,7 +1269,6 @@
       "dimension": "interface",
       "value_type": "text",
       "description": "Modbus, CAN, UART, Ethernet u otro.",
-      "formula_refs": [],
       "aliases": [
         "communication protocol",
         "protocol",
@@ -1326,7 +1283,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Exactitud/error declarado.",
-      "formula_refs": [],
       "aliases": [
         "measurement accuracy",
         "accuracy",
@@ -1373,7 +1329,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente de arranque y método.",
-      "formula_refs": [],
       "aliases": [
         "starting current",
         "inrush current",
@@ -1388,7 +1343,6 @@
       "dimension": "volumetric_flow",
       "value_type": "number",
       "description": "Caudal a altura/velocidad especificadas.",
-      "formula_refs": [],
       "aliases": [
         "pump flow",
         "rated flow",
@@ -1403,7 +1357,6 @@
       "dimension": "length",
       "value_type": "number",
       "description": "Altura a caudal especificado.",
-      "formula_refs": [],
       "aliases": [
         "pump head",
         "total head",
@@ -1435,7 +1388,6 @@
       "dimension": "time",
       "value_type": "number",
       "description": "Garantía comercial, no vida útil.",
-      "formula_refs": [],
       "aliases": [
         "warranty period",
         "product warranty",
@@ -1543,7 +1495,6 @@
       "dimension": "temperature",
       "value_type": "number",
       "description": "Límite ambiental inferior.",
-      "formula_refs": [],
       "aliases": [
         "minimum operating temperature",
         "operating temperature minimum",
@@ -1559,7 +1510,6 @@
       "dimension": "temperature",
       "value_type": "number",
       "description": "Límite ambiental superior.",
-      "formula_refs": [],
       "aliases": [
         "maximum operating temperature",
         "operating temperature maximum",
@@ -1575,7 +1525,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Código IP declarado.",
-      "formula_refs": [],
       "aliases": [
         "ingress protection",
         "ip rating",
@@ -1594,7 +1543,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Factor declarado.",
-      "formula_refs": [],
       "aliases": [
         "service factor",
         "sf"
@@ -1656,8 +1604,7 @@
       "unit": "V",
       "dimension": "voltage",
       "value_type": "number",
-      "description": "Tensión nominal de bobina de contactor/relé.",
-      "formula_refs": []
+      "description": "Tensión nominal de bobina de contactor/relé."
     },
     {
       "id": "loss_factor_fraction",
@@ -1665,8 +1612,7 @@
       "unit": "—",
       "dimension": "dimensionless",
       "value_type": "number",
-      "description": "Factor multiplicador agregado de pérdidas; declarar composición y método.",
-      "formula_refs": []
+      "description": "Factor multiplicador agregado de pérdidas; declarar composición y método."
     },
     {
       "id": "residual_value_pen",
@@ -1815,68 +1761,12 @@
       ]
     },
     {
-      "id": "forecast_q10_w",
-      "label": "Pronóstico FV q0.1",
-      "unit": "W",
-      "dimension": "power",
-      "value_type": "number",
-      "description": "Cuantil inferior del pronóstico fotovoltaico.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ]
-    },
-    {
-      "id": "forecast_q50_w",
-      "label": "Pronóstico FV q0.5",
-      "unit": "W",
-      "dimension": "power",
-      "value_type": "number",
-      "description": "Mediana del pronóstico fotovoltaico.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ]
-    },
-    {
-      "id": "forecast_q90_w",
-      "label": "Pronóstico FV q0.9",
-      "unit": "W",
-      "dimension": "power",
-      "value_type": "number",
-      "description": "Cuantil superior del pronóstico fotovoltaico.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ]
-    },
-    {
-      "id": "forecast_interval_hours",
-      "label": "Duración del intervalo de pronóstico",
-      "unit": "h",
-      "dimension": "time",
-      "value_type": "number",
-      "description": "Duración de cada paso temporal del pronóstico.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ]
-    },
-    {
-      "id": "forecast_energy_quantile_envelope_kwh",
-      "label": "Envolvente marginal de energía pronosticada",
-      "unit": "kWh",
-      "dimension": "energy",
-      "value_type": "number",
-      "description": "Suma por cuantiles horarios; no es cuantil agregado conjunto.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ]
-    },
-    {
       "id": "primary_voltage_v",
       "label": "Tensión primaria",
       "unit": "V",
       "dimension": "voltage",
       "value_type": "number",
-      "description": "Tensión nominal primaria del transformador.",
-      "formula_refs": []
+      "description": "Tensión nominal primaria del transformador."
     },
     {
       "id": "secondary_voltage_v",
@@ -1884,8 +1774,7 @@
       "unit": "V",
       "dimension": "voltage",
       "value_type": "number",
-      "description": "Tensión nominal secundaria del transformador.",
-      "formula_refs": []
+      "description": "Tensión nominal secundaria del transformador."
     },
     {
       "id": "transformer_impedance_pct",
@@ -1894,7 +1783,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Impedancia porcentual declarada.",
-      "formula_refs": [],
       "aliases": [
         "impedance voltage",
         "short circuit impedance",
@@ -1903,115 +1791,12 @@
       ]
     },
     {
-      "id": "forecast_model_version",
-      "label": "Versión del modelo de pronóstico",
-      "unit": "—",
-      "dimension": "identifier",
-      "value_type": "text",
-      "description": "Versión/hash del artefacto de pronóstico.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ]
-    },
-    {
-      "id": "forecast_issue_time_utc",
-      "label": "Fecha/hora de emisión del pronóstico",
-      "unit": "UTC",
-      "dimension": "datetime",
-      "value_type": "text",
-      "description": "Instante de emisión del pronóstico.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ]
-    },
-    {
-      "id": "forecast_horizon_hours",
-      "label": "Horizonte de pronóstico",
-      "unit": "h",
-      "dimension": "time",
-      "value_type": "number",
-      "description": "Horizonte futuro cubierto.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ],
-      "aliases": [
-        "forecast horizon",
-        "prediction horizon",
-        "forecast length"
-      ]
-    },
-    {
-      "id": "forecast_resolution_minutes",
-      "label": "Resolución del pronóstico",
-      "unit": "min",
-      "dimension": "time",
-      "value_type": "number",
-      "description": "Duración de cada paso temporal.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ],
-      "aliases": [
-        "forecast resolution",
-        "prediction interval",
-        "time step minutes"
-      ]
-    },
-    {
-      "id": "forecast_plant_id",
-      "label": "Identificador de planta",
-      "unit": "—",
-      "dimension": "identifier",
-      "value_type": "text",
-      "description": "Identificador estable de planta/sitio.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ],
-      "aliases": [
-        "plant identifier",
-        "site id",
-        "plant id"
-      ]
-    },
-    {
-      "id": "forecast_covariate_source",
-      "label": "Fuente de covariables",
-      "unit": "—",
-      "dimension": "source",
-      "value_type": "text",
-      "description": "Fuente y versión de las covariables disponibles al emitir.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ],
-      "aliases": [
-        "weather covariate source",
-        "exogenous data source",
-        "covariate source"
-      ]
-    },
-    {
-      "id": "forecast_backtest_windows",
-      "label": "Ventanas de backtesting",
-      "unit": "—",
-      "dimension": "count",
-      "value_type": "integer",
-      "description": "Número de ventanas de evaluación temporal.",
-      "formula_refs": [
-        "EQ-FCST-001"
-      ],
-      "aliases": [
-        "backtest windows",
-        "number of backtesting windows",
-        "walk forward windows"
-      ]
-    },
-    {
       "id": "primary_current_a",
       "label": "Corriente primaria",
       "unit": "A",
       "dimension": "current",
       "value_type": "number",
-      "description": "Corriente nominal primaria del transformador de corriente.",
-      "formula_refs": []
+      "description": "Corriente nominal primaria del transformador de corriente."
     },
     {
       "id": "secondary_current_a",
@@ -2019,8 +1804,7 @@
       "unit": "A",
       "dimension": "current",
       "value_type": "number",
-      "description": "Corriente nominal secundaria del transformador de corriente.",
-      "formula_refs": []
+      "description": "Corriente nominal secundaria del transformador de corriente."
     },
     {
       "id": "rated_discharge_current_a",
@@ -2029,7 +1813,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente nominal de descarga del controlador.",
-      "formula_refs": [],
       "aliases": [
         "rated discharge current",
         "discharge current",
@@ -2043,7 +1826,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Opciones de tensión del sistema y comportamiento de detección automática.",
-      "formula_refs": [],
       "aliases": [
         "system nominal voltage",
         "nominal system voltage",
@@ -2057,7 +1839,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite inferior del rango de tensión de batería aceptado por el controlador.",
-      "formula_refs": [],
       "aliases": [
         "battery voltage range",
         "battery voltage range minimum",
@@ -2071,7 +1852,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite superior del rango de tensión de batería aceptado por el controlador.",
-      "formula_refs": [],
       "aliases": [
         "battery voltage range",
         "battery voltage range maximum",
@@ -2085,7 +1865,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "El límite inferior de MPPT se define como tensión de batería más este margen.",
-      "formula_refs": [],
       "aliases": [
         "mppt voltage range",
         "battery voltage plus",
@@ -2099,7 +1878,6 @@
       "dimension": "mixed",
       "value_type": "text",
       "description": "Pares potencia/tensión de batería declarados por OEM, por ejemplo 260W a 12V y 520W a 24V.",
-      "formula_refs": [],
       "aliases": [
         "max pv input power",
         "maximum pv input power",
@@ -2113,7 +1891,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite de Voc FV a 25 °C indicado en nota OEM; conservar separado del límite a temperatura mínima.",
-      "formula_refs": [],
       "aliases": [
         "max pv open circuit voltage at 25c",
         "pv open circuit voltage at 25 c"
@@ -2126,7 +1903,6 @@
       "dimension": "mixed",
       "value_type": "text",
       "description": "Consumo propio del controlador condicionado por la tensión del sistema.",
-      "formula_refs": [],
       "aliases": [
         "self consumption",
         "self-consumption"
@@ -2139,7 +1915,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Caída máxima declarada por OEM en el circuito de descarga.",
-      "formula_refs": [],
       "aliases": [
         "discharge circuit voltage drop",
         "voltage drop of discharge circuit"
@@ -2152,7 +1927,6 @@
       "dimension": "mixed",
       "value_type": "text",
       "description": "Coeficiente OEM con su base de tensión y condición; conservar expresión original.",
-      "formula_refs": [],
       "aliases": [
         "temperature compensate coefficient",
         "temperature compensation coefficient"
@@ -2165,7 +1939,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Esquema de puesta a tierra declarado por fabricante.",
-      "formula_refs": [],
       "aliases": [
         "grounding",
         "grounding system"
@@ -2178,7 +1951,6 @@
       "dimension": "interface",
       "value_type": "text",
       "description": "Conector físico e interfaz de comunicación RS485 declarados.",
-      "formula_refs": [],
       "aliases": [
         "rs485 interface",
         "rs485 communication interface",
@@ -2193,7 +1965,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Tensión auxiliar disponible en el puerto RS485; no implica que sea adecuada para alimentar otros equipos.",
-      "formula_refs": [],
       "aliases": [
         "rs485 auxiliary output voltage",
         "rs485 5v output",
@@ -2208,7 +1979,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente máxima declarada de la salida auxiliar RS485.",
-      "formula_refs": [],
       "aliases": [
         "rs485 auxiliary output current",
         "rs485 200ma output",
@@ -2223,7 +1993,6 @@
       "dimension": "time",
       "value_type": "number",
       "description": "Tiempo por defecto de retroiluminación del LCD.",
-      "formula_refs": [],
       "aliases": [
         "lcd backlight time",
         "backlight time"
@@ -2236,7 +2005,6 @@
       "dimension": "temperature",
       "value_type": "number",
       "description": "Límite inferior de temperatura de almacenamiento.",
-      "formula_refs": [],
       "aliases": [
         "storage temperature range",
         "storage temperature minimum",
@@ -2250,7 +2018,6 @@
       "dimension": "temperature",
       "value_type": "number",
       "description": "Límite superior de temperatura de almacenamiento.",
-      "formula_refs": [],
       "aliases": [
         "storage temperature range",
         "storage temperature maximum",
@@ -2264,7 +2031,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Humedad relativa máxima declarada.",
-      "formula_refs": [],
       "aliases": [
         "relative humidity",
         "maximum relative humidity"
@@ -2277,7 +2043,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Grado de contaminación ambiental declarado.",
-      "formula_refs": [],
       "aliases": [
         "pollution degree"
       ]
@@ -2289,7 +2054,6 @@
       "dimension": "length",
       "value_type": "text",
       "description": "Distancias de montaje o fijación según plano OEM.",
-      "formula_refs": [],
       "aliases": [
         "mounting dimension",
         "mounting dimensions"
@@ -2302,7 +2066,6 @@
       "dimension": "length",
       "value_type": "number",
       "description": "Diámetro del orificio de montaje.",
-      "formula_refs": [],
       "aliases": [
         "mounting hole size",
         "mounting hole diameter"
@@ -2315,7 +2078,6 @@
       "dimension": "interface",
       "value_type": "text",
       "description": "Calibre AWG y sección de conductor admitida por el terminal OEM.",
-      "formula_refs": [],
       "aliases": [
         "terminal",
         "terminal size",
@@ -2329,7 +2091,6 @@
       "dimension": "interface",
       "value_type": "text",
       "description": "Calibre y sección de cable recomendados por OEM.",
-      "formula_refs": [],
       "aliases": [
         "recommended cable",
         "recommended wire"
@@ -2342,7 +2103,6 @@
       "dimension": "mixed",
       "value_type": "text",
       "description": "Rango de temperatura de trabajo condicionado por pantalla LCD o ausencia de LCD.",
-      "formula_refs": [],
       "aliases": [
         "working environment temperature",
         "working temperature range",
@@ -2356,7 +2116,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Norma de seguridad declarada por OEM.",
-      "formula_refs": [],
       "aliases": [
         "safety",
         "safety certification"
@@ -2369,7 +2128,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Norma de compatibilidad electromagnética.",
-      "formula_refs": [],
       "aliases": [
         "emc",
         "emc emission immunity"
@@ -2382,7 +2140,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Norma de desempeño/función declarada.",
-      "formula_refs": [],
       "aliases": [
         "performance function",
         "performance and function"
@@ -2395,7 +2152,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Referencia de certificación FCC.",
-      "formula_refs": [],
       "aliases": [
         "fcc"
       ]
@@ -2407,7 +2163,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Referencia de conformidad RoHS.",
-      "formula_refs": [],
       "aliases": [
         "rohs"
       ]
@@ -2419,7 +2174,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Eficiencia de seguimiento/seguimiento del punto de máxima potencia declarada.",
-      "formula_refs": [],
       "aliases": [
         "tracking efficiency",
         "mppt tracking efficiency"
@@ -2432,7 +2186,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Eficiencia de transferencia DC/DC a plena carga declarada.",
-      "formula_refs": [],
       "aliases": [
         "full load transfer efficiency",
         "full load efficiency"
@@ -2445,7 +2198,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Eficiencia máxima de transferencia DC/DC declarada.",
-      "formula_refs": [],
       "aliases": [
         "maximum dc dc transfer efficiency",
         "dc dc transfer efficiency"
@@ -2458,7 +2210,6 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Valor porcentual descrito por el fabricante como tracking speed; no reinterpretar automáticamente como eficiencia de seguimiento.",
-      "formula_refs": [],
       "aliases": [
         "tracking speed",
         "mppt tracking speed"
@@ -2471,7 +2222,6 @@
       "dimension": "mixed",
       "value_type": "text",
       "description": "Perfiles de tensión de ecualización por tipo de batería indicados por OEM.",
-      "formula_refs": [],
       "aliases": [
         "equalization voltage"
       ]
@@ -2483,7 +2233,6 @@
       "dimension": "mixed",
       "value_type": "text",
       "description": "Perfiles de tensión boost por tipo de batería indicados por OEM.",
-      "formula_refs": [],
       "aliases": [
         "boost voltage"
       ]
@@ -2495,7 +2244,6 @@
       "dimension": "mixed",
       "value_type": "text",
       "description": "Perfiles de tensión float por tipo de batería indicados por OEM.",
-      "formula_refs": [],
       "aliases": [
         "float voltage"
       ]
@@ -2507,7 +2255,6 @@
       "dimension": "mixed",
       "value_type": "text",
       "description": "Perfiles de reconexión de carga por batería.",
-      "formula_refs": [],
       "aliases": [
         "low voltage reconnect voltage"
       ]
@@ -2519,7 +2266,6 @@
       "dimension": "mixed",
       "value_type": "text",
       "description": "Perfiles de desconexión de carga por batería.",
-      "formula_refs": [],
       "aliases": [
         "low voltage disconnect voltage"
       ]
@@ -3325,7 +3071,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Cantidad de inversores conectados en serie; solo se permite cuando el fabricante documenta expresamente esa topología.",
-      "formula_refs": [],
       "aliases": [
         "inverter units in series",
         "inversores en serie"
@@ -3338,7 +3083,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Cantidad de inversores conectados en paralelo; depende de la autorización OEM de operación paralela.",
-      "formula_refs": [],
       "aliases": [
         "inverter units in parallel",
         "inversores en paralelo"
@@ -3351,7 +3095,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Cantidad de controladores independientes. No equivale a strings FV ni implica compartir entradas.",
-      "formula_refs": [],
       "aliases": [
         "mppt controller count",
         "number of mppt controllers"
@@ -3364,7 +3107,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Tensión lógica de las señales UART/RS-485 del lado del controlador.",
-      "formula_refs": [],
       "aliases": [
         "logic voltage",
         "uart logic voltage",
@@ -3382,7 +3124,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Tensión de aislamiento declarada por el fabricante, con forma de onda, duración y norma de ensayo.",
-      "formula_refs": [],
       "aliases": [
         "isolation voltage",
         "galvanic isolation voltage",
@@ -3399,7 +3140,6 @@
       "dimension": "data_rate",
       "value_type": "number",
       "description": "Velocidad máxima de datos declarada; verificar carga, longitud y topología.",
-      "formula_refs": [],
       "aliases": [
         "data rate",
         "maximum data rate",
@@ -3415,7 +3155,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Número de canales transceptores independientes disponibles en el módulo.",
-      "formula_refs": [],
       "aliases": [
         "rs485 channels",
         "transceiver channels",
@@ -3430,7 +3169,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite inferior del rango de modo común del receptor RS-485.",
-      "formula_refs": [],
       "aliases": [
         "common mode voltage min",
         "rs485 common mode minimum",
@@ -3445,7 +3183,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite superior del rango de modo común del receptor RS-485.",
-      "formula_refs": [],
       "aliases": [
         "common mode voltage max",
         "rs485 common mode maximum",
@@ -3460,7 +3197,6 @@
       "dimension": "resistance",
       "value_type": "number",
       "description": "Valor de terminación de línea instalado o integrado; solo se aplica en los extremos del bus.",
-      "formula_refs": [],
       "aliases": [
         "rs485 termination resistance",
         "bus termination resistor",
@@ -3475,7 +3211,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Rizado pico a pico o RMS según condición y banda de medida indicada por el fabricante.",
-      "formula_refs": [],
       "aliases": [
         "output ripple",
         "ripple voltage",
@@ -3490,7 +3225,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Consumo propio del convertidor o módulo en vacío.",
-      "formula_refs": [],
       "aliases": [
         "quiescent current",
         "no load current",
@@ -3505,7 +3239,6 @@
       "dimension": "attenuation",
       "value_type": "number",
       "description": "Atenuación del filtro con curva frecuencia/impedancia y configuración de medida.",
-      "formula_refs": [],
       "aliases": [
         "filter attenuation",
         "insertion loss",
@@ -3520,7 +3253,6 @@
       "dimension": "length",
       "value_type": "number",
       "description": "Distancia entre centros de terminales o pines.",
-      "formula_refs": [],
       "aliases": [
         "terminal pitch",
         "pitch",
@@ -3535,7 +3267,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "Calibre AWG admitido por el terminal o conector.",
-      "formula_refs": [],
       "aliases": [
         "wire gauge",
         "awg range"
@@ -3548,7 +3279,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Resultado entero de módulos FV: módulos en serie por string multiplicados por strings paralelos.",
-      "formula_refs": [],
       "aliases": [
         "total pv modules",
         "pv module count total"
@@ -3561,7 +3291,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Resultado entero de módulos BESS: módulos en serie por strings paralelos.",
-      "formula_refs": [],
       "aliases": [
         "total battery modules",
         "battery pack count total"
@@ -3574,7 +3303,6 @@
       "dimension": "classification",
       "value_type": "text",
       "description": "País de origen declarado. No equivale al país de expedición ni confirma entrega al país de destino.",
-      "formula_refs": [],
       "aliases": [
         "country of origin"
       ]
@@ -3586,7 +3314,6 @@
       "dimension": "count",
       "value_type": "integer",
       "description": "Cantidad física total de inversores del modelo seleccionado, independientemente de su posible configuración serie/paralelo.",
-      "formula_refs": [],
       "aliases": [
         "total inverter units",
         "number of inverters",
@@ -3961,7 +3688,6 @@
       "dimension": "power",
       "value_type": "number",
       "description": "Potencia PVUSA Test Conditions. No intercambiar con Pmax a STC.",
-      "formula_refs": [],
       "aliases": [
         "ptc power",
         "power at ptc"
@@ -3974,7 +3700,6 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Parámetro de tensión DC nominal del modelo de rendimiento; confirmar condiciones OEM.",
-      "formula_refs": [],
       "aliases": [
         "nominal dc input voltage",
         "vdco"
@@ -3987,7 +3712,6 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Límite de corriente DC de entrada declarado por el modelo o ficha; confirmar si es por MPPT o total.",
-      "formula_refs": [],
       "aliases": [
         "maximum dc input current",
         "idcmax"
@@ -4000,7 +3724,6 @@
       "dimension": "power",
       "value_type": "number",
       "description": "Parámetro Pdco del modelo CEC/SAM; potencia DC de entrada asociada a Paco.",
-      "formula_refs": [],
       "aliases": [
         "pdco",
         "dc power at paco"
@@ -4013,7 +3736,6 @@
       "dimension": "power",
       "value_type": "number",
       "description": "Parámetro de espera Pso del modelo CEC/SAM.",
-      "formula_refs": [],
       "aliases": [
         "pso",
         "standby power"
@@ -4026,7 +3748,6 @@
       "dimension": "power",
       "value_type": "number",
       "description": "Parámetro Pnt del modelo CEC/SAM.",
-      "formula_refs": [],
       "aliases": [
         "pnt",
         "night tare power"
@@ -4039,7 +3760,6 @@
       "dimension": "classification",
       "value_type": "boolean",
       "description": "Indicador CEC/SAM de modelo híbrido; no acredita por sí mismo capacidad de operación aislada.",
-      "formula_refs": [],
       "aliases": [
         "cec hybrid",
         "hybrid model flag"

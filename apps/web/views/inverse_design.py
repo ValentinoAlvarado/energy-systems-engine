@@ -29,7 +29,6 @@ from energy_engine.selection.design_constraints import (
     evaluate_design_constraints,
     evaluate_topology_review_gates,
     validate_component_quantity_topology,
-    validate_embedded_electronics_selection,
 )
 from energy_engine.selection.inverse_design import (
     build_component_requirements,
@@ -71,27 +70,26 @@ _ATTRIBUTE_MAP = {
     "surge_ac_power_w": ("inverter_surge_power_w", "W"),
 }
 _ROLE_SLOTS = (
+    # Equipo principal de potencia y carga.
     ("Módulo fotovoltaico", "pv_module", "pv_module"),
     ("Controlador MPPT", "mppt_controller", "mppt_controller"),
     ("Banco de baterías / BESS", "battery", "battery_bank"),
-    ("BMS externo (solo si la batería no lo integra)", "bms", "external_bms"),
     ("Inversor DC/AC", "inverter", "inverter_main"),
-    ("Medidor AC", "ac_meter", "ac_meter"),
-    ("RS-485 aislado · MPPT", "rs485_transceiver", "rs485_mppt"),
-    ("RS-485 aislado · medidor AC", "rs485_transceiver", "rs485_ac_meter"),
-    ("RS-485 aislado · BMS (opcional)", "rs485_transceiver", "rs485_bms"),
-    ("ESP32-S3 DevKit", "embedded_data_acquisition_devkit", "embedded_devkit"),
-    ("Convertidor DC/DC auxiliar 12.8 V → 5 V", "dc_dc_converter", "aux_dc_dc"),
-    ("Protección de entrada DC auxiliar", "dc_input_protection", "aux_dc_protection"),
-    ("Protección de polaridad inversa / TVS", "dc_input_protection", "aux_reverse_tvs"),
-    ("Filtro EMI de alimentación", "emi_filter", "aux_emi_filter"),
-    ("Fusible de rama auxiliar DC", "dc_fuse", "aux_branch_fuse"),
+    ("Carga eléctrica principal", "electrical_load", "electrical_load"),
+    ("Medidor de energía AC", "ac_meter", "ac_meter"),
+    ("BMS externo (solo si la batería no lo integra)", "bms", "external_bms"),
+    # Instrumentación y observabilidad: equipos comerciales, no MCU/firmware añadido.
+    ("Medidor de energía DC", "dc_meter", "dc_meter"),
+    ("Transformador de corriente (TC)", "current_transformer", "current_transformer"),
+    ("Sensor de irradiancia POA", "irradiance_sensor", "irradiance_sensor"),
+    ("Sensor de temperatura", "temperature_sensor", "temperature_sensor"),
+    ("Controlador de energía / EMS", "energy_controller", "energy_controller"),
+    # Equipos de conversión, cargas y distribución que dependen de la topología.
+    ("Motor eléctrico AC", "ac_motor", "ac_motor"),
+    ("Bomba eléctrica", "pump", "pump"),
+    ("Transformador de potencia", "transformer", "transformer"),
     ("Fusible de string FV (si aplica)", "dc_fuse", "pv_string_fuse"),
     ("Fusible principal de batería", "dc_fuse", "battery_main_fuse"),
-    ("DC/DC aislado para lado de campo RS-485", "isolated_dc_dc_converter", "rs485_isolated_power"),
-    ("Protección ESD / sobretensión RS-485 · MPPT", "rs485_esd_protection", "rs485_esd_mppt"),
-    ("Protección ESD / sobretensión RS-485 · medidor", "rs485_esd_protection", "rs485_esd_ac_meter"),
-    ("Protección ESD / sobretensión RS-485 · BMS (opcional)", "rs485_esd_protection", "rs485_esd_bms"),
     ("Seccionador FV DC", "disconnect_switch", "pv_disconnect"),
     ("Caja combinadora FV", "combiner_box", "pv_combiner"),
     ("Cable FV DC", "cable", "pv_cabling"),
@@ -105,10 +103,6 @@ _ROLE_SLOTS = (
     ("Protección diferencial AC", "rcd", "residual_current_protection"),
     ("Conectores eléctricos", "connector", "power_connectors"),
     ("Borneras / terminales", "terminal_block", "terminal_blocks"),
-    ("Cable de comunicaciones RS-485", "communication_cable", "communication_harness"),
-    ("Red de terminación / polarización RS-485", "rs485_termination_network", "rs485_termination"),
-    ("Placa portadora / backplane", "carrier_board", "carrier_board"),
-    ("Envolvente electrónica", "electronic_enclosure", "electronic_enclosure"),
     ("Barra de protección PE / tierra", "protective_earth_bar", "protective_earth_bar"),
     ("Conductor de protección PE", "grounding_conductor", "grounding_conductor"),
     ("Kit de unión equipotencial", "protective_bonding_kit", "protective_bonding_kit"),
@@ -160,10 +154,8 @@ _CORE_ROLE_SLOT_IDS = frozenset({
     "mppt_controller",
     "battery_bank",
     "inverter_main",
+    "electrical_load",
     "ac_meter",
-    "embedded_devkit",
-    "rs485_mppt",
-    "rs485_ac_meter",
 })
 
 _SLOT_SUPPLIER_FAMILY = {
@@ -173,6 +165,15 @@ _SLOT_SUPPLIER_FAMILY = {
     "external_bms": "BMS externo",
     "inverter_main": "Inversor DC/AC",
     "ac_meter": "Medidor de energía AC",
+    "dc_meter": "Medidor de energía DC",
+    "current_transformer": "Transformador de corriente",
+    "irradiance_sensor": "Sensor de irradiancia",
+    "temperature_sensor": "Sensor de temperatura",
+    "energy_controller": "Controlador EMS",
+    "electrical_load": "Carga eléctrica",
+    "ac_motor": "Motor eléctrico AC",
+    "pump": "Bomba eléctrica",
+    "transformer": "Transformador de potencia",
     "rs485_mppt": "Interfaz RS-485 aislada",
     "rs485_ac_meter": "Interfaz RS-485 aislada",
     "rs485_bms": "Interfaz RS-485 aislada",
@@ -227,6 +228,15 @@ SUPPLIER_FAMILY_COMPONENT_TYPES = {
     "BMS externo": "bms",
     "Inversor DC/AC": "inverter",
     "Medidor de energía AC": "ac_meter",
+    "Medidor de energía DC": "dc_meter",
+    "Transformador de corriente": "current_transformer",
+    "Sensor de irradiancia": "irradiance_sensor",
+    "Sensor de temperatura": "temperature_sensor",
+    "Controlador EMS": "energy_controller",
+    "Carga eléctrica": "electrical_load",
+    "Motor eléctrico AC": "ac_motor",
+    "Bomba eléctrica": "pump",
+    "Transformador de potencia": "transformer",
     "Interfaz RS-485 aislada": "rs485_transceiver",
     "Placa ESP32-S3 DevKit": "embedded_data_acquisition_devkit",
     "Convertidor DC/DC 12.8 V a 5 V": "dc_dc_converter",
@@ -267,6 +277,15 @@ FAMILY_REQUIREMENT_VARIABLES = {
     "BMS externo": {"inverter_dc_current_surge_a", "inverter_surge_duration_s"},
     "Inversor DC/AC": {"inverter_dc_current_continuous_a", "inverter_dc_current_surge_a", "battery_terminal_voltage_under_load_min_v"},
     "Medidor de energía AC": {"ac_active_power_w"},
+    "Medidor de energía DC": {"pv_dc_power_estimate_w"},
+    "Transformador de corriente": {"design_current_a"},
+    "Sensor de irradiancia": {"irradiance_w_m2"},
+    "Sensor de temperatura": {"ambient_temperature_c", "operating_cell_temperature_c"},
+    "Controlador EMS": set(),
+    "Carga eléctrica": {"ac_load_power_w", "load_surge_power_required_w"},
+    "Motor eléctrico AC": {"motor_input_power_w", "starting_current_a"},
+    "Bomba eléctrica": {"motor_input_power_w", "pump_flow_m3_h", "pump_head_m"},
+    "Transformador de potencia": {"primary_voltage_v", "secondary_voltage_v"},
     "Interfaz RS-485 aislada": set(),
     "Placa ESP32-S3 DevKit": set(),
     "Convertidor DC/DC 12.8 V a 5 V": {"battery_voltage_range_min_v", "battery_voltage_range_max_v"},
@@ -374,6 +393,15 @@ FAMILY_CANDIDATE_RULES = {
     "Conductor PE": [],
     "Kit de unión equipotencial": [],
     "Medidor de energía AC": [],
+    "Medidor de energía DC": [],
+    "Transformador de corriente": [],
+    "Sensor de irradiancia": [],
+    "Sensor de temperatura": [],
+    "Controlador EMS": [],
+    "Carga eléctrica": [],
+    "Motor eléctrico AC": [],
+    "Bomba eléctrica": [],
+    "Transformador de potencia": [],
     "Interfaz RS-485 aislada": [],
     "Placa ESP32-S3 DevKit": [],
 }
@@ -468,6 +496,159 @@ def _component_label(component: dict[str, Any]) -> str:
     model = component.get("model") or "Modelo no indicado"
     category = component.get("category") or component.get("component_type_id") or "Componente"
     return f"{manufacturer} · {model} [{category}]"
+
+
+_CONNECTIVITY_RELEVANT_TYPES = frozenset({
+    "mppt_controller", "inverter", "hybrid_inverter", "bms",
+    "ac_meter", "dc_meter", "energy_controller",
+})
+
+
+def _connectivity_evidence_verified(profile: dict[str, Any]) -> bool:
+    status = profile.get("verification_status")
+    if status == "VERIFIED_FROM_SOURCE":
+        return bool(profile.get("source_reference") and profile.get("source_location") and profile.get("evidence_text"))
+    if status == "VERIFIED_EXPERIMENTALLY":
+        return bool(profile.get("source_reference") and profile.get("evidence_text"))
+    return False
+
+
+def _connectivity_profile_state(profile: dict[str, Any]) -> str:
+    implementation = profile.get("implementation_status", "UNKNOWN")
+    verified = _connectivity_evidence_verified(profile)
+    if implementation == "INTEGRATED":
+        return "NATIVA_VERIFICADA" if verified else "NATIVA_HOLD"
+    if implementation == "OPTIONAL_MODULE":
+        return "MÓDULO_OPCIONAL_VERIFICADO" if verified else "MÓDULO_OPCIONAL_HOLD"
+    if implementation == "GATEWAY_REQUIRED":
+        return "GATEWAY_COMERCIAL_REQUERIDO" if verified else "GATEWAY_HOLD"
+    if implementation == "NOT_SUPPORTED":
+        return "NO_SOPORTADA_VERIFICADA" if verified else "NO_SOPORTADA_HOLD"
+    return "HOLD_SIN_CONFIRMAR"
+
+
+def _component_connectivity_summary(component: dict[str, Any]) -> str:
+    profiles = component.get("connectivity_profiles") or []
+    if not profiles:
+        ports = [
+            item for item in component.get("ports", [])
+            if item.get("protocol") or item.get("physical_layer")
+            or str(item.get("medium") or "").casefold() in {"communication", "communications"}
+        ]
+        if ports:
+            interfaces = ", ".join(
+                str(item.get("protocol") or item.get("physical_layer") or item.get("name"))
+                for item in ports[:3]
+            )
+            return f"Interfaz declarada ({interfaces}); evidencia IoT pendiente · HOLD."
+        return "Conectividad nativa sin documentar · HOLD."
+    summaries = []
+    for profile in profiles[:3]:
+        interface = profile.get("interface_name") or "Interfaz sin identificar"
+        protocol = profile.get("protocol")
+        state = _connectivity_profile_state(profile)
+        summaries.append(f"{interface}{' / ' + protocol if protocol else ''} · {state}")
+    if len(profiles) > 3:
+        summaries.append(f"+{len(profiles) - 3} interfaces")
+    return "Conectividad comercial: " + " | ".join(summaries)
+
+
+def _render_native_connectivity_summary(
+    selected_components: dict[str, dict[str, Any]],
+    required: bool = False,
+) -> str:
+    rows: list[dict[str, Any]] = []
+    equipment_gates: list[str] = []
+    for slot_id, component in selected_components.items():
+        component_type = component.get("component_type_id")
+        profiles = component.get("connectivity_profiles") or []
+        relevant = component_type in _CONNECTIVITY_RELEVANT_TYPES
+        if not profiles:
+            if relevant:
+                rows.append({
+                    "Equipo": _component_label(component),
+                    "Interfaz": "No declarada",
+                    "Protocolo": "—",
+                    "Integración OEM": "Sin registro",
+                    "Funciones": "—",
+                    "Telemetría": "—",
+                    "Evidencia": "No aportada",
+                    "Estado": "HOLD",
+                    "Rol": slot_id,
+                })
+                equipment_gates.append("HOLD")
+            continue
+        for profile in profiles:
+            state = _connectivity_profile_state(profile)
+            rows.append({
+                "Equipo": _component_label(component),
+                "Interfaz": profile.get("interface_name"),
+                "Protocolo": profile.get("protocol") or "No especificado",
+                "Integración OEM": profile.get("implementation_status"),
+                "Funciones": ", ".join(profile.get("capabilities", [])) or "No especificadas",
+                "Telemetría": ", ".join(profile.get("telemetry_points", [])) or "No especificada",
+                "Evidencia": (
+                    f"{profile.get('source_reference') or '—'} · "
+                    f"{profile.get('source_location') or 'ubicación pendiente'}"
+                ),
+                "Estado": state,
+                "Rol": slot_id,
+            })
+        if relevant:
+            states = [_connectivity_profile_state(item) for item in profiles]
+            if "NATIVA_VERIFICADA" in states:
+                equipment_gates.append("PASS")
+            elif states and all(item == "NO_SOPORTADA_VERIFICADA" for item in states):
+                equipment_gates.append("FAIL")
+            else:
+                equipment_gates.append("HOLD")
+
+    with st.expander(
+        "Conectividad IoT declarada por los fabricantes · perfiles por MPN",
+        expanded=required,
+    ):
+        st.caption(
+            "La conectividad se atribuye al equipo comercial exacto. Se distinguen puertos integrados, "
+            "tarjetas opcionales y gateways requeridos. La falta de evidencia nunca se convierte en PASS."
+        )
+        if rows:
+            st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        else:
+            st.info(
+                "Selecciona equipos comerciales y registra sus interfaces OEM en "
+                "Catálogo de componentes → Conectividad IoT nativa."
+            )
+        if required:
+            overall = (
+                "FAIL" if "FAIL" in equipment_gates
+                else "HOLD" if not equipment_gates or "HOLD" in equipment_gates
+                else "PASS"
+            )
+            c1, c2, c3 = st.columns(3)
+            c1.metric("Conectividad exigida", overall)
+            c2.metric("Equipos activos evaluados", len(equipment_gates))
+            c3.metric("Equipos con perfil verificado", equipment_gates.count("PASS"))
+            if overall == "FAIL":
+                st.error("Al menos un equipo declara, con evidencia, que no soporta conectividad nativa.")
+            elif overall == "HOLD":
+                st.warning(
+                    "La exigencia IoT sigue en HOLD: falta evidencia OEM o se requiere "
+                    "una opción/gateway comercial."
+                )
+            else:
+                st.success("Todos los equipos activos exigidos disponen de conectividad integrada verificada.")
+        else:
+            st.caption(
+                "Modo informativo: activa el requisito de conectividad nativa para exigir PASS "
+                "en los equipos activos."
+            )
+    if not required:
+        return "INFORMATIVO"
+    if "FAIL" in equipment_gates:
+        return "FAIL"
+    if not equipment_gates or "HOLD" in equipment_gates:
+        return "HOLD"
+    return "PASS"
 
 
 def _seed_reference_case() -> tuple[int, int]:
@@ -626,7 +807,6 @@ def _seed_reference_case() -> tuple[int, int]:
         "BESS-001": "battery_bank",
         "INV-001": "inverter_main",
         "MTR-AC-001": "ac_meter",
-        "DAQ-001": "embedded_devkit",
     }
     quantity_by_slot = st.session_state.setdefault("inverse_component_quantities", {})
     for asset_id, slot_id in reference_slots.items():
@@ -2788,8 +2968,8 @@ def _render_design_envelope(
 
 
 def render_inverse_design_page() -> None:
-    st.header("Diseñador de sistema")
-    st.caption("Selección comercial · rangos de operación · topología · verificación")
+    st.header("Diseñador de sistema eléctrico")
+    st.caption("Síntesis de potencia · selección OEM por MPN · topología · límites operativos · verificación")
 
     with st.expander("Guía rápida", expanded=False):
         st.markdown(
@@ -2838,11 +3018,17 @@ def render_inverse_design_page() -> None:
     live_selection_preview = _build_live_selection_preview(components)
     excluded_candidate_rows: list[dict[str, Any]] = []
     selected_ids: dict[str, str | None] = {}
-    st.subheader("Equipos principales")
-    st.caption("Puedes comenzar por cualquier equipo; los filtros se actualizan con los datos disponibles.")
+    st.subheader("Equipos comerciales del sistema")
+    st.caption("Selecciona equipos reales por fabricante y MPN. Los filtros paramétricos se recalculan al cambiar cualquier selección.")
     st.caption(
         "Búsqueda pública sin credenciales: 21.677 registros de módulos FV CEC y "
         "2.343 registros de inversores CEC/SAM. La cobertura pública se ampliará por familia."
+    )
+    st.checkbox(
+        "Exigir conectividad nativa verificada en equipos activos (MPPT, inversor, BMS, medidores y EMS)",
+        value=False,
+        key="inverse_require_native_connectivity",
+        help="Una tarjeta opcional, un gateway externo o una conectividad sin evidencia OEM no satisface este requisito.",
     )
 
     local_provider_status = provider_status(_supplier_credentials())
@@ -2872,7 +3058,7 @@ def render_inverse_design_page() -> None:
         st.info("Importa NG-DEMO-165 para cargar los seis equipos de prueba, o registra equipos propios en el catálogo.")
     else:
         show_auxiliary_components = st.checkbox(
-            "Mostrar protecciones, cableado y hardware auxiliar",
+            "Mostrar instrumentación, maniobra, protección y distribución comercial",
             value=False,
             key="inverse_show_auxiliary_components",
         )
@@ -2955,6 +3141,7 @@ def render_inverse_design_page() -> None:
                             f"{selected_component.get('manufacturer') or 'Fabricante pendiente'}"
                             f" · {selected_component.get('model') or 'MPN pendiente'}"
                         )
+                        st.caption(_component_connectivity_summary(selected_component))
                         parameter_summary = _component_parameter_summary(
                             selected_component, slot_id
                         )
@@ -3127,6 +3314,10 @@ def render_inverse_design_page() -> None:
         }
         for slot, component_id in selected_components.items()
     }
+    _render_native_connectivity_summary(
+        selected_component_records,
+        required=bool(st.session_state.get("inverse_require_native_connectivity", False)),
+    )
     topology_constraints, topology_review_gates = derive_selected_component_constraints(selected_component_records)
     user_design_constraints = _render_design_constraints()
     active_design_constraints = (
@@ -3153,8 +3344,6 @@ def render_inverse_design_page() -> None:
     known_values, topology_conflicts = merge_design_inputs(known_values, topology_seed_values)
     known_values, topology_choice_conflicts = merge_design_inputs(known_values, topology_user_values)
     conflicts = component_conflicts + manual_conflicts + topology_conflicts + topology_choice_conflicts
-
-    embedded_selection_report = validate_embedded_electronics_selection(selected_component_records)
 
     input_signature = tuple(sorted(
         (
@@ -3194,25 +3383,6 @@ def render_inverse_design_page() -> None:
                 st.session_state.pop("inverse_design_result", None)
                 st.session_state["inverse_discrete_choices"] = {}
                 st.rerun()
-
-    embedded_holds = sum(
-        1 for item in embedded_selection_report
-        if item.get("status") == "HOLD"
-    )
-    embedded_fails = sum(
-        1 for item in embedded_selection_report
-        if item.get("status") == "FAIL"
-    )
-    with st.expander(
-        f"Electrónica empotrada · {embedded_fails} FAIL / {embedded_holds} HOLD",
-        expanded=False,
-    ):
-        st.dataframe(
-            pd.DataFrame(embedded_selection_report),
-            width="stretch",
-            hide_index=True,
-        )
-        _render_embedded_electronics_manifest()
 
     with st.expander("Condiciones del sitio, cargas y objetivos", expanded=False):
         _add_manual_value()

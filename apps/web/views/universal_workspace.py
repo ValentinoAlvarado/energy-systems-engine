@@ -14,6 +14,7 @@ from energy_engine.datasheet_parser.universal_reader import read_universal_docum
 from energy_engine.selection.universal_requirements import evaluate_requirement
 from energy_engine.physics.pv.variable_catalog import filter_datasheet_candidates
 from energy_engine.catalog.registry import get_component_types
+from energy_engine.domain.models.connectivity import ConnectivityProfile
 
 
 def _initialise() -> None:
@@ -325,7 +326,7 @@ def render_universal_catalog_page() -> None:
     st.header("Catálogo de componentes solares")
     st.caption("Registra cualquier equipo, componente, material o subsistema. Categoría, marca, modelo, atributos y tipos de puerto son extensibles y no dependen de listas de fabricantes.")
     components = _components()
-    tabs = st.tabs(["Registrar equipo", "Atributos", "Puertos e interfaces", "Inventario"])
+    tabs = st.tabs(["Registrar equipo", "Atributos", "Puertos e interfaces", "Conectividad IoT nativa", "Inventario"])
     component_types = get_component_types()
     component_type_options = {"Tipo personalizado": None} | {
         item["label"]: item["id"] for item in component_types
@@ -366,6 +367,7 @@ def render_universal_catalog_page() -> None:
                     "description": description.strip(),
                     "attributes": [],
                     "ports": [],
+                    "connectivity_profiles": [],
                     "document_ids": [],
                     "created_at": datetime.now(timezone.utc).isoformat(),
                     "record_status": "REGISTERED_UNVERIFIED",
@@ -501,6 +503,197 @@ def render_universal_catalog_page() -> None:
             st.dataframe(components[selected_id]["ports"], width="stretch", hide_index=True)
 
     with tabs[3]:
+        if not options:
+            st.info("Registra primero un equipo comercial.")
+        else:
+            selected_id = st.selectbox(
+                "Equipo / MPN",
+                options,
+                format_func=lambda value: labels[value],
+                key="ese-connectivity-component",
+            )
+            selected_component = components[selected_id]
+            profiles = selected_component.setdefault("connectivity_profiles", [])
+            st.caption(
+                "Registra únicamente interfaces y funciones que el fabricante declara para "
+                "esta variante exacta. Una tarjeta opcional no equivale a conectividad integrada."
+            )
+            with st.form(f"ese-connectivity-profile-{selected_id}"):
+                c1, c2, c3 = st.columns(3)
+                interface_name = c1.text_input(
+                    "Interfaz física / red *",
+                    placeholder="RS-485, Ethernet, Wi-Fi, CAN, USB, LTE…",
+                )
+                implementation_status = c2.selectbox(
+                    "Implementación en el equipo",
+                    ["INTEGRATED", "OPTIONAL_MODULE", "GATEWAY_REQUIRED", "NOT_SUPPORTED", "UNKNOWN"],
+                    format_func=lambda value: {
+                        "INTEGRATED": "Integrada de fábrica",
+                        "OPTIONAL_MODULE": "Tarjeta / accesorio opcional",
+                        "GATEWAY_REQUIRED": "Requiere gateway comercial",
+                        "NOT_SUPPORTED": "No soportada por el equipo",
+                        "UNKNOWN": "Sin confirmar",
+                    }[value],
+                )
+                protocol = c3.text_input(
+                    "Protocolo / perfil",
+                    placeholder="Modbus RTU, Modbus TCP, SunSpec, CANopen, MQTT, API OEM…",
+                )
+                c4, c5, c6 = st.columns(3)
+                physical_layer = c4.text_input("Capa física", placeholder="RS-485, Ethernet 100BASE-TX…")
+                communication_role = c5.selectbox(
+                    "Rol de comunicación",
+                    ["MASTER_CLIENT", "SLAVE_SERVER", "PEER", "PUBLISHER", "SUBSCRIBER", "UNKNOWN"],
+                )
+                connector = c6.text_input("Conector / terminal", placeholder="RJ45, bornera, M12, USB-C…")
+                capabilities = st.multiselect(
+                    "Funciones documentadas",
+                    [
+                        "telemetry_read", "remote_control", "configuration", "alarms",
+                        "event_logs", "diagnostics", "firmware_update", "time_sync",
+                        "local_web_interface", "cloud_monitoring",
+                    ],
+                    help="No marques una función por inferencia: debe figurar en documentación OEM o ensayo.",
+                )
+                telemetry_points_raw = st.text_input(
+                    "Variables / registros disponibles",
+                    placeholder="Vdc; Idc; Pdc; Vac; Iac; energía; SOC; alarmas…",
+                )
+                c7, c8, c9 = st.columns(3)
+                network_addressing = c7.text_input("Direccionamiento", placeholder="Dirección Modbus, IP fija/DHCP…")
+                baud_rate_raw = c8.text_input("Baud rate (si aplica)", placeholder="9600")
+                cloud_dependency = c9.selectbox(
+                    "Dependencia de nube",
+                    ["LOCAL_ONLY", "LOCAL_AND_CLOUD", "CLOUD_REQUIRED", "UNKNOWN"],
+                    format_func=lambda value: {
+                        "LOCAL_ONLY": "Operación local",
+                        "LOCAL_AND_CLOUD": "Local y nube",
+                        "CLOUD_REQUIRED": "Nube obligatoria",
+                        "UNKNOWN": "Sin confirmar",
+                    }[value],
+                )
+                c10, c11, c12 = st.columns(3)
+                data_bits_raw = c10.text_input("Bits de datos", placeholder="8")
+                parity = c11.text_input("Paridad", placeholder="None / Even / Odd")
+                stop_bits_raw = c12.text_input("Bits de parada", placeholder="1")
+                c13, c14 = st.columns(2)
+                maximum_nodes_raw = c13.text_input("Nodos máximos del bus", placeholder="Según fabricante")
+                maximum_cable_length_raw = c14.text_input("Longitud máxima de bus (m)", placeholder="Según fabricante")
+                register_map_reference = st.text_input(
+                    "Mapa de registros / objeto de datos",
+                    placeholder="URL, documento, versión o referencia exacta",
+                )
+                documentation_reference = st.text_input(
+                    "Manual de comunicaciones / API OEM",
+                    placeholder="URL o nombre de documento",
+                )
+                optional_module_part_number = st.text_input(
+                    "MPN de módulo opcional (si aplica)",
+                    placeholder="Código exacto de tarjeta / gateway",
+                )
+                authentication_security = st.text_input(
+                    "Autenticación / seguridad declarada",
+                    placeholder="TLS, usuario/clave, certificados, sin autenticación…",
+                )
+                verification_status = st.selectbox(
+                    "Verificación",
+                    ["UNVERIFIED", "USER_DECLARED", "VERIFIED_FROM_SOURCE", "VERIFIED_EXPERIMENTALLY"],
+                )
+                source_reference = st.text_input("Fuente OEM / informe de ensayo")
+                c15, c16 = st.columns(2)
+                source_revision = c15.text_input("Revisión del documento")
+                source_location = c16.text_input("Página / sección / tabla")
+                evidence_text = st.text_area("Evidencia textual / resultado del ensayo", height=75)
+                save_profile = st.form_submit_button("Guardar conectividad del MPN", type="primary")
+
+            if save_profile:
+                try:
+                    def _optional_int(raw: str) -> int | None:
+                        return int(raw.strip()) if raw.strip() else None
+
+                    def _optional_float(raw: str) -> float | None:
+                        return float(raw.strip().replace(",", ".")) if raw.strip() else None
+
+                    profile = ConnectivityProfile(
+                        profile_id=str(uuid.uuid4()),
+                        interface_name=interface_name,
+                        implementation_status=implementation_status,
+                        physical_layer=physical_layer.strip() or None,
+                        protocol=protocol.strip() or None,
+                        communication_role=communication_role,
+                        capabilities=capabilities,
+                        telemetry_points=[
+                            item.strip()
+                            for item in telemetry_points_raw.replace(",", ";").split(";")
+                            if item.strip()
+                        ],
+                        connector=connector.strip() or None,
+                        network_addressing=network_addressing.strip() or None,
+                        baud_rate=_optional_int(baud_rate_raw),
+                        data_bits=_optional_int(data_bits_raw),
+                        parity=parity.strip() or None,
+                        stop_bits=_optional_int(stop_bits_raw),
+                        maximum_nodes=_optional_int(maximum_nodes_raw),
+                        maximum_cable_length_m=_optional_float(maximum_cable_length_raw),
+                        register_map_reference=register_map_reference.strip() or None,
+                        documentation_reference=documentation_reference.strip() or None,
+                        optional_module_part_number=optional_module_part_number.strip() or None,
+                        cloud_dependency=cloud_dependency,
+                        authentication_security=authentication_security.strip() or None,
+                        verification_status=verification_status,
+                        source_reference=source_reference.strip() or None,
+                        source_revision=source_revision.strip() or None,
+                        source_location=source_location.strip() or None,
+                        evidence_text=evidence_text.strip() or None,
+                    )
+                    profiles.append(profile.model_dump(exclude_none=True))
+                    st.success("Perfil de conectividad añadido al equipo comercial.")
+                    st.rerun()
+                except (TypeError, ValueError) as exc:
+                    st.error(f"Perfil de conectividad inválido: {exc}")
+
+            if profiles:
+                st.markdown("**Interfaces registradas para este MPN**")
+                st.dataframe(
+                    [
+                        {
+                            "Interfaz": item.get("interface_name"),
+                            "Integración": item.get("implementation_status"),
+                            "Protocolo": item.get("protocol"),
+                            "Rol": item.get("communication_role"),
+                            "Funciones": ", ".join(item.get("capabilities", [])),
+                            "Telemetría": ", ".join(item.get("telemetry_points", [])),
+                            "Verificación": item.get("verification_status"),
+                            "Fuente": item.get("source_reference"),
+                            "Ubicación": item.get("source_location"),
+                        }
+                        for item in profiles
+                    ],
+                    width="stretch",
+                    hide_index=True,
+                )
+                remove_profile_id = st.selectbox(
+                    "Perfil que se retirará",
+                    [item.get("profile_id") for item in profiles],
+                    format_func=lambda value: next(
+                        (
+                            f"{item.get('interface_name')} · {item.get('protocol') or 'protocolo pendiente'}"
+                            for item in profiles
+                            if item.get("profile_id") == value
+                        ),
+                        value,
+                    ),
+                    key=f"ese-remove-connectivity-{selected_id}",
+                )
+                if st.button("Retirar perfil de conectividad", key=f"ese-remove-connectivity-button-{selected_id}"):
+                    selected_component["connectivity_profiles"] = [
+                        item for item in profiles if item.get("profile_id") != remove_profile_id
+                    ]
+                    st.rerun()
+            else:
+                st.info("Este MPN aún no tiene interfaces nativas documentadas. El estado correcto es HOLD, no 'IoT compatible'.")
+
+    with tabs[4]:
         if not components:
             st.info("El catálogo de trabajo está vacío.")
         else:

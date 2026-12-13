@@ -33,10 +33,10 @@ from energy_engine.catalog.registry import (
     validate_catalogs,
 )
 
-APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.8-GLOBAL-CATALOG-DISCOVERY"
+APP_BUILD_ID = "ESE-ELECTRICAL-ENGINE-3.0-NATIVE-COMMERCIAL-IOT"
 
 st.set_page_config(
-    page_title="Solar Energy Systems Engine",
+    page_title="Energy Systems Engine",
     page_icon="⚡",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -263,8 +263,8 @@ ADVANCED_PAGE_OPTIONS = [
 ]
 
 with st.sidebar:
-    st.markdown("## ☀️ Solar Energy Systems Engine")
-    st.caption("Diseño, selección y verificación eléctrica")
+    st.markdown("## ⚡ Energy Systems Engine")
+    st.caption("Diseño eléctrico · equipos comerciales · conectividad IoT nativa")
     selected_workspace = st.radio(
         "Espacio de trabajo",
         ["Diseñador de sistema", "Herramientas avanzadas"],
@@ -295,8 +295,8 @@ with st.sidebar:
 
 header, meta = st.columns([5, 1])
 with header:
-    st.title("Solar Energy Systems Engine")
-    st.caption("Diseño FV · selección · ecuaciones · compatibilidad · dimensionamiento eléctrico · auditoría")
+    st.title("Energy Systems Engine")
+    st.caption("Diseño de potencia · selección OEM · instrumentación · conectividad IoT · compatibilidad · auditoría")
 with meta:
     st.caption(f"Build {APP_BUILD_ID}")
 

@@ -374,29 +374,6 @@
       "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
     },
     {
-      "id": "EQ-FCST-001",
-      "title": "Energía a partir de pronóstico probabilístico FV",
-      "domain": "Pronóstico fotovoltaico",
-      "equation": "E_q^{marginal}=\\sum_{t=1}^{T}P_{q,t}\\,\\Delta t",
-      "inputs": [
-        "forecast_q10_w",
-        "forecast_q50_w",
-        "forecast_q90_w",
-        "forecast_interval_hours"
-      ],
-      "output": "forecast_energy_quantile_envelope_kwh",
-      "components": [
-        "pv_module",
-        "pv_forecast_model"
-      ],
-      "assumptions": [
-        "q0.1/q0.5/q0.9 deben venir del pronosticador versionado del proyecto.",
-        "La suma de cuantiles marginales por intervalo es una envolvente aproximada; no equivale al cuantil de la energía total sin trayectorias conjuntas."
-      ],
-      "notes": "Conservar issue time, planta, horizonte y disponibilidad temporal de covariables.",
-      "implementation_status": "CATALOGUED_NOT_EXECUTABLE"
-    },
-    {
       "id": "EQ-PV-007",
       "title": "Tensión Vmp del string en escenario caliente",
       "domain": "Fotovoltaico",
