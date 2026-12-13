@@ -114,6 +114,46 @@ _ROLE_SLOTS = (
     ("Kit de unión equipotencial", "protective_bonding_kit", "protective_bonding_kit"),
 )
 
+# Publicly browsable international product directories. These links do not imply bulk-data rights.
+_ENF_PUBLIC_DIRECTORY_BY_COMPONENT = {
+    "pv_module": (
+        "https://www.enfsolar.com/pv/panel",
+        "Directorio ENF de paneles FV",
+    ),
+    "inverter": (
+        "https://www.enfsolar.com/pv/inverter",
+        "Directorio ENF de inversores solares",
+    ),
+    "hybrid_inverter": (
+        "https://www.enfsolar.com/pv/inverter",
+        "Directorio ENF de inversores solares",
+    ),
+    "battery": (
+        "https://www.enfsolar.com/pv/storage-system",
+        "Directorio ENF de almacenamiento",
+    ),
+    "mppt_controller": (
+        "https://www.enfsolar.com/pv/installation-accessories?type=charge_controllers",
+        "Directorio ENF de controladores de carga",
+    ),
+    "dc_fuse": (
+        "https://www.enfsolar.com/pv/installation-accessories?type=fuses",
+        "Directorio ENF de accesorios y protecciones",
+    ),
+    "connector": (
+        "https://www.enfsolar.com/pv/installation-accessories?type=connectors",
+        "Directorio ENF de conectores",
+    ),
+    "cable": (
+        "https://www.enfsolar.com/pv/installation-accessories?type=cables",
+        "Directorio ENF de cables",
+    ),
+    "combiner_box": (
+        "https://www.enfsolar.com/pv/installation-accessories?type=combiner_boxes",
+        "Directorio ENF de cajas combinadoras",
+    ),
+}
+
 # Roles visible in the first pass; all other BOM roles remain available on demand.
 _CORE_ROLE_SLOT_IDS = frozenset({
     "pv_module",
@@ -2988,6 +3028,15 @@ def render_inverse_design_page() -> None:
                         _render_public_catalog_search(slot_id, public_library_id)
 
                     with st.expander("Buscar otras marcas / MPN", expanded=False):
+                        external_directory = _ENF_PUBLIC_DIRECTORY_BY_COMPONENT.get(component_type)
+                        if external_directory:
+                            st.markdown(
+                                f"[{external_directory[1]}]({external_directory[0]})"
+                            )
+                            st.caption(
+                                "Directorio público navegable. Para importar el modelo, "
+                                "confirma el MPN exacto y añade su ficha técnica al proyecto."
+                            )
                         search_text = st.text_input(
                             "Buscar por descripción / característica",
                             placeholder="Modelo o parámetro",
