@@ -10,7 +10,6 @@ if repository_root_string not in sys.path:
 
 import streamlit as st
 
-from apps.web.views.inverse_design import render_inverse_design_page
 from energy_engine.catalog.registry import (
     get_attributes,
     get_component_types,
@@ -298,6 +297,8 @@ if issues:
             st.write(f"- {issue}")
 
 if selected_page == "Diseñador de sistema":
+    with st.spinner("Cargando el motor de diseño eléctrico..."):
+        from apps.web.views.inverse_design import render_inverse_design_page
     render_inverse_design_page()
 elif selected_page == "Proyecto solar":
     from apps.web.views.universal_workspace import render_project_page
