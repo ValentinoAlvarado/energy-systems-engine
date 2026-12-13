@@ -3038,7 +3038,7 @@ def render_inverse_design_page() -> None:
     reference_col, action_col = st.columns([4, 1.35], vertical_alignment="center")
     with reference_col:
         st.markdown("**Caso de referencia · NG-DEMO-165**")
-        st.caption("6 equipos de partida · valores de ficha con estado y procedencia")
+        st.caption("5 equipos de partida · valores de ficha con estado y procedencia")
     with action_col:
         if st.button(
             "Cargar / restaurar",
