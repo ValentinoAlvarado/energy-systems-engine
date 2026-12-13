@@ -979,7 +979,8 @@
         "tension asignada",
         "Rated Voltage",
         "Working Voltage"
-      ]
+      ],
+      "formula_refs": []
     },
     {
       "id": "rated_current_a",
@@ -1074,7 +1075,8 @@
         "let-through voltage",
         "Voltage Protection Level",
         "Up"
-      ]
+      ],
+      "formula_refs": []
     },
     {
       "id": "residual_current_trip_ma",
@@ -4249,6 +4251,96 @@
       "dimension": "currency_series",
       "value_type": "text",
       "description": "Serie anual JSON de mantenimiento preventivo/correctivo; todos los flujos deben compartir base real o nominal.",
+      "formula_refs": []
+    },
+    {
+      "id": "device_rated_voltage_v",
+      "label": "Tensión nominal asignada del dispositivo de protección",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión asignada del dispositivo para el tipo AC/DC y número de polos instalado.",
+      "formula_refs": []
+    },
+    {
+      "id": "system_nominal_voltage_v",
+      "label": "Tensión nominal del circuito",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión nominal AC o DC del circuito en el punto de instalación.",
+      "formula_refs": []
+    },
+    {
+      "id": "minimum_fault_current_a",
+      "label": "Corriente mínima de falla prospectiva al extremo del circuito",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente mínima de falla para verificar operación y tiempo de desconexión en el extremo remoto.",
+      "formula_refs": []
+    },
+    {
+      "id": "device_operating_current_a",
+      "label": "Corriente garantizada de operación del dispositivo Ia",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de operación garantizada del dispositivo según curva y tolerancias del modelo exacto.",
+      "formula_refs": []
+    },
+    {
+      "id": "device_time_at_minimum_fault_current_s",
+      "label": "Tiempo de operación a la corriente mínima de falla",
+      "unit": "s",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Tiempo máximo de operación del dispositivo a Ik mínima según curva y tolerancias.",
+      "formula_refs": []
+    },
+    {
+      "id": "device_current_type",
+      "label": "Tipo de corriente asignado del dispositivo",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Tipo de corriente para el que el dispositivo tiene rating: AC o DC.",
+      "formula_refs": []
+    },
+    {
+      "id": "system_current_type",
+      "label": "Tipo de corriente del circuito",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Tipo de corriente del circuito protegido: AC o DC.",
+      "formula_refs": []
+    },
+    {
+      "id": "minimum_fault_disconnection_status",
+      "label": "Estado de desconexión por corriente mínima de falla",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "text",
+      "description": "Resultado de Ik,min frente a Ia y tiempo de despeje frente al máximo permitido.",
+      "formula_refs": []
+    },
+    {
+      "id": "inverter_surge_apparent_power_limit_va",
+      "label": "Límite de potencia aparente transitoria del inversor",
+      "unit": "VA",
+      "dimension": "apparent_power",
+      "value_type": "number",
+      "description": "Límite de potencia aparente durante sobrecarga transitoria según MPN, revisión y duración.",
+      "formula_refs": []
+    },
+    {
+      "id": "annual_energy_calculation_source",
+      "label": "Fuente del cálculo de energía AC anual entregada",
+      "unit": "—",
+      "dimension": "provenance",
+      "value_type": "text",
+      "description": "Fuente del cálculo, medición o simulación determinista de energía entregada en la frontera declarada.",
       "formula_refs": []
     }
   ]

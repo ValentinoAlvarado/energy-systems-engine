@@ -144,7 +144,7 @@ def simulate_battery_dispatch(
             actual_gain_kwh = min(potential_stored_gain_kwh, headroom_kwh)
             stored_kwh += actual_gain_kwh
             charged_energy_kwh += actual_gain_kwh
-            step_curtailed_kwh += max(0.0, potential_stored_gain_kwh - actual_gain_kwh)
+            step_curtailed_kwh += max(0.0, battery_dc_power_w * duration / 1000.0 - actual_gain_kwh / eta_ch)
             curtailed_pv_energy_kwh += step_curtailed_kwh
         rows.append({
             "step": index, "duration_h": duration, "pv_dc_power_w": pv,

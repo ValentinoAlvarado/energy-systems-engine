@@ -78,8 +78,8 @@ def lifecycle_cost_analysis(
     opex = [_nonnegative(f"annual_opex_pen[{i}]", x) for i, x in enumerate(annual_opex_pen)]
     maintenance = [_nonnegative(f"annual_maintenance_pen[{i}]", x) for i, x in enumerate(annual_maintenance_pen)]
     energy = [_nonnegative(f"annual_energy_delivered_kwh[{i}]", x) for i, x in enumerate(annual_energy_delivered_kwh)]
-    if any(item <= 0 for item in energy):
-        raise LifecycleEconomicsError("Annual delivered energy must be greater than zero for LCOE")
+    if not any(item > 0 for item in energy):
+        raise LifecycleEconomicsError("At least one year must deliver positive energy for LCOE")
     replacements_by_year: dict[int, float] = {}
     for index, event in enumerate(replacement_events or []):
         year_number = _finite(f"replacement_events[{index}].year", event.get("year"))
@@ -109,7 +109,7 @@ def lifecycle_cost_analysis(
     lcoe = npc / energy_denominator
     record = evidence if isinstance(evidence, dict) else {}
     required = (
-        "capex_source", "opex_basis", "maintenance_basis", "energy_forecast_source",
+        "capex_source", "opex_basis", "maintenance_basis", "annual_energy_calculation_source",
         "currency_fx_basis", "cashflow_basis", "base_year", "energy_boundary",
         "price_basis", "reviewed_by_finance_or_engineering", "reviewer_id", "review_date",
     )

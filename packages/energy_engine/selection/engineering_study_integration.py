@@ -94,7 +94,14 @@ def attach_engineering_study_results(
              str(earth.get("reason") or f"Desconexión automática evaluada para esquema {earth.get('scheme')} con valores medidos."),
              "Esquema IT/TN/TT, RA/Zs/PE, característica real del dispositivo, tiempo de desconexión, medición y cláusula local.")
         if earth.get("scheme") == "TT":
-            rcd_status = "HOLD" if earth_status == "PASS" and not earth.get("trip_time_test_reference") else earth_status
+            rcd_status = "HOLD" if (
+                earth_status == "PASS"
+                and (
+                    earth.get("measured_trip_time_s") is None
+                    or earth.get("maximum_disconnection_time_s") is None
+                    or not earth.get("residual_device_test_report")
+                )
+            ) else earth_status
             _put(readiness, "PROT-RCD", rcd_status,
                  "RA·IΔn≤UL calculado; falta referencia del ensayo de tiempo de disparo." if rcd_status == "HOLD" else "Protección TT evaluada con datos de electrodo y diferencial.",
                  "RA medido, IΔn, UL aplicable, tipo/curva RCD, tiempo de disparo y ensayo funcional.")
@@ -116,13 +123,27 @@ def attach_engineering_study_results(
              "OCV(SOC,T), R0/R1/C1/R2/C2 medidos, corriente(t), validación fuera de muestra y umbral BMS/inversor.")
 
     thermal = studies.get("thermal_derating") or {}
-    critical_mpn = {str(row.get("model") or "").strip().casefold() for row in selected_components.values()
-                    if row.get("component_type_id") in {"pv_module", "mppt_controller", "battery", "inverter", "hybrid_inverter"}}
+    critical_components = [
+        row for row in selected_components.values()
+        if row.get("component_type_id") in {"pv_module", "mppt_controller", "battery", "inverter", "hybrid_inverter"}
+    ]
+    critical_mpn = {
+        str(row.get("model") or "").strip().casefold(): str(row.get("model") or "").strip()
+        for row in critical_components if str(row.get("model") or "").strip()
+    }
     thermal_map = thermal.get("by_mpn") or {}
-    missing_mpn = sorted(critical_mpn - {str(key).strip().casefold() for key in thermal_map})
+    normalized_thermal = {str(key).strip().casefold(): value for key, value in thermal_map.items()}
+    missing_mpn = [label for key, label in critical_mpn.items() if key not in normalized_thermal]
+    selected_thermal = [normalized_thermal[key] for key in critical_mpn if key in normalized_thermal]
+    identity_mismatch = []
+    for key, result in zip([key for key in critical_mpn if key in normalized_thermal], selected_thermal):
+        curve = result.get("curve") or {}
+        evidence = curve.get("evidence") or {}
+        if str(evidence.get("mpn") or "").strip().casefold() != key:
+            identity_mismatch.append(critical_mpn[key])
     if critical_mpn:
-        states = [_status(row.get("release_status")) for row in thermal_map.values()]
-        if missing_mpn:
+        states = [_status(row.get("release_status")) for row in selected_thermal]
+        if missing_mpn or identity_mismatch:
             thermal_state = "HOLD"
         elif "FAIL" in states:
             thermal_state = "FAIL"
@@ -131,10 +152,17 @@ def attach_engineering_study_results(
         elif "WARNING" in states:
             thermal_state = "WARNING"
         else:
-            thermal_state = "PASS" if states else "HOLD"
-        _put(readiness, "THERMAL-OEM-DERATING", thermal_state,
-             "Curvas OEM aportadas para todos los MPN críticos." if not missing_mpn else "Faltan curvas OEM para: " + ", ".join(missing_mpn),
-             "Curvas OEM por MPN/revisión; T ambiente/celda; altitud; humedad; ventilación; IP y montaje.")
+            thermal_state = "PASS" if states and len(selected_thermal) == len(critical_mpn) else "HOLD"
+        reasons = []
+        if missing_mpn:
+            reasons.append("Faltan curvas OEM para: " + ", ".join(missing_mpn))
+        if identity_mismatch:
+            reasons.append("MPN declarado no coincide con evidencia de curva: " + ", ".join(identity_mismatch))
+        _put(
+            readiness, "THERMAL-OEM-DERATING", thermal_state,
+            "; ".join(reasons) if reasons else "Curvas y límites ambientales evaluados para todos los MPN críticos seleccionados.",
+            "Curvas OEM por MPN/revisión exactos; T ambiente/celda; altitud; humedad; ventilación; IP y montaje.",
+        )
 
     if any(row.get("component_type_id") in {"ac_motor", "pump"} for row in selected_components.values()):
         motor = studies.get("motor_start") or {}
@@ -149,21 +177,51 @@ def attach_engineering_study_results(
              "CAPEX/OPEX/mantenimiento; reposiciones; FX y base monetaria; frontera energética; descuento y valor residual.")
 
     quotes = (studies.get("commercial_bom") or {}).get("quotes") or []
+    quote_mpn_counts: dict[str, int] = {}
+    for quote in quotes:
+        key = str(quote.get("mpn") or "").strip().casefold()
+        quote_mpn_counts[key] = quote_mpn_counts.get(key, 0) + 1
+    duplicate_quotes = [mpn for mpn, count in quote_mpn_counts.items() if count > 1]
     by_mpn = {str(row.get("mpn") or "").strip().casefold(): row for row in quotes}
-    selected_mpn_labels = {
-        str(row.get("model") or "").strip().casefold(): str(row.get("model") or "").strip()
-        for row in selected_components.values() if row.get("model")
+    selected_lines = {
+        str(row.get("model") or "").strip().casefold(): row
+        for row in selected_components.values() if str(row.get("model") or "").strip()
     }
-    required_mpn = set(selected_mpn_labels)
-    missing_quotes = [selected_mpn_labels[key] for key in sorted(required_mpn - set(by_mpn))]
-    if not selected_components or missing_quotes:
+    required_mpn = set(selected_lines)
+    missing_quotes = [selected_lines[key].get("model") for key in sorted(required_mpn - set(by_mpn))]
+    wrong_destination = [
+        str(by_mpn[key].get("mpn") or key)
+        for key in sorted(required_mpn & set(by_mpn))
+        if str(by_mpn[key].get("delivery_country") or "").strip().upper() not in {"PE", "PERU"}
+    ]
+    quantity_mismatch = [
+        str(selected_lines[key].get("model"))
+        for key in sorted(required_mpn & set(by_mpn))
+        if not isinstance(by_mpn[key].get("quantity"), (int, float))
+        or isinstance(by_mpn[key].get("quantity"), bool)
+        or abs(float(by_mpn[key].get("quantity")) - float(selected_lines[key].get("quantity", 1))) > 1e-9
+    ]
+    if not selected_components or missing_quotes or duplicate_quotes or wrong_destination or quantity_mismatch:
         quote_state = "HOLD"
     else:
-        states = [_status(by_mpn[mpn].get("status")) for mpn in required_mpn]
+        states = [_status(by_mpn[key].get("status")) for key in required_mpn]
         quote_state = max(states, key=lambda value: _STATUS_ORDER[value]) if states else "HOLD"
-    _put(readiness, "BIZ-COMMERCIAL-BOM", quote_state,
-         "No hay equipos seleccionados." if not selected_components else ("Faltan cotizaciones exactas para: " + ", ".join(missing_quotes) if missing_quotes else "Cotizaciones auditadas por MPN exacto; el landed cost incluye FX, Incoterm, flete y tributos declarados."),
-         "Oferta por MPN/cantidad, fecha y validez, FX fechado, Incoterm y lugar, flete, tributos/importación, stock, lead time, garantía y URL.")
+    quote_reasons = []
+    if not selected_components:
+        quote_reasons.append("No hay equipos seleccionados.")
+    if missing_quotes:
+        quote_reasons.append("Faltan cotizaciones por MPN exacto: " + ", ".join(missing_quotes))
+    if duplicate_quotes:
+        quote_reasons.append("Hay varias cotizaciones por MPN; debe seleccionarse una oferta por línea BOM antes de sumar.")
+    if wrong_destination:
+        quote_reasons.append("La entrega declarada no es Perú para: " + ", ".join(wrong_destination))
+    if quantity_mismatch:
+        quote_reasons.append("La cantidad cotizada no coincide con el BOM para: " + ", ".join(quantity_mismatch))
+    _put(
+        readiness, "BIZ-COMMERCIAL-BOM", quote_state,
+        "; ".join(quote_reasons) if quote_reasons else "Una cotización vigente y auditada por MPN y cantidad del BOM; destino Perú.",
+        "Oferta por MPN/cantidad, fecha y validez, FX fechado, Incoterm y lugar, flete, tributos/importación, stock, lead time, garantía y entrega en Perú.",
+    )
 
     compliance = studies.get("compliance_matrix") or {}
     if compliance:

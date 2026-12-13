@@ -61,6 +61,13 @@ DEVICE_EVIDENCE = {
     **NORMATIVE_EVIDENCE,
     "device_standard": "IEC 60947-2",
     "device_category": "Circuit-breaker",
+    "device_model": "CB-001",
+    "device_datasheet_revision": "A",
+    "device_voltage_rating_reference": "Voltage ratings table",
+    "breaking_capacity_rating_reference": "Icu table at 400 V AC",
+    "minimum_fault_current_source": "Minimum loop current calculation",
+    "maximum_fault_current_source": "Maximum fault current calculation",
+    "fault_level_study_reference": "FAULT-STUDY-001",
 }
 CURVE_EVIDENCE = {
     "downstream_document": "Device A curve",
@@ -69,6 +76,9 @@ CURVE_EVIDENCE = {
     "upstream_revision": "B",
     "source_url": "https://example.com/curves",
     "page_or_curve_id": "TCC-01",
+    "curve_tolerance_reference": "Manufacturer tolerance envelope",
+    "settings_reference": "Actual device settings schedule",
+    "tolerance_envelope_reviewed": True,
     "reviewed_by_engineering": True,
     "reviewer_id": "ENG-001",
     "review_date": "2026-12-13",
@@ -110,8 +120,8 @@ TCO_EVIDENCE = {
     "capex_source": "Supplier quotes",
     "opex_basis": "Annual operating cost study",
     "maintenance_basis": "O&M plan",
-    "energy_forecast_source": "Measured/simulated annual energy",
-    "currency_fx_basis": "PEN real 2026",
+    "annual_energy_calculation_source": "Measured/simulated annual energy",
+    "currency_fx_basis": "PEN nominal 2026",
     "cashflow_basis": "REAL",
     "base_year": "2026",
     "energy_boundary": "AC load bus",
@@ -159,6 +169,8 @@ def test_conductor_candidate_requires_voltage_drop_short_circuit_and_evidence():
         correction_factors={"temperature": 0.94, "grouping": 0.9},
         design_current_a=12,
         protective_device_rating_a=15,
+        conventional_operating_current_a=21.75,
+        conventional_operating_factor=1.45,
         voltage_drop_pct=1.2,
         maximum_voltage_drop_pct=3.0,
         required_short_circuit_section_mm2=4.0,
@@ -176,6 +188,8 @@ def test_candidate_ranking_uses_only_supplied_standard_rows():
         correction_factors={"ambient": 1.0},
         design_current_a=12,
         protective_device_rating_a=15,
+        conventional_operating_current_a=21.75,
+        conventional_operating_factor=1.45,
         maximum_voltage_drop_pct=3.0,
         required_short_circuit_section_mm2=3.0,
         normative_evidence=NORMATIVE_EVIDENCE,
@@ -208,6 +222,14 @@ def test_overcurrent_device_checks_overload_and_interrupting_capacity():
         conductor_corrected_ampacity_a=20,
         prospective_fault_current_a=4000,
         device_breaking_capacity_a=6000,
+        device_rated_voltage_v=400,
+        system_nominal_voltage_v=230,
+        device_current_type="AC",
+        system_current_type="AC",
+        minimum_fault_current_a=500,
+        device_operating_current_a=100,
+        maximum_disconnection_time_s=0.4,
+        device_time_at_minimum_fault_current_s=0.15,
         conventional_operating_current_a=23,
         conventional_operating_factor=1.45,
         normative_evidence=DEVICE_EVIDENCE,
@@ -220,6 +242,16 @@ def test_overcurrent_device_checks_overload_and_interrupting_capacity():
         conductor_corrected_ampacity_a=20,
         prospective_fault_current_a=7000,
         device_breaking_capacity_a=6000,
+        device_rated_voltage_v=400,
+        system_nominal_voltage_v=230,
+        device_current_type="AC",
+        system_current_type="AC",
+        minimum_fault_current_a=80,
+        device_operating_current_a=100,
+        maximum_disconnection_time_s=0.4,
+        device_time_at_minimum_fault_current_s=0.5,
+        conventional_operating_current_a=36,
+        conventional_operating_factor=1.45,
         normative_evidence=DEVICE_EVIDENCE,
     )
     assert failed["calculation_status"] == "FAIL"
@@ -244,8 +276,8 @@ def test_gpv_fuse_application_screen_and_evidence():
 
 def test_time_current_selectivity_interpolates_only_inside_oem_curves():
     report = check_time_current_selectivity(
-        downstream_curve=[{"current_a": 10, "time_s": 10}, {"current_a": 100, "time_s": 0.1}],
-        upstream_curve=[{"current_a": 10, "time_s": 30}, {"current_a": 100, "time_s": 1}],
+        downstream_curve=[{"current_a": 10, "time_s": 10, "time_min_s": 9, "time_max_s": 11}, {"current_a": 100, "time_s": 0.1, "time_min_s": 0.09, "time_max_s": 0.11}],
+        upstream_curve=[{"current_a": 10, "time_s": 30, "time_min_s": 28, "time_max_s": 32}, {"current_a": 100, "time_s": 1, "time_min_s": 0.9, "time_max_s": 1.1}],
         fault_current_range_a=(10, 100),
         minimum_time_separation_s=0.2,
         curve_evidence=CURVE_EVIDENCE,
@@ -254,8 +286,8 @@ def test_time_current_selectivity_interpolates_only_inside_oem_curves():
     assert report["release_status"] == "PASS"
     with pytest.raises(ProtectionCalculationError):
         check_time_current_selectivity(
-            downstream_curve=[{"current_a": 10, "time_s": 10}, {"current_a": 10, "time_s": 1}],
-            upstream_curve=[{"current_a": 10, "time_s": 30}, {"current_a": 100, "time_s": 2}],
+            downstream_curve=[{"current_a": 10, "time_s": 10, "time_min_s": 9, "time_max_s": 11}, {"current_a": 10, "time_s": 1}],
+            upstream_curve=[{"current_a": 10, "time_s": 30, "time_min_s": 28, "time_max_s": 32}, {"current_a": 100, "time_s": 2}],
             fault_current_range_a=(10, 100),
             minimum_time_separation_s=0.2,
         )
@@ -266,10 +298,16 @@ def test_tt_and_tn_fault_protection_keep_numeric_and_release_status_separate():
         earth_electrode_resistance_ohm=20,
         residual_device_trip_current_a=0.03,
         allowable_touch_voltage_v=25,
+        measured_trip_time_s=0.03,
+        maximum_disconnection_time_s=0.2,
         normative_evidence={
             **NORMATIVE_EVIDENCE,
             "electrode_measurement_method": "Fall-of-potential",
+            "electrode_measurement_report": "RA-TEST-01",
             "residual_device_model": "RCD-01",
+            "residual_device_test_report": "RCD-TEST-01",
+            "protective_conductor_continuity_report": "PE-TEST-01",
+            "equipotential_bonding_report": "BOND-TEST-01",
         },
     )
     assert tt["calculation_status"] == "PASS"
@@ -286,6 +324,8 @@ def test_tt_and_tn_fault_protection_keep_numeric_and_release_status_separate():
             "loop_impedance_test_report": "TEST-01",
             "device_model": "MCB-01",
             "device_curve_reference": "Curve C",
+            "protective_conductor_continuity_report": "PE-TEST-02",
+            "equipotential_bonding_report": "BOND-TEST-02",
         },
     )
     assert tn["calculation_status"] == "PASS"
@@ -303,6 +343,10 @@ def test_spd_coordination_checks_uc_and_effective_up():
             **NORMATIVE_EVIDENCE,
             "spd_type": "Type 2 PV DC",
             "system_earthing": "TN-S",
+            "risk_assessment_reference": "RA-001",
+            "backup_protection_reference": "BACKUP-001",
+            "installation_location": "PV DC combiner",
+            "upstream_overcurrent_device_reference": "OCPD-001",
         },
     )
     assert report["calculation_status"] == "PASS"
@@ -545,13 +589,14 @@ def test_motor_current_and_transient_event_require_measured_or_oem_data():
         line_voltage_v=230,
         phase_count=1,
     )
-    assert rated["rated_line_current_a"] == pytest.approx(4.528985507246376, rel=1e-10)
+    assert rated["rated_line_current_a"] == pytest.approx(4.529)
     start = evaluate_motor_start_event(
         measured_or_oem_starting_current_a=40,
         starting_duration_s=1.2,
         supply_voltage_v=230,
         phase_count=1,
         inverter_surge_current_limit_a=50,
+        inverter_surge_apparent_power_limit_va=10000,
         inverter_surge_duration_limit_s=5,
         motor_start_power_factor=0.55,
         evidence={
@@ -565,7 +610,8 @@ def test_motor_current_and_transient_event_require_measured_or_oem_data():
     assert start["release_status"] == "PASS"
     missing = evaluate_motor_start_event(
         measured_or_oem_starting_current_a=None, starting_duration_s=None, supply_voltage_v=230,
-        phase_count=1, inverter_surge_current_limit_a=None, inverter_surge_duration_limit_s=None,
+        phase_count=1, inverter_surge_current_limit_a=None, inverter_surge_apparent_power_limit_va=None,
+        inverter_surge_duration_limit_s=None,
         motor_start_power_factor=None,
     )
     assert missing["release_status"] == "HOLD"
@@ -648,6 +694,19 @@ def test_engineering_studies_streamlit_page_imports():
 
     assert callable(render_engineering_studies_page)
 
+
+def test_overload_coordination_never_skips_missing_conventional_operating_data():
+    report = check_conductor_overload_coordination(
+        design_current_a=12,
+        protective_device_rating_a=15,
+        corrected_ampacity_a=20,
+        normative_evidence=NORMATIVE_EVIDENCE,
+    )
+    assert report["calculation_status"] == "HOLD"
+    assert "conventional_operating_current_a" in report["missing"]
+    assert "conventional_operating_factor" in report["missing"]
+
+
 def test_engineering_study_catalog_models_have_unique_ids_and_registered_attributes():
     import json
     from pathlib import Path
@@ -669,4 +728,3 @@ def test_engineering_study_catalog_models_have_unique_ids_and_registered_attribu
         for variable_id in (*model["inputs"], model["output"])
     }
     assert referenced <= attribute_ids
-

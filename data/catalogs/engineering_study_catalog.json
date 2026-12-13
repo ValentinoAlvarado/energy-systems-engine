@@ -228,7 +228,8 @@
         "motor_rated_power_w",
         "motor_efficiency_pct",
         "rated_voltage_v",
-        "power_factor"
+        "power_factor",
+        "phase_count"
       ],
       "output": "rated_current_a",
       "components": [
@@ -267,6 +268,31 @@
         "Reposiciones y valor residual se declaran por año."
       ],
       "notes": "Incluye cotizaciones y reposiciones sólo cuando se registran en los flujos explícitos; excluye externalidades no aportadas.",
+      "implementation_status": "IMPLEMENTED_STUDY_SERVICE"
+    },
+    {
+      "id": "ES-PROT-007",
+      "title": "Desconexión del dispositivo ante corriente mínima de falla",
+      "domain": "Protecciones",
+      "equation": "I_{k,min} >= I_a AND t(I_{k,min}) <= t_{max}",
+      "inputs": [
+        "minimum_fault_current_a",
+        "device_operating_current_a",
+        "device_time_at_minimum_fault_current_s",
+        "maximum_disconnection_time_s"
+      ],
+      "output": "minimum_fault_disconnection_status",
+      "components": [
+        "protective_device",
+        "cable",
+        "grounding_conductor"
+      ],
+      "assumptions": [
+        "Ik,min corresponde a la corriente de falla mínima en el extremo remoto bajo condición de fuente y lazo desfavorables.",
+        "Ia y t(Ik,min) corresponden a la curva/tolerancia del dispositivo exacto para tensión y tipo AC/DC asignados.",
+        "tmax corresponde al circuito, esquema de puesta a tierra y requisito de la edición normativa adoptada."
+      ],
+      "notes": "La capacidad de corte y esfuerzo térmico se verifican por separado con Ik,max; no reutilizar una única corriente para ambos extremos.",
       "implementation_status": "IMPLEMENTED_STUDY_SERVICE"
     }
   ]

@@ -154,3 +154,16 @@ En particular, IEC 62548-1 se limita al campo FV y equipos dentro de su alcance;
 La liberación es multidisciplinaria y por alcance. Un circuito no aprobado bloquea la memoria de conductores; una fila normativa no revisada bloquea su requisito; un MPN sin cotización bloquea el coste de la BOM; un equipo sin curva OEM bloquea el derating de ese MPN.
 
 Ningún resultado sustituye cálculos firmados, inspección, ensayos, aprobación de autoridad, aceptación del propietario, FAT/SAT ni puesta en servicio. El estado final no debe interpretarse como autorización de construcción si las verificaciones de campo y la documentación de proyecto aún están pendientes.
+
+## Endurecimientos de liberación incorporados
+
+- **Protección de sobrecorriente:** se separan la corriente de falla máxima (capacidad de corte y esfuerzo térmico) y la corriente mínima al extremo remoto (operación garantizada y tiempo de desconexión). El dispositivo debe corresponder a la tensión nominal, tipo AC/DC, categoría y revisión exactas. `I2` y `k2` no se omiten: faltantes implican HOLD.
+- **Selectividad:** el screening TCC utiliza la envolvente de tolerancia más desfavorable (máximo tiempo downstream y mínimo upstream), sólo dentro del dominio publicado. La liberación exige referencia de curvas, ajustes, tolerancias y revisión; una malla de muestreo no sustituye una tabla OEM de selectividad.
+- **Puesta a tierra TT:** `RA·IΔn ≤ UL` no basta. También se exige tiempo de disparo medido, ensayo de RCD, medición del electrodo, continuidad PE y equipotencialidad. TN requiere medición Zs, curva real, tiempo y ensayos de PE/bonding.
+- **SPD:** el cálculo `Uc/Ucpv` y `Up,eff ≤ Uw` no sustituye estudio de riesgo, tipo/ubicación, coordinación de respaldo ni referencia del dispositivo aguas arriba; esos elementos se documentan.
+- **BOM:** no se suman cotizaciones alternativas del mismo MPN. La liberación exige oferta única seleccionada por MPN, cantidad igual al BOM y entrega declarada en Perú.
+- **Térmico OEM:** la variante introducida en el estudio debe coincidir con el MPN de la evidencia. Se prohíbe extrapolar la curva OEM.
+- **Despacho BESS:** la energía de carga almacenada se separa de la pérdida de conversión interna; el recorte sólo representa energía FV no aprovechada por limitación de potencia/SOC. Energía no servida es FAIL; recorte gestionado es WARNING.
+- **Arranque de motor:** además de corriente y duración, se compara potencia aparente transitoria frente al límite VA del inversor. El arranque requiere curva/corriente medida u OEM del motor y starter exactos.
+- **Economía:** los años con energía AC cero pueden permanecer en el horizonte si el total descontado de energía es positivo. La evidencia se identifica como cálculo/medición determinista de energía AC anual; no se incorpora forecasting/ML.
+

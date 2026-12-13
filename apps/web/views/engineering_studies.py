@@ -114,7 +114,7 @@ def render_engineering_studies_page() -> None:
             raw = st.text_area(
                 "Circuitos JSON",
                 height=300,
-                placeholder='[\n {"circuit_id":"PV-DC-01","circuit_domain":"PV-DC","base_ampacity_a":24,"correction_factors":{"temperature":0.94,"grouping":0.8},"design_current_a":12,"protective_device_rating_a":15,"conventional_operating_current_a":18,"conventional_operating_factor":1.45,"section_mm2":4,"maximum_voltage_drop_pct":2,"voltage_drop_inputs":{"kind":"DC","resistivity_ohm_m_at_reference":0.0000000172,"temperature_coefficient_per_k":0.00393,"reference_temperature_c":20,"operating_temperature_c":50,"length_one_way_m":15,"cross_section_mm2":4,"current_a":12,"parallel_runs_per_pole":1,"nominal_voltage_v":48},"fault_model":{"type":"DC_RESISTIVE_LOOP","source_voltage_v":48,"battery_internal_resistance_ohm":0.02,"conductor_loop_resistance_ohm":0.01,"busbar_and_contact_resistance_ohm":0.005},"clearing_time_s":0.1,"thermal_k_a_sqrt_s_per_mm2":115,"device_breaking_capacity_a":6000,"candidate_sections":[{"section_mm2":4,"base_ampacity_a":24,"source":"Fila exacta de tabla aportada"},{"section_mm2":6,"base_ampacity_a":32,"source":"Fila exacta de tabla aportada"}],"normative_evidence":{"jurisdiction":"PE","standard":"Norma adoptada","edition":"Edición aplicable","clause_or_table":"Cláusula/tabla exacta","document":"Documento controlado","page":"Página","source_url":"URL","reviewed_by_engineering":false,"reviewer_id":"ID","review_date":"AAAA-MM-DD"}}\n]',
+                placeholder='[\n {"circuit_id":"PV-DC-01","circuit_domain":"PV-DC","base_ampacity_a":24,"correction_factors":{"temperature":0.94,"grouping":0.8},"design_current_a":12,"protective_device_rating_a":15,"conventional_operating_current_a":18,"conventional_operating_factor":1.45,"section_mm2":4,"maximum_voltage_drop_pct":2,"voltage_drop_inputs":{"kind":"DC","resistivity_ohm_m_at_reference":0.0000000172,"temperature_coefficient_per_k":0.00393,"reference_temperature_c":20,"operating_temperature_c":50,"length_one_way_m":15,"cross_section_mm2":4,"current_a":12,"parallel_runs_per_pole":1,"nominal_voltage_v":48},"fault_model":{"type":"DC_RESISTIVE_LOOP","source_voltage_v":48,"battery_internal_resistance_ohm":0.02,"conductor_loop_resistance_ohm":0.01,"busbar_and_contact_resistance_ohm":0.005},"clearing_time_s":0.1,"thermal_k_a_sqrt_s_per_mm2":115,"device_breaking_capacity_a":6000,"device_rated_voltage_v":100,"system_nominal_voltage_v":48,"device_current_type":"DC","system_current_type":"DC","minimum_fault_model":{"type":"DC_RESISTIVE_LOOP","source_voltage_v":48,"battery_internal_resistance_ohm":0.02,"conductor_loop_resistance_ohm":0.2,"busbar_and_contact_resistance_ohm":0.005},"minimum_fault_current_a":213.33333333333334,"device_operating_current_a":50,"maximum_disconnection_time_s":0.4,"device_time_at_minimum_fault_current_s":0.15,"candidate_sections":[{"section_mm2":4,"base_ampacity_a":24,"source":"Fila exacta de tabla aportada"},{"section_mm2":6,"base_ampacity_a":32,"source":"Fila exacta de tabla aportada"}],"normative_evidence":{"jurisdiction":"PE","standard":"Norma adoptada","edition":"Edición aplicable","clause_or_table":"Cláusula/tabla exacta","document":"Documento controlado","page":"Página","source_url":"URL","device_standard":"IEC 60947-2 or applicable DC device standard","device_category":"fuse/MCB/MCCB exact category","device_model":"MPN exact","device_datasheet_revision":"Revision","device_voltage_rating_reference":"Table/page","breaking_capacity_rating_reference":"Icu/Icn at actual voltage","minimum_fault_current_source":"Minimum loop calculation","maximum_fault_current_source":"Maximum source calculation","fault_level_study_reference":"Fault study ID","reviewed_by_engineering":false,"reviewer_id":"ID","review_date":"AAAA-MM-DD"}}\n]',
                 help="Estructura ilustrativa, no valores de diseño. Sustituye con datos reales de placa, instalación y edición aplicable.",
             )
             submitted = st.form_submit_button("Calcular memoria por circuito", type="primary")
@@ -157,6 +157,28 @@ def render_engineering_studies_page() -> None:
                         fault_result = None
                         fault_current = row["fault_current_a"]
 
+                    minimum_fault_model = row.get("minimum_fault_model")
+                    if minimum_fault_model:
+                        minimum_model = dict(minimum_fault_model)
+                        minimum_model_type = str(minimum_model.pop("type", "")).upper()
+                        if minimum_model_type == "AC_THEVENIN":
+                            minimum_fault_result = calculate_thevenin_fault_current(**minimum_model)
+                        elif minimum_model_type == "DC_RESISTIVE_LOOP":
+                            minimum_fault_result = calculate_dc_fault_current(**minimum_model)
+                        else:
+                            raise ValueError(
+                                f"{cid}: minimum_fault_model.type debe ser AC_THEVENIN o DC_RESISTIVE_LOOP"
+                            )
+                        minimum_fault_current = minimum_fault_result["prospective_fault_current_a"]
+                        if row.get("minimum_fault_current_a") is not None and not math.isclose(
+                            float(row["minimum_fault_current_a"]), minimum_fault_current,
+                            rel_tol=1e-6, abs_tol=1e-9
+                        ):
+                            raise ValueError(f"{cid}: minimum_fault_current_a discrepa del modelo mínimo calculado")
+                    else:
+                        minimum_fault_result = None
+                        minimum_fault_current = row["minimum_fault_current_a"]
+
                     adiabatic = adiabatic_minimum_conductor_section(
                         fault_current_a=fault_current,
                         clearing_time_s=row["clearing_time_s"],
@@ -168,6 +190,14 @@ def render_engineering_studies_page() -> None:
                         conductor_corrected_ampacity_a=ampacity["corrected_ampacity_a"],
                         prospective_fault_current_a=fault_current,
                         device_breaking_capacity_a=row["device_breaking_capacity_a"],
+                        device_rated_voltage_v=row["device_rated_voltage_v"],
+                        system_nominal_voltage_v=row["system_nominal_voltage_v"],
+                        device_current_type=row["device_current_type"],
+                        system_current_type=row["system_current_type"],
+                        minimum_fault_current_a=minimum_fault_current,
+                        device_operating_current_a=row["device_operating_current_a"],
+                        maximum_disconnection_time_s=row["maximum_disconnection_time_s"],
+                        device_time_at_minimum_fault_current_s=row["device_time_at_minimum_fault_current_s"],
                         conventional_operating_current_a=row.get("conventional_operating_current_a"),
                         conventional_operating_factor=row.get("conventional_operating_factor"),
                         normative_evidence=evidence,
@@ -201,6 +231,8 @@ def render_engineering_studies_page() -> None:
                         section_mm2=row["section_mm2"], base_ampacity_a=row["base_ampacity_a"],
                         correction_factors=factors, design_current_a=row["design_current_a"],
                         protective_device_rating_a=row["protective_device_rating_a"],
+                        conventional_operating_current_a=row.get("conventional_operating_current_a"),
+                        conventional_operating_factor=row.get("conventional_operating_factor"),
                         voltage_drop_pct=voltage_drop_pct,
                         maximum_voltage_drop_pct=row.get("maximum_voltage_drop_pct"),
                         required_short_circuit_section_mm2=adiabatic["required_section_mm2"],
@@ -230,6 +262,8 @@ def render_engineering_studies_page() -> None:
                             correction_factors=factors,
                             design_current_a=row["design_current_a"],
                             protective_device_rating_a=row["protective_device_rating_a"],
+                            conventional_operating_current_a=row.get("conventional_operating_current_a"),
+                            conventional_operating_factor=row.get("conventional_operating_factor"),
                             maximum_voltage_drop_pct=row["maximum_voltage_drop_pct"],
                             required_short_circuit_section_mm2=adiabatic["required_section_mm2"],
                             normative_evidence=evidence,
@@ -243,6 +277,7 @@ def render_engineering_studies_page() -> None:
                         **row, "release_status": state, "ampacity": ampacity,
                         "overload_coordination": overload, "protection_coordination": protection,
                         "adiabatic_short_circuit": adiabatic, "fault_current_study": fault_result,
+                        "minimum_fault_current_study": minimum_fault_result,
                         "voltage_drop_study": voltage_drop_result, "candidate": candidate,
                         "candidate_ranking": ranking,
                     }
@@ -257,26 +292,9 @@ def render_engineering_studies_page() -> None:
                 }
                 st.success(f"{len(circuit_results)} circuito(s) calculado(s). Liberación: {aggregate}")
                 st.dataframe(pd.DataFrame([
-                    {
-                        "Circuito": cid,
-                        "Dominio": row["circuit_domain"],
-                        "Estado": row["release_status"],
-                        "Ib (A)": row["design_current_a"],
-                        "Iz corregida (A)": row["ampacity"]["corrected_ampacity_a"],
-                        "Sección ingresada (mm²)": row["section_mm2"],
-                        "Sección mínima adiabática (mm²)": row["adiabatic_short_circuit"]["required_section_mm2"],
-                        "Sección recomendada de tabla (mm²)": (
-                            (row.get("candidate_ranking") or {}).get("selected") or {}
-                        ).get("section_mm2"),
-                        "ΔU (%)": (
-                            (row.get("voltage_drop_study") or {}).get("voltage_change_pct")
-                            if row.get("voltage_drop_study") else row.get("voltage_drop_pct")
-                        ),
-                        "Ik prospectiva (A)": (
-                            (row.get("fault_current_study") or {}).get("prospective_fault_current_a")
-                            if row.get("fault_current_study") else row.get("fault_current_a")
-                        ),
-                    }
+                    {"Circuito": cid, "Dominio": row["circuit_domain"], "Estado": row["release_status"],
+                     "Iz corregida (A)": row["ampacity"]["corrected_ampacity_a"],
+                     "S adiabática (mm²)": row["adiabatic_short_circuit"]["required_section_mm2"]}
                     for cid, row in circuit_results.items()
                 ]), width="stretch", hide_index=True)
                 if not scope_ok:
@@ -287,7 +305,7 @@ def render_engineering_studies_page() -> None:
         with st.expander("Fusible gPV y selectividad", expanded=False):
             with st.form("ese-engineering-gpv-selectivity-form"):
                 gpv_json = st.text_area("Fusible gPV JSON", height=120, placeholder='{"fuse_category":"gPV","fuse_rated_current_a":15,"module_maximum_series_fuse_a":15,"string_design_current_a":11,"string_cold_voc_v":35,"fuse_rated_voltage_dc_v":100,"maximum_reverse_fault_current_a":20,"fuse_breaking_capacity_dc_a":10000,"normative_evidence":{}}')
-                selectivity_json = st.text_area("Selectividad JSON", height=160, placeholder='{"downstream_curve":[{"current_a":10,"time_s":10},{"current_a":100,"time_s":0.1}],"upstream_curve":[{"current_a":10,"time_s":30},{"current_a":100,"time_s":1}],"fault_current_range_a":[10,100],"minimum_time_separation_s":0.2,"curve_evidence":{}}')
+                selectivity_json = st.text_area("Selectividad JSON", height=160, placeholder='{"downstream_curve":[{"current_a":10,"time_s":10,"time_min_s":9,"time_max_s":11},{"current_a":100,"time_s":0.1,"time_min_s":0.09,"time_max_s":0.11}],"upstream_curve":[{"current_a":10,"time_s":30,"time_min_s":28,"time_max_s":32},{"current_a":100,"time_s":1,"time_min_s":0.9,"time_max_s":1.1}],"fault_current_range_a":[10,100],"minimum_time_separation_s":0.2,"curve_evidence":{"downstream_document":"Downstream OEM curve","downstream_revision":"Revision","upstream_document":"Upstream OEM curve","upstream_revision":"Revision","source_url":"URL","page_or_curve_id":"Curve ID","curve_tolerance_reference":"OEM tolerance envelope table","settings_reference":"Device settings schedule","tolerance_envelope_reviewed":false,"reviewed_by_engineering":false,"reviewer_id":"ID","review_date":"AAAA-MM-DD"}}')
                 extra_submit = st.form_submit_button("Evaluar gPV y selectividad")
             if extra_submit:
                 try:
@@ -320,7 +338,7 @@ def render_engineering_studies_page() -> None:
         with st.expander("Modelo dinámico ECM 2RC y arranque de motor", expanded=False):
             with st.form("ese-engineering-bess-motor-form"):
                 pulse_json = st.text_area("Pulso batería ECM 2RC JSON", height=150, placeholder='{"open_circuit_voltage_v":12.8,"minimum_terminal_voltage_v":10.8,"ohmic_resistance_ohm":0.01,"branch_1_resistance_ohm":0.005,"branch_1_capacitance_f":3000,"branch_2_resistance_ohm":0.01,"branch_2_capacitance_f":10000,"current_profile":[{"duration_s":5,"current_a":80}]}')
-                motor_json = st.text_area("Motor/arranque JSON", height=180, placeholder='{"mechanical_output_power_w":750,"efficiency_pct":90,"power_factor":0.8,"line_voltage_v":230,"phase_count":1,"measured_or_oem_starting_current_a":40,"starting_duration_s":1.2,"supply_voltage_v":230,"inverter_surge_current_limit_a":100,"inverter_surge_duration_limit_s":5,"motor_start_power_factor":0.55,"evidence":{}}')
+                motor_json = st.text_area("Motor/arranque JSON", height=180, placeholder='{"mechanical_output_power_w":750,"efficiency_pct":90,"power_factor":0.8,"line_voltage_v":230,"phase_count":1,"measured_or_oem_starting_current_a":40,"starting_duration_s":1.2,"supply_voltage_v":230,"inverter_surge_current_limit_a":100,"inverter_surge_apparent_power_limit_va":10000,"inverter_surge_duration_limit_s":5,"motor_start_power_factor":0.55,"evidence":{}}')
                 motor_submit = st.form_submit_button("Evaluar dinámica BESS y arranque")
             if motor_submit:
                 try:
@@ -330,7 +348,7 @@ def render_engineering_studies_page() -> None:
                     if motor_json.strip():
                         data = _parse_object(motor_json, "Arranque de motor")
                         nominal = motor_rated_line_current_a(**{key: data[key] for key in ("mechanical_output_power_w", "efficiency_pct", "power_factor", "line_voltage_v", "phase_count")})
-                        event = evaluate_motor_start_event(**{key: data[key] for key in ("measured_or_oem_starting_current_a", "starting_duration_s", "supply_voltage_v", "phase_count", "inverter_surge_current_limit_a", "inverter_surge_duration_limit_s", "motor_start_power_factor", "evidence") if key in data})
+                        event = evaluate_motor_start_event(**{key: data[key] for key in ("measured_or_oem_starting_current_a", "starting_duration_s", "supply_voltage_v", "phase_count", "inverter_surge_current_limit_a", "inverter_surge_apparent_power_limit_va", "inverter_surge_duration_limit_s", "motor_start_power_factor", "evidence") if key in data})
                         studies["motor_start"] = {"nominal_motor": nominal, **event}
                         _show_result(studies["motor_start"])
                 except (ValueError, TypeError, KeyError) as exc:
@@ -339,8 +357,8 @@ def render_engineering_studies_page() -> None:
     with tabs[2]:
         st.subheader("Puesta a tierra, desconexión automática y SPD")
         with st.form("ese-engineering-earth-spd-form"):
-            earth_json = st.text_area("Protección TT o TN JSON", height=200, placeholder='{"scheme":"TT","earth_electrode_resistance_ohm":20,"residual_device_trip_current_a":0.03,"allowable_touch_voltage_v":25,"normative_evidence":{}}')
-            spd_json = st.text_area("Coordinación SPD JSON", height=160, placeholder='{"maximum_continuous_system_voltage_v":100,"spd_maximum_continuous_operating_voltage_v":120,"spd_protection_level_up_v":1.5,"equipment_impulse_withstand_voltage_uw_v":2.5,"connection_lead_voltage_rise_v":0.2,"normative_evidence":{}}')
+            earth_json = st.text_area("Protección TT o TN JSON", height=200, placeholder='{"scheme":"TT","earth_electrode_resistance_ohm":20,"residual_device_trip_current_a":0.03,"allowable_touch_voltage_v":25,"measured_trip_time_s":0.03,"maximum_disconnection_time_s":0.2,"normative_evidence":{"jurisdiction":"PE","standard":"CNE/NTP-IEC/IEC applicable","edition":"Edition","clause_or_table":"Clause/table","document":"Controlled test report","page":"Page","source_url":"URL","electrode_measurement_method":"Method","electrode_measurement_report":"RA test ID","residual_device_model":"RCD MPN","residual_device_test_report":"RCD test ID","protective_conductor_continuity_report":"PE test ID","equipotential_bonding_report":"Bonding test ID","reviewed_by_engineering":false,"reviewer_id":"ID","review_date":"AAAA-MM-DD"}}')
+            spd_json = st.text_area("Coordinación SPD JSON", height=160, placeholder='{"maximum_continuous_system_voltage_v":100,"spd_maximum_continuous_operating_voltage_v":120,"spd_protection_level_up_v":1.5,"equipment_impulse_withstand_voltage_uw_v":2.5,"connection_lead_voltage_rise_v":0.2,"normative_evidence":{"jurisdiction":"PE","standard":"IEC 61643 and CNE applicable","edition":"Edition","clause_or_table":"Clause/table","document":"SPD data and calculation","page":"Page","source_url":"URL","spd_type":"Type and side AC/DC","system_earthing":"TT/TN/IT","risk_assessment_reference":"Risk study ID","backup_protection_reference":"Backup device MPN/document","installation_location":"Location","upstream_overcurrent_device_reference":"OCPD MPN/settings","reviewed_by_engineering":false,"reviewer_id":"ID","review_date":"AAAA-MM-DD"}}')
             submitted = st.form_submit_button("Evaluar puesta a tierra y SPD")
         if submitted:
             try:
@@ -373,6 +391,8 @@ def render_engineering_studies_page() -> None:
                 mode = str(data.pop("mode", "1D")).upper()
                 points = data.pop("curve_points")
                 evidence = data.pop("evidence")
+                if str(evidence.get("mpn") or "").strip().casefold() != mpn.casefold():
+                    raise ValueError("El MPN del expediente OEM debe coincidir exactamente con el MPN del estudio.")
                 operating_temperature = data.pop("operating_temperature_c")
                 site_altitude = data.pop("site_altitude_m")
                 if mode == "1D":
@@ -403,12 +423,15 @@ def render_engineering_studies_page() -> None:
         st.subheader("Cotizaciones, BOM y TCO / LCOE")
         with st.form("ese-engineering-economics-form"):
             quotes_json = st.text_area("Cotizaciones por MPN JSON", height=220, placeholder='[{"manufacturer":"OEM","mpn":"MPN exacto","supplier":"Proveedor","quantity":1,"unit_price":1000,"currency":"PEN","quote_date":"2026-12-01","valid_until":"2026-12-31","delivery_country":"PE","stock_status":"IN_STOCK","lead_time_days":10,"as_of_date":"2026-12-13","offer_reference":"OFERTA-001","source_url":"URL","incoterm":"DAP","incoterm_location":"Lima, Peru","freight_included":true,"freight_cost_pen":null,"taxes_included":true,"import_taxes_pen":null,"warranty_months":24,"evidence_reviewed":false}]')
-            lifecycle_json = st.text_area("TCO/LCOE JSON", height=230, placeholder='{"initial_capex_pen":10000,"annual_opex_pen":[100,100],"annual_maintenance_pen":[50,50],"annual_energy_delivered_kwh":[1000,950],"discount_rate_pct":8,"replacement_events":[{"year":10,"cost_pen":3000}],"residual_value_pen":0,"cashflow_basis":"REAL","scenario_id":"PERU-OFFGRID-01","evidence":{"capex_source":"cotizaciones","opex_basis":"estimación","maintenance_basis":"plan O&M","energy_forecast_source":"simulación PV","currency_fx_basis":"PEN real 2026","cashflow_basis":"REAL","base_year":"2026","energy_boundary":"bus AC cargas","price_basis":"PEN real; impuestos documentados","reviewed_by_finance_or_engineering":false,"reviewer_id":"ID","review_date":"AAAA-MM-DD"}}')
+            lifecycle_json = st.text_area("TCO/LCOE JSON", height=230, placeholder='{"initial_capex_pen":10000,"annual_opex_pen":[100,100],"annual_maintenance_pen":[50,50],"annual_energy_delivered_kwh":[1000,950],"discount_rate_pct":8,"replacement_events":[{"year":10,"cost_pen":3000}],"residual_value_pen":0,"cashflow_basis":"REAL","scenario_id":"PERU-OFFGRID-01","evidence":{"capex_source":"cotizaciones","opex_basis":"estimación","maintenance_basis":"plan O&M","annual_energy_calculation_source":"simulación PV","currency_fx_basis":"PEN real 2026","cashflow_basis":"REAL","base_year":"2026","energy_boundary":"bus AC cargas","price_basis":"PEN real; impuestos documentados","reviewed_by_finance_or_engineering":false,"reviewer_id":"ID","review_date":"AAAA-MM-DD"}}')
             submitted = st.form_submit_button("Auditar BOM y calcular TCO/LCOE")
         if submitted:
             try:
                 if quotes_json.strip():
                     quote_rows = _parse_list(quotes_json, "Cotizaciones")
+                    quote_mpns = [str(row.get("mpn") or "").strip().casefold() for row in quote_rows]
+                    if len(quote_mpns) != len(set(quote_mpns)):
+                        raise ValueError("Registra una oferta seleccionada por MPN en la BOM; las ofertas alternativas deben compararse antes de sumar.")
                     checked_quotes = [validate_bom_quote(**row) for row in quote_rows]
                     studies["commercial_bom"] = {"release_status": _overall(*(row["status"] for row in checked_quotes)), "quotes": checked_quotes, "landed_total_pen": sum(row["landed_total_pen"] for row in checked_quotes)}
                     _show_result(studies["commercial_bom"])

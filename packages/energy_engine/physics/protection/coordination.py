@@ -86,45 +86,76 @@ def check_overcurrent_device(
     conductor_corrected_ampacity_a: float,
     prospective_fault_current_a: float,
     device_breaking_capacity_a: float,
-    conventional_operating_current_a: float | None = None,
-    conventional_operating_factor: float | None = None,
+    device_rated_voltage_v: float,
+    system_nominal_voltage_v: float,
+    device_current_type: str,
+    system_current_type: str,
+    minimum_fault_current_a: float,
+    device_operating_current_a: float,
+    maximum_disconnection_time_s: float,
+    device_time_at_minimum_fault_current_s: float,
+    conventional_operating_current_a: float | None,
+    conventional_operating_factor: float | None,
     normative_evidence: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Check overload coordination and interrupting capacity using explicit device/standard inputs."""
+    """Check overload, device voltage/type and interrupting capacity using exact ratings."""
     ib = _positive("design_current_a", design_current_a)
     inn = _positive("device_rated_current_a", device_rated_current_a)
     iz = _positive("conductor_corrected_ampacity_a", conductor_corrected_ampacity_a)
     ik = _positive("prospective_fault_current_a", prospective_fault_current_a)
     icu = _positive("device_breaking_capacity_a", device_breaking_capacity_a)
+    ur = _positive("device_rated_voltage_v", device_rated_voltage_v)
+    un = _positive("system_nominal_voltage_v", system_nominal_voltage_v)
+    ik_min = _positive("minimum_fault_current_a", minimum_fault_current_a)
+    ia = _positive("device_operating_current_a", device_operating_current_a)
+    t_max = _positive("maximum_disconnection_time_s", maximum_disconnection_time_s)
+    t_actual = _positive("device_time_at_minimum_fault_current_s", device_time_at_minimum_fault_current_s)
+    if ik_min > ik:
+        raise ProtectionCalculationError("Minimum fault current cannot exceed maximum fault current")
+    device_type = str(device_current_type or "").strip().upper()
+    system_type = str(system_current_type or "").strip().upper()
+    if device_type not in {"AC", "DC"} or system_type not in {"AC", "DC"}:
+        raise ProtectionCalculationError("device_current_type and system_current_type must be AC or DC")
     checks = [
         {"criterion": "Ib <= In", "actual": ib, "limit": inn, "status": "PASS" if ib <= inn else "FAIL"},
         {"criterion": "In <= Iz", "actual": inn, "limit": iz, "status": "PASS" if inn <= iz else "FAIL"},
-        {"criterion": "Icu/Icn >= Ik", "actual": icu, "limit": ik, "status": "PASS" if icu >= ik else "FAIL"},
+        {"criterion": "Icu/Icn >= Ik at the applicable rating", "actual": icu, "limit": ik, "status": "PASS" if icu >= ik else "FAIL"},
+        {"criterion": "device rated voltage >= system voltage", "actual": ur, "limit": un, "status": "PASS" if ur >= un else "FAIL"},
+        {"criterion": "device current type matches circuit", "actual": device_type, "limit": system_type, "status": "PASS" if device_type == system_type else "FAIL"},
+        {"criterion": "minimum fault current >= device guaranteed operating current", "actual": ik_min, "limit": ia, "status": "PASS" if ik_min >= ia else "FAIL"},
+        {"criterion": "device trip time at minimum fault <= maximum disconnection time", "actual": t_actual, "limit": t_max, "status": "PASS" if t_actual <= t_max else "FAIL"},
     ]
     missing: list[str] = []
-    if conventional_operating_current_a is not None or conventional_operating_factor is not None:
-        if conventional_operating_current_a is None:
-            missing.append("conventional_operating_current_a")
-        if conventional_operating_factor is None:
-            missing.append("conventional_operating_factor")
-        if not missing:
-            i2 = _positive("conventional_operating_current_a", conventional_operating_current_a)
-            factor = _positive("conventional_operating_factor", conventional_operating_factor)
-            checks.append({"criterion": "I2 <= k2*Iz", "actual": i2, "limit": factor * iz, "factor": factor, "status": "PASS" if i2 <= factor * iz else "FAIL"})
+    if conventional_operating_current_a is None:
+        missing.append("conventional_operating_current_a")
+    if conventional_operating_factor is None:
+        missing.append("conventional_operating_factor")
+    if not missing:
+        i2 = _positive("conventional_operating_current_a", conventional_operating_current_a)
+        factor = _positive("conventional_operating_factor", conventional_operating_factor)
+        checks.append({
+            "criterion": "I2 <= k2 * Iz", "actual": i2,
+            "limit": factor * iz, "factor": factor,
+            "status": "PASS" if i2 <= factor * iz else "FAIL",
+        })
     evidence = normative_evidence if isinstance(normative_evidence, dict) else {}
-    evidence_required = (
+    required = (
         "jurisdiction", "standard", "edition", "clause_or_table", "document", "page",
-        "source_url", "device_standard", "device_category", "reviewed_by_engineering",
+        "source_url", "device_standard", "device_category", "device_model",
+        "device_datasheet_revision", "device_voltage_rating_reference",
+        "breaking_capacity_rating_reference", "minimum_fault_current_source",
+        "maximum_fault_current_source", "fault_level_study_reference", "reviewed_by_engineering",
         "reviewer_id", "review_date",
     )
-    evidence_missing = [key for key in evidence_required if evidence.get(key) in (None, "")]
-    if evidence.get("reviewed_by_engineering") is not True:
+    evidence_missing = [key for key in required if evidence.get(key) in (None, "")]
+    if evidence.get("reviewed_by_engineering") is not True and "reviewed_by_engineering" not in evidence_missing:
         evidence_missing.append("reviewed_by_engineering")
-    numeric_status = "FAIL" if any(item["status"] == "FAIL" for item in checks) else "PASS"
-    release_status = numeric_status if not missing and not evidence_missing else "HOLD"
+    numeric = "FAIL" if any(row["status"] == "FAIL" for row in checks) else "HOLD" if missing else "PASS"
+    release = "FAIL" if numeric == "FAIL" else "PASS" if numeric == "PASS" and not evidence_missing else "HOLD"
     return {
-        "calculation_status": numeric_status, "release_status": release_status, "checks": checks,
-        "missing": missing + evidence_missing, "evidence": {key: evidence.get(key) for key in evidence_required if key in evidence},
+        "calculation_status": numeric, "release_status": release, "checks": checks,
+        "missing": missing + evidence_missing,
+        "warning": "The result does not prove backup/cascading, Ics/service breaking capacity, energy let-through, selectivity or arc-flash performance.",
     }
 
 
@@ -171,10 +202,17 @@ def check_gpv_string_fuse(
     }
 
 
-def _interpolate_curve(points: list[dict[str, float]], current_a: float) -> float:
+def _interpolate_curve(
+    points: list[dict[str, float]],
+    current_a: float,
+    *,
+    time_key: str = "time_s",
+) -> float:
     ordered = sorted(points, key=lambda item: float(item["current_a"]))
-    if not ordered:
-        raise ProtectionCalculationError("Time-current curve is empty")
+    if len(ordered) < 2:
+        raise ProtectionCalculationError("Time-current curve requires at least two points")
+    if any(time_key not in item for item in ordered):
+        raise ProtectionCalculationError(f"Time-current curve requires {time_key} values")
     currents = [float(item["current_a"]) for item in ordered]
     if any(right <= left for left, right in zip(currents, currents[1:])):
         raise ProtectionCalculationError("Time-current curve current coordinates must be unique and strictly increasing")
@@ -183,7 +221,7 @@ def _interpolate_curve(points: list[dict[str, float]], current_a: float) -> floa
     for left, right in zip(ordered, ordered[1:]):
         x0, x1 = float(left["current_a"]), float(right["current_a"])
         if x0 <= current_a <= x1:
-            y0, y1 = float(left["time_s"]), float(right["time_s"])
+            y0, y1 = float(left[time_key]), float(right[time_key])
             ratio = (current_a - x0) / (x1 - x0)
             if min(x0, x1, y0, y1) <= 0:
                 raise ProtectionCalculationError("Curve coordinates must be positive")
@@ -200,7 +238,12 @@ def check_time_current_selectivity(
     sample_count: int = 25,
     curve_evidence: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Screen selectivity using supplied OEM curve points, sampling only inside their domain."""
+    """Conservative TCC screen using downstream maximum and upstream minimum times.
+
+    This is a sampled engineering screen, not a manufacturer-certified selectivity
+    table. Both worst-case tolerance envelopes must be supplied; nominal curves
+    alone are insufficient for PASS.
+    """
     if not isinstance(fault_current_range_a, (tuple, list)) or len(fault_current_range_a) != 2:
         raise ProtectionCalculationError("fault_current_range_a must contain exactly [minimum, maximum]")
     lower = _positive("fault_current_min_a", fault_current_range_a[0])
@@ -212,27 +255,55 @@ def check_time_current_selectivity(
         raise ProtectionCalculationError("Minimum time separation cannot be negative")
     if isinstance(sample_count, bool) or int(sample_count) != sample_count or sample_count < 2:
         raise ProtectionCalculationError("sample_count must be an integer >= 2")
+    downstream_min = min(float(row["current_a"]) for row in downstream_curve)
+    downstream_max = max(float(row["current_a"]) for row in downstream_curve)
+    upstream_min = min(float(row["current_a"]) for row in upstream_curve)
+    upstream_max = max(float(row["current_a"]) for row in upstream_curve)
+    if lower < max(downstream_min, upstream_min) or upper > min(downstream_max, upstream_max):
+        raise ProtectionCalculationError("Fault-current interval extends outside one or both OEM curve domains")
+    if len(downstream_curve) < 2 or len(upstream_curve) < 2:
+        raise ProtectionCalculationError("Both time-current curves require at least two points")
+    if sample_count > 10000:
+        raise ProtectionCalculationError("sample_count cannot exceed 10000")
     samples = []
     for index in range(int(sample_count)):
-        current = lower + (upper - lower) * index / (int(sample_count) - 1)
-        downstream = _interpolate_curve(downstream_curve, current)
-        upstream = _interpolate_curve(upstream_curve, current)
-        separation = upstream - downstream
-        samples.append({"current_a": current, "downstream_time_s": downstream, "upstream_time_s": upstream, "separation_s": separation, "status": "PASS" if separation >= margin else "FAIL"})
+        ratio = index / (int(sample_count) - 1)
+        current = lower * (upper / lower) ** ratio
+        downstream_nominal = _interpolate_curve(downstream_curve, current, time_key="time_s")
+        upstream_nominal = _interpolate_curve(upstream_curve, current, time_key="time_s")
+        downstream_worst = _interpolate_curve(downstream_curve, current, time_key="time_max_s")
+        upstream_worst = _interpolate_curve(upstream_curve, current, time_key="time_min_s")
+        separation = upstream_worst - downstream_worst
+        samples.append({
+            "current_a": current,
+            "downstream_nominal_time_s": downstream_nominal,
+            "upstream_nominal_time_s": upstream_nominal,
+            "downstream_worst_case_time_max_s": downstream_worst,
+            "upstream_worst_case_time_min_s": upstream_worst,
+            "worst_case_separation_s": separation,
+            "status": "PASS" if separation >= margin else "FAIL",
+        })
     failed = any(item["status"] == "FAIL" for item in samples)
     evidence = curve_evidence if isinstance(curve_evidence, dict) else {}
-    required = ("downstream_document", "downstream_revision", "upstream_document", "upstream_revision", "source_url", "page_or_curve_id", "reviewed_by_engineering", "reviewer_id", "review_date")
+    required = (
+        "downstream_document", "downstream_revision", "upstream_document", "upstream_revision",
+        "source_url", "page_or_curve_id", "curve_tolerance_reference", "settings_reference",
+        "tolerance_envelope_reviewed", "reviewed_by_engineering", "reviewer_id", "review_date",
+    )
     missing = [key for key in required if evidence.get(key) in (None, "")]
-    if evidence.get("reviewed_by_engineering") is not True:
-        missing.append("reviewed_by_engineering")
+    for flag in ("tolerance_envelope_reviewed", "reviewed_by_engineering"):
+        if evidence.get(flag) is not True and flag not in missing:
+            missing.append(flag)
     calculation = "FAIL" if failed else "PASS"
+    release = "FAIL" if failed else "PASS" if not missing else "HOLD"
     return {
         "calculation_status": calculation,
-        "release_status": "FAIL" if failed and not missing else "PASS" if not failed and not missing else "HOLD",
+        "release_status": release,
         "samples": samples,
-        "minimum_observed_separation_s": min(item["separation_s"] for item in samples),
+        "minimum_observed_worst_case_separation_s": min(item["worst_case_separation_s"] for item in samples),
         "missing_evidence": missing,
-        "interpolation": "piecewise log-log between supplied OEM/verified curve points; no extrapolation",
+        "interpolation": "piecewise log-log interpolation of OEM tolerance envelopes; no extrapolation; sampled over declared fault-current interval",
+        "warning": "A PASS is a conservative screening result over the supplied sample grid; final selectivity requires OEM selectivity tables/energy limits and device-specific coordination review.",
     }
 
 
@@ -241,28 +312,51 @@ def check_tt_earth_fault_protection(
     earth_electrode_resistance_ohm: float,
     residual_device_trip_current_a: float,
     allowable_touch_voltage_v: float,
+    measured_trip_time_s: float,
+    maximum_disconnection_time_s: float,
     normative_evidence: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Check the declared TT touch-voltage criterion RA*IΔn <= UL; not electrode or trip-time design."""
+    """Check TT RA·IΔn <= UL and measured RCD disconnection time.
+
+    This is still only a bounded check of submitted measurements and settings;
+    it does not design the electrode, prove seasonal RA stability or replace
+    commissioning and continuity/functional tests.
+    """
     ra = _positive("earth_electrode_resistance_ohm", earth_electrode_resistance_ohm)
     residual = _positive("residual_device_trip_current_a", residual_device_trip_current_a)
     touch_limit = _positive("allowable_touch_voltage_v", allowable_touch_voltage_v)
+    actual_time = _positive("measured_trip_time_s", measured_trip_time_s)
+    maximum_time = _positive("maximum_disconnection_time_s", maximum_disconnection_time_s)
     product = ra * residual
-    calculation = "PASS" if product <= touch_limit else "FAIL"
+    checks = [
+        {"criterion": "RA * IΔn <= UL", "actual": product, "limit": touch_limit, "status": "PASS" if product <= touch_limit else "FAIL"},
+        {"criterion": "measured RCD time <= maximum disconnection time", "actual": actual_time, "limit": maximum_time, "status": "PASS" if actual_time <= maximum_time else "FAIL"},
+    ]
+    calculation = "FAIL" if any(item["status"] == "FAIL" for item in checks) else "PASS"
     evidence = normative_evidence if isinstance(normative_evidence, dict) else {}
     required = (
         "jurisdiction", "standard", "edition", "clause_or_table", "document", "page", "source_url",
-        "reviewed_by_engineering", "reviewer_id", "review_date", "electrode_measurement_method", "residual_device_model",
+        "reviewed_by_engineering", "reviewer_id", "review_date", "electrode_measurement_method",
+        "electrode_measurement_report", "residual_device_model", "residual_device_test_report",
+        "protective_conductor_continuity_report", "equipotential_bonding_report",
     )
     missing = [key for key in required if evidence.get(key) in (None, "")]
     if evidence.get("reviewed_by_engineering") is not True and "reviewed_by_engineering" not in missing:
         missing.append("reviewed_by_engineering")
     return {
-        "calculation_status": calculation, "release_status": calculation if not missing else "HOLD",
-        "criterion": "RA * IΔn <= UL", "earth_electrode_resistance_ohm": ra,
-        "residual_device_trip_current_a": residual, "calculated_touch_voltage_v": product,
-        "allowable_touch_voltage_v": touch_limit, "missing_evidence": missing,
-        "warning": "Does not verify actual fault-loop disconnection time, electrode seasonal variation, conductor continuity or the complete TT earthing design.",
+        "calculation_status": calculation,
+        "release_status": calculation if not missing else "HOLD",
+        "scheme": "TT",
+        "earth_electrode_resistance_ohm": ra,
+        "residual_device_trip_current_a": residual,
+        "calculated_touch_voltage_v": product,
+        "allowable_touch_voltage_v": touch_limit,
+        "measured_trip_time_s": actual_time,
+        "maximum_disconnection_time_s": maximum_time,
+        "checks": checks,
+        "missing_evidence": missing,
+        "evidence": {key: evidence.get(key) for key in required if key in evidence},
+        "warning": "Does not verify electrode seasonal variation, protective conductor continuity, complete equipotential bonding, RCD type/compatibility or the complete TT installation design.",
     }
 
 
@@ -290,8 +384,9 @@ def check_tn_fault_loop_disconnection(
     evidence = normative_evidence if isinstance(normative_evidence, dict) else {}
     required = (
         "jurisdiction", "standard", "edition", "clause_or_table", "document", "page", "source_url",
-        "loop_impedance_test_report", "device_model", "device_curve_reference", "reviewed_by_engineering",
-        "reviewer_id", "review_date",
+        "loop_impedance_test_report", "device_model", "device_curve_reference",
+        "protective_conductor_continuity_report", "equipotential_bonding_report",
+        "reviewed_by_engineering", "reviewer_id", "review_date",
     )
     missing = [key for key in required if evidence.get(key) in (None, "")]
     if evidence.get("reviewed_by_engineering") is not True and "reviewed_by_engineering" not in missing:
@@ -329,7 +424,9 @@ def check_spd_voltage_coordination(
     evidence = normative_evidence if isinstance(normative_evidence, dict) else {}
     required = (
         "jurisdiction", "standard", "edition", "clause_or_table", "document", "page", "source_url",
-        "spd_type", "system_earthing", "reviewed_by_engineering", "reviewer_id", "review_date",
+        "spd_type", "system_earthing", "risk_assessment_reference",
+        "backup_protection_reference", "installation_location",
+        "upstream_overcurrent_device_reference", "reviewed_by_engineering", "reviewer_id", "review_date",
     )
     missing = [key for key in required if evidence.get(key) in (None, "")]
     if evidence.get("reviewed_by_engineering") is not True and "reviewed_by_engineering" not in missing:
