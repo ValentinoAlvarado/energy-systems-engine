@@ -364,6 +364,26 @@
             "reviewed_by_engineering": false
           }
         }
+      ],
+      "connectivity_profiles": [
+        {
+          "profile_id": "NG165-MPPT-001-COMM-01",
+          "interface_name": "Puerto RS-485 aislado",
+          "implementation_status": "INTEGRATED",
+          "physical_layer": "RS-485",
+          "protocol": "Modbus RTU",
+          "communication_role": "SLAVE_SERVER",
+          "capabilities": [],
+          "telemetry_points": [],
+          "connector": "RJ45 (pinout de variante XDS2 pendiente)",
+          "register_map_reference": null,
+          "documentation_reference": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+          "verification_status": "UNVERIFIED",
+          "source_reference": "EPEVER XTRA-N datasheet",
+          "source_revision": "Revisión física exacta pendiente",
+          "source_location": "Sección RS-485; verificar sufijo XDS2, pinout y mapa de registros",
+          "evidence_text": "La familia documenta una interfaz RS-485; la variante exacta, pinout y mapa de registros requieren confirmación OEM."
+        }
       ]
     },
     {
@@ -796,29 +816,36 @@
             "reviewed_by_engineering": false
           }
         }
-      ]
-    },
-    {
-      "asset_id": "DAQ-001",
-      "category": "embedded_data_acquisition_devkit",
-      "manufacturer": "Espressif",
-      "model": "ESP32-S3 DevKit",
-      "selection_status": "SELECTED",
-      "oem_verification_status": "VARIANT_IDENTIFICATION_PENDING",
-      "required_oem_evidence": [
-        "Exact DevKit board variant and revision",
-        "Power input requirements and available 5 V/3.3 V rails",
-        "GPIO allocation and electrical limits",
-        "USB and programming interface"
       ],
-      "notes": "The exact DevKit variant must be identified. GPIO/ADC pins must not be connected directly to PV, battery bus, inverter DC or AC mains.",
-      "visual": {
-        "image_url": "https://www.espressif.com/sites/default/files/dev-board/ESP32-S3-DevKitC-1%20%E5%B0%8F.png",
-        "image_status": "OEM_BOARD_FAMILY_IMAGE",
-        "image_caption": "Imagen oficial ESP32-S3-DevKitC-1; confirmar variante exacta de flash/PSRAM (N8R8, N16R8 u otra).",
-        "image_source_url": "https://www.espressif.com/en/dev-board/esp32-s3-devkitc-1-en"
-      },
-      "reference_attributes": []
+      "connectivity_profiles": [
+        {
+          "profile_id": "NG165-MTR-AC-001-COMM-01",
+          "interface_name": "RS-485",
+          "implementation_status": "INTEGRATED",
+          "physical_layer": "RS-485",
+          "protocol": "Modbus RTU",
+          "communication_role": "SLAVE_SERVER",
+          "capabilities": [
+            "telemetry_read"
+          ],
+          "telemetry_points": [
+            "active_energy",
+            "voltage",
+            "current",
+            "active_power",
+            "power_factor",
+            "frequency"
+          ],
+          "connector": "Terminal block",
+          "register_map_reference": null,
+          "documentation_reference": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+          "verification_status": "UNVERIFIED",
+          "source_reference": "Eastron SDM120-M MID product page",
+          "source_revision": "Sufijo/revisión de comunicación exactos pendientes",
+          "source_location": "Modbus Communications; verificar variante instalada y mapa de registros",
+          "evidence_text": "La página OEM declara Modbus; la variante recibida, el mapa de registros y la configuración serie deben confirmarse."
+        }
+      ]
     }
   ],
   "held_assets": [
@@ -832,39 +859,6 @@
     }
   ],
   "external_device_selection_queue": [
-    {
-      "selection_id": "EXT-DAQ-001",
-      "category": "isolated_rs485_interface",
-      "status": "NOT_SELECTED",
-      "required_for": [
-        "MPPT communications",
-        "AC meter communications"
-      ],
-      "selection_constraints": [
-        "Electrical isolation appropriate to the interface design",
-        "Compatible RS-485 transceiver and bus topology",
-        "Logic-side compatibility with the exact ESP32-S3 DevKit",
-        "ESD and surge protection appropriate to the installation",
-        "Documented terminal pinout and power requirements"
-      ],
-      "notes": "Select the transceiver or interface module only after documenting the exact equipment-side RS-485 connections. No direct GPIO-to-RS-485 connection."
-    },
-    {
-      "selection_id": "EXT-AUX-001",
-      "category": "dc_dc_auxiliary_power_converter",
-      "status": "NOT_SELECTED",
-      "required_for": [
-        "Regulated low-voltage supply for ESP32-S3 and communication interfaces"
-      ],
-      "selection_constraints": [
-        "Input range compatible with the battery bus over its full operating range",
-        "Regulated output compatible with the selected DevKit power input",
-        "Continuous output current with documented thermal derating",
-        "Input/output protection and grounding/isolation requirements",
-        "EMC suitability for a switching-power installation"
-      ],
-      "notes": "A nominal 12.8 V to 5 V conversion is the design intent; exact input range, current rating and isolation class remain to be calculated."
-    },
     {
       "selection_id": "EXT-PV-PROT-001",
       "category": "pv_dc_isolator_and_protection",
@@ -947,63 +941,6 @@
       "notes": "Final MPN selection follows the verified cable and enclosure design."
     },
     {
-      "selection_id": "EXT-AUX-REV-001",
-      "category": "dc_input_reverse_polarity_and_tvs",
-      "status": "NOT_SELECTED",
-      "required_for": [
-        "Auxiliary battery branch protection"
-      ],
-      "selection_constraints": [
-        "Reverse-polarity behaviour documented",
-        "TVS standoff/clamp coordinated with DC/DC absolute maximum input",
-        "Fault energy and upstream fuse coordination"
-      ],
-      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
-    },
-    {
-      "selection_id": "EXT-AUX-FUSE-001",
-      "category": "auxiliary_branch_fuse",
-      "status": "NOT_SELECTED",
-      "required_for": [
-        "Auxiliary 5 V electronics supply"
-      ],
-      "selection_constraints": [
-        "DC interrupt rating versus prospective battery fault current",
-        "Current rating versus load budget and conductor ampacity",
-        "Time-current coordination with startup and transient current"
-      ],
-      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
-    },
-    {
-      "selection_id": "EXT-RS485-ESD-001",
-      "category": "rs485_esd_protection",
-      "status": "NOT_SELECTED",
-      "required_for": [
-        "MPPT and SDM120 RS-485 bus protection"
-      ],
-      "selection_constraints": [
-        "Working and clamp voltage",
-        "Surge/ESD rating and capacitance",
-        "Signal integrity at supported baud rate",
-        "Surge return path to chassis/PE without bridging isolation"
-      ],
-      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
-    },
-    {
-      "selection_id": "EXT-RS485-ISO-PWR-001",
-      "category": "rs485_isolated_field_power",
-      "status": "NOT_SELECTED",
-      "required_for": [
-        "Isolated field-side power for each RS-485 transceiver"
-      ],
-      "selection_constraints": [
-        "Whether the chosen transceiver integrates isolated DC/DC",
-        "Separate isolation domains per bus unless approved shared field supply",
-        "Output voltage/current, insulation rating, thermal derating"
-      ],
-      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
-    },
-    {
       "selection_id": "EXT-PE-001",
       "category": "protective_earth_bonding",
       "status": "NOT_SELECTED",
@@ -1014,20 +951,6 @@
         "PE conductor sizing from fault study and applicable code",
         "PE bar and bonding kit compatible with enclosure",
         "Keep PE distinct from DC negative and signal reference"
-      ],
-      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
-    },
-    {
-      "selection_id": "EXT-RS485-TERM-001",
-      "category": "rs485_termination_and_bias",
-      "status": "NOT_SELECTED",
-      "required_for": [
-        "RS-485 trunk termination and fail-safe bias"
-      ],
-      "selection_constraints": [
-        "Termination from cable impedance and transceiver design",
-        "Install only at physical ends",
-        "One bias provision per bus unless integrated fail-safe is verified"
       ],
       "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
     }
@@ -1047,15 +970,21 @@
       "HOLD": "A critical attribute, exact variant, standard source, installation decision or implementation is missing."
     },
     "next_order": [
-      "Identify and verify exact variants and OEM sources for the selected module, MPPT, battery/BMS, inverter, AC meter and ESP32-S3 DevKit.",
-      "Complete PV-to-MPPT voltage and current compatibility using the exact CSUN module and XTRA2210N-XDS2 data.",
-      "Complete MPPT-to-battery charge-current compatibility.",
-      "Complete inverter-to-battery continuous and surge current-time coordination.",
-      "Select isolated RS-485 interfaces and auxiliary DC/DC supply.",
-      "Select PV and battery disconnect/protection devices.",
-      "Calculate DC and AC conductors, terminals and distribution hardware.",
-      "Resolve inverter AC earthing and protection architecture before selecting RCD/IMD devices.",
-      "Generate a reviewed BOM for physical integration."
+      "Verificar MPN, variante y revisión OEM exactas del módulo FV, MPPT, batería/BMS, inversor y medidor AC.",
+      "Completar compatibilidad de tensión y corriente del arreglo FV con los límites de operación del MPPT.",
+      "Completar coordinación de corriente de carga MPPT–batería/BMS.",
+      "Completar coordinación temporal de corriente continua y sobrecarga inversor–batería/BMS.",
+      "Documentar por MPN las interfaces nativas, protocolos, puntos de telemetría, mapas de registros y revisiones OEM.",
+      "Seleccionar seccionamiento y protección FV/batería según topología, corriente prospectiva de falla y norma aplicable.",
+      "Calcular conductores DC/AC, terminales y equipos de distribución.",
+      "Resolver puesta a tierra y protección AC del inversor antes de seleccionar RCD/IMD.",
+      "Emitir BOM eléctrica revisada y matriz de conectividad comercial."
     ]
+  },
+  "commercial_connectivity_policy": {
+    "selection_rule": "Conectividad evaluada por fabricante, MPN/variante y revisión exacta.",
+    "embedded_firmware_is_external": true,
+    "optional_commercial_gateway": "industrial_iot_gateway",
+    "incomplete_evidence_status": "HOLD"
   }
 }
