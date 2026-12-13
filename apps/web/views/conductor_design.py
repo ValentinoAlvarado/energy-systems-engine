@@ -202,7 +202,7 @@ def render_conductor_design_page() -> None:
                         for variable_id, item in resolved.get("inputs", {}).items()
                         if item.get("status") != "READY"
                     ],
-                    use_container_width=True,
+                    width="stretch",
                     hide_index=True,
                 )
                 st.write(
@@ -245,7 +245,7 @@ def render_conductor_design_page() -> None:
                             {"Magnitud": "Longitud de un trayecto", "Valor": details["length_one_way_m"], "Unidad": "m"},
                             {"Magnitud": "Conductores paralelos", "Valor": details.get("parallel_runs_per_pole", details.get("parallel_runs_per_phase")), "Unidad": "1"},
                         ],
-                        use_container_width=True,
+                        width="stretch",
                         hide_index=True,
                     )
                     if details["voltage_change_v"] < 0:
@@ -298,7 +298,7 @@ def render_conductor_design_page() -> None:
                         "Página/sección": provenance.get("page_or_section") if isinstance(provenance, dict) else None,
                     }
                 )
-        st.dataframe(audit, use_container_width=True, hide_index=True)
+        st.dataframe(audit, width="stretch", hide_index=True)
     else:
         st.info("Registra y selecciona un cable para ver sus propiedades de material y la evidencia asociada.")
 
