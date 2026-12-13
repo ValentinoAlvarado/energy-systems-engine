@@ -177,7 +177,7 @@ def test_component_visual_uses_full_width_centered_media_frame(monkeypatch):
 
 
 
-def test_component_media_frame_uses_local_vector_fallback_and_full_width_photo():
+def test_component_media_frame_uses_local_vector_fallback_and_full_width_photo(monkeypatch):
     calls = {"markup": [], "captions": []}
 
     class FakeStreamlit:
@@ -189,7 +189,7 @@ def test_component_media_frame_uses_local_vector_fallback_and_full_width_photo()
         def caption(value):
             calls["captions"].append(value)
 
-    inverse_design.st = FakeStreamlit()
+    monkeypatch.setattr(inverse_design, "st", FakeStreamlit())
     inverse_design._render_component_visual(
         {
             "image_url": "https://assets.example.test/inverter.jpg",
