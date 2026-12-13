@@ -2411,6 +2411,8 @@ def _render_design_envelope(
                 consumed.add((slot_id, attribute_id))
 
     for constraint in constraints:
+        if constraint.get("source") == "BASE_PHYSICAL_DISCRETENESS":
+            continue
         variable_id = constraint.get("variable_id")
         definition = definitions.get(variable_id, {})
         operator = constraint.get("operator")
