@@ -481,22 +481,46 @@ def _seed_reference_case() -> tuple[int, int]:
             raw_attributes = []
             component["attributes"] = raw_attributes
 
+        def _upgrade_same_value(existing: dict[str, Any], incoming: dict[str, Any]) -> None:
+            # Only upgrade evidence metadata when the numerical value and unit are
+            # identical. User-declared values and edited values are never overwritten.
+            old_status = str(existing.get("verification_status") or "UNKNOWN")
+            new_status = str(incoming.get("verification_status") or "UNKNOWN")
+            same_value = existing.get("value") == incoming.get("value")
+            same_unit = str(existing.get("unit") or "").casefold() == str(incoming.get("unit") or "").casefold()
+            if (
+                same_value
+                and same_unit
+                and old_status in {"UNVERIFIED_CANDIDATE", "UNKNOWN"}
+                and new_status in {"VERIFIED_FROM_SOURCE", "VERIFIED_FROM_OEM"}
+            ):
+                existing["verification_status"] = new_status
+                existing["provenance"] = incoming.get("provenance") or existing.get("provenance") or {}
+
         def _add_reference_attribute(record: dict[str, Any]) -> None:
             name = str(record.get("name") or "")
             if not name:
                 return
             if isinstance(raw_attributes, dict):
-                if name not in raw_attributes:
+                current = raw_attributes.get(name)
+                if current is None:
                     raw_attributes[name] = record
+                elif isinstance(current, dict):
+                    _upgrade_same_value(current, record)
                 return
             if isinstance(raw_attributes, list):
-                existing_names = {
-                    str(item.get("attribute_id") or item.get("name") or item.get("id"))
-                    for item in raw_attributes
-                    if isinstance(item, dict)
-                }
-                if name not in existing_names:
+                current = next(
+                    (
+                        item for item in raw_attributes
+                        if isinstance(item, dict)
+                        and str(item.get("attribute_id") or item.get("name") or item.get("id")) == name
+                    ),
+                    None,
+                )
+                if current is None:
                     raw_attributes.append(record)
+                else:
+                    _upgrade_same_value(current, record)
 
         for raw_name, raw_value in declared_ratings.items():
             mapped = _ATTRIBUTE_MAP.get(raw_name)
@@ -2264,22 +2288,26 @@ def _component_parameter_summary(
         ),
         "mppt_controller": (
             "charge_current_max_a", "pv_input_voltage_max_v",
-            "system_nominal_voltage_options", "pv_short_circuit_current_max_a",
-            "mppt_voltage_min_v", "mppt_voltage_max_v",
+            "system_nominal_voltage_options", "pv_input_power_max_at_12v_w",
+            "mppt_voltage_max_v", "mppt_voltage_min_offset_from_battery_v",
+            "pv_open_circuit_voltage_max_at_25c_v", "pv_input_power_max_at_24v_w",
         ),
         "battery_bank": (
             "battery_voltage_nominal_v", "battery_voltage_min_v",
             "battery_voltage_max_v", "capacity_ah", "nominal_energy_kwh",
-            "discharge_current_max_a",
+            "discharge_current_max_a", "discharge_current_peak_max_a",
         ),
         "inverter_main": (
             "inverter_continuous_power_w", "inverter_surge_power_w",
             "inverter_surge_duration_s", "dc_input_voltage_min_v",
-            "dc_input_voltage_max_v", "ac_voltage_v",
+            "dc_input_voltage_max_v", "inverter_rated_efficiency_min_pct",
+            "inverter_output_thd_max_pct", "inverter_output_frequency_options_hz",
         ),
         "ac_meter": (
             "ac_voltage_v", "rated_current_a", "maximum_direct_current_a",
             "operating_voltage_min_v", "operating_voltage_max_v",
+            "measurement_current_min_a", "measurement_starting_current_a",
+            "modbus_baud_min_bps",
         ),
         "embedded_devkit": (
             "logic_voltage_v", "operating_temperature_min_c",
@@ -2484,7 +2512,8 @@ def _render_design_envelope(
                 )
                 status = item["status"]
                 status_label = {
-                    "VERIFIED_FROM_SOURCE": "OEM · fuente documentada",
+                    "VERIFIED_FROM_SOURCE": "Fuente documentada",
+                    "VERIFIED_FROM_OEM": "OEM verificado",
                     "UNVERIFIED_CANDIDATE": "Candidato · revisión pendiente",
                     "CANDIDATE": "Candidato",
                     "HARD": "Restricción HARD",
@@ -2642,7 +2671,7 @@ def render_inverse_design_page() -> None:
                             chips = " · ".join(
                                 (
                                     f"{name}: **{value} {unit}** "
-                                    f"· {'OEM' if status == 'VERIFIED_FROM_SOURCE' else 'candidato' if status == 'UNVERIFIED_CANDIDATE' else 'revisar'}"
+                                    f"· {'fuente' if status == 'VERIFIED_FROM_SOURCE' else 'OEM' if status == 'VERIFIED_FROM_OEM' else 'candidato' if status == 'UNVERIFIED_CANDIDATE' else 'revisar'}"
                                 )
                                 for name, value, unit, status in parameter_summary[:3]
                             )
