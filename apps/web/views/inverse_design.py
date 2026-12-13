@@ -2436,35 +2436,60 @@ def _render_design_envelope(
 
     columns = st.columns(3)
     for index, item in enumerate(windows):
-        lower = "—" if item["minimum"] is None else f"{item['minimum']}"
-        upper = "—" if item["maximum"] is None else f"{item['maximum']}"
-        if item["minimum"] is None:
-            value_text = f"≤ {upper} {item['unit']}".strip()
-        elif item["maximum"] is None:
-            value_text = f"≥ {lower} {item['unit']}".strip()
-        else:
-            value_text = f"{lower} – {upper} {item['unit']}".strip()
+        lower_exists = item["minimum"] is not None
+        upper_exists = item["maximum"] is not None
+        lower = "—" if not lower_exists else f"{item['minimum']}"
+        upper = "—" if not upper_exists else f"{item['maximum']}"
+        unit = html.escape(str(item["unit"] or ""))
+        lower_markup = (
+            f"<div style='flex:1;min-width:0'>"
+            f"<div style='font-size:.65rem;letter-spacing:.08em;opacity:.65'>MÍNIMO</div>"
+            f"<div style='font-size:1.12rem;font-weight:700;white-space:nowrap'>"
+            f"{html.escape(lower)} <span style='font-size:.75rem;font-weight:500;opacity:.72'>{unit}</span>"
+            f"</div></div>"
+            if lower_exists else ""
+        )
+        upper_markup = (
+            f"<div style='flex:1;min-width:0;text-align:right'>"
+            f"<div style='font-size:.65rem;letter-spacing:.08em;opacity:.65'>MÁXIMO</div>"
+            f"<div style='font-size:1.12rem;font-weight:700;white-space:nowrap'>"
+            f"{html.escape(upper)} <span style='font-size:.75rem;font-weight:500;opacity:.72'>{unit}</span>"
+            f"</div></div>"
+            if upper_exists else ""
+        )
+        connector = (
+            "<div style='display:flex;align-items:center;gap:5px;margin:.48rem 0 .25rem'>"
+            "<span style='width:7px;height:7px;border-radius:50%;background:var(--primary-color)'></span>"
+            "<span style='height:2px;flex:1;background:rgba(128,128,128,.35)'></span>"
+            "<span style='width:7px;height:7px;border-radius:50%;background:var(--primary-color)'></span>"
+            "</div>"
+            if lower_exists and upper_exists else
+            "<div style='display:flex;align-items:center;gap:5px;margin:.48rem 0 .25rem'>"
+            "<span style='width:7px;height:7px;border-radius:50%;background:var(--primary-color)'></span>"
+            "<span style='height:2px;flex:1;background:rgba(128,128,128,.22)'></span>"
+            "</div>"
+        )
         with columns[index % 3]:
             with st.container(border=True):
                 st.caption(item["role"])
                 st.markdown(f"**{item['parameter']}**")
                 st.markdown(
-                    f"<div style='font-size:1.15rem;font-weight:650;margin:.1rem 0 .25rem'>"
-                    f"{html.escape(value_text)}</div>",
+                    "<div style='display:flex;justify-content:space-between;align-items:flex-end;gap:.75rem'>"
+                    f"{lower_markup}{upper_markup}</div>{connector}",
                     unsafe_allow_html=True,
                 )
                 status = item["status"]
                 status_label = {
-                    "VERIFIED_FROM_SOURCE": "Fuente OEM",
-                    "UNVERIFIED_CANDIDATE": "Candidato · revisar",
+                    "VERIFIED_FROM_SOURCE": "OEM · fuente documentada",
+                    "UNVERIFIED_CANDIDATE": "Candidato · revisión pendiente",
                     "CANDIDATE": "Candidato",
-                    "HARD": "Límite HARD",
-                    "SOFT": "Límite SOFT",
+                    "HARD": "Restricción HARD",
+                    "SOFT": "Preferencia SOFT",
                 }.get(status, status)
                 st.caption(status_label)
                 source = item.get("source")
                 if isinstance(source, str) and source.startswith(("https://", "http://")):
-                    st.caption(f"[Documento de origen]({source})")
+                    st.markdown(f"[Ficha / origen]({source})")
                 else:
                     st.caption(str(source))
 
