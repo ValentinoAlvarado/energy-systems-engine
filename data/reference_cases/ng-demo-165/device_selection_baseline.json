@@ -347,9 +347,9 @@
           "unit": "V",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Tensión nominal publicada por Eastron.",
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Electrical Characteristics → Input & Output → Voltage → Rated Voltage (Un), 230 V.",
+            "note": "Tensión nominal (Un).",
             "reviewed_by_engineering": false
           }
         },
@@ -359,9 +359,9 @@
           "unit": "A",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Corriente Ib/Iref publicada por Eastron; no es el máximo directo.",
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Electrical Characteristics → Input & Output → Current → Rated Current (Ib/Iref), 5 A.",
+            "note": "Corriente de referencia Ib/Iref; no confundir con Imax.",
             "reviewed_by_engineering": false
           }
         },
@@ -386,6 +386,18 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Electrical Characteristics → Input & Output → Voltage → Operational Voltage, 85–276 V AC.",
             "note": "Límite superior de tensión operativa del SDM120-M MID.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "maximum_direct_current_a",
+          "value": 45,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Electrical Characteristics → Input & Output → Current → Max Current (Imax.), 45 A.",
+            "note": "Corriente máxima directa; no equivale a la corriente de referencia Ib/Iref.",
             "reviewed_by_engineering": false
           }
         }
