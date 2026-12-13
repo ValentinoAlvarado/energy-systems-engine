@@ -5,34 +5,56 @@
 - GitHub repository: `ValentinoAlvarado/energy-systems-engine`
 - Development branch: `feat/universal-engineering-mainline-v1`
 - Entrypoint: `apps/web/app.py`
-- Build marker: `ESE-SOLAR-ENGINE-1.3-STARTUP-OPTIMIZED`
+- Build marker: `ESE-SOLAR-ENGINE-2.2-VISUAL-ENGINEERING-DESIGNER`
 - Cloud runtime observed in the 2026-12-13 logs: Python 3.14.11
 - Streamlit observed in the same deployment: 1.68.0
 
 The default branch `main` is not the current development target. Deploy the feature branch explicitly.
 
-## Startup policy
+## Primary workflow
 
-The app opens on a lightweight landing page. The inverse-design workspace and its optional BOM/search panels are loaded only after the user opens them. The full set of engineering selectors remains available; auxiliary selections are retained when the auxiliary panel is collapsed.
+The app opens directly in **Diseñador de sistema**. Secondary pages are grouped under **Herramientas avanzadas**.
 
-## Runtime and dependency validation
+The system designer is image-first and compact:
+- Three-column cards for primary component roles.
+- Product image status distinguishes exact-model image, family/third-party reference and image pending.
+- Each card displays the selected manufacturer/MPN, key datasheet attributes, verification status, physical quantity and a collapsed commercial search.
+- Auxiliary BOM roles remain available on demand.
+- Topology controls expose integer series/parallel factor pairs.
+- The operating-window panel only displays documented minimum/maximum limits and explicit project constraints. Nominal ratings are not automatically interpreted as operating ranges.
+- Full datasheet parameters, input provenance, equations, manifests and engineering audit tables remain available in collapsed inspectors.
 
-The deployment logs show that Community Cloud installed the app successfully and started Uvicorn. The project therefore tests Python 3.13 on Windows and Ubuntu, plus Python 3.14 on Ubuntu to match the observed cloud runtime.
+## NG-DEMO-165 reference case
 
-Community Cloud's Python version is selected in the deployment's Advanced settings. Changing the Python version of an already-deployed app requires recreating the deployment; a repository file cannot switch the existing runtime in place. Do not delete/recreate the app merely to address a blank loading page when the server logs already show a successful start.
+Use **Cargar / restaurar** to add the six baseline components. Repeating the action enriches existing records with missing image and sourced-attribute metadata without overwriting user-entered values.
+
+Known image limitations are explicitly labelled:
+- CSUN165-36M: generic 165 W PV panel image is illustrative, not exact MPN photography.
+- XTRA2210N-XDS2: product-listing image; confirm hardware revision against OEM label/manual.
+- LP12100GB001: exact product image pending; do not substitute another 12 V / 100 Ah battery.
+- IP500-12-Plus: family image uses an adjacent -T variant and is labelled as such.
+- SDM120-M MID: Eastron family image; verify the exact MID marking.
+- ESP32-S3 DevKit: Espressif family image; exact DevKitC/revision to be confirmed.
+
+The product parameter states and source references are stored with each reference attribute. A source-backed value is not automatically a complete engineering approval.
+
+## Runtime and validation
+
+The Cloud logs show Python 3.14.11. CI therefore validates Python 3.13 on Windows and Ubuntu, plus Python 3.14 on Ubuntu.
+
+Community Cloud's Python version is selected in deployment Advanced settings. A repository commit cannot switch the runtime of an existing deployment in place.
 
 ## Acceptance checks after deployment
 
-1. The browser first shows the lightweight `Inicio` workspace instead of rendering every component-search widget.
-2. The sidebar contains `Diseño inverso solar`, `Proyecto solar`, `Configuración FV`, `Almacenamiento y conversión`, `Conductores`, catalogs, documentation and audit modules.
-3. Opening `Diseño inverso solar` initially shows the principal generation, storage, conversion and acquisition roles.
-4. Enabling `Mostrar protecciones, cableado, distribución y hardware auxiliar` exposes every auxiliary BOM role.
-5. Search results, component selections, quantities and topology decisions remain in the session when panels are collapsed.
-6. The embedded-electronics manifest renders quantities without mixed numeric/text Arrow columns.
-7. PASS/FAIL/HOLD semantics remain unchanged; an incomplete supplier candidate is not an engineering PASS.
+1. The build marker reads `ESE-SOLAR-ENGINE-2.2-VISUAL-ENGINEERING-DESIGNER`.
+2. The primary navigation contains only `Diseñador de sistema` and `Herramientas avanzadas`.
+3. Loading NG-DEMO-165 shows six reference assets and populates the role cards.
+4. Each card distinguishes OEM-verified data from candidate values and missing evidence.
+5. The operating-window cards show only real documented bounds or explicit project limits.
+6. Battery nominal-voltage choices on the XTRA controller are represented as discrete 12 V and 24 V options, not a continuous 12–24 V range.
+7. The series/parallel controls preserve integer unit counts and still require OEM topology verification.
+8. PASS/FAIL/HOLD semantics remain unchanged.
 
-## Cloud logs and platform diagnosis
+## Cloud logs
 
-Use **Manage app → Cloud logs → Download log**. The 2026-12-13 incident log shows dependency processing completed, Uvicorn started, and the first script render emitted deprecation/Arrow warnings but no Python traceback. Those warnings are corrected in the current code; they do not, by themselves, prove the cause of a browser-side spinner.
-
-If the current commit still produces a blank page while the logs end at `Uvicorn server started` without an application exception, test the Community Cloud health/static-asset/WebSocket routes and escalate to Streamlit Community Cloud support. A code change cannot repair a platform-side routing failure.
+Use **Manage app → Cloud logs → Download log**. If the current app has a blank page while logs end at `Uvicorn server started` without a Python exception, investigate the Community Cloud health/static-asset/WebSocket routes. A code-only change cannot repair a platform-side routing failure.
