@@ -100,8 +100,20 @@ class ConnectivityProfile(BaseModel):
 
     @property
     def is_verified_native(self) -> bool:
+        """Only an evidenced native interface with exposed telemetry can pass."""
+        evidence_verified = self.verification_status in {
+            "VERIFIED_FROM_SOURCE",
+            "VERIFIED_EXPERIMENTALLY",
+        }
+        interface_identified = bool(
+            self.protocol and (self.physical_layer or self.connector)
+        )
+        telemetry_exposed = bool(
+            self.telemetry_points or "telemetry_read" in self.capabilities
+        )
         return (
             self.implementation_status == "INTEGRATED"
-            and self.verification_status
-            in {"VERIFIED_FROM_SOURCE", "VERIFIED_EXPERIMENTALLY"}
+            and evidence_verified
+            and interface_identified
+            and telemetry_exposed
         )
