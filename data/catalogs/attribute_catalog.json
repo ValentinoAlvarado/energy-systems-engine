@@ -17,8 +17,7 @@
       "description": "Potencia eléctrica nominal.",
       "formula_refs": [
         "EQ-PV-001",
-        "EQ-CONV-001",
-        "EQ-THERMAL-001"
+        "EQ-CONV-001"
       ],
       "aliases": [
         "rated power",
@@ -37,6 +36,7 @@
       "description": "Potencia FV máxima bajo condición de ensayo declarada.",
       "formula_refs": [
         "EQ-PV-001",
+        "EQ-PV-006",
         "EQ-PV-006"
       ],
       "aliases": [
@@ -248,8 +248,7 @@
       "value_type": "number",
       "description": "Temperatura ambiente del sitio.",
       "formula_refs": [
-        "EQ-PV-002",
-        "EQ-THERMAL-001"
+        "EQ-PV-002"
       ],
       "aliases": [
         "ambient temperature",
@@ -587,8 +586,7 @@
       "description": "Energía nominal del almacenamiento.",
       "formula_refs": [
         "EQ-BAT-001",
-        "EQ-BAT-002",
-        "EQ-BESS-005"
+        "EQ-BAT-002"
       ],
       "aliases": [
         "nominal energy",
@@ -931,8 +929,7 @@
       "formula_refs": [
         "EQ-AC-001",
         "EQ-CABLE-005",
-        "EQ-CABLE-006",
-        "EQ-MOTOR-001"
+        "EQ-CABLE-006"
       ],
       "aliases": [
         "power factor",
@@ -982,9 +979,6 @@
         "tension asignada",
         "Rated Voltage",
         "Working Voltage"
-      ],
-      "formula_refs": [
-        "EQ-MOTOR-001"
       ]
     },
     {
@@ -995,8 +989,7 @@
       "value_type": "number",
       "description": "Corriente nominal.",
       "formula_refs": [
-        "EQ-AC-001",
-        "EQ-MOTOR-001"
+        "EQ-AC-001"
       ],
       "aliases": [
         "rated current",
@@ -1081,9 +1074,6 @@
         "let-through voltage",
         "Voltage Protection Level",
         "Up"
-      ],
-      "formula_refs": [
-        "EQ-PROT-006"
       ]
     },
     {
@@ -1129,9 +1119,7 @@
       "value_type": "number",
       "description": "Sección nominal.",
       "formula_refs": [
-        "EQ-CABLE-001",
-        "EQ-CABLE-005",
-        "EQ-CABLE-006"
+        "EQ-CABLE-001"
       ],
       "aliases": [
         "conductor cross section",
@@ -1150,9 +1138,7 @@
       "description": "Longitud de un trayecto.",
       "formula_refs": [
         "EQ-CABLE-001",
-        "EQ-CABLE-002",
-        "EQ-CABLE-005",
-        "EQ-CABLE-006"
+        "EQ-CABLE-002"
       ],
       "aliases": [
         "cable length",
@@ -1168,9 +1154,7 @@
       "value_type": "number",
       "description": "Resistividad a temperatura declarada.",
       "formula_refs": [
-        "EQ-CABLE-001",
-        "EQ-CABLE-005",
-        "EQ-CABLE-006"
+        "EQ-CABLE-001"
       ],
       "aliases": [
         "electrical resistivity",
@@ -1314,8 +1298,7 @@
       "value_type": "number",
       "description": "Potencia nominal; aclarar mecánica o eléctrica.",
       "formula_refs": [
-        "EQ-LOAD-001",
-        "EQ-MOTOR-001"
+        "EQ-LOAD-001"
       ],
       "aliases": [
         "motor rated power",
@@ -1331,8 +1314,7 @@
       "value_type": "number",
       "description": "Eficiencia nominal.",
       "formula_refs": [
-        "EQ-LOAD-001",
-        "EQ-MOTOR-001"
+        "EQ-LOAD-001"
       ],
       "aliases": [
         "motor efficiency",
@@ -1458,8 +1440,7 @@
       "description": "Tasa configurada para el proyecto.",
       "formula_refs": [
         "EQ-ECON-001",
-        "EQ-ECON-002",
-        "EQ-ECON-003"
+        "EQ-ECON-002"
       ]
     },
     {
@@ -1603,10 +1584,7 @@
       "value_type": "number",
       "description": "Corriente de diseño del circuito.",
       "formula_refs": [
-        "EQ-CABLE-001",
-        "EQ-PROT-002",
-        "EQ-CABLE-005",
-        "EQ-CABLE-006"
+        "EQ-CABLE-001"
       ]
     },
     {
@@ -2433,8 +2411,7 @@
       "value_type": "number",
       "description": "Resultado de ampacidad base por factores de corrección documentados.",
       "formula_refs": [
-        "EQ-CABLE-003",
-        "EQ-PROT-002"
+        "EQ-CABLE-003"
       ],
       "aliases": [
         "corrected ampacity",
@@ -2464,9 +2441,7 @@
       "value_type": "number",
       "description": "Corriente de falla prospectiva en el punto de instalación.",
       "formula_refs": [
-        "EQ-CABLE-004",
-        "EQ-PROT-001",
-        "EQ-PROT-003"
+        "EQ-CABLE-004"
       ],
       "aliases": [
         "prospective short circuit current",
@@ -2481,8 +2456,7 @@
       "value_type": "number",
       "description": "Tiempo de despeje obtenido de la curva/ensayo del dispositivo para la corriente prospectiva.",
       "formula_refs": [
-        "EQ-CABLE-004",
-        "EQ-PROT-001"
+        "EQ-CABLE-004"
       ],
       "aliases": [
         "clearing time",
@@ -2497,9 +2471,7 @@
       "value_type": "integer",
       "description": "Cantidad de conductores paralelos por polo definida para la instalación.",
       "formula_refs": [
-        "EQ-CABLE-001",
-        "EQ-CABLE-005",
-        "EQ-CABLE-006"
+        "EQ-CABLE-001"
       ],
       "aliases": [
         "parallel conductors per pole",
@@ -2558,8 +2530,7 @@
       "value_type": "number",
       "description": "Sección mínima derivada de la comprobación térmica adiabática, con K y tiempo de despeje trazables.",
       "formula_refs": [
-        "EQ-CABLE-004",
-        "EQ-PROT-001"
+        "EQ-CABLE-004"
       ],
       "aliases": [
         "minimum short circuit conductor area",
@@ -3801,9 +3772,7 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente I2 del dispositivo de protección según norma de producto y configuración exacta.",
-      "formula_refs": [
-        "EQ-PROT-002"
-      ]
+      "formula_refs": []
     },
     {
       "id": "conventional_operating_factor",
@@ -3812,9 +3781,7 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Factor de coordinación I2 ≤ k2·Iz obtenido de la norma aplicable.",
-      "formula_refs": [
-        "EQ-PROT-002"
-      ]
+      "formula_refs": []
     },
     {
       "id": "protective_device_rating_a",
@@ -3823,9 +3790,7 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente nominal In del dispositivo exacto.",
-      "formula_refs": [
-        "EQ-PROT-002"
-      ]
+      "formula_refs": []
     },
     {
       "id": "device_breaking_capacity_a",
@@ -3834,9 +3799,7 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Icu/Ics/Icn o capacidad DC según dispositivo, tensión y norma de producto.",
-      "formula_refs": [
-        "EQ-PROT-003"
-      ]
+      "formula_refs": []
     },
     {
       "id": "thermal_k_a_sqrt_s_per_mm2",
@@ -3845,9 +3808,7 @@
       "dimension": "mixed",
       "value_type": "number",
       "description": "Constante k para conductor, aislamiento y temperaturas inicial/final con referencia normativa.",
-      "formula_refs": [
-        "EQ-PROT-001"
-      ]
+      "formula_refs": []
     },
     {
       "id": "nominal_phase_to_earth_voltage_v",
@@ -3856,9 +3817,7 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Tensión nominal fase-tierra del sistema de distribución.",
-      "formula_refs": [
-        "EQ-PROT-005"
-      ]
+      "formula_refs": []
     },
     {
       "id": "earth_electrode_resistance_ohm",
@@ -3867,9 +3826,7 @@
       "dimension": "resistance",
       "value_type": "number",
       "description": "Resistencia de electrodo medida con método y reporte identificados.",
-      "formula_refs": [
-        "EQ-PROT-004"
-      ]
+      "formula_refs": []
     },
     {
       "id": "allowable_touch_voltage_v",
@@ -3878,9 +3835,7 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite de tensión de contacto aplicable según entorno y norma adoptada.",
-      "formula_refs": [
-        "EQ-PROT-004"
-      ]
+      "formula_refs": []
     },
     {
       "id": "measured_fault_loop_impedance_ohm",
@@ -3889,9 +3844,7 @@
       "dimension": "resistance",
       "value_type": "number",
       "description": "Impedancia de bucle de falla medida en el punto de instalación.",
-      "formula_refs": [
-        "EQ-PROT-005"
-      ]
+      "formula_refs": []
     },
     {
       "id": "protective_device_operating_current_a",
@@ -3900,9 +3853,7 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente que asegura la operación del dispositivo dentro del tiempo exigido.",
-      "formula_refs": [
-        "EQ-PROT-005"
-      ]
+      "formula_refs": []
     },
     {
       "id": "maximum_disconnection_time_s",
@@ -3929,9 +3880,7 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Rating Uc/Ucpv del SPD para el lado AC o DC de su aplicación.",
-      "formula_refs": [
-        "EQ-PROT-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "equipment_impulse_withstand_voltage_uw_v",
@@ -3940,9 +3889,7 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Tensión soportada al impulso del equipo protegido.",
-      "formula_refs": [
-        "EQ-PROT-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "connection_lead_voltage_rise_v",
@@ -3951,9 +3898,7 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Aumento de tensión debido a longitud e inductancia de conexiones, con método documentado.",
-      "formula_refs": [
-        "EQ-PROT-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "battery_charge_efficiency_pct",
@@ -3962,9 +3907,7 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Eficiencia de carga de batería para el punto operativo y condición SOC/temperatura.",
-      "formula_refs": [
-        "EQ-BESS-005"
-      ]
+      "formula_refs": []
     },
     {
       "id": "battery_discharge_efficiency_pct",
@@ -3973,9 +3916,7 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Eficiencia de descarga de batería para el punto operativo y condición SOC/temperatura.",
-      "formula_refs": [
-        "EQ-BESS-005"
-      ]
+      "formula_refs": []
     },
     {
       "id": "minimum_soc_pct",
@@ -3984,9 +3925,7 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Límite inferior de SOC impuesto por batería/BMS y estrategia de operación.",
-      "formula_refs": [
-        "EQ-BESS-005"
-      ]
+      "formula_refs": []
     },
     {
       "id": "maximum_soc_pct",
@@ -3995,9 +3934,7 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Límite superior de SOC impuesto por batería/BMS y estrategia de operación.",
-      "formula_refs": [
-        "EQ-BESS-005"
-      ]
+      "formula_refs": []
     },
     {
       "id": "initial_soc_pct",
@@ -4006,9 +3943,7 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Estado de carga inicial medido o declarado para el escenario temporal.",
-      "formula_refs": [
-        "EQ-BESS-005"
-      ]
+      "formula_refs": []
     },
     {
       "id": "unmet_load_energy_kwh",
@@ -4035,9 +3970,7 @@
       "dimension": "categorical",
       "value_type": "text",
       "description": "Informe estructurado de SOC, energía no servida, recorte y corrientes por paso temporal.",
-      "formula_refs": [
-        "EQ-BESS-005"
-      ]
+      "formula_refs": []
     },
     {
       "id": "open_circuit_voltage_v",
@@ -4046,9 +3979,7 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "OCV del modelo equivalente de batería para SOC y temperatura definidos.",
-      "formula_refs": [
-        "EQ-BESS-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "ohmic_resistance_ohm",
@@ -4057,9 +3988,7 @@
       "dimension": "resistance",
       "value_type": "number",
       "description": "Parámetro R0 identificado experimentalmente del modelo Thevenin de batería.",
-      "formula_refs": [
-        "EQ-BESS-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "branch_1_resistance_ohm",
@@ -4068,9 +3997,7 @@
       "dimension": "resistance",
       "value_type": "number",
       "description": "Rama RC 1 del ECM de batería.",
-      "formula_refs": [
-        "EQ-BESS-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "branch_1_capacitance_f",
@@ -4079,9 +4006,7 @@
       "dimension": "capacitance",
       "value_type": "number",
       "description": "Rama RC 1 del ECM de batería.",
-      "formula_refs": [
-        "EQ-BESS-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "branch_2_resistance_ohm",
@@ -4090,9 +4015,7 @@
       "dimension": "resistance",
       "value_type": "number",
       "description": "Rama RC 2 del ECM de batería.",
-      "formula_refs": [
-        "EQ-BESS-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "branch_2_capacitance_f",
@@ -4101,9 +4024,7 @@
       "dimension": "capacitance",
       "value_type": "number",
       "description": "Rama RC 2 del ECM de batería.",
-      "formula_refs": [
-        "EQ-BESS-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "minimum_terminal_voltage_v",
@@ -4112,9 +4033,7 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Límite inferior de tensión en terminales de batería/inversor bajo carga.",
-      "formula_refs": [
-        "EQ-BESS-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "available_output_factor",
@@ -4123,9 +4042,7 @@
       "dimension": "dimensionless",
       "value_type": "number",
       "description": "Factor tomado de curva OEM por MPN/revisión, sin extrapolación.",
-      "formula_refs": [
-        "EQ-THERMAL-001"
-      ]
+      "formula_refs": []
     },
     {
       "id": "site_altitude_m",
@@ -4134,9 +4051,7 @@
       "dimension": "length",
       "value_type": "number",
       "description": "Altitud declarada del emplazamiento del sistema.",
-      "formula_refs": [
-        "EQ-THERMAL-001"
-      ]
+      "formula_refs": []
     },
     {
       "id": "relative_humidity_pct",
@@ -4190,9 +4105,7 @@
       "dimension": "currency_per_energy",
       "value_type": "number",
       "description": "Coste nivelado descontado por energía AC entregada en la frontera del proyecto.",
-      "formula_refs": [
-        "EQ-ECON-003"
-      ]
+      "formula_refs": []
     },
     {
       "id": "landed_total_pen",
@@ -4210,9 +4123,7 @@
       "dimension": "categorical",
       "value_type": "text",
       "description": "Resultado estructurado de coordinación Ib/In/Iz e I2/k2Iz con evidencia normativa.",
-      "formula_refs": [
-        "EQ-PROT-002"
-      ]
+      "formula_refs": []
     },
     {
       "id": "breaking_capacity_coordination_status",
@@ -4221,9 +4132,7 @@
       "dimension": "categorical",
       "value_type": "text",
       "description": "Resultado estructurado de comparación Icu/Icn frente a corriente de falla prospectiva.",
-      "formula_refs": [
-        "EQ-PROT-003"
-      ]
+      "formula_refs": []
     },
     {
       "id": "tt_earth_fault_status",
@@ -4232,9 +4141,7 @@
       "dimension": "categorical",
       "value_type": "text",
       "description": "Resultado estructurado de condición RA·IΔn≤UL y evidencia/ensayos.",
-      "formula_refs": [
-        "EQ-PROT-004"
-      ]
+      "formula_refs": []
     },
     {
       "id": "tn_fault_loop_status",
@@ -4243,9 +4150,7 @@
       "dimension": "categorical",
       "value_type": "text",
       "description": "Resultado estructurado de Zs·Ia≤U0 y tiempo de desconexión.",
-      "formula_refs": [
-        "EQ-PROT-005"
-      ]
+      "formula_refs": []
     },
     {
       "id": "spd_voltage_coordination_status",
@@ -4254,9 +4159,7 @@
       "dimension": "categorical",
       "value_type": "text",
       "description": "Resultado estructurado de Uc/Ucpv, Up efectivo y Uw.",
-      "formula_refs": [
-        "EQ-PROT-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "available_output_power_w",
@@ -4265,9 +4168,7 @@
       "dimension": "power",
       "value_type": "number",
       "description": "Potencia disponible calculada a partir de rating y factor OEM dentro de la curva documentada.",
-      "formula_refs": [
-        "EQ-THERMAL-001"
-      ]
+      "formula_refs": []
     },
     {
       "id": "annual_energy_delivered_kwh",
@@ -4276,9 +4177,7 @@
       "dimension": "energy",
       "value_type": "number",
       "description": "Energía anual entregada en la frontera de carga definida.",
-      "formula_refs": [
-        "EQ-ECON-003"
-      ]
+      "formula_refs": []
     },
     {
       "id": "lifecycle_cost_report",
@@ -4314,9 +4213,7 @@
       "dimension": "current",
       "value_type": "number",
       "description": "Corriente diferencial residual nominal del dispositivo de protección.",
-      "formula_refs": [
-        "EQ-PROT-004"
-      ]
+      "formula_refs": []
     },
     {
       "id": "maximum_continuous_system_voltage_v",
@@ -4325,9 +4222,7 @@
       "dimension": "voltage",
       "value_type": "number",
       "description": "Máxima tensión continua del circuito en el peor escenario de operación, tolerancias y temperatura.",
-      "formula_refs": [
-        "EQ-PROT-006"
-      ]
+      "formula_refs": []
     },
     {
       "id": "initial_capex_pen",
@@ -4336,9 +4231,7 @@
       "dimension": "currency",
       "value_type": "number",
       "description": "CAPEX inicial con cotizaciones y costes explícitos en PEN.",
-      "formula_refs": [
-        "EQ-ECON-003"
-      ]
+      "formula_refs": []
     },
     {
       "id": "annual_opex_pen",
@@ -4347,9 +4240,7 @@
       "dimension": "currency_series",
       "value_type": "text",
       "description": "Serie anual JSON de OPEX; todos los flujos deben compartir base real o nominal.",
-      "formula_refs": [
-        "EQ-ECON-003"
-      ]
+      "formula_refs": []
     },
     {
       "id": "annual_maintenance_pen",
@@ -4358,9 +4249,7 @@
       "dimension": "currency_series",
       "value_type": "text",
       "description": "Serie anual JSON de mantenimiento preventivo/correctivo; todos los flujos deben compartir base real o nominal.",
-      "formula_refs": [
-        "EQ-ECON-003"
-      ]
+      "formula_refs": []
     }
   ]
 }

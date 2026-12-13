@@ -111,7 +111,7 @@ TCO_EVIDENCE = {
     "opex_basis": "Annual operating cost study",
     "maintenance_basis": "O&M plan",
     "energy_forecast_source": "Measured/simulated annual energy",
-    "currency_fx_basis": "PEN nominal 2026",
+    "currency_fx_basis": "PEN real 2026",
     "cashflow_basis": "REAL",
     "base_year": "2026",
     "energy_boundary": "AC load bus",
@@ -491,8 +491,8 @@ def test_lifecycle_cost_tco_and_lcoe_exact_cashflow():
         scenario_id="PUNO-OFFGRID-01",
         evidence=TCO_EVIDENCE,
     )
-    assert report["net_present_cost_pen"] == pytest.approx(10300)
-    assert report["lcoe_pen_per_kwh"] == pytest.approx(5.15)
+    assert report["net_present_cost_pen"] == pytest.approx(11300)
+    assert report["lcoe_pen_per_kwh"] == pytest.approx(5.65)
     assert report["release_status"] == "PASS"
 
 
@@ -545,7 +545,7 @@ def test_motor_current_and_transient_event_require_measured_or_oem_data():
         line_voltage_v=230,
         phase_count=1,
     )
-    assert rated["rated_line_current_a"] == pytest.approx(4.529)
+    assert rated["rated_line_current_a"] == pytest.approx(4.528985507246376, rel=1e-10)
     start = evaluate_motor_start_event(
         measured_or_oem_starting_current_a=40,
         starting_duration_s=1.2,
@@ -647,3 +647,26 @@ def test_engineering_studies_streamlit_page_imports():
     from apps.web.views.engineering_studies import render_engineering_studies_page
 
     assert callable(render_engineering_studies_page)
+
+def test_engineering_study_catalog_models_have_unique_ids_and_registered_attributes():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    catalog = json.loads(
+        (root / "data" / "catalogs" / "engineering_study_catalog.json").read_text(encoding="utf-8")
+    )
+    attributes = json.loads(
+        (root / "data" / "catalogs" / "attribute_catalog.json").read_text(encoding="utf-8")
+    )["attributes"]
+    models = catalog["models"]
+    model_ids = [item["id"] for item in models]
+    attribute_ids = {item["id"] for item in attributes}
+    assert len(model_ids) == len(set(model_ids))
+    referenced = {
+        variable_id
+        for model in models
+        for variable_id in (*model["inputs"], model["output"])
+    }
+    assert referenced <= attribute_ids
+
