@@ -69,3 +69,19 @@ def test_baud_rate_must_be_positive():
             implementation_status="INTEGRATED",
             baud_rate=0,
         )
+
+
+def test_integrated_protocol_without_telemetry_is_not_verified_native():
+    profile = ConnectivityProfile(
+        profile_id="conn-no-telemetry",
+        interface_name="Ethernet",
+        implementation_status="INTEGRATED",
+        physical_layer="Ethernet",
+        protocol="Modbus TCP",
+        verification_status="VERIFIED_FROM_SOURCE",
+        source_reference="OEM manual",
+        source_revision="Rev. A",
+        source_location="Section 2.3, page 7",
+        evidence_text="Integrated Ethernet interface.",
+    )
+    assert profile.is_verified_native is False
