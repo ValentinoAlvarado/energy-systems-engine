@@ -560,10 +560,6 @@ def _seed_reference_case() -> tuple[int, int]:
         current_choice = st.session_state.get(widget_key)
         if current_choice not in components:
             st.session_state[widget_key] = component_id
-        st.session_state.setdefault(
-            f"inverse-quantity-{slot_id}",
-            quantity_by_slot.get(slot_id, components[component_id].get("quantity", 1)),
-        )
         quantity_by_slot.setdefault(
             slot_id,
             components[component_id].get("quantity", 1),
