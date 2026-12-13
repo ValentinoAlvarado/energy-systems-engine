@@ -2278,8 +2278,8 @@ def _component_parameter_summary(
             "dc_input_voltage_max_v", "ac_voltage_v",
         ),
         "ac_meter": (
-            "ac_voltage_v", "operating_voltage_min_v",
-            "operating_voltage_max_v", "rated_current_a",
+            "ac_voltage_v", "rated_current_a", "maximum_direct_current_a",
+            "operating_voltage_min_v", "operating_voltage_max_v",
         ),
         "embedded_devkit": (
             "logic_voltage_v", "operating_temperature_min_c",
@@ -2336,7 +2336,11 @@ def _render_design_envelope(
             status = str(record.get("verification_status") or "UNKNOWN")
             provenance = record.get("provenance") or {}
 
-            if attribute_id in {"maximum_system_voltage_v", "maximum_series_fuse_a"}:
+            if attribute_id in {
+                "maximum_system_voltage_v",
+                "maximum_series_fuse_a",
+                "maximum_direct_current_a",
+            }:
                 windows.append({
                     "role": role,
                     "parameter": label,
