@@ -15,6 +15,7 @@ from energy_engine.sourcing.supplier_search import (
     provider_status,
     search_mouser,
     search_mouser_part_number,
+    search_nexar,
     _nexar_graphql_query,
 )
 
