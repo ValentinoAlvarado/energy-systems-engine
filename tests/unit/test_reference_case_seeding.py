@@ -34,6 +34,40 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
     assert components["NG165:BESS-001"]["image_status"] == "EXACT_IMAGE_PENDING"
     assert components["NG165:INV-001"]["image_status"] == "FAMILY_VARIANT_REFERENCE"
 
+    pv_attributes = {
+        item.get("name"): item for item in components["NG165:PV-MOD-001"]["attributes"]
+    }
+    assert pv_attributes["maximum_power_w"]["value"] == 165
+    assert pv_attributes["vmp_v"]["value"] == 18.95
+    assert pv_attributes["imp_a"]["value"] == 8.71
+    assert all(
+        pv_attributes[name]["verification_status"] == "VERIFIED_FROM_SOURCE"
+        for name in ("maximum_power_w", "vmp_v", "imp_a", "voc_v", "isc_a")
+    )
+
+    mppt_attributes = {
+        item.get("name"): item for item in components["NG165:MPPT-001"]["attributes"]
+    }
+    assert mppt_attributes["charge_current_max_a"]["value"] == 20
+    assert mppt_attributes["pv_input_voltage_max_v"]["value"] == 100
+    assert mppt_attributes["pv_open_circuit_voltage_max_at_25c_v"]["value"] == 92
+    assert mppt_attributes["pv_input_power_max_at_12v_w"]["value"] == 260
+    assert mppt_attributes["pv_input_power_max_at_24v_w"]["value"] == 520
+    assert mppt_attributes["mppt_voltage_min_offset_from_battery_v"]["value"] == 2
+    assert mppt_attributes["mppt_voltage_max_v"]["value"] == 72
+    assert mppt_attributes["lithium_system_voltage_auto_detect_supported"]["value"] is False
+    assert mppt_attributes["charge_current_max_a"]["verification_status"] == "VERIFIED_FROM_SOURCE"
+
+    inverter_attributes = {
+        item.get("name"): item for item in components["NG165:INV-001"]["attributes"]
+    }
+    assert inverter_attributes["inverter_continuous_power_w"]["value"] == 500
+    assert inverter_attributes["inverter_surge_power_w"]["value"] == 1000
+    assert inverter_attributes["inverter_surge_duration_s"]["value"] == 5
+    assert inverter_attributes["dc_input_voltage_min_v"]["value"] == 10.8
+    assert inverter_attributes["dc_input_voltage_max_v"]["value"] == 16
+    assert inverter_attributes["inverter_continuous_power_w"]["verification_status"] == "VERIFIED_FROM_SOURCE"
+
     # Simulate an older session record with missing datasheet attributes/image metadata.
     battery = components["NG165:BESS-001"]
     battery["image_status"] = None
@@ -93,3 +127,18 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
     assert meter_attributes["operating_voltage_max_v"]["value"] == 276
     assert meter_attributes["rated_current_a"]["value"] == 5
     assert meter_attributes["maximum_direct_current_a"]["value"] == 45
+    assert meter_attributes["measurement_current_min_a"]["value"] == 0.15
+    assert meter_attributes["measurement_starting_current_a"]["value"] == 0.04
+    assert meter_attributes["modbus_baud_min_bps"]["value"] == 2400
+    assert meter_attributes["modbus_baud_max_bps"]["value"] == 38400
+
+    # A legacy candidate with the same value is upgraded to source-backed evidence,
+    # while the user-owned parameters above remain untouched.
+    inverter_attributes["inverter_continuous_power_w"]["verification_status"] = "UNVERIFIED_CANDIDATE"
+    components["NG165:INV-001"]["attributes"] = list(inverter_attributes.values())
+    inverse_design._seed_reference_case()
+    refreshed_inverter_attributes = {
+        item.get("name"): item
+        for item in components["NG165:INV-001"]["attributes"]
+    }
+    assert refreshed_inverter_attributes["inverter_continuous_power_w"]["verification_status"] == "VERIFIED_FROM_SOURCE"
