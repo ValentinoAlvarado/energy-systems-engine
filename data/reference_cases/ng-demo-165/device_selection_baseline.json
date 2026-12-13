@@ -41,11 +41,11 @@
           "name": "vmp_v",
           "value": 18.95,
           "unit": "V",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Tensión de máxima potencia; tabla CSUN165-36M.",
+            "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
+            "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Tensión de máxima potencia; tabla CSUN165-36M.",
             "reviewed_by_engineering": false
           }
         },
@@ -53,11 +53,11 @@
           "name": "imp_a",
           "value": 8.71,
           "unit": "A",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Corriente de máxima potencia; tabla CSUN165-36M.",
+            "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
+            "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Corriente de máxima potencia; tabla CSUN165-36M.",
             "reviewed_by_engineering": false
           }
         },
@@ -65,11 +65,11 @@
           "name": "voc_v",
           "value": 22.35,
           "unit": "V",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Tensión de circuito abierto; tabla CSUN165-36M.",
+            "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
+            "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Tensión de circuito abierto; tabla CSUN165-36M.",
             "reviewed_by_engineering": false
           }
         },
@@ -77,11 +77,11 @@
           "name": "isc_a",
           "value": 9.15,
           "unit": "A",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Corriente de cortocircuito; tabla CSUN165-36M.",
+            "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
+            "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Corriente de cortocircuito; tabla CSUN165-36M.",
             "reviewed_by_engineering": false
           }
         },
@@ -89,11 +89,11 @@
           "name": "power_tolerance_pct",
           "value": 3,
           "unit": "%",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Tolerancia común publicada para la gama; interpretada como ±3%.",
+            "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
+            "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Tolerancia común publicada para la gama; interpretada como ±3%.",
             "reviewed_by_engineering": false
           }
         },
@@ -101,11 +101,11 @@
           "name": "maximum_system_voltage_v",
           "value": 1000,
           "unit": "V",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Tensión máxima de sistema publicada para la gama.",
+            "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
+            "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Tensión máxima de sistema publicada para la gama.",
             "reviewed_by_engineering": false
           }
         },
@@ -113,11 +113,11 @@
           "name": "maximum_series_fuse_a",
           "value": 15,
           "unit": "A",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Fusible máximo publicado para el módulo.",
+            "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
+            "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Fusible máximo publicado para el módulo.",
             "reviewed_by_engineering": false
           }
         },
@@ -125,11 +125,11 @@
           "name": "weight_kg",
           "value": 12.5,
           "unit": "kg",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Masa publicada para CSUN165-36M.",
+            "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
+            "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Masa publicada para CSUN165-36M.",
             "reviewed_by_engineering": false
           }
         }
@@ -141,14 +141,13 @@
       "manufacturer": "EPEVER",
       "model": "XTRA2210N-XDS2",
       "selection_status": "SELECTED",
-      "oem_verification_status": "PENDING",
+      "oem_verification_status": "SOURCE_MATCHED_EXACT_SUFFIX_REVISION_PENDING",
       "required_oem_evidence": [
-        "Exact hardware revision and manual",
-        "Absolute maximum PV input voltage",
-        "MPPT operating voltage window under the selected battery voltage",
-        "Maximum PV short-circuit input current",
-        "Rated charge current and supported battery profile",
-        "Communication interface, protocol, connector pinout and isolation requirements"
+        "Confirmar etiqueta física y revisión de hardware/firmware XTRA2210N-XDS2",
+        "Configurar manualmente sistema nominal de 12 V con batería de litio",
+        "Confirmar pinout RJ45 y protocolo/registro Modbus RTU de la revisión instalada",
+        "Verificar Vmp a temperatura máxima de célula y Voc corregida a temperatura mínima del emplazamiento",
+        "Confirmar perfil de carga LiFePO4 y corriente máxima de carga admitida por la batería"
       ],
       "notes": "Do not substitute data from another XTRA2210N variant without confirming equivalence.",
       "visual": {
@@ -162,11 +161,11 @@
           "name": "charge_current_max_a",
           "value": 20,
           "unit": "A",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Corriente nominal de carga indicada por clasificación XTRA2210N.",
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "EPEVER XTRA-N datasheet, Technical Specifications, XTRA2210N.",
+            "note": "Especificación oficial de la familia XTRA2210N; el informe Intertek 181102223SHA-001 identifica expresamente la variante XTRA2210N-XDS2. Corriente nominal de carga indicada por clasificación XTRA2210N.",
             "reviewed_by_engineering": false
           }
         },
@@ -174,11 +173,11 @@
           "name": "pv_input_voltage_max_v",
           "value": 100,
           "unit": "V",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Voc máxima indicada por codificación de familia XTRA2210N; verificar manual de la revisión concreta.",
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "EPEVER XTRA-N datasheet, Technical Specifications, XTRA2210N.",
+            "note": "Especificación oficial de la familia XTRA2210N; el informe Intertek 181102223SHA-001 identifica expresamente la variante XTRA2210N-XDS2. Voc máxima indicada por codificación de familia XTRA2210N; verificar manual de la revisión concreta.",
             "reviewed_by_engineering": false
           }
         },
@@ -189,11 +188,167 @@
             24
           ],
           "unit": "V",
-          "verification_status": "UNVERIFIED_CANDIDATE",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://solarpanel.vip/products/xtra2210n-xds2-epeve",
-            "source_location": "XTRA2210N-XDS2 product listing; 12/24 V battery-system options.",
-            "note": "Discrete nominal battery-system options; not a continuous 12–24 V operating window. Confirm exact hardware/manual revision.",
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "EPEVER XTRA-N datasheet, Technical Specifications, XTRA2210N.",
+            "note": "Especificación oficial de la familia XTRA2210N; el informe Intertek 181102223SHA-001 identifica expresamente la variante XTRA2210N-XDS2. Discrete nominal battery-system options; not a continuous 12–24 V operating window. Confirm exact hardware/manual revision.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pv_open_circuit_voltage_max_at_25c_v",
+          "value": 92,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "Technical Specifications → Max. PV Open Circuit Voltage, nota ③: 92 V a 25 °C.",
+            "note": "Límite Voc a 25 °C; no sustituye la corrección a temperatura mínima.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "mppt_voltage_min_offset_from_battery_v",
+          "value": 2,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "Technical Specifications → MPPT Voltage Range: Battery voltage +2 V to 72 V.",
+            "note": "La ventana inferior es dependiente de la tensión instantánea de batería.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "mppt_voltage_max_v",
+          "value": 72,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "Technical Specifications → MPPT Voltage Range: Battery voltage +2 V to 72 V.",
+            "note": "Extremo superior de la ventana MPPT.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pv_input_power_max_at_12v_w",
+          "value": 260,
+          "unit": "W",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "Technical Specifications → Max. PV Input Power, XTRA2210N: 260 W / 12 V.",
+            "note": "Límite de potencia de entrada FV para sistema de 12 V.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pv_input_power_max_at_24v_w",
+          "value": 520,
+          "unit": "W",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "Technical Specifications → Max. PV Input Power, XTRA2210N: 520 W / 24 V.",
+            "note": "Límite de potencia de entrada FV para sistema de 24 V.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "battery_voltage_range_min_v",
+          "value": 8,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "Technical Specifications → Battery Voltage Range: 8–32 V.",
+            "note": "Rango de tensión de batería admitido por el controlador.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "battery_voltage_range_max_v",
+          "value": 32,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "Technical Specifications → Battery Voltage Range: 8–32 V.",
+            "note": "Rango de tensión de batería admitido por el controlador.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pv_input_current_max_1s_a",
+          "value": 25,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/04/CERTIFICATE-ETL-XTRA.pdf",
+            "source_location": "Intertek CDR 181102223SHA-001, página 18, fila Max. 1 sec PV para XTRA2210N-XDS2.",
+            "note": "Límite transitorio de 1 s; no es corriente continua ni Isc admisible.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "rs485_aux_output_voltage_v",
+          "value": 5,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "XTRA-N datasheet → isolated RS485 port with 5V/200mA protected output.",
+            "note": "Salida auxiliar del puerto RS-485; no alimentar periféricos sin confirmar pinout.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "rs485_aux_output_current_max_ma",
+          "value": 200,
+          "unit": "mA",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "XTRA-N datasheet → isolated RS485 port with 5V/200mA protected output.",
+            "note": "Capacidad nominal del puerto auxiliar; verificar pines y condiciones de carga.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "controller_operating_temperature_min_c",
+          "value": -25,
+          "unit": "°C",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "Environmental → Working environment temperature, -25 °C to +50 °C with LCD.",
+            "note": "Límite inferior para variante con LCD.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "controller_operating_temperature_max_c",
+          "value": 50,
+          "unit": "°C",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "Environmental → Working environment temperature, -25 °C to +50 °C with LCD.",
+            "note": "Límite superior publicado para potencia plena; revisar derating.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "lithium_system_voltage_auto_detect_supported",
+          "value": false,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
+            "source_location": "Nota ①: when selecting lithium battery type, system voltage can't be identified automatically.",
+            "note": "Con batería de litio, la tensión de sistema debe configurarse manualmente.",
             "reviewed_by_engineering": false
           }
         }
@@ -275,6 +430,18 @@
             "note": "Corriente máxima de descarga continua publicada por fabricante.",
             "reviewed_by_engineering": false
           }
+        },
+        {
+          "name": "discharge_current_peak_max_a",
+          "value": 320,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://litechpower.com/es/producto/litech-power-lifepo4-12v-12-8v-100ah-golf-cart-battery-lp12100gb001/",
+            "source_location": "Ficha LP12100GB001 → Max. Discharge Peak Current: 320 A.",
+            "note": "La fuente no indica duración de pico; coordinación con el surge del inversor permanece HOLD.",
+            "reviewed_by_engineering": false
+          }
         }
       ]
     },
@@ -288,14 +455,13 @@
         "surge_ac_power_w": 1000
       },
       "selection_status": "SELECTED",
-      "oem_verification_status": "PENDING",
+      "oem_verification_status": "VERIFIED_MODEL_DATA_REVISION_CONFIRMATION_PENDING",
       "required_oem_evidence": [
-        "Exact manual and hardware revision",
-        "Permitted DC input voltage range and low-voltage cutoff",
-        "Continuous and surge power with surge duration",
-        "Efficiency or input-current data at relevant operating points",
-        "AC output voltage, frequency, waveform and neutral arrangement",
-        "Earthing, neutral-earth bonding and residual-current protection instructions"
+        "Confirmar etiqueta IP500-12-Plus y revisión física",
+        "Verificar configuración real de salida 220/230 V y 50/60 Hz",
+        "Mantener 10.8–16.0 V en terminales bajo carga, considerando caída en conductores",
+        "Coordinar 1000 W/5 s con la curva temporal del BMS LiTech de 320 A pico",
+        "Mantener funcionamiento independiente: no conectar múltiples unidades en serie ni paralelo"
       ],
       "notes": "The project ratings are recorded as previously selected design values; surge coordination remains pending against the battery BMS current-time curve.",
       "visual": {
@@ -311,9 +477,123 @@
           "unit": "s",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.epever.com/upload/file/2108/IPower-Plus-Manual-EN-V2.1.pdf",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Potencia de sobrecarga 1000 W durante 5 s, según manual EPEVER.",
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
+            "source_location": "Technical Specifications → IP500-12-Plus → Surge power, 1000 W @ 5 s.",
+            "note": "Duración especificada de la potencia pico.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "inverter_continuous_power_w",
+          "value": 500,
+          "unit": "W",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
+            "source_location": "Technical Specifications → IP500-12-Plus → Continuous output power, 500 W.",
+            "note": "Potencia de salida continua nominal.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "inverter_surge_power_w",
+          "value": 1000,
+          "unit": "W",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
+            "source_location": "Technical Specifications → IP500-12-Plus → Surge power, 1000 W @ 5 s.",
+            "note": "Potencia pico y duración declaradas.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "dc_input_voltage_min_v",
+          "value": 10.8,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
+            "source_location": "Technical Specifications → Input voltage range, 10.8–16.0 VDC.",
+            "note": "Límite inferior de tensión de entrada DC.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "dc_input_voltage_max_v",
+          "value": 16,
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
+            "source_location": "Technical Specifications → Input voltage range, 10.8–16.0 VDC.",
+            "note": "Límite superior de tensión de entrada DC.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "inverter_rated_efficiency_min_pct",
+          "value": 89.5,
+          "unit": "%",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
+            "source_location": "Technical Specifications → Rated output efficiency, >89.5%.",
+            "note": "Eficiencia nominal; no extrapolar a todo el rango de tensión.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "inverter_idle_current_max_a",
+          "value": 0.9,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
+            "source_location": "Technical Specifications → No-load current, <0.9 A.",
+            "note": "Corriente en vacío publicada.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "inverter_output_thd_max_pct",
+          "value": 3,
+          "unit": "%",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
+            "source_location": "Technical Specifications → Output distortion THD, ≤3% resistive load.",
+            "note": "Distorsión armónica total para carga resistiva.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "inverter_output_frequency_options_hz",
+          "value": [
+            50,
+            60
+          ],
+          "unit": "Hz",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
+            "source_location": "Technical Specifications → Output frequency, 50/60 Hz ±0.2%.",
+            "note": "Opciones nominales publicadas.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "inverter_output_voltage_options_v",
+          "value": [
+            220,
+            230
+          ],
+          "unit": "V",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
+            "source_location": "Technical Specifications → Output voltage, 220 VAC ±3%; 230 VAC −7%/+3%.",
+            "note": "Opciones nominales; conservar tolerancias de la ficha.",
             "reviewed_by_engineering": false
           }
         }
@@ -398,6 +678,109 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Electrical Characteristics → Input & Output → Current → Max Current (Imax.), 45 A.",
             "note": "Corriente máxima directa; no equivale a la corriente de referencia Ib/Iref.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "measurement_current_min_a",
+          "value": 0.15,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Electrical Characteristics → Current → Min Current (Imin.), 0.15 A.",
+            "note": "Corriente mínima de medida.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "measurement_starting_current_a",
+          "value": 0.04,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Electrical Characteristics → Current → Starting Current, 40 mA.",
+            "note": "Corriente de arranque equivalente a 0,04 A.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "modbus_baud_min_bps",
+          "value": 2400,
+          "unit": "bps",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Modbus Communications → Baud Rate, 2400–38400 bps.",
+            "note": "Baud rate mínimo.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "modbus_baud_max_bps",
+          "value": 38400,
+          "unit": "bps",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Modbus Communications → Baud Rate, 2400–38400 bps.",
+            "note": "Baud rate máximo.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "modbus_address_min",
+          "value": 1,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Modbus Communications → Communication Address, 1–247.",
+            "note": "Dirección mínima Modbus.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "modbus_address_max",
+          "value": 247,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Modbus Communications → Communication Address, 1–247.",
+            "note": "Dirección máxima Modbus.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "modbus_parity_options",
+          "value": [
+            "None",
+            "Odd",
+            "Even"
+          ],
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Modbus Communications → Parity: None, Odd, Even.",
+            "note": "Opciones de paridad.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "modbus_stop_bits_options",
+          "value": [
+            1,
+            2
+          ],
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Modbus Communications → Stop Bits: 1 or 2.",
+            "note": "Opciones de bits de parada.",
             "reviewed_by_engineering": false
           }
         }
