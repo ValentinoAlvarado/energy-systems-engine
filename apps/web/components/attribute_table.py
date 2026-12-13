@@ -47,7 +47,7 @@ def render_attribute_candidates(
 
     st.dataframe(
         rows,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         height=min(420, 38 * (len(rows) + 1)),
     )
