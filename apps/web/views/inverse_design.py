@@ -944,6 +944,20 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                         f"<b>{html.escape(str(record.get('value')))} "
                         f"{html.escape(str(attribute_unit))}</b></span>"
                     )
+                for raw_attribute in item.get("unmapped_attributes") or []:
+                    if not isinstance(raw_attribute, dict):
+                        continue
+                    raw_label = raw_attribute.get("raw_label")
+                    raw_value = raw_attribute.get("raw_value")
+                    if raw_label is None:
+                        continue
+                    technical_labels.append(
+                        f"<span style='display:inline-block;border:1px dashed rgba(128,128,128,.45);"
+                        f"border-radius:3px;padding:1px 5px;margin:2px 3px 2px 0;font-size:10px;'>"
+                        f"{html.escape(str(raw_label))}: "
+                        f"<b>{html.escape(str(raw_value if raw_value is not None else 'Sin valor'))}</b>"
+                        f" · sin mapear</span>"
+                    )
                 if technical_labels:
                     details_col.markdown(
                         " ".join(technical_labels),
