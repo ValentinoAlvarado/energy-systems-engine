@@ -296,3 +296,40 @@ def test_every_formula_variable_is_registered_in_the_user_variable_catalog():
         for variable_id in (*formula["inputs"], formula["output"])
     }
     assert referenced_ids <= variable_ids
+
+
+
+def test_every_formula_variable_is_registered_in_the_user_variable_catalog():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    variables = json.loads(
+        (root / "data" / "catalogs" / "solar_variable_catalog.json").read_text(encoding="utf-8")
+    )["variables"]
+    formulas = json.loads(
+        (root / "data" / "catalogs" / "formula_catalog.json").read_text(encoding="utf-8")
+    )["formulas"]
+    variable_ids = {item["id"] for item in variables}
+    referenced_ids = {
+        variable_id
+        for formula in formulas
+        for variable_id in (*formula["inputs"], formula["output"])
+    }
+    assert referenced_ids <= variable_ids
+
+
+def test_all_physical_count_attributes_are_integer_valued():
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    attributes = json.loads(
+        (root / "data" / "catalogs" / "attribute_catalog.json").read_text(encoding="utf-8")
+    )["attributes"]
+    invalid = [
+        item["id"]
+        for item in attributes
+        if item.get("dimension") == "count" and item.get("value_type") != "integer"
+    ]
+    assert invalid == []

@@ -13,6 +13,17 @@ import streamlit as st
 
 from energy_engine.catalog.registry import get_attributes
 from energy_engine.physics.pv.variable_catalog import get_solar_variables
+from energy_engine.selection.design_constraints import (
+    base_design_constraints,
+    calculate_series_parallel_totals,
+    derive_selected_component_constraints,
+    derive_selected_topology_values,
+    enumerate_series_parallel_topologies,
+    evaluate_design_constraints,
+    evaluate_topology_review_gates,
+    validate_component_quantity_topology,
+    validate_embedded_electronics_selection,
+)
 from energy_engine.selection.inverse_design import (
     build_component_requirements,
     get_equation_inventory,
@@ -29,10 +40,13 @@ from energy_engine.sourcing.supplier_search import (
     search_mouser,
     search_mouser_part_number,
     search_nexar,
+    search_digikey,
 )
 
 _REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 _BASELINE_PATH = _REPOSITORY_ROOT / "data" / "reference_cases" / "ng-demo-165" / "device_selection_baseline.json"
+_EMBEDDED_ARCHITECTURE_PATH = _REPOSITORY_ROOT / "data" / "reference_cases" / "ng-demo-165" / "embedded_electronics_architecture.json"
+_ENGINEERING_RULES_PATH = _REPOSITORY_ROOT / "data" / "reference_cases" / "ng-demo-165" / "engineering_rules.json"
 
 _COMPONENT_TYPE_BY_ASSET = {
     "pv_module": "pv_module",
@@ -40,7 +54,7 @@ _COMPONENT_TYPE_BY_ASSET = {
     "battery": "battery",
     "inverter_dc_ac": "inverter",
     "ac_energy_meter": "ac_meter",
-    "embedded_data_acquisition_devkit": None,
+    "embedded_data_acquisition_devkit": "embedded_data_acquisition_devkit",
 }
 _ATTRIBUTE_MAP = {
     "maximum_power_w": ("maximum_power_w", "W"),
@@ -50,22 +64,92 @@ _ATTRIBUTE_MAP = {
     "surge_ac_power_w": ("inverter_surge_power_w", "W"),
 }
 _ROLE_SLOTS = (
-    ("Módulo fotovoltaico", "pv_module", "PV module"),
-    ("Controlador MPPT", "mppt_controller", "MPPT controller"),
-    ("Batería / BESS", "battery", "Battery"),
-    ("Inversor DC/AC", "inverter", "Inverter"),
-    ("Medidor AC", "ac_meter", "AC meter"),
-    ("Interfaz RS-485 aislada", "rs485_transceiver", "RS-485 interface"),
-    ("Convertidor DC/DC auxiliar", "dc_dc_converter", "Auxiliary DC/DC"),
-    ("Cable", "cable", "Cable"),
-    ("Fusible DC", "dc_fuse", "DC fuse"),
-    ("Conector eléctrico", "connector", "Electrical connector"),
-    ("Seccionador FV DC", "disconnect_switch", "PV DC disconnect"),
-    ("Protección automática AC", "circuit_breaker", "AC circuit breaker"),
-    ("Protección contra sobretensiones", "spd", "Surge protective device"),
-    ("Protección diferencial AC", "rcd", "Residual current device"),
-    ("Barra de distribución DC", "busbar", "DC busbar"),
+    ("Módulo fotovoltaico", "pv_module", "pv_module"),
+    ("Controlador MPPT", "mppt_controller", "mppt_controller"),
+    ("Banco de baterías / BESS", "battery", "battery_bank"),
+    ("BMS externo (solo si la batería no lo integra)", "bms", "external_bms"),
+    ("Inversor DC/AC", "inverter", "inverter_main"),
+    ("Medidor AC", "ac_meter", "ac_meter"),
+    ("RS-485 aislado · MPPT", "rs485_transceiver", "rs485_mppt"),
+    ("RS-485 aislado · medidor AC", "rs485_transceiver", "rs485_ac_meter"),
+    ("RS-485 aislado · BMS (opcional)", "rs485_transceiver", "rs485_bms"),
+    ("ESP32-S3 DevKit", "embedded_data_acquisition_devkit", "embedded_devkit"),
+    ("Convertidor DC/DC auxiliar 12.8 V → 5 V", "dc_dc_converter", "aux_dc_dc"),
+    ("Protección de entrada DC auxiliar", "dc_input_protection", "aux_dc_protection"),
+    ("Protección de polaridad inversa / TVS", "dc_input_protection", "aux_reverse_tvs"),
+    ("Filtro EMI de alimentación", "emi_filter", "aux_emi_filter"),
+    ("Fusible de rama auxiliar DC", "dc_fuse", "aux_branch_fuse"),
+    ("Fusible de string FV (si aplica)", "dc_fuse", "pv_string_fuse"),
+    ("Fusible principal de batería", "dc_fuse", "battery_main_fuse"),
+    ("DC/DC aislado para lado de campo RS-485", "isolated_dc_dc_converter", "rs485_isolated_power"),
+    ("Protección ESD / sobretensión RS-485 · MPPT", "rs485_esd_protection", "rs485_esd_mppt"),
+    ("Protección ESD / sobretensión RS-485 · medidor", "rs485_esd_protection", "rs485_esd_ac_meter"),
+    ("Protección ESD / sobretensión RS-485 · BMS (opcional)", "rs485_esd_protection", "rs485_esd_bms"),
+    ("Seccionador FV DC", "disconnect_switch", "pv_disconnect"),
+    ("Caja combinadora FV", "combiner_box", "pv_combiner"),
+    ("Cable FV DC", "cable", "pv_cabling"),
+    ("Cable principal batería/inversor DC", "cable", "battery_dc_cabling"),
+    ("Cableado de salida AC", "cable", "ac_cabling"),
+    ("Barra colectora DC", "busbar", "dc_busbar"),
+    ("Tablero de distribución AC", "distribution_board", "ac_distribution_board"),
+    ("Protección automática AC/DC", "circuit_breaker", "circuit_breaker"),
+    ("SPD DC fotovoltaico", "spd", "surge_protection_dc"),
+    ("SPD AC salida", "spd", "surge_protection_ac"),
+    ("Protección diferencial AC", "rcd", "residual_current_protection"),
+    ("Conectores eléctricos", "connector", "power_connectors"),
+    ("Borneras / terminales", "terminal_block", "terminal_blocks"),
+    ("Cable de comunicaciones RS-485", "communication_cable", "communication_harness"),
+    ("Red de terminación / polarización RS-485", "rs485_termination_network", "rs485_termination"),
+    ("Placa portadora / backplane", "carrier_board", "carrier_board"),
+    ("Envolvente electrónica", "electronic_enclosure", "electronic_enclosure"),
+    ("Barra de protección PE / tierra", "protective_earth_bar", "protective_earth_bar"),
+    ("Conductor de protección PE", "grounding_conductor", "grounding_conductor"),
+    ("Kit de unión equipotencial", "protective_bonding_kit", "protective_bonding_kit"),
 )
+_SLOT_SUPPLIER_FAMILY = {
+    "pv_module": "Módulo fotovoltaico",
+    "mppt_controller": "Controlador MPPT",
+    "battery_bank": "Batería LiFePO4",
+    "external_bms": "BMS externo",
+    "inverter_main": "Inversor DC/AC",
+    "ac_meter": "Medidor de energía AC",
+    "rs485_mppt": "Interfaz RS-485 aislada",
+    "rs485_ac_meter": "Interfaz RS-485 aislada",
+    "rs485_bms": "Interfaz RS-485 aislada",
+    "embedded_devkit": "Placa ESP32-S3 DevKit",
+    "aux_dc_dc": "Convertidor DC/DC 12.8 V a 5 V",
+    "aux_dc_protection": "Protección de entrada DC auxiliar",
+    "aux_reverse_tvs": "Protección de polaridad inversa / TVS DC",
+    "aux_emi_filter": "Filtro EMI DC",
+    "aux_branch_fuse": "Fusible DC rama auxiliar",
+    "pv_string_fuse": "Fusible de string FV",
+    "battery_main_fuse": "Fusible DC de batería",
+    "rs485_isolated_power": "Convertidor DC/DC aislado RS-485",
+    "rs485_esd_mppt": "Protección ESD RS-485",
+    "rs485_esd_ac_meter": "Protección ESD RS-485",
+    "rs485_esd_bms": "Protección ESD RS-485",
+    "pv_disconnect": "Seccionador FV DC",
+    "pv_combiner": "Caja combinadora FV",
+    "pv_cabling": "Cable FV DC",
+    "battery_dc_cabling": "Cable DC batería",
+    "ac_cabling": "Cable AC salida",
+    "dc_busbar": "Barra colectora DC",
+    "ac_distribution_board": "Tablero de distribución AC",
+    "circuit_breaker": "Interruptor automático AC",
+    "surge_protection_dc": "Protector contra sobretensiones DC",
+    "surge_protection_ac": "Protector contra sobretensiones AC",
+    "residual_current_protection": "Interruptor diferencial AC",
+    "power_connectors": "Conector eléctrico",
+    "terminal_blocks": "Bornera / terminal",
+    "communication_harness": "Cable de comunicaciones RS-485",
+    "rs485_termination": "Terminación RS-485",
+    "carrier_board": "Placa portadora electrónica",
+    "electronic_enclosure": "Envolvente electrónica",
+    "protective_earth_bar": "Barra PE / tierra",
+    "grounding_conductor": "Conductor PE",
+    "protective_bonding_kit": "Kit de unión equipotencial",
+}
+
 _VERIFICATION_OPTIONS = [
     "USER_DECLARED",
     "UNVERIFIED_CANDIDATE",
@@ -77,63 +161,75 @@ _VERIFICATION_OPTIONS = [
 
 
 SUPPLIER_FAMILY_COMPONENT_TYPES = {
+    "Módulo fotovoltaico": "pv_module",
+    "Controlador MPPT": "mppt_controller",
+    "Batería LiFePO4": "battery",
+    "BMS externo": "bms",
+    "Inversor DC/AC": "inverter",
+    "Medidor de energía AC": "ac_meter",
     "Interfaz RS-485 aislada": "rs485_transceiver",
+    "Placa ESP32-S3 DevKit": "embedded_data_acquisition_devkit",
     "Convertidor DC/DC 12.8 V a 5 V": "dc_dc_converter",
+    "Protección de entrada DC auxiliar": "dc_input_protection",
+    "Protección de polaridad inversa / TVS DC": "dc_input_protection",
+    "Filtro EMI DC": "emi_filter",
+    "Fusible DC rama auxiliar": "dc_fuse",
+    "Fusible de string FV": "dc_fuse",
     "Fusible DC de batería": "dc_fuse",
+    "Convertidor DC/DC aislado RS-485": "isolated_dc_dc_converter",
+    "Protección ESD RS-485": "rs485_esd_protection",
     "Seccionador FV DC": "disconnect_switch",
+    "Caja combinadora FV": "combiner_box",
+    "Cable FV DC": "cable",
+    "Cable DC batería": "cable",
+    "Cable AC salida": "cable",
+    "Barra colectora DC": "busbar",
+    "Tablero de distribución AC": "distribution_board",
     "Interruptor automático AC": "circuit_breaker",
     "Protector contra sobretensiones DC": "spd",
+    "Protector contra sobretensiones AC": "spd",
     "Interruptor diferencial AC": "rcd",
-    "Barra colectora DC": "busbar",
-    "Cable fotovoltaico DC": "cable",
-    "Conector fotovoltaico": "connector",
-    "Batería LiFePO4": "battery",
-    "Controlador MPPT": "mppt_controller",
-    "Inversor DC/AC": "inverter",
-    "Módulo fotovoltaico": "pv_module",
+    "Conector eléctrico": "connector",
+    "Bornera / terminal": "terminal_block",
+    "Cable de comunicaciones RS-485": "communication_cable",
+    "Terminación RS-485": "rs485_termination_network",
+    "Placa portadora electrónica": "carrier_board",
+    "Envolvente electrónica": "electronic_enclosure",
+    "Barra PE / tierra": "protective_earth_bar",
+    "Conductor PE": "grounding_conductor",
+    "Kit de unión equipotencial": "protective_bonding_kit",
     "Otro componente": None,
 }
 FAMILY_REQUIREMENT_VARIABLES = {
+    "Módulo fotovoltaico": {"pv_dc_power_estimate_w", "series_module_count", "parallel_string_count", "string_voc_cold_v"},
+    "Controlador MPPT": {"string_voc_cold_v", "string_vmp_hot_v", "array_isc_a", "pv_dc_power_estimate_w", "mppt_battery_charge_current_a"},
+    "Batería LiFePO4": {"battery_bank_nominal_energy_kwh", "inverter_dc_current_continuous_a", "inverter_dc_current_surge_a", "mppt_battery_charge_current_a"},
+    "BMS externo": {"inverter_dc_current_surge_a", "inverter_surge_duration_s"},
+    "Inversor DC/AC": {"inverter_dc_current_continuous_a", "inverter_dc_current_surge_a", "battery_terminal_voltage_under_load_min_v"},
+    "Medidor de energía AC": {"ac_active_power_w"},
     "Interfaz RS-485 aislada": set(),
-    "Convertidor DC/DC 12.8 V a 5 V": {"battery_voltage_nominal_v"},
+    "Placa ESP32-S3 DevKit": set(),
+    "Convertidor DC/DC 12.8 V a 5 V": {"battery_voltage_range_min_v", "battery_voltage_range_max_v"},
+    "Protección de entrada DC auxiliar": {"battery_voltage_range_max_v"},
+    "Filtro EMI DC": set(),
     "Fusible DC de batería": {"inverter_dc_current_continuous_a", "inverter_dc_current_surge_a"},
     "Seccionador FV DC": {"string_voc_cold_v", "pv_design_current_a"},
+    "Caja combinadora FV": {"string_voc_cold_v", "pv_design_current_a", "parallel_string_count"},
+    "Cable fotovoltaico DC": {"pv_design_current_a", "dc_voltage_drop_v", "corrected_ampacity_a"},
+    "Barra colectora DC": {"inverter_dc_current_continuous_a", "inverter_dc_current_surge_a"},
     "Interruptor automático AC": {"ac_active_power_w"},
     "Protector contra sobretensiones DC": {"string_voc_cold_v"},
     "Interruptor diferencial AC": set(),
-    "Barra colectora DC": {"inverter_dc_current_continuous_a", "inverter_dc_current_surge_a"},
-    "Cable fotovoltaico DC": {"pv_design_current_a", "dc_voltage_drop_v", "corrected_ampacity_a"},
-    "Conector fotovoltaico": {"pv_design_current_a"},
-    "Batería LiFePO4": {"battery_bank_nominal_energy_kwh", "inverter_dc_current_continuous_a", "inverter_dc_current_surge_a", "mppt_battery_charge_current_a"},
-    "Controlador MPPT": {"pv_dc_power_estimate_w", "mppt_battery_charge_current_a", "string_voc_cold_v", "string_vmp_hot_v"},
-    "Inversor DC/AC": {"inverter_dc_current_continuous_a", "inverter_dc_current_surge_a"},
-    "Módulo fotovoltaico": {"pv_dc_power_estimate_w", "string_voc_cold_v", "array_isc_a"},
+    "Conector fotovoltaico": {"pv_design_current_a", "string_voc_cold_v"},
+    "Bornera / terminal": set(),
+    "Cable de comunicaciones RS-485": set(),
+    "Terminación RS-485": set(),
+    "Placa portadora electrónica": set(),
+    "Envolvente electrónica": set(),
     "Otro componente": set(),
 }
-
-
 FAMILY_CANDIDATE_RULES = {
-    "Fusible DC de batería": [
-        ("rated_current_a", "inverter_dc_current_continuous_a", ">="),
-        ("rated_voltage_v", "battery_voltage_max_v", ">="),
-    ],
-    "Seccionador FV DC": [
-        ("rated_voltage_v", "string_voc_cold_v", ">="),
-        ("rated_current_a", "pv_design_current_a", ">="),
-    ],
-    "Protector contra sobretensiones DC": [
-        ("continuous_operating_voltage_uc_v", "string_voc_cold_v", ">="),
-    ],
-    "Barra colectora DC": [
-        ("rated_current_a", "inverter_dc_current_continuous_a", ">="),
-    ],
-    "Cable fotovoltaico DC": [
-        ("cable_ampacity_a", "pv_design_current_a", ">="),
-    ],
-    "Conector fotovoltaico": [
-        ("rated_voltage_v", "string_voc_cold_v", ">="),
-        ("rated_current_a", "pv_design_current_a", ">="),
-    ],
+    "Módulo fotovoltaico": [],
     "Controlador MPPT": [
         ("pv_input_voltage_max_v", "string_voc_cold_v", ">="),
         ("pv_short_circuit_current_max_a", "array_isc_a", ">="),
@@ -141,23 +237,107 @@ FAMILY_CANDIDATE_RULES = {
         ("mppt_voltage_min_v", "string_vmp_hot_v", "<="),
         ("mppt_voltage_max_v", "string_vmp_hot_v", ">="),
     ],
+    "Batería LiFePO4": [
+        ("discharge_current_max_a", "inverter_dc_current_continuous_a", ">="),
+        ("charge_current_max_a", "mppt_battery_charge_current_a", ">="),
+        ("nominal_energy_kwh", "battery_bank_nominal_energy_kwh", ">="),
+    ],
+    "BMS externo": [
+        ("bms_current_max_a", "inverter_dc_current_surge_a", ">="),
+    ],
     "Inversor DC/AC": [
-        ("rated_power_w", "ac_active_power_w", ">="),
+        ("ac_output_power_w", "ac_load_power_w", ">="),
         ("surge_power_w", "inverter_surge_power_w", ">="),
-        ("dc_input_voltage_min_v", "battery_voltage_min_v", "<="),
-        ("dc_input_voltage_max_v", "battery_voltage_max_v", ">="),
+        ("dc_input_voltage_min_v", "battery_terminal_voltage_under_load_min_v", "<="),
+        ("dc_input_voltage_max_v", "battery_voltage_range_max_v", ">="),
     ],
     "Convertidor DC/DC 12.8 V a 5 V": [
-        ("dc_input_voltage_min_v", "battery_voltage_min_v", "<="),
-        ("dc_input_voltage_max_v", "battery_voltage_max_v", ">="),
+        ("dc_input_voltage_min_v", "battery_voltage_range_min_v", "<="),
+        ("dc_input_voltage_max_v", "battery_voltage_range_max_v", ">="),
     ],
-    "Interfaz RS-485 aislada": [],
-    "Interruptor automático AC": [],
+    "Convertidor DC/DC aislado RS-485": [],
+    "Protección de entrada DC auxiliar": [
+        ("rated_voltage_v", "battery_voltage_range_max_v", ">="),
+    ],
+    "Protección de polaridad inversa / TVS DC": [
+        ("rated_voltage_v", "battery_voltage_range_max_v", ">="),
+    ],
+    "Filtro EMI DC": [],
+    "Fusible DC rama auxiliar": [],
+    "Fusible de string FV": [
+        ("rated_voltage_v", "string_voc_cold_v", ">="),
+        ("rated_current_a", "pv_design_current_a", ">="),
+    ],
+    "Fusible DC de batería": [
+        ("rated_current_a", "inverter_dc_current_continuous_a", ">="),
+        ("rated_voltage_v", "battery_voltage_range_max_v", ">="),
+    ],
+    "Protección ESD RS-485": [],
+    "Seccionador FV DC": [
+        ("rated_voltage_v", "string_voc_cold_v", ">="),
+        ("rated_current_a", "pv_design_current_a", ">="),
+    ],
+    "Caja combinadora FV": [
+        ("rated_voltage_v", "string_voc_cold_v", ">="),
+        ("rated_current_a", "pv_design_current_a", ">="),
+    ],
+    "Cable FV DC": [
+        ("cable_ampacity_a", "pv_design_current_a", ">="),
+    ],
+    "Cable DC batería": [
+        ("cable_ampacity_a", "inverter_dc_current_continuous_a", ">="),
+    ],
+    "Cable AC salida": [
+        ("rated_voltage_v", "ac_voltage_v", ">="),
+    ],
+    "Barra colectora DC": [
+        ("rated_current_a", "inverter_dc_current_continuous_a", ">="),
+    ],
+    "Tablero de distribución AC": [
+        ("rated_voltage_v", "ac_voltage_v", ">="),
+    ],
+    "Interruptor automático AC": [
+        ("rated_voltage_v", "ac_voltage_v", ">="),
+    ],
+    "Protector contra sobretensiones DC": [
+        ("continuous_operating_voltage_uc_v", "string_voc_cold_v", ">="),
+    ],
+    "Protector contra sobretensiones AC": [
+        ("continuous_operating_voltage_uc_v", "ac_voltage_v", ">="),
+    ],
     "Interruptor diferencial AC": [],
-    "Batería LiFePO4": [],
-    "Módulo fotovoltaico": [],
-    "Otro componente": [],
+    "Conector eléctrico": [],
+    "Bornera / terminal": [],
+    "Cable de comunicaciones RS-485": [],
+    "Terminación RS-485": [],
+    "Placa portadora electrónica": [],
+    "Envolvente electrónica": [],
+    "Barra PE / tierra": [],
+    "Conductor PE": [],
+    "Kit de unión equipotencial": [],
+    "Medidor de energía AC": [],
+    "Interfaz RS-485 aislada": [],
+    "Placa ESP32-S3 DevKit": [],
 }
+
+
+def _flatten_product_fields(value: Any, prefix: str = "") -> list[tuple[str, str]]:
+    """Flatten every provider field into label/value pairs for the compact product card."""
+    rows: list[tuple[str, str]] = []
+    if isinstance(value, dict):
+        for key in sorted(value):
+            nested = f"{prefix}.{key}" if prefix else str(key)
+            rows.extend(_flatten_product_fields(value[key], nested))
+    elif isinstance(value, (list, tuple)):
+        for index, nested_value in enumerate(value):
+            rows.extend(_flatten_product_fields(nested_value, f"{prefix}[{index}]"))
+    elif value is not None:
+        if isinstance(value, (str, int, float, bool)):
+            rendered = str(value)
+        else:
+            rendered = json.dumps(value, ensure_ascii=False, default=str)
+        rows.append((prefix or "value", rendered))
+    return rows
 
 
 def _component_label(component: dict[str, Any]) -> str:
@@ -261,22 +441,39 @@ def _selected_component_values(
     components: dict[str, dict[str, Any]],
     selected_ids: dict[str, str | None],
 ) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+    """Collect only canonical variables participating in the equation graph.
+
+    Per-instance electronics (each isolated RS-485 interface, DevKit, EMI filter,
+    DC/DC and mounting accessory) retain their own attributes on the component
+    records and must not collide as global system variables.
+    """
+    formula_catalog = get_equation_inventory()
+    formula_variables = {
+        name
+        for formula in formula_catalog
+        for name in [*formula.get("inputs", []), formula.get("output")]
+        if name
+    }
     values: dict[str, dict[str, Any]] = {}
     conflicts: list[dict[str, Any]] = []
-    for slot_label, component_id in selected_ids.items():
+    for slot_id, component_id in selected_ids.items():
         if not component_id or component_id not in components:
             continue
         component = components[component_id]
         for variable_id, record in _component_attribute_values(component).items():
+            if variable_id not in formula_variables:
+                continue
             if variable_id in values:
                 current = values[variable_id]
-                if str(current.get("value")) != str(record.get("value")):
+                if str(current.get("value")) != str(record.get("value")) or str(current.get("unit")) != str(record.get("unit")):
                     conflicts.append({
                         "variable_id": variable_id,
                         "first_component": current.get("component"),
                         "first_value": current.get("value"),
+                        "first_unit": current.get("unit"),
                         "second_component": record.get("component"),
                         "second_value": record.get("value"),
+                        "second_unit": record.get("unit"),
                     })
                     values[variable_id] = {
                         "value": None,
@@ -345,6 +542,12 @@ def _add_manual_value() -> None:
             "parallel_string_count",
             "battery_modules_series_count",
             "battery_strings_parallel_count",
+            "inverter_units_series_count",
+            "inverter_units_parallel_count",
+            "inverter_total_unit_count",
+            "mppt_controller_unit_count",
+            "module_total_count",
+            "battery_module_total_count",
         }
         if variable_id in discrete_variables:
             if value < 1 or not value.is_integer():
@@ -455,6 +658,8 @@ def _supplier_credentials() -> SupplierCredentials:
             "mouser_api_key": str(st.secrets.get("MOUSER_API_KEY", "") or ""),
             "nexar_client_id": str(st.secrets.get("NEXAR_CLIENT_ID", "") or ""),
             "nexar_client_secret": str(st.secrets.get("NEXAR_CLIENT_SECRET", "") or ""),
+            "digikey_client_id": str(st.secrets.get("DIGIKEY_CLIENT_ID", "") or ""),
+            "digikey_client_secret": str(st.secrets.get("DIGIKEY_CLIENT_SECRET", "") or ""),
         }
     except Exception:
         secret_values = {}
@@ -462,6 +667,8 @@ def _supplier_credentials() -> SupplierCredentials:
         mouser_api_key=secret_values.get("mouser_api_key") or os.getenv("MOUSER_API_KEY"),
         nexar_client_id=secret_values.get("nexar_client_id") or os.getenv("NEXAR_CLIENT_ID"),
         nexar_client_secret=secret_values.get("nexar_client_secret") or os.getenv("NEXAR_CLIENT_SECRET"),
+        digikey_client_id=secret_values.get("digikey_client_id") or os.getenv("DIGIKEY_CLIENT_ID"),
+        digikey_client_secret=secret_values.get("digikey_client_secret") or os.getenv("DIGIKEY_CLIENT_SECRET"),
     )
 
 
@@ -580,10 +787,10 @@ def _add_supplier_constraint() -> None:
 
 
 def _render_supplier_search(result: dict[str, Any] | None) -> None:
-    st.subheader("5. Búsqueda comercial universal")
+    st.subheader("5. Búsqueda comercial universal y abastecimiento regional")
     st.caption(
-        "Consulta catálogos de componentes y contrasta atributos que el proveedor realmente devuelve "
-        "contra restricciones derivadas o definidas por el usuario."
+        "Consulta en línea los catálogos habilitados y contrasta sus atributos contra las "
+        "restricciones derivadas de la configuración eléctrica."
     )
     credentials = _supplier_credentials()
     statuses = provider_status(credentials)
@@ -600,27 +807,89 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
         hide_index=True,
     )
 
-    family_options = [
-        "Interfaz RS-485 aislada",
-        "Convertidor DC/DC 12.8 V a 5 V",
-        "Fusible DC de batería",
-        "Seccionador FV DC",
-        "Interruptor automático AC",
-        "Protector contra sobretensiones DC",
-        "Interruptor diferencial AC",
-        "Barra colectora DC",
-        "Cable fotovoltaico DC",
-        "Conector fotovoltaico",
-        "Batería LiFePO4",
-        "Controlador MPPT",
-        "Inversor DC/AC",
-        "Módulo fotovoltaico",
-        "Otro componente",
-    ]
+    family_options = sorted(FAMILY_CANDIDATE_RULES)
+    current_family = st.session_state.get("inverse_supplier_family", "Módulo fotovoltaico")
+    if current_family not in family_options:
+        current_family = "Módulo fotovoltaico"
     family_label = st.selectbox(
-        "Familia / función del componente que falta",
+        "Familia / función del componente",
         family_options,
+        index=family_options.index(current_family),
         key="inverse_supplier_family",
+    )
+
+    country_options = {
+        "Perú": ("PE", "PEN"),
+        "Estados Unidos": ("US", "USD"),
+        "México": ("MX", "MXN"),
+        "Brasil": ("BR", "BRL"),
+        "Chile": ("CL", "CLP"),
+        "Colombia": ("CO", "COP"),
+        "Reino Unido": ("GB", "GBP"),
+        "Alemania": ("DE", "EUR"),
+        "España": ("ES", "EUR"),
+        "Otro país (código ISO)": ("", "USD"),
+    }
+    country_names = list(country_options)
+    current_country = st.session_state.get("inverse_destination_country_name", "Perú")
+    if current_country not in country_options:
+        current_country = "Perú"
+    region_col, currency_col, policy_col = st.columns([1.5, 1, 1.8])
+    country_name = region_col.selectbox(
+        "País de mercado / destino",
+        country_names,
+        index=country_names.index(current_country),
+        key="inverse_destination_country_name",
+    )
+    country_code, suggested_currency = country_options[country_name]
+    if not country_code:
+        custom_country_col, custom_code_col = st.columns([2, 1])
+        country_name = custom_country_col.text_input(
+            "Nombre del país de destino",
+            value=st.session_state.get("inverse_custom_country_name", ""),
+            key="inverse_custom_country_name",
+        ).strip() or "Destino personalizado"
+        country_code = custom_code_col.text_input(
+            "Código ISO 3166-1 alfa-2",
+            value=st.session_state.get("inverse_custom_country_code", ""),
+            max_chars=2,
+            key="inverse_custom_country_code",
+            help="Dos letras, por ejemplo PE, AR, EC, BO o CA.",
+        ).strip().upper()
+        if len(country_code) != 2 or not country_code.isalpha():
+            st.warning("Introduce un código de país ISO de dos letras para consultar proveedores.")
+            country_code = "US"
+        suggested_currency = "USD"
+    currency_options = ["PEN", "USD", "EUR", "MXN", "BRL", "CLP", "COP", "GBP", "Otra (ISO-4217)"]
+    current_currency = st.session_state.get("inverse_destination_currency", suggested_currency)
+    if current_currency not in currency_options:
+        current_currency = suggested_currency
+    currency = currency_col.selectbox(
+        "Moneda",
+        currency_options,
+        index=currency_options.index(current_currency) if current_currency in currency_options else 1,
+        key="inverse_destination_currency",
+    )
+    if currency == "Otra (ISO-4217)":
+        currency = currency_col.text_input(
+            "Código ISO 4217",
+            value=st.session_state.get("inverse_custom_currency", "USD"),
+            max_chars=3,
+            key="inverse_custom_currency",
+        ).strip().upper()
+        if len(currency) != 3 or not currency.isalpha():
+            st.warning("La moneda debe ser un código ISO 4217 de tres letras.")
+            currency = "USD"
+    delivery_policy = policy_col.selectbox(
+        "Política de abastecimiento",
+        ["Permitir candidatos sin entrega confirmada", "Solo entrega confirmada al país"],
+        key="inverse_delivery_policy",
+    )
+    strict_delivery = delivery_policy.startswith("Solo")
+    st.caption(
+        f"Mercado consultado: {country_name} ({country_code}) · {currency}. "
+        "Nexar puede contextualizar inventario por país, pero no garantiza el envío a ese destino. "
+        "Mouser Search no proporciona por sí solo confirmación de entrega regional."
     )
 
     automatic_constraints = _auto_supplier_constraints(family_label, result)
@@ -628,46 +897,43 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
     constraints = dict(automatic_constraints)
     overridden = sorted(set(constraints).intersection(manual_constraints))
     constraints.update(manual_constraints)
-
     if automatic_constraints:
-        st.markdown("**Restricciones derivadas de ecuaciones**")
-        auto_rows = [
-            {
-                "Atributo comercial": item,
-                "Condición": f"{rule['operator']} {rule['value']} {rule.get('unit') or ''}",
-                "Origen": rule.get("source_variable"),
-            }
-            for item, rule in automatic_constraints.items()
-        ]
-        st.dataframe(pd.DataFrame(auto_rows), use_container_width=True, hide_index=True)
+        st.markdown("**Requisitos derivados de las ecuaciones**")
+        st.dataframe(
+            pd.DataFrame([
+                {
+                    "Atributo": attribute_id,
+                    "Condición": f"{rule['operator']} {rule['value']} {rule.get('unit') or ''}",
+                    "Origen": rule.get("source_variable") or rule.get("source"),
+                }
+                for attribute_id, rule in automatic_constraints.items()
+            ]),
+            use_container_width=True,
+            hide_index=True,
+        )
     else:
         st.info(
-            "No hay restricciones automáticas calculables para esta familia con los datos actuales. "
-            "Agrega criterios explícitos o utiliza una consulta MPN/descriptiva."
+            "No hay requisitos automáticos suficientes para esta familia. "
+            "La búsqueda por MPN seguirá disponible, pero la compatibilidad quedará en HOLD."
         )
     if overridden:
-        st.warning(
-            "Los filtros manuales reemplazan las condiciones automáticas para estos atributos: "
-            + ", ".join(overridden)
-        )
+        st.warning("Los filtros manuales sustituyen los automáticos para: " + ", ".join(overridden))
 
     with st.expander("Definir o refinar filtros paramétricos", expanded=False):
         _add_supplier_constraint()
         current_filters = st.session_state.get("inverse_supplier_manual_constraints", {})
         if current_filters:
             definitions = {item["id"]: item for item in get_attributes()}
-            st.dataframe(
-                pd.DataFrame([
-                    {
-                        "Atributo": definitions.get(key, {}).get("label", key),
-                        "ID": key,
-                        "Condición": f"{rule['operator']} {rule['value']} {rule.get('unit') or ''}",
-                    }
-                    for key, rule in current_filters.items()
-                ]),
-                use_container_width=True,
-                hide_index=True,
-            )
+            st.dataframe(pd.DataFrame([
+                {
+                    "Atributo": definitions.get(key, {}).get("label", key),
+                    "ID": key,
+                    "Operador": rule.get("operator"),
+                    "Límite": rule.get("value", rule.get("values", rule.get("lower"))),
+                    "Unidad": rule.get("unit") or "—",
+                }
+                for key, rule in current_filters.items()
+            ]), use_container_width=True, hide_index=True)
             remove_id = st.selectbox(
                 "Filtro manual que se retirará",
                 list(current_filters),
@@ -688,18 +954,18 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
         for attribute_id, rule in constraints.items()
     }
     exact_mpn = st.text_input(
-        "MPN exacto / código de parte (opcional)",
+        "MPN exacto / código de fabricante (opcional)",
         placeholder="Ej. ISO1410DWR, XTRA2210N-XDS2",
         key="inverse_supplier_mpn",
     )
-    c1, c2 = st.columns([3, 1])
-    custom_query = c1.text_input(
-        "Búsqueda por descripción / características",
-        placeholder="Ej. aislamiento galvánico, 3.3 V logic, half-duplex",
+    search_col, limit_col = st.columns([3, 1])
+    custom_query = search_col.text_input(
+        "Descripción / características adicionales",
+        placeholder="Ej. aislamiento galvánico, 3.3 V UART, half-duplex",
         key="inverse_supplier_query",
     )
-    limit = c2.number_input(
-        "Resultados por proveedor",
+    limit = limit_col.number_input(
+        "Resultados/proveedor",
         min_value=1,
         max_value=50,
         value=20,
@@ -710,44 +976,82 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
     search_query = f"MPN EXACTO: {exact_mpn.strip()}" if exact_mpn.strip() else generated_query
     st.caption(f"Consulta generada: {search_query}")
 
-    with st.expander("Registrar un equipo o una oferta OEM / distribuidor", expanded=False):
-        st.caption(
-            "Úsalo para módulos FV, MPPT, inversores, baterías y equipos industriales que no estén "
-            "indexados en Mouser/Octopart. El registro es una cotización/candidato declarado, no verificación OEM."
-        )
+    configured_sources = [
+        item["provider"] for item in statuses
+        if item["configured"] and item["provider"] in {"Mouser", "Nexar / Octopart", "DigiKey"}
+    ]
+    selected_sources = st.multiselect(
+        "Catálogos a consultar",
+        ["Mouser", "Nexar / Octopart", "DigiKey"],
+        default=configured_sources,
+        key="inverse_supplier_sources",
+    )
+
+    refresh_col, interval_col = st.columns([1.6, 1])
+    auto_refresh = refresh_col.toggle(
+        "Actualizar automáticamente",
+        value=st.session_state.get("inverse_supplier_auto_refresh", False),
+        key="inverse_supplier_auto_refresh",
+        help="Vuelve a consultar las API mientras la sesión está activa. Se aplican las cuotas y límites de cada proveedor.",
+    )
+    refresh_interval = interval_col.selectbox(
+        "Intervalo",
+        [300, 900, 1800, 3600],
+        index=0,
+        format_func=lambda value: {300: "5 min", 900: "15 min", 1800: "30 min", 3600: "60 min"}[value],
+        key="inverse_supplier_refresh_interval",
+    )
+
+    with st.expander("Registrar oferta OEM / distribuidor no indexada", expanded=False):
         with st.form("inverse-manual-supplier-candidate", clear_on_submit=True):
             manufacturer = st.text_input("Fabricante", key="inverse-manual-manufacturer")
-            mpn = st.text_input("Modelo / MPN / código de fabricante", key="inverse-manual-mpn")
+            mpn = st.text_input("Modelo / MPN", key="inverse-manual-mpn")
             seller = st.text_input("Distribuidor / vendedor", key="inverse-manual-seller")
-            description = st.text_input("Descripción del producto", key="inverse-manual-description")
+            description = st.text_input("Descripción", key="inverse-manual-description")
             datasheet_url = st.text_input("URL de ficha técnica OEM", key="inverse-manual-datasheet")
             product_url = st.text_input("URL de producto / cotización", key="inverse-manual-product-url")
-            availability = st.text_input("Disponibilidad / stock declarado", key="inverse-manual-stock")
+            image_url = st.text_input("URL de imagen (opcional)", key="inverse-manual-image-url")
+            availability = st.text_input("Stock / disponibilidad declarada", key="inverse-manual-stock")
             c1, c2 = st.columns(2)
-            raw_price = c1.text_input("Precio unitario (opcional)", key="inverse-manual-price")
-            currency = c2.selectbox(
+            raw_price = c1.text_input("Precio unitario", key="inverse-manual-price")
+            manual_currency = c2.selectbox(
                 "Moneda",
-                ["USD", "PEN", "EUR", "CNY", "MXN", "BRL"],
+                ["PEN", "USD", "EUR", "MXN", "BRL", "CLP", "COP", "GBP"],
+                index=0 if currency == "PEN" else 1,
                 key="inverse-manual-currency",
             )
-            quote_reference = st.text_input("Referencia / número de cotización", key="inverse-manual-quote-reference")
-            submitted_manual_candidate = st.form_submit_button("Registrar candidato OEM / distribuidor")
+            c3, c4 = st.columns(2)
+            shipping_raw = c3.text_input("Flete", key="inverse-manual-shipping")
+            tax_raw = c4.text_input("Impuestos / gestión", key="inverse-manual-taxes")
+            quote_reference = st.text_input("N.º de cotización", key="inverse-manual-quote-reference")
+            delivery_confirmed = st.checkbox(
+                f"El vendedor confirmó la entrega en {country_name}",
+                value=False,
+                key="inverse-manual-delivery-confirmed",
+            )
+            delivery_evidence = st.text_input("Evidencia de entrega / condición comercial", key="inverse-manual-delivery-evidence")
+            submitted_manual_candidate = st.form_submit_button("Registrar oferta")
 
         if submitted_manual_candidate:
             if not manufacturer.strip() and not mpn.strip():
-                st.error("Indica al menos el fabricante o el código/MPN del equipo.")
+                st.error("Indica al menos fabricante o MPN.")
             else:
-                unit_price = None
-                if raw_price.strip():
-                    try:
-                        unit_price = float(raw_price.strip().replace(",", "."))
-                    except ValueError:
-                        st.error("El precio debe ser numérico.")
-                        unit_price = -1.0
-                    if unit_price is not None and (unit_price < 0 or not math_is_finite(unit_price)):
-                        st.error("El precio debe ser finito y no negativo.")
-                        unit_price = -1.0
-                if unit_price != -1.0:
+                try:
+                    def parse_optional_money(raw: str, label: str) -> float | None:
+                        if not raw.strip():
+                            return None
+                        value = float(raw.strip().replace(",", "."))
+                        if not math_is_finite(value) or value < 0:
+                            raise ValueError(f"{label} debe ser finito y no negativo.")
+                        return value
+                    unit_price = parse_optional_money(raw_price, "Precio")
+                    shipping_cost = parse_optional_money(shipping_raw, "Flete")
+                    tax_cost = parse_optional_money(tax_raw, "Impuestos")
+                    if delivery_confirmed and (not quote_reference.strip() or not delivery_evidence.strip()):
+                        raise ValueError("La entrega confirmada requiere número de cotización y evidencia.")
+                except ValueError as exc:
+                    st.error(str(exc))
+                else:
                     manual_candidate = {
                         "provider": "OEM / Distribuidor (manual)",
                         "retrieved_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -758,7 +1062,7 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                         "category": family_label,
                         "datasheet_url": datasheet_url.strip() or None,
                         "product_url": product_url.strip() or None,
-                        "image_url": None,
+                        "image_url": image_url.strip() or None,
                         "availability": availability.strip() or "Por cotizar",
                         "stock_quantity": None,
                         "lifecycle": None,
@@ -766,14 +1070,22 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                         "minimum_order_quantity": None,
                         "order_multiple": None,
                         "price_breaks": (
-                            [{"quantity": 1, "price": unit_price, "currency": currency}]
+                            [{"quantity": 1, "price": unit_price, "currency": manual_currency}]
                             if unit_price is not None else []
                         ),
                         "unit_price": unit_price,
-                        "currency": currency if unit_price is not None else None,
+                        "currency": manual_currency if unit_price is not None else None,
+                        "shipping_cost": shipping_cost,
+                        "tax_cost": tax_cost,
                         "seller": seller.strip() or None,
                         "quote_reference": quote_reference.strip() or None,
                         "manual_quote": True,
+                        "delivery_country": country_code,
+                        "market_context_country": country_code,
+                        "market_context_currency": manual_currency,
+                        "delivery_confirmed": bool(delivery_confirmed),
+                        "delivery_status": "DELIVERY_CONFIRMED" if delivery_confirmed else "DELIVERY_HOLD",
+                        "delivery_evidence": delivery_evidence.strip() or None,
                         "attributes": {},
                         "canonical_attributes": {},
                         "unmapped_attributes": [],
@@ -784,99 +1096,92 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                     st.session_state["inverse_supplier_query_used"] = search_query
                     st.session_state["inverse_supplier_family_used"] = family_label
                     st.session_state["inverse_supplier_constraints_used"] = constraints
-                    st.success("Candidato manual registrado en esta sesión como no verificado.")
+                    st.session_state["inverse_supplier_destination_context"] = {
+                        "country": country_code,
+                        "currency": currency,
+                        "strict_delivery": strict_delivery,
+                    }
+                    st.success("Oferta agregada como candidato no verificado.")
                     st.rerun()
 
-    configured_sources = [
-        item["provider"] for item in statuses
-        if item["configured"] and item["provider"] in {"Mouser", "Nexar / Octopart"}
-    ]
-    selected_sources = st.multiselect(
-        "Catálogos a consultar",
-        ["Mouser", "Nexar / Octopart"],
-        default=configured_sources,
-        key="inverse_supplier_sources",
+    manual_trigger = bool(st.session_state.pop("inverse_supplier_trigger_search", False))
+    search_clicked = st.button(
+        "Buscar alternativas comerciales",
+        type="primary",
+        key="inverse_supplier_search",
+        use_container_width=True,
     )
+    if search_clicked or manual_trigger:
+        search_config = {
+            "query": generated_query,
+            "exact_mpn": exact_mpn,
+            "sources": selected_sources,
+            "credentials": credentials,
+            "limit": int(limit),
+            "country": country_code,
+            "currency": currency,
+            "refresh_details": True,
+        }
+        found, errors = _fetch_supplier_candidates(**search_config)
+        manual_results = [
+            item for item in st.session_state.get("inverse_supplier_results", [])
+            if item.get("manual_quote")
+        ]
+        st.session_state["inverse_supplier_search_config"] = search_config
+        st.session_state["inverse_supplier_results"] = found + manual_results
+        st.session_state["inverse_supplier_errors"] = errors
+        st.session_state["inverse_supplier_query_used"] = search_query
+        st.session_state["inverse_supplier_family_used"] = family_label
+        st.session_state["inverse_supplier_constraints_used"] = constraints
+        st.session_state["inverse_supplier_destination_context"] = {
+            "country": country_code,
+            "currency": currency,
+            "strict_delivery": strict_delivery,
+        }
+        st.session_state["inverse_supplier_last_refresh_utc"] = datetime.now(timezone.utc).isoformat()
 
-    if st.button("Buscar alternativas comerciales", type="primary", key="inverse_supplier_search"):
-        found: list[dict[str, Any]] = []
-        errors: list[str] = []
-        if not selected_sources:
-            st.warning("Selecciona al menos una fuente configurada.")
-        else:
-            for source in selected_sources:
-                try:
-                    if source == "Mouser":
-                        if not credentials.mouser_api_key:
-                            errors.append("Mouser: falta MOUSER_API_KEY.")
-                            continue
-                        if exact_mpn.strip():
-                            found.extend(search_mouser_part_number(
-                                exact_mpn,
-                                api_key=credentials.mouser_api_key,
-                                limit=int(limit),
-                            ))
-                        else:
-                            found.extend(search_mouser(
-                                generated_query,
-                                api_key=credentials.mouser_api_key,
-                                limit=int(limit),
-                            ))
-                    elif source == "Nexar / Octopart":
-                        if not credentials.nexar_client_id or not credentials.nexar_client_secret:
-                            errors.append("Nexar: faltan NEXAR_CLIENT_ID / NEXAR_CLIENT_SECRET.")
-                            continue
-                        found.extend(search_nexar(
-                            exact_mpn.strip() or generated_query,
-                            client_id=credentials.nexar_client_id,
-                            client_secret=credentials.nexar_client_secret,
-                            country="PE",
-                            currency="USD",
-                            limit=int(limit),
-                            exact_mpn=bool(exact_mpn.strip()),
-                        ))
-                except Exception as exc:
-                    errors.append(f"{source}: {type(exc).__name__}: {exc}")
+    def render_candidate_cards() -> None:
+        candidates = st.session_state.get("inverse_supplier_results", [])
+        for message in st.session_state.get("inverse_supplier_errors", []):
+            st.warning(message)
+        if not candidates:
+            st.info("No hay resultados. Ejecuta una búsqueda cuando existan credenciales configuradas.")
+            return
 
-            st.session_state["inverse_supplier_results"] = found
-            st.session_state["inverse_supplier_errors"] = errors
-            st.session_state["inverse_supplier_query_used"] = search_query
-            st.session_state["inverse_supplier_family_used"] = family_label
-            st.session_state["inverse_supplier_constraints_used"] = constraints
-            st.rerun()
-
-    for message in st.session_state.get("inverse_supplier_errors", []):
-        st.warning(message)
-
-    candidates = st.session_state.get("inverse_supplier_results", [])
-    if candidates:
         used_query = st.session_state.get("inverse_supplier_query_used")
+        used_context = st.session_state.get("inverse_supplier_destination_context", {})
         if used_query and used_query != search_query:
-            st.warning(
-                "Los resultados mostrados pertenecen a una consulta anterior. "
-                "Ejecuta nuevamente la búsqueda para evaluar con los filtros actuales."
-            )
-        evaluation_constraints = st.session_state.get(
-            "inverse_supplier_constraints_used",
-            constraints,
-        )
+            st.warning("Los resultados corresponden a una consulta anterior. Ejecuta una búsqueda nueva.")
+        if used_context and used_context.get("country") != country_code:
+            st.warning("Los resultados corresponden a otro país de mercado. Ejecuta una búsqueda nueva.")
+
         evaluations = [
-            evaluate_candidate_constraints(item, evaluation_constraints)
+            evaluate_candidate_constraints(item, st.session_state.get("inverse_supplier_constraints_used", constraints))
             for item in candidates
         ]
-        st.caption(f"{len(candidates)} resultados · vista compacta de producto")
-        for index, item in enumerate(candidates):
+        visible_indices = [
+            index for index, item in enumerate(candidates)
+            if not strict_delivery or item.get("delivery_confirmed") is True
+        ]
+        st.caption(f"{len(visible_indices)} de {len(candidates)} resultados visibles")
+        if strict_delivery and not visible_indices:
+            st.warning(
+                "La política exige entrega confirmada. El país de mercado de Nexar y el catálogo de Mouser "
+                "no confirman por sí solos el envío al destino; registra una cotización verificable."
+            )
+
+        for index in visible_indices:
+            item = candidates[index]
             evaluation = evaluations[index]
             mapped = item.get("canonical_attributes") or {}
             mapped_count = sum(
-                record.get("value") is not None
-                for record in mapped.values()
-                if isinstance(record, dict)
+                1 for record in mapped.values()
+                if isinstance(record, dict) and record.get("value") is not None
             )
-            prices = item.get("price_breaks") or []
+            price_breaks = item.get("price_breaks") or []
             price_text = " · ".join(
                 f"{price.get('quantity') or '1'}+: {price.get('price')} {price.get('currency') or ''}".strip()
-                for price in prices[:3]
+                for price in price_breaks[:3]
             ) or (
                 f"{item.get('unit_price')} {item.get('currency') or ''}".strip()
                 if item.get("unit_price") is not None else "Precio no publicado"
@@ -884,22 +1189,26 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
             stock_text = item.get("stock_quantity")
             if stock_text is None:
                 stock_text = item.get("availability") or "Stock no informado"
-            lead_text = item.get("lead_time_days") or item.get("lead_time") or "Plazo no informado"
-            lifecycle_text = item.get("lifecycle") or "Ciclo de vida no informado"
-            updated_text = item.get("retrieved_at_utc") or "Fecha no informada"
+            delivery_text = "CONFIRMADA" if item.get("delivery_confirmed") is True else "NO CONFIRMADA"
+            market_country = item.get("market_context_country") or "Sin filtro regional"
             labels = [
-                ("ESTADO", evaluation.get("status") or "HOLD"),
+                ("COMPATIBILIDAD", evaluation.get("status") or "HOLD"),
+                ("ENTREGA", delivery_text),
+                ("MERCADO", market_country),
+                ("MONEDA API", item.get("market_context_currency") or item.get("currency") or "No informada"),
                 ("FUENTE", item.get("provider") or "—"),
                 ("FABRICANTE", item.get("manufacturer") or "—"),
                 ("MPN", item.get("mpn") or "Sin MPN"),
                 ("DISTRIBUIDOR", item.get("seller") or "—"),
-                ("N.º DISTRIBUIDOR", item.get("distributor_part_number") or "—"),
+                ("SKU DISTRIBUIDOR", item.get("distributor_part_number") or "—"),
                 ("STOCK", stock_text),
                 ("PRECIO", price_text),
-                ("PLAZO", lead_text),
-                ("CICLO DE VIDA", lifecycle_text),
+                ("FLETE", item.get("shipping_cost") if item.get("shipping_cost") is not None else "No cotizado"),
+                ("IMPUESTOS", item.get("tax_cost") if item.get("tax_cost") is not None else "No cotizados"),
+                ("PLAZO", item.get("lead_time_days") or item.get("lead_time") or "No informado"),
+                ("ACTUALIZADO UTC", item.get("retrieved_at_utc") or "No informado"),
                 ("ATRIBUTOS MAPEADOS", f"{mapped_count}/{len(mapped)}"),
-                ("ACTUALIZADO UTC", updated_text),
+                ("FRESCURA COMERCIAL", item.get("commercial_data_freshness") or "Según proveedor"),
             ]
             with st.container(border=True):
                 image_col, details_col = st.columns([0.8, 5.2], vertical_alignment="center")
@@ -924,228 +1233,629 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                     for label, value in labels
                 )
                 details_col.markdown(chips, unsafe_allow_html=True)
-                technical_labels = []
+                tech_labels = []
                 for attribute_id, record in mapped.items():
                     if not isinstance(record, dict) or record.get("value") is None:
                         continue
                     definition = next(
-                        (
-                            attribute for attribute in get_attributes()
-                            if attribute.get("id") == attribute_id
-                        ),
+                        (attribute for attribute in get_attributes() if attribute.get("id") == attribute_id),
                         {},
                     )
-                    attribute_label = definition.get("label") or attribute_id
-                    attribute_unit = record.get("unit") or definition.get("unit") or ""
-                    technical_labels.append(
+                    tech_labels.append(
                         f"<span style='display:inline-block;border:1px solid rgba(128,128,128,.25);"
                         f"border-radius:3px;padding:1px 5px;margin:2px 3px 2px 0;font-size:10px;'>"
-                        f"{html.escape(str(attribute_label))}: "
+                        f"{html.escape(str(definition.get('label') or attribute_id))}: "
                         f"<b>{html.escape(str(record.get('value')))} "
-                        f"{html.escape(str(attribute_unit))}</b></span>"
+                        f"{html.escape(str(record.get('unit') or definition.get('unit') or ''))}</b></span>"
                     )
                 for raw_attribute in item.get("unmapped_attributes") or []:
-                    if not isinstance(raw_attribute, dict):
-                        continue
-                    raw_label = raw_attribute.get("raw_label")
-                    raw_value = raw_attribute.get("raw_value")
-                    if raw_label is None:
-                        continue
-                    technical_labels.append(
-                        f"<span style='display:inline-block;border:1px dashed rgba(128,128,128,.45);"
-                        f"border-radius:3px;padding:1px 5px;margin:2px 3px 2px 0;font-size:10px;'>"
-                        f"{html.escape(str(raw_label))}: "
-                        f"<b>{html.escape(str(raw_value if raw_value is not None else 'Sin valor'))}</b>"
-                        f" · sin mapear</span>"
-                    )
-                if technical_labels:
-                    details_col.markdown(
-                        " ".join(technical_labels),
-                        unsafe_allow_html=True,
-                    )
+                    if isinstance(raw_attribute, dict) and raw_attribute.get("raw_label") is not None:
+                        tech_labels.append(
+                            f"<span style='display:inline-block;border:1px dashed rgba(128,128,128,.45);"
+                            f"border-radius:3px;padding:1px 5px;margin:2px 3px 2px 0;font-size:10px;'>"
+                            f"{html.escape(str(raw_attribute.get('raw_label')))}: "
+                            f"<b>{html.escape(str(raw_attribute.get('raw_value') or 'Sin valor'))}</b> · sin mapear</span>"
+                        )
+                if tech_labels:
+                    details_col.markdown(" ".join(tech_labels), unsafe_allow_html=True)
                 if item.get("datasheet_url"):
-                    details_col.markdown(f"[Datasheet]({item['datasheet_url']})")
-        selected_index = st.selectbox(
-            "Candidato para inspección / incorporación",
-            list(range(len(candidates))),
-            format_func=lambda value: (
-                f"{evaluations[value].get('status')} · "
-                f"{candidates[value].get('manufacturer') or 'Fabricante desconocido'} · "
-                f"{candidates[value].get('mpn') or 'MPN desconocido'} · "
-                f"{candidates[value].get('provider')}"
-            ),
-            key="inverse_supplier_candidate",
-        )
-        selected_candidate = candidates[selected_index]
-        st.markdown(f"**Estado de contraste:** {evaluations[selected_index].get('status')}")
-        if evaluations[selected_index].get("checks"):
-            st.dataframe(
-                pd.DataFrame(evaluations[selected_index]["checks"]),
-                use_container_width=True,
-                hide_index=True,
-            )
-        if selected_candidate.get("unmapped_attributes"):
-            with st.expander("Atributos de catálogo sin mapeo canónico"):
-                st.dataframe(
-                    pd.DataFrame(selected_candidate["unmapped_attributes"]),
-                    use_container_width=True,
-                    hide_index=True,
-                )
-        if selected_candidate.get("datasheet_url"):
-            st.link_button("Abrir datasheet", selected_candidate["datasheet_url"])
-        if selected_candidate.get("product_url"):
-            st.link_button("Abrir oferta / producto", selected_candidate["product_url"])
+                    details_col.markdown(f"[Datasheet OEM]({item['datasheet_url']})")
+                if item.get("product_url"):
+                    details_col.markdown(f"[Producto / oferta]({item['product_url']})")
+                with details_col.expander("Todos los datos técnicos y comerciales · campos originales del proveedor"):
+                    full_fields = _flatten_product_fields({
+                        "registro_normalizado": {
+                            key: value for key, value in item.items()
+                            if key != "raw_provider"
+                        },
+                        "respuesta_original": item.get("raw_provider") or {},
+                    })
+                    full_chips = " ".join(
+                        f"<span style='display:inline-block;border:1px solid rgba(128,128,128,.25);"
+                        f"border-radius:3px;padding:2px 5px;margin:2px 3px 2px 0;font-size:10px;'>"
+                        f"<b>{html.escape(field)}</b>: {html.escape(value)}</span>"
+                        for field, value in full_fields
+                    )
+                    details_col.markdown(full_chips, unsafe_allow_html=True)
 
-        if st.button("Incorporar como candidato no verificado", key="inverse_supplier_add_candidate"):
-            manufacturer_key = (selected_candidate.get("manufacturer") or "").strip().casefold()
-            mpn_key = (selected_candidate.get("mpn") or "").strip().casefold()
-            if mpn_key:
-                identity_key = f"{manufacturer_key}|{mpn_key}"
-            else:
-                identity_key = "|".join([
+        if visible_indices:
+            selected_index = st.selectbox(
+                "Candidato para incorporar",
+                visible_indices,
+                format_func=lambda index: (
+                    f"{candidates[index].get('manufacturer') or 'Fabricante desconocido'} · "
+                    f"{candidates[index].get('mpn') or 'MPN no informado'} · "
+                    f"{candidates[index].get('provider')}"
+                ),
+                key="inverse_supplier_candidate",
+            )
+            selected_candidate = candidates[selected_index]
+            selected_evaluation = evaluations[selected_index]
+            if selected_evaluation.get("checks"):
+                st.dataframe(pd.DataFrame(selected_evaluation["checks"]), use_container_width=True, hide_index=True)
+            if selected_candidate.get("unmapped_attributes"):
+                with st.expander("Atributos de proveedor sin mapear"):
+                    st.dataframe(pd.DataFrame(selected_candidate["unmapped_attributes"]), use_container_width=True, hide_index=True)
+
+            if st.button("Incorporar como candidato no verificado", key="inverse_supplier_add_candidate"):
+                manufacturer_key = (selected_candidate.get("manufacturer") or "").strip().casefold()
+                mpn_key = (selected_candidate.get("mpn") or "").strip().casefold()
+                identity_key = f"{manufacturer_key}|{mpn_key}" if mpn_key else "|".join([
                     str(selected_candidate.get("provider") or ""),
                     manufacturer_key,
                     str(selected_candidate.get("description") or "").strip().casefold(),
                 ])
-            component_id = "SUP:" + hashlib.sha256(identity_key.encode("utf-8")).hexdigest()[:16]
-
-            offer_record = {
-                "provider": selected_candidate.get("provider"),
-                "distributor_part_number": selected_candidate.get("distributor_part_number"),
-                "seller": selected_candidate.get("seller"),
-                "availability": selected_candidate.get("availability"),
-                "stock_quantity": selected_candidate.get("stock_quantity"),
-                "price_breaks": selected_candidate.get("price_breaks") or [],
-                "lead_time": selected_candidate.get("lead_time_days") or selected_candidate.get("lead_time"),
-                "product_url": selected_candidate.get("product_url"),
-                "unit_price": selected_candidate.get("unit_price"),
-                "currency": selected_candidate.get("currency"),
-                "quote_reference": selected_candidate.get("quote_reference"),
-                "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),
-                "manual_quote": selected_candidate.get("manual_quote", False),
-                "candidate_evaluation": evaluations[selected_index],
-            }
-            offer_key = "|".join([
-                str(offer_record.get("provider") or ""),
-                str(offer_record.get("seller") or ""),
-                str(offer_record.get("distributor_part_number") or ""),
-                str(offer_record.get("quote_reference") or ""),
-                str(offer_record.get("product_url") or ""),
-                str(offer_record.get("availability") or ""),
-                str(offer_record.get("stock_quantity") or ""),
-                str(offer_record.get("lead_time") or ""),
-                str(offer_record.get("price_breaks") or []),
-            ])
-
-            candidate_attributes = []
-            for variable_id, record in (selected_candidate.get("canonical_attributes") or {}).items():
-                if record.get("value") is None:
-                    continue
-                candidate_attributes.append({
-                    "name": variable_id,
-                    "value": record["value"],
-                    "unit": record.get("unit"),
-                    "verification_status": "SUPPLIER_CATALOG_CANDIDATE",
-                    "provenance": {
-                        "provider": selected_candidate.get("provider"),
-                        "mpn": selected_candidate.get("mpn"),
-                        "raw_label": record.get("raw_label"),
-                        "raw_value": record.get("raw_value"),
-                        "search_query": st.session_state.get("inverse_supplier_query_used"),
-                    },
-                })
-
-            components = st.session_state.setdefault("ese_components", {})
-            if component_id not in components:
-                component = {
-                    "component_id": component_id,
-                    "category": st.session_state.get("inverse_supplier_family_used", family_label),
-                    "component_type_id": SUPPLIER_FAMILY_COMPONENT_TYPES.get(st.session_state.get("inverse_supplier_family_used", family_label)),
-                    "manufacturer": selected_candidate.get("manufacturer"),
-                    "model": selected_candidate.get("mpn"),
-                    "quantity": 1,
-                    "description": selected_candidate.get("description"),
-                    "attributes": candidate_attributes,
-                    "source_catalog_attributes": selected_candidate.get("attributes") or {},
-                    "canonical_catalog_attributes": selected_candidate.get("canonical_attributes") or {},
-                    "supplier_catalog_records": [{
-                        "provider": selected_candidate.get("provider"),
-                        "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),
-                        "raw_attributes": selected_candidate.get("attributes") or {},
-                        "canonical_attributes": selected_candidate.get("canonical_attributes") or {},
-                        "unmapped_attributes": selected_candidate.get("unmapped_attributes") or [],
-                        "datasheet_url": selected_candidate.get("datasheet_url"),
-                        "product_url": selected_candidate.get("product_url"),
-                        "candidate_evaluation": evaluations[selected_index],
-                    }],
-                    "supplier_offer": offer_record,
-                    "supplier_offers": [offer_record],
-                    "supplier_candidate_evaluation": evaluations[selected_index],
-                    "document_ids": [],
-                    "ports": [],
-                    "record_status": "SUPPLIER_CANDIDATE_UNVERIFIED",
-                    "selection_status": "CANDIDATE",
-                    "provenance": {
-                        "provider": selected_candidate.get("provider"),
-                        "query": st.session_state.get("inverse_supplier_query_used"),
-                        "datasheet_url": selected_candidate.get("datasheet_url"),
-                        "product_url": selected_candidate.get("product_url"),
-                        "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),
-                        "manual_quote": selected_candidate.get("manual_quote", False),
-                        "retrieved_from_supplier_api": not selected_candidate.get("manual_quote", False),
-                    },
+                component_id = "SUP:" + hashlib.sha256(identity_key.encode("utf-8")).hexdigest()[:16]
+                offer_record = {
+                    "provider": selected_candidate.get("provider"),
+                    "seller": selected_candidate.get("seller"),
+                    "distributor_part_number": selected_candidate.get("distributor_part_number"),
+                    "availability": selected_candidate.get("availability"),
+                    "stock_quantity": selected_candidate.get("stock_quantity"),
+                    "price_breaks": selected_candidate.get("price_breaks") or [],
+                    "lead_time": selected_candidate.get("lead_time_days") or selected_candidate.get("lead_time"),
+                    "product_url": selected_candidate.get("product_url"),
+                    "unit_price": selected_candidate.get("unit_price"),
+                    "currency": selected_candidate.get("currency"),
+                    "shipping_cost": selected_candidate.get("shipping_cost"),
+                    "tax_cost": selected_candidate.get("tax_cost"),
+                    "quote_reference": selected_candidate.get("quote_reference"),
+                    "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),
+                    "delivery_country": selected_candidate.get("delivery_country") or country_code,
+                    "delivery_confirmed": selected_candidate.get("delivery_confirmed") is True,
+                    "delivery_status": selected_candidate.get("delivery_status") or "DELIVERY_HOLD",
+                    "delivery_evidence": selected_candidate.get("delivery_evidence"),
+                    "candidate_evaluation": selected_evaluation,
                 }
-                components[component_id] = component
-                message = f"Candidato incorporado: {component_id}."
-            else:
-                component = components[component_id]
-                offers = list(component.get("supplier_offers") or [])
-                previous_keys = {
-                    "|".join([
-                        str(item.get("provider") or ""),
-                        str(item.get("seller") or ""),
-                        str(item.get("distributor_part_number") or ""),
-                        str(item.get("quote_reference") or ""),
-                        str(item.get("product_url") or ""),
-                        str(item.get("availability") or ""),
-                        str(item.get("stock_quantity") or ""),
-                        str(item.get("lead_time") or ""),
-                        str(item.get("price_breaks") or []),
-                    ])
-                    for item in offers
-                }
-                if offer_key not in previous_keys:
-                    offers.append(offer_record)
-                    component["supplier_offers"] = offers
-                    component["supplier_offer"] = offer_record
-                    component["supplier_candidate_evaluation"] = evaluations[selected_index]
-                    component.setdefault("supplier_catalog_records", []).append({
-                        "provider": selected_candidate.get("provider"),
-                        "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),
-                        "raw_attributes": selected_candidate.get("attributes") or {},
-                        "canonical_attributes": selected_candidate.get("canonical_attributes") or {},
-                        "unmapped_attributes": selected_candidate.get("unmapped_attributes") or [],
-                        "datasheet_url": selected_candidate.get("datasheet_url"),
-                        "product_url": selected_candidate.get("product_url"),
-                        "candidate_evaluation": evaluations[selected_index],
-                    })
-                    message = f"Oferta añadida al componente existente {component_id}."
+                candidate_attributes = [
+                    {
+                        "name": variable_id,
+                        "value": record["value"],
+                        "unit": record.get("unit"),
+                        "verification_status": "SUPPLIER_CATALOG_CANDIDATE",
+                        "provenance": {
+                            "provider": selected_candidate.get("provider"),
+                            "mpn": selected_candidate.get("mpn"),
+                            "raw_label": record.get("raw_label"),
+                            "raw_value": record.get("raw_value"),
+                            "search_query": st.session_state.get("inverse_supplier_query_used"),
+                        },
+                    }
+                    for variable_id, record in (selected_candidate.get("canonical_attributes") or {}).items()
+                    if record.get("value") is not None
+                ]
+                components = st.session_state.setdefault("ese_components", {})
+                if component_id not in components:
+                    components[component_id] = {
+                        "component_id": component_id,
+                        "category": st.session_state.get("inverse_supplier_family_used", family_label),
+                        "component_type_id": SUPPLIER_FAMILY_COMPONENT_TYPES.get(st.session_state.get("inverse_supplier_family_used", family_label)),
+                        "manufacturer": selected_candidate.get("manufacturer"),
+                        "model": selected_candidate.get("mpn"),
+                        "quantity": 1,
+                        "description": selected_candidate.get("description"),
+                        "attributes": candidate_attributes,
+                        "source_catalog_attributes": selected_candidate.get("attributes") or {},
+                        "canonical_catalog_attributes": selected_candidate.get("canonical_attributes") or {},
+                        "supplier_offers": [offer_record],
+                        "supplier_offer": offer_record,
+                        "supplier_candidate_evaluation": selected_evaluation,
+                        "document_ids": [],
+                        "ports": [],
+                        "record_status": "SUPPLIER_CANDIDATE_UNVERIFIED",
+                        "selection_status": "CANDIDATE",
+                        "provenance": {
+                            "provider": selected_candidate.get("provider"),
+                            "query": st.session_state.get("inverse_supplier_query_used"),
+                            "datasheet_url": selected_candidate.get("datasheet_url"),
+                            "product_url": selected_candidate.get("product_url"),
+                            "retrieved_at_utc": selected_candidate.get("retrieved_at_utc"),
+                            "delivery_country": selected_candidate.get("delivery_country") or country_code,
+                            "delivery_confirmed": selected_candidate.get("delivery_confirmed") is True,
+                        },
+                    }
+                    message = f"Candidato incorporado: {component_id}."
                 else:
-                    message = "Esta oferta del mismo vendedor ya estaba registrada."
+                    component = components[component_id]
+                    offers = list(component.get("supplier_offers") or [])
+                    offer_signature = (
+                        offer_record.get("provider"),
+                        offer_record.get("seller"),
+                        offer_record.get("distributor_part_number"),
+                        offer_record.get("quote_reference"),
+                        offer_record.get("product_url"),
+                        str(offer_record.get("price_breaks")),
+                        str(offer_record.get("stock_quantity")),
+                    )
+                    old_signatures = {
+                        (
+                            item.get("provider"), item.get("seller"), item.get("distributor_part_number"),
+                            item.get("quote_reference"), item.get("product_url"),
+                            str(item.get("price_breaks")), str(item.get("stock_quantity")),
+                        )
+                        for item in offers
+                    }
+                    if offer_signature not in old_signatures:
+                        offers.append(offer_record)
+                        component["supplier_offers"] = offers
+                        component["supplier_offer"] = offer_record
+                        component["supplier_candidate_evaluation"] = selected_evaluation
+                    message = f"Oferta añadida al componente existente {component_id}."
+                st.session_state["ese_components"] = components
+                active_slot = st.session_state.get("inverse_supplier_active_slot")
+                if active_slot in {slot_id for _, _, slot_id in _ROLE_SLOTS}:
+                    st.session_state["inverse_supplier_pending_slot_assignment"] = {
+                        "slot_id": active_slot,
+                        "component_id": component_id,
+                    }
+                st.success(message + " Verifica el MPN y la ficha OEM antes de seleccionarlo.")
+                st.rerun()
 
-            st.session_state["ese_components"] = components
-            st.success(message + " Revisa la ficha OEM antes de utilizar sus atributos.")
-            st.rerun()
+    def refresh_live_results() -> None:
+        config = st.session_state.get("inverse_supplier_search_config")
+        if not auto_refresh or not config:
+            return
+        last_refresh_raw = st.session_state.get("inverse_supplier_last_refresh_utc")
+        if last_refresh_raw:
+            try:
+                last_refresh = datetime.fromisoformat(last_refresh_raw)
+                elapsed = (datetime.now(timezone.utc) - last_refresh).total_seconds()
+            except ValueError:
+                elapsed = float("inf")
+        else:
+            elapsed = float("inf")
+        if elapsed < refresh_interval:
+            return
+        refresh_config = {**config, "refresh_details": False}
+        found, errors = _fetch_supplier_candidates(**refresh_config)
+        manual_results = [
+            item for item in st.session_state.get("inverse_supplier_results", [])
+            if item.get("manual_quote")
+        ]
+        st.session_state["inverse_supplier_results"] = found + manual_results
+        st.session_state["inverse_supplier_errors"] = errors
+        st.session_state["inverse_supplier_last_refresh_utc"] = datetime.now(timezone.utc).isoformat()
 
-    else:
-        st.info("Todavía no hay resultados de búsqueda en esta sesión.")
+    live_interval = int(refresh_interval) if auto_refresh else None
 
-    st.warning(
-        "Mouser y Nexar/Octopart se orientan principalmente a componentes electrónicos y automatización. "
-        "Para paneles FV, controladores MPPT, inversores y baterías comerciales puede ser necesario consultar "
-        "catálogos OEM o distribuidores especializados. Esos productos se incorporan mediante documentación OEM "
-        "y ofertas trazables; no se presentarán como resultados de Mouser si no aparecen en su API."
+    @st.fragment(run_every=live_interval, key="inverse-supplier-live-refresh")
+    def live_supplier_results() -> None:
+        refresh_live_results()
+        render_candidate_cards()
+        if st.session_state.get("inverse_supplier_last_refresh_utc"):
+            st.caption("Última consulta API (UTC): " + st.session_state["inverse_supplier_last_refresh_utc"])
+
+    live_supplier_results()
+
+
+def _add_design_constraint() -> None:
+    variables = get_solar_variables()
+    attributes = {item["id"]: item for item in get_attributes()}
+    by_label = {
+        f"{item.get('label', item['id'])} · {item['id']} [{item.get('unit') or '—'}]": item
+        for item in variables
+    }
+    with st.form("inverse-hard-soft-constraint", clear_on_submit=True):
+        st.markdown("**Límite o valor permitido/prohibido**")
+        variable_label = st.selectbox("Variable", list(by_label), key="design-constraint-variable")
+        definition = by_label[variable_label]
+        attribute = attributes.get(definition["id"], {})
+        value_type = attribute.get("value_type", "number")
+        categorical = value_type not in {"number", "integer"}
+        operators = ["==", "!=", "in", "not_in"] if categorical else [
+            ">=", "<=", ">", "<", "==", "!=", "between"
+        ]
+        operator = st.selectbox("Operador", operators, key="design-constraint-operator")
+        severity = st.radio(
+            "Severidad",
+            ["HARD", "SOFT"],
+            horizontal=True,
+            help="HARD descarta la configuración cuando falla; SOFT solo genera advertencia.",
+        )
+        if operator == "between":
+            lower_col, upper_col = st.columns(2)
+            lower_raw = lower_col.text_input("Límite inferior", key="design-constraint-lower")
+            upper_raw = upper_col.text_input("Límite superior", key="design-constraint-upper")
+            value_raw = ""
+            values_raw = ""
+        elif operator in {"in", "not_in"}:
+            values_raw = st.text_input(
+                "Valores separados por punto y coma",
+                placeholder="Ej. LAGGING; UNITY",
+                key="design-constraint-values",
+            )
+            value_raw = ""
+            lower_raw = ""
+            upper_raw = ""
+        else:
+            value_raw = st.text_input(
+                f"Valor requerido ({definition.get('unit') or '—'})",
+                key="design-constraint-value",
+            )
+            lower_raw = ""
+            upper_raw = ""
+            values_raw = ""
+        submitted = st.form_submit_button("Añadir restricción al diseño")
+
+    if not submitted:
+        return
+
+    variable_id = definition["id"]
+    constraint: dict[str, Any] = {
+        "constraint_id": f"USR-{len(st.session_state.get('inverse_design_constraints', [])) + 1:03d}",
+        "variable_id": variable_id,
+        "operator": operator,
+        "unit": definition.get("unit") or attribute.get("unit") or "—",
+        "severity": severity,
+        "source": "USER_DESIGN_CONSTRAINT",
+        "source_reference": "User-defined design envelope",
+    }
+    discrete = value_type == "integer"
+    categorical = value_type not in {"number", "integer"}
+
+    try:
+        if operator == "between":
+            lower = float(lower_raw.strip().replace(",", "."))
+            upper = float(upper_raw.strip().replace(",", "."))
+            if not math_is_finite(lower) or not math_is_finite(upper) or lower > upper:
+                raise ValueError("Los límites deben ser finitos y el mínimo no puede superar al máximo.")
+            if discrete and (not lower.is_integer() or not upper.is_integer()):
+                raise ValueError("Una variable entera requiere límites enteros.")
+            constraint.update(lower=int(lower) if discrete else lower, upper=int(upper) if discrete else upper)
+        elif operator in {"in", "not_in"}:
+            raw_values = [item.strip() for item in values_raw.split(";") if item.strip()]
+            if not raw_values:
+                raise ValueError("Debes indicar al menos un valor.")
+            if categorical:
+                parsed_values: list[Any] = raw_values
+            else:
+                parsed_values = [float(item.replace(",", ".")) for item in raw_values]
+                if any(not math_is_finite(item) for item in parsed_values):
+                    raise ValueError("La lista contiene un valor no finito.")
+                if discrete and any(not item.is_integer() for item in parsed_values):
+                    raise ValueError("Los valores permitidos para esta variable deben ser enteros.")
+                if discrete:
+                    parsed_values = [int(item) for item in parsed_values]
+            constraint["values"] = parsed_values
+        elif categorical:
+            if not value_raw.strip():
+                raise ValueError("El valor categórico es obligatorio.")
+            constraint["value"] = value_raw.strip()
+        else:
+            value = float(value_raw.strip().replace(",", "."))
+            if not math_is_finite(value):
+                raise ValueError("El valor debe ser finito.")
+            if discrete and (value < 1 or not value.is_integer()):
+                raise ValueError("La variable representa una cantidad discreta: debe ser un entero ≥ 1.")
+            constraint["value"] = int(value) if discrete else value
+    except ValueError as exc:
+        st.error(str(exc))
+        return
+
+    current = list(st.session_state.get("inverse_design_constraints", []))
+    current.append(constraint)
+    st.session_state["inverse_design_constraints"] = current
+    st.session_state.pop("inverse_design_result", None)
+    st.success(f"Restricción agregada: {variable_id} {operator}.")
+    st.rerun()
+
+
+def _render_design_constraints() -> list[dict[str, Any]]:
+    st.subheader("2. Límites, cantidades y prohibiciones")
+    st.caption(
+        "Establece cotas físicas y preferencias. Los límites HARD bloquean configuraciones que los excedan; "
+        "los SOFT se conservan como advertencias. Nunca se recorta una cantidad automáticamente."
     )
+    with st.expander("Añadir límite / rango / lista de valores", expanded=False):
+        _add_design_constraint()
+
+    constraints = list(st.session_state.get("inverse_design_constraints", []))
+    if constraints:
+        labels = {item["id"]: item.get("label", item["id"]) for item in get_solar_variables()}
+        rows = []
+        for item in constraints:
+            if item["operator"] == "between":
+                target = f"{item.get('lower')} … {item.get('upper')} {item.get('unit') or ''}"
+            elif item["operator"] in {"in", "not_in"}:
+                target = "; ".join(str(value) for value in item.get("values", []))
+            else:
+                target = f"{item.get('value')} {item.get('unit') or ''}"
+            rows.append({
+                "ID": item.get("constraint_id"),
+                "Variable": labels.get(item["variable_id"], item["variable_id"]),
+                "Regla": item["operator"],
+                "Límite": target,
+                "Tipo": item.get("severity"),
+            })
+        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        remove_id = st.selectbox(
+            "Restricción a retirar",
+            [item["constraint_id"] for item in constraints],
+            key="inverse-remove-design-constraint",
+        )
+        if st.button("Retirar restricción", key="inverse-remove-design-constraint-button"):
+            remaining = [item for item in constraints if item["constraint_id"] != remove_id]
+            st.session_state["inverse_design_constraints"] = remaining
+            st.session_state.pop("inverse_design_result", None)
+            st.rerun()
+    else:
+        st.caption("No hay restricciones personalizadas. Se aplican las reglas base de cantidades físicas enteras.")
+    return constraints
+
+
+
+def _render_topology_factor_selectors(
+    selected_components: dict[str, dict[str, Any]],
+    constraints: list[dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Let the user explicitly choose integer Ns × Np combinations for selected BOM counts."""
+    definitions = (
+        ("pv_module", "Campo fotovoltaico", "series_module_count", "parallel_string_count"),
+        ("battery", "Banco de baterías", "battery_modules_series_count", "battery_strings_parallel_count"),
+        ("inverter", "Banco de inversores", "inverter_units_series_count", "inverter_units_parallel_count"),
+    )
+    topology_values: dict[str, dict[str, Any]] = {}
+    for component_type, label, series_variable, parallel_variable in definitions:
+        component = next(
+            (
+                item for item in selected_components.values()
+                if item.get("component_type_id") == component_type
+            ),
+            None,
+        )
+        if component is None:
+            continue
+        quantity = component.get("quantity", 1)
+        if isinstance(quantity, bool) or not isinstance(quantity, int) or quantity < 1:
+            st.error(f"{label}: la cantidad física debe ser un entero positivo.")
+            continue
+        options = enumerate_series_parallel_topologies(
+            quantity,
+            series_variable=series_variable,
+            parallel_variable=parallel_variable,
+            constraints=constraints,
+        )
+        st.markdown(f"**Topología física · {label} · {quantity} unidades**")
+        if not options:
+            st.error(
+                "No existe una combinación entera serie/paralelo que satisfaga las restricciones HARD actuales."
+            )
+            continue
+        choices: list[tuple[int, int] | None] = [None] + [
+            (item["series_count"], item["parallel_count"])
+            for item in options
+        ]
+        selected_choice = st.selectbox(
+            f"Selecciona Ns × Np · {label}",
+            choices,
+            format_func=lambda value: "Sin decidir" if value is None else f"{value[0]}S × {value[1]}P",
+            key=f"inverse-topology-choice-{component_type}",
+            help="La cantidad comercial debe coincidir exactamente con Ns × Np. La compatibilidad eléctrica se comprueba después.",
+        )
+        if selected_choice is None:
+            continue
+        series_count, parallel_count = selected_choice
+        topology_values[series_variable] = {
+            "value": series_count,
+            "unit": "—",
+            "verification_status": "USER_DECLARED",
+            "provenance": {
+                "method": "integer factor pair of selected commercial quantity",
+                "component_id": component.get("component_id"),
+                "commercial_quantity": quantity,
+            },
+        }
+        topology_values[parallel_variable] = {
+            "value": parallel_count,
+            "unit": "—",
+            "verification_status": "USER_DECLARED",
+            "provenance": {
+                "method": "integer factor pair of selected commercial quantity",
+                "component_id": component.get("component_id"),
+                "commercial_quantity": quantity,
+            },
+        }
+        st.caption(
+            f"{quantity} unidades = {series_count} módulos por string × "
+            f"{parallel_count} strings en paralelo. Aún no implica compatibilidad eléctrica."
+        )
+    return topology_values
+
+
+def _attach_engineering_validation(
+    result: dict[str, Any],
+    *,
+    constraints: list[dict[str, Any]],
+    selected_components: dict[str, dict[str, Any]],
+    review_gates: list[dict[str, Any]],
+) -> dict[str, Any]:
+    values = result.get("values", {})
+    constraint_report = evaluate_design_constraints(values, constraints)
+    quantity_report = validate_component_quantity_topology(selected_components, values)
+    review_report = evaluate_topology_review_gates(values, review_gates)
+    totals = calculate_series_parallel_totals(values)
+
+    quantity_failures = sum(item.get("status") == "FAIL" for item in quantity_report)
+    quantity_holds = sum(item.get("status") == "HOLD" for item in quantity_report)
+    review_holds = sum(
+        item.get("evaluation_status", item.get("status")) == "HOLD"
+        for item in review_report
+    )
+    any_hard_fail = constraint_report["status"] == "FAIL" or quantity_failures > 0
+    any_hold = (
+        constraint_report["status"] == "HOLD"
+        or quantity_holds > 0
+        or review_holds > 0
+        or result.get("pending_discrete_choices")
+    )
+    result["design_constraints"] = constraint_report
+    result["component_quantity_validation"] = {
+        "status": "FAIL" if quantity_failures else "HOLD" if quantity_holds else "PASS",
+        "results": quantity_report,
+    }
+    result["oem_topology_review"] = review_report
+    result["topology_totals"] = totals
+    result["engineering_status"] = (
+        "FAIL" if any_hard_fail else "HOLD" if any_hold else
+        "PASS_WITH_WARNINGS" if constraint_report["status"] == "PASS_WITH_WARNINGS" else "PASS"
+    )
+    return result
+
+
+def _render_embedded_electronics_manifest() -> None:
+    st.subheader("Subsistema electrónico empotrado")
+    if not _EMBEDDED_ARCHITECTURE_PATH.is_file():
+        st.warning("No está disponible el manifiesto de arquitectura electrónica.")
+        return
+    with _EMBEDDED_ARCHITECTURE_PATH.open("r", encoding="utf-8") as stream:
+        manifest = json.load(stream)
+
+    comms = manifest.get("communications", [])
+    minimum = manifest.get("minimum_hardware", {})
+    st.caption(manifest.get("design_intent", "Arquitectura del subsistema de adquisición."))
+    metrics = st.columns(4)
+    metrics[0].metric("ESP32-S3 DevKit", "1")
+    metrics[1].metric("RS-485 obligatorios", str(sum(1 for item in comms if item.get("required"))))
+    metrics[2].metric("RS-485 opcional BMS", "1")
+    metrics[3].metric("Salida auxiliar", "5 V DC")
+    with st.expander("BOM funcional y criterios de selección", expanded=False):
+        rows = []
+        for key, item in minimum.items():
+            rows.append({
+                "Elemento": key.replace("_", " ").title(),
+                "Cantidad": item.get("quantity", "Por determinar"),
+                "Tipo de catálogo": item.get("type_id", "—"),
+                "Estado": item.get("status", "SELECCIÓN PENDIENTE"),
+                "Criterios": "; ".join(item.get("requirements", [])),
+            })
+        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        st.markdown("**Buses de comunicación**")
+        st.dataframe(pd.DataFrame([
+            {
+                "Equipo": item.get("endpoint"),
+                "Interfaz": item.get("interface"),
+                "Cantidad": item.get("quantity"),
+                "Obligatorio": item.get("required"),
+                "Protocolo": item.get("protocol"),
+                "Estado": item.get("status"),
+            }
+            for item in comms
+        ]), use_container_width=True, hide_index=True)
+        st.markdown("**Reglas de diseño**")
+        for rule in manifest.get("bus_rules", []):
+            st.write(f"- {rule}")
+        st.markdown("**Prohibiciones eléctricas**")
+        for rule in manifest.get("prohibitions", []):
+            st.write(f"- {rule}")
+        st.markdown("**Puertas pendientes**")
+        for gate in manifest.get("open_gates", []):
+            st.write(f"- {gate}")
+
+
+def _attach_country_context(
+    products: list[dict[str, Any]],
+    *,
+    provider: str,
+    country: str,
+    currency: str,
+) -> list[dict[str, Any]]:
+    for product in products:
+        product["market_context_country"] = country if provider == "Nexar / Octopart" else None
+        product["market_context_currency"] = currency if provider == "Nexar / Octopart" else None
+        product["delivery_country"] = country
+        product["delivery_status"] = (
+            "REGIONAL_INVENTORY_CONTEXT_ONLY"
+            if provider == "Nexar / Octopart"
+            else "DELIVERY_NOT_CONFIRMED_BY_SEARCH_API"
+        )
+        product["delivery_confirmed"] = False
+    return products
+
+
+def _fetch_supplier_candidates(
+    *,
+    query: str,
+    exact_mpn: str,
+    sources: list[str],
+    credentials: SupplierCredentials,
+    limit: int,
+    country: str,
+    currency: str,
+    refresh_details: bool = True,
+) -> tuple[list[dict[str, Any]], list[str]]:
+    found: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for source in sources:
+        try:
+            if source == "Mouser":
+                if not credentials.mouser_api_key:
+                    errors.append("Mouser: falta MOUSER_API_KEY.")
+                    continue
+                if exact_mpn.strip():
+                    products = search_mouser_part_number(
+                        exact_mpn,
+                        api_key=credentials.mouser_api_key,
+                        limit=limit,
+                    )
+                else:
+                    products = search_mouser(
+                        query,
+                        api_key=credentials.mouser_api_key,
+                        limit=limit,
+                    )
+                found.extend(_attach_country_context(products, provider="Mouser", country=country, currency=currency))
+            elif source == "Nexar / Octopart":
+                if not credentials.nexar_client_id or not credentials.nexar_client_secret:
+                    errors.append("Nexar: faltan NEXAR_CLIENT_ID / NEXAR_CLIENT_SECRET.")
+                    continue
+                products = search_nexar(
+                    exact_mpn.strip() or query,
+                    client_id=credentials.nexar_client_id,
+                    client_secret=credentials.nexar_client_secret,
+                    country=country,
+                    currency=currency,
+                    limit=limit,
+                    exact_mpn=bool(exact_mpn.strip()),
+                )
+                found.extend(_attach_country_context(products, provider="Nexar / Octopart", country=country, currency=currency))
+            elif source == "DigiKey":
+                if not credentials.digikey_client_id or not credentials.digikey_client_secret:
+                    errors.append("DigiKey: faltan DIGIKEY_CLIENT_ID / DIGIKEY_CLIENT_SECRET.")
+                    continue
+                products = search_digikey(
+                    exact_mpn.strip() or query,
+                    client_id=credentials.digikey_client_id,
+                    client_secret=credentials.digikey_client_secret,
+                    destination_country=country,
+                    currency=currency,
+                    limit=limit,
+                    exact_mpn=bool(exact_mpn.strip()),
+                    refresh_details=refresh_details,
+                )
+                found.extend(products)
+        except Exception as exc:
+            errors.append(f"{source}: {type(exc).__name__}: {exc}")
+    return found, errors
 
 
 def render_inverse_design_page() -> None:
@@ -1161,6 +1871,14 @@ def render_inverse_design_page() -> None:
     )
 
     components: dict[str, dict[str, Any]] = st.session_state.setdefault("ese_components", {})
+    pending_assignment = st.session_state.pop("inverse_supplier_pending_slot_assignment", None)
+    if isinstance(pending_assignment, dict):
+        pending_slot = pending_assignment.get("slot_id")
+        pending_component = pending_assignment.get("component_id")
+        valid_slots = {slot_id for _, _, slot_id in _ROLE_SLOTS}
+        if pending_slot in valid_slots and pending_component in components:
+            # Set widget state before the corresponding selectbox is instantiated.
+            st.session_state[f"inverse-anchor-{pending_slot}"] = pending_component
     with st.expander("Preparar el caso NG-DEMO-165", expanded=not bool(components)):
         st.write(
             "Importa la selección inicial ya registrada en la línea base del proyecto: "
@@ -1176,61 +1894,132 @@ def render_inverse_design_page() -> None:
 
     components = st.session_state.get("ese_components", {})
     selected_ids: dict[str, str | None] = {}
-    st.subheader("1. Selección de componentes ancla")
+    st.subheader("1. Selección libre de equipos")
+    st.caption(
+        "No existe un orden obligatorio. Puedes fijar primero el inversor, la batería, el MPPT, "
+        "los módulos FV o cualquier equipo auxiliar; las restricciones se propagan desde cada ancla."
+    )
     if not components:
         st.warning("Primero importa NG-DEMO-165 o registra equipos en el catálogo de componentes.")
     else:
         columns = st.columns(2)
-        for index, (label, component_type, _) in enumerate(_ROLE_SLOTS):
+        for index, (label, component_type, slot_id) in enumerate(_ROLE_SLOTS):
             compatible = [
                 key for key, item in components.items()
                 if item.get("component_type_id") == component_type
             ]
-            # Include custom components only when their declared category clearly matches the slot.
             if not compatible:
                 compatible = [
                     key for key, item in components.items()
                     if str(item.get("category", "")).casefold() == component_type.casefold()
                 ]
             with columns[index % 2]:
-                options: list[str | None] = [None] + compatible
-                selected = st.selectbox(
-                    label,
-                    options,
-                    format_func=lambda value: "— No seleccionado —" if value is None else _component_label(components[value]),
-                    key=f"inverse-anchor-{component_type}",
-                )
-                selected_ids[component_type] = selected
+                with st.container(border=True):
+                    st.caption(label)
+                    options: list[str | None] = [None] + compatible
+                    selected = st.selectbox(
+                        "Equipo seleccionado",
+                        options,
+                        format_func=lambda value: "— Sin seleccionar —" if value is None else _component_label(components[value]),
+                        key=f"inverse-anchor-{slot_id}",
+                    )
+                    selected_ids[slot_id] = selected
+                    quantity_by_slot = st.session_state.setdefault("inverse_component_quantities", {})
+                    if selected:
+                        current_quantity = int(quantity_by_slot.get(slot_id, components[selected].get("quantity", 1)) or 1)
+                        quantity_by_slot[slot_id] = st.number_input(
+                            "Unidades físicas",
+                            min_value=1,
+                            max_value=1000,
+                            value=current_quantity,
+                            step=1,
+                            key=f"inverse-quantity-{slot_id}",
+                            help="Cantidad comercial/física de este MPN. La conexión en serie/paralelo se define por separado.",
+                        )
+                    search_col, mpn_col, button_col = st.columns([2.2, 1.5, 0.9])
+                    search_text = search_col.text_input(
+                        "Buscar producto",
+                        placeholder="Modelo o característica",
+                        key=f"inverse-slot-query-{slot_id}",
+                    )
+                    exact_mpn = mpn_col.text_input(
+                        "MPN exacto",
+                        placeholder="Código",
+                        key=f"inverse-slot-mpn-{slot_id}",
+                    )
+                    if button_col.button("Buscar", key=f"inverse-slot-search-{slot_id}", use_container_width=True):
+                        st.session_state["inverse_supplier_family"] = _SLOT_SUPPLIER_FAMILY[slot_id]
+                        st.session_state["inverse_supplier_query"] = search_text
+                        st.session_state["inverse_supplier_mpn"] = exact_mpn
+                        st.session_state["inverse_supplier_trigger_search"] = True
+                        st.session_state["inverse_supplier_active_slot"] = slot_id
+                        st.rerun()
 
     selected_components = {
-        component_type: component_id
-        for component_type, component_id in selected_ids.items()
+        slot_id: component_id
+        for slot_id, component_id in selected_ids.items()
         if component_id
     }
 
-    anchor_signature = tuple(sorted(selected_components.items()))
+    anchor_signature = tuple(sorted(
+        (slot, component_id, int(st.session_state.get("inverse_component_quantities", {}).get(
+            slot, components[component_id].get("quantity", 1)
+        )))
+        for slot, component_id in selected_components.items()
+    ))
     if st.session_state.get("inverse_anchor_signature") != anchor_signature:
         st.session_state["inverse_anchor_signature"] = anchor_signature
         st.session_state.pop("inverse_design_result", None)
         st.session_state["inverse_discrete_choices"] = {}
         st.session_state.pop("inverse_supplier_results", None)
         st.session_state.pop("inverse_supplier_query_used", None)
+
     if selected_components:
         selected_rows = [
             {
-                "Rol": next(label for label, type_id, _ in _ROLE_SLOTS if type_id == component_type),
+                "Rol": next(label for label, _, slot_id in _ROLE_SLOTS if slot_id == slot),
                 "Fabricante": components[component_id].get("manufacturer"),
                 "Modelo": components[component_id].get("model"),
+                "Cantidad física": int(st.session_state.get("inverse_component_quantities", {}).get(
+                    slot, components[component_id].get("quantity", 1)
+                )),
                 "Estado": components[component_id].get("record_status"),
             }
-            for component_type, component_id in selected_components.items()
+            for slot, component_id in selected_components.items()
         ]
         st.dataframe(pd.DataFrame(selected_rows), use_container_width=True, hide_index=True)
+
+    selected_component_records = {
+        slot: {
+            **components[component_id],
+            "quantity": int(st.session_state.get("inverse_component_quantities", {}).get(
+                slot, components[component_id].get("quantity", 1)
+            )),
+        }
+        for slot, component_id in selected_components.items()
+    }
+    topology_constraints, topology_review_gates = derive_selected_component_constraints(selected_component_records)
+    user_design_constraints = _render_design_constraints()
+    active_design_constraints = (
+        base_design_constraints()
+        + topology_constraints
+        + user_design_constraints
+    )
+    topology_user_values = _render_topology_factor_selectors(
+        selected_component_records,
+        active_design_constraints,
+    )
 
     component_values, component_conflicts = _selected_component_values(components, selected_components)
     manual_values = _manual_values()
     known_values, manual_conflicts = merge_design_inputs(component_values, manual_values)
-    conflicts = component_conflicts + manual_conflicts
+    topology_seed_values = derive_selected_topology_values(selected_component_records)
+    known_values, topology_conflicts = merge_design_inputs(known_values, topology_seed_values)
+    known_values, topology_choice_conflicts = merge_design_inputs(known_values, topology_user_values)
+    conflicts = component_conflicts + manual_conflicts + topology_conflicts + topology_choice_conflicts
+
+    embedded_selection_report = validate_embedded_electronics_selection(selected_component_records)
+
     input_signature = tuple(sorted(
         (
             variable_id,
@@ -1240,9 +2029,12 @@ def render_inverse_design_page() -> None:
         )
         for variable_id, record in known_values.items()
     ))
+    constraint_signature = json.dumps(active_design_constraints, sort_keys=True, ensure_ascii=False, default=str)
+    input_signature = (input_signature, constraint_signature)
     if st.session_state.get("inverse_input_signature") != input_signature:
         st.session_state["inverse_input_signature"] = input_signature
         st.session_state.pop("inverse_design_result", None)
+        st.session_state.pop("inverse_design_preview", None)
         st.session_state["inverse_discrete_choices"] = {}
 
     if conflicts:
@@ -1269,7 +2061,15 @@ def render_inverse_design_page() -> None:
                 st.session_state["inverse_discrete_choices"] = {}
                 st.rerun()
 
-    st.subheader("2. Datos conocidos y objetivos de diseño")
+    st.markdown("**Comprobación de roles del subsistema empotrado**")
+    st.dataframe(
+        pd.DataFrame(embedded_selection_report),
+        use_container_width=True,
+        hide_index=True,
+    )
+    _render_embedded_electronics_manifest()
+
+    st.subheader("3. Datos conocidos y objetivos de diseño")
     st.caption(
         "Los atributos disponibles de los componentes seleccionados se incorporan automáticamente. "
         "Agrega condiciones del sitio, límites OEM verificados, cargas y objetivos de diseño."
@@ -1290,7 +2090,7 @@ def render_inverse_design_page() -> None:
     else:
         st.info("No hay datos técnicos cargados. La síntesis no asumirá valores predeterminados.")
 
-    st.subheader("3. Despejes inversos")
+    st.subheader("4. Despejes inversos")
     inverse_choices = _render_equation_choices(known_values)
     choice_signature = tuple(sorted(inverse_choices.items()))
     if st.session_state.get("inverse_choice_signature") != choice_signature:
@@ -1302,7 +2102,22 @@ def render_inverse_design_page() -> None:
         "Con varias incógnitas debes escoger explícitamente cuál resolver."
     )
 
-    if st.button("Ejecutar propagación de ingeniería inversa", type="primary", use_container_width=True):
+    preview_result = None
+    if not conflicts:
+        preview_result = run_inverse_design(
+            known_values,
+            inverse_choices,
+            discrete_choices=st.session_state.get("inverse_discrete_choices", {}),
+        )
+        preview_result = _attach_engineering_validation(
+            preview_result,
+            constraints=active_design_constraints,
+            selected_components=selected_component_records,
+            review_gates=topology_review_gates,
+        )
+        st.session_state["inverse_design_preview"] = preview_result
+
+    if st.button("Ejecutar propagación y auditoría de ingeniería", type="primary", use_container_width=True):
         if conflicts:
             st.error("Ejecución bloqueada: primero resuelve los conflictos entre atributos.")
         else:
@@ -1311,13 +2126,48 @@ def render_inverse_design_page() -> None:
                 inverse_choices,
                 discrete_choices=st.session_state.get("inverse_discrete_choices", {}),
             )
+            result = _attach_engineering_validation(
+                result,
+                constraints=active_design_constraints,
+                selected_components=selected_component_records,
+                review_gates=topology_review_gates,
+            )
             st.session_state["inverse_design_result"] = result
             st.rerun()
 
     result = st.session_state.get("inverse_design_result")
     if result:
         st.divider()
-        st.subheader("4. Resultados de síntesis")
+        st.subheader("5. Resultados de síntesis")
+        st.markdown(f"**Estado general de ingeniería: {result.get('engineering_status', 'HOLD')}**")
+        report = result.get("design_constraints", {})
+        totals = result.get("topology_totals", {})
+        pv_col, battery_col, inverter_col = st.columns(3)
+        pv_col.metric(
+            "Campo FV",
+            totals.get("pv_module_total_count") if totals.get("pv_module_total_count") is not None else "Por determinar",
+            help="Ns módulos por string × Np strings en paralelo.",
+        )
+        battery_col.metric(
+            "Banco BESS",
+            totals.get("battery_module_total_count") if totals.get("battery_module_total_count") is not None else "Por determinar",
+            help="Módulos de batería en serie × strings paralelos.",
+        )
+        inverter_col.metric(
+            "Restricciones HARD",
+            f"{report.get('hard_failures', 0)} FAIL / {report.get('hard_holds', 0)} HOLD",
+        )
+        if result.get("design_constraints", {}).get("results"):
+            with st.expander("Auditoría de límites HARD/SOFT", expanded=True):
+                st.dataframe(pd.DataFrame(report["results"]), use_container_width=True, hide_index=True)
+        quantity_results = result.get("component_quantity_validation", {}).get("results", [])
+        if quantity_results:
+            st.markdown("**Conciliación MPN/cantidad comercial frente a serie-paralelo**")
+            st.dataframe(pd.DataFrame(quantity_results), use_container_width=True, hide_index=True)
+        review_results = result.get("oem_topology_review", [])
+        if review_results:
+            with st.expander("Puertas de compatibilidad OEM pendientes", expanded=True):
+                st.dataframe(pd.DataFrame(review_results), use_container_width=True, hide_index=True)
         counts = {
             status: sum(item.get("status") == status for item in result["equations"])
             for status in ("PASS", "CANDIDATE", "FAIL", "HOLD")
@@ -1375,6 +2225,12 @@ def render_inverse_design_page() -> None:
                     inverse_choices,
                     discrete_choices=next_discrete_choices,
                 )
+                updated_result = _attach_engineering_validation(
+                    updated_result,
+                    constraints=active_design_constraints,
+                    selected_components=selected_component_records,
+                    review_gates=topology_review_gates,
+                )
                 st.session_state["inverse_design_result"] = updated_result
                 st.rerun()
 
@@ -1397,8 +2253,6 @@ def render_inverse_design_page() -> None:
         if requirement_rows:
             st.markdown("**Especificaciones derivadas para seleccionar los siguientes componentes**")
             st.dataframe(pd.DataFrame(requirement_rows), use_container_width=True, hide_index=True)
-
-        _render_supplier_search(result)
 
         equation_rows = []
         for item in result["equations"]:
@@ -1423,6 +2277,8 @@ def render_inverse_design_page() -> None:
             "application/json",
         )
 
+    _render_supplier_search(result or preview_result)
+
     with st.expander("Activos en HOLD y dispositivos externos pendientes"):
         held_assets = st.session_state.get("inverse_held_assets", [])
         external_queue = st.session_state.get("inverse_external_queue", [])
@@ -1446,7 +2302,7 @@ def render_inverse_design_page() -> None:
             )
 
     st.divider()
-    st.subheader("5. Biblioteca completa de ecuaciones")
+    st.subheader("6. Biblioteca completa de ecuaciones")
     st.caption("Se incluyen todas las ecuaciones de la biblioteca de diseño. Las que todavía no tienen ejecutor quedan visibles con su estado real.")
     formulas = get_equation_inventory()
     formula_rows = []
@@ -1465,7 +2321,7 @@ def render_inverse_design_page() -> None:
     st.dataframe(pd.DataFrame(formula_rows), use_container_width=True, hide_index=True)
     st.caption(f"Biblioteca de diseño: {len(formulas)} ecuaciones.")
 
-    st.subheader("6. Catálogo completo de modelos físicos")
+    st.subheader("7. Catálogo completo de modelos físicos")
     domains = get_model_inventory()
     model_rows = []
     for domain in domains:

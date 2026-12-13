@@ -220,6 +220,30 @@ def derive_selected_component_constraints(
         manufacturer = str(component.get("manufacturer") or "").strip().casefold()
         model = str(component.get("model") or "").strip().casefold()
 
+        if component.get("component_type_id") == "inverter":
+            review_gates.extend([
+                {
+                    "gate_id": f"INVERTER-{model.upper()}-SERIES-PERMISSION",
+                    "component": component.get("model"),
+                    "status": "HOLD",
+                    "requirement": "Confirmar en la documentación OEM que la conexión en serie está expresamente permitida para este modelo.",
+                    "reason": "La conexión en serie de unidades de inversor no se asume por similitud de tensión o potencia.",
+                    "condition_variable": "inverter_units_series_count",
+                    "condition_operator": ">",
+                    "condition_value": 1,
+                },
+                {
+                    "gate_id": f"INVERTER-{model.upper()}-PARALLEL-PERMISSION",
+                    "component": component.get("model"),
+                    "status": "HOLD",
+                    "requirement": "Confirmar en la documentación OEM el paralelismo, sincronización, cableado, número máximo de unidades y reparto de carga.",
+                    "reason": "La conexión en paralelo de inversores requiere soporte explícito del fabricante.",
+                    "condition_variable": "inverter_units_parallel_count",
+                    "condition_operator": ">",
+                    "condition_value": 1,
+                },
+            ])
+
         if manufacturer == "epever" and model == "ip500-12-plus":
             for variable_id, label in (
                 ("inverter_units_series_count", "Unidades de inversor en serie"),
@@ -310,36 +334,91 @@ def derive_selected_topology_values(
             count = int(quantity)
         except (TypeError, ValueError):
             count = 0
+        if component.get("component_type_id") == "inverter" and count >= 1:
+            values["inverter_total_unit_count"] = {
+                "value": count,
+                "unit": "—",
+                "verification_status": "USER_DECLARED",
+                "provenance": {"component_id": component.get("component_id")},
+            }
+
         if manufacturer == "epever" and model == "ip500-12-plus" and count >= 1:
+            values["dc_input_voltage_min_v"] = {
+                "value": 10.8,
+                "unit": "V",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source": "EPEVER IPower-Plus User Manual V3.4",
+                    "page": 43,
+                    "url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+                },
+            }
+            values["dc_input_voltage_max_v"] = {
+                "value": 16.0,
+                "unit": "V",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source": "EPEVER IPower-Plus User Manual V3.4",
+                    "page": 43,
+                    "url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+                },
+            }
             values["inverter_units_series_count"] = {
                 "value": 1,
                 "unit": "—",
-                "verification_status": "INFERRED_FROM_SINGLE_SELECTED_INVERTER",
+                "verification_status": "INFERRED",
                 "provenance": {"method": "single selected model instance", "model": component.get("model")},
             }
             values["inverter_units_parallel_count"] = {
                 "value": 1,
                 "unit": "—",
-                "verification_status": "INFERRED_FROM_SINGLE_SELECTED_INVERTER",
+                "verification_status": "INFERRED",
                 "provenance": {"method": "single selected model instance", "model": component.get("model")},
             }
             values["inverter_total_unit_count"] = {
                 "value": count,
                 "unit": "—",
-                "verification_status": "USER_SELECTED_QUANTITY",
+                "verification_status": "USER_DECLARED",
                 "provenance": {"component_id": component.get("component_id")},
             }
+        if component.get("component_type_id") == "mppt_controller" and count >= 1:
+            values["mppt_controller_unit_count"] = {
+                "value": count,
+                "unit": "—",
+                "verification_status": "USER_DECLARED",
+                "provenance": {"component_id": component.get("component_id")},
+            }
+        if manufacturer == "litech" and model == "lp12100gb001":
+            values["battery_voltage_range_min_v"] = {
+                "value": 10.0,
+                "unit": "V",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source": "LiTech LP12100GB001 product specification",
+                    "url": "https://litechpower.com/product/lifepo4-12v-12-8v-100ah-battery-pack-lp12100gb001/",
+                },
+            }
+            values["battery_voltage_range_max_v"] = {
+                "value": 14.6,
+                "unit": "V",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source": "LiTech LP12100GB001 product specification",
+                    "url": "https://litechpower.com/product/lifepo4-12v-12-8v-100ah-battery-pack-lp12100gb001/",
+                },
+            }
+
         if manufacturer == "litech" and model == "lp12100gb001" and count == 1:
             values["battery_modules_series_count"] = {
                 "value": 1,
                 "unit": "—",
-                "verification_status": "INFERRED_SINGLE_BATTERY_PACK",
+                "verification_status": "INFERRED",
                 "provenance": {"component_id": component.get("component_id")},
             }
             values["battery_strings_parallel_count"] = {
                 "value": 1,
                 "unit": "—",
-                "verification_status": "INFERRED_SINGLE_BATTERY_PACK",
+                "verification_status": "INFERRED",
                 "provenance": {"component_id": component.get("component_id")},
             }
     return values
@@ -413,3 +492,288 @@ def calculate_series_parallel_totals(values: dict[str, Any]) -> dict[str, Any]:
         "battery_modules_per_string": battery_series,
         "battery_strings_in_parallel": battery_parallel,
     }
+
+
+
+def validate_embedded_electronics_selection(
+    selected_components: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Audit the minimum NG-DEMO-165 embedded-acquisition hardware roles."""
+    required_slots = {
+        "rs485_mppt": "Interface RS-485 aislada dedicada al MPPT",
+        "rs485_ac_meter": "Interface RS-485 aislada dedicada al medidor AC",
+        "embedded_devkit": "ESP32-S3 DevKit",
+        "aux_dc_dc": "Convertidor DC/DC auxiliar 5 V",
+        "aux_branch_fuse": "Fusible de rama auxiliar DC",
+        "aux_reverse_tvs": "Protección de polaridad inversa / TVS",
+        "aux_emi_filter": "Filtro EMI de alimentación",
+        "carrier_board": "Placa portadora / backplane",
+        "terminal_blocks": "Borneras / terminales",
+        "communication_harness": "Cableado de comunicaciones RS-485",
+        "electronic_enclosure": "Envolvente electrónica",
+    }
+    results: list[dict[str, Any]] = []
+    for slot_id, label in required_slots.items():
+        component = selected_components.get(slot_id)
+        if component is None:
+            results.append({
+                "slot_id": slot_id,
+                "component": label,
+                "status": "HOLD",
+                "message": "No se ha seleccionado un componente para este rol obligatorio.",
+            })
+        else:
+            expected_type = (
+                "rs485_transceiver" if slot_id in {"rs485_mppt", "rs485_ac_meter"}
+                else "embedded_data_acquisition_devkit" if slot_id == "embedded_devkit"
+                else "dc_dc_converter" if slot_id == "aux_dc_dc"
+                else "dc_fuse" if slot_id == "aux_branch_fuse"
+                else "dc_input_protection" if slot_id == "aux_reverse_tvs"
+                else "emi_filter" if slot_id == "aux_emi_filter"
+                else "carrier_board" if slot_id == "carrier_board"
+                else "terminal_block" if slot_id == "terminal_blocks"
+                else "communication_cable" if slot_id == "communication_harness"
+                else "electronic_enclosure"
+            )
+            actual_type = component.get("component_type_id")
+            if actual_type != expected_type:
+                results.append({
+                    "slot_id": slot_id,
+                    "component": label,
+                    "status": "FAIL",
+                    "message": f"Tipo de componente incorrecto: se esperaba {expected_type}, se recibió {actual_type}.",
+                })
+            else:
+                results.append({
+                    "slot_id": slot_id,
+                    "component": label,
+                    "status": "CANDIDATE",
+                    "message": (
+                        f"{component.get('manufacturer') or 'Fabricante no indicado'} "
+                        f"{component.get('model') or ''} registrado; faltan validaciones de rating y montaje."
+                    ),
+                })
+
+    optional_bms = selected_components.get("rs485_bms")
+    results.append({
+        "slot_id": "rs485_bms",
+        "component": "Interface RS-485 aislada para BMS",
+        "status": "OPTIONAL_SELECTED" if optional_bms else "OPTIONAL_NOT_SELECTED",
+        "message": (
+            "Canal adicional para BMS; falta confirmar pinout, baud rate y mapa Modbus."
+            if optional_bms else
+            "No se ha incorporado telemetría del BMS. La protección integrada sigue existiendo en la batería."
+        ),
+    })
+    return results
+
+
+def validate_component_quantity_topology(
+    selected_components: dict[str, dict[str, Any]],
+    values: dict[str, Any],
+) -> list[dict[str, Any]]:
+    """Check that the selected commercial unit quantity matches explicit topology counts.
+
+    A product quantity is not a series/parallel decision. It must equal the
+    product of independently specified topology dimensions.
+    """
+    checks: list[dict[str, Any]] = []
+    slots = (
+        {
+            "component_type_id": "pv_module",
+            "quantity_key": "pv_module_quantity",
+            "series_variable": "series_module_count",
+            "parallel_variable": "parallel_string_count",
+            "title": "Campo fotovoltaico",
+        },
+        {
+            "component_type_id": "battery",
+            "quantity_key": "battery_module_quantity",
+            "series_variable": "battery_modules_series_count",
+            "parallel_variable": "battery_strings_parallel_count",
+            "title": "Banco de baterías",
+        },
+    )
+    for definition in slots:
+        matching = [
+            item for item in selected_components.values()
+            if item.get("component_type_id") == definition["component_type_id"]
+        ]
+        for component in matching:
+            quantity = _as_finite_number(component.get("quantity", 1))
+            series_record = _record(values, definition["series_variable"])
+            parallel_record = _record(values, definition["parallel_variable"])
+            series_count = _as_finite_number(series_record.get("value"))
+            parallel_count = _as_finite_number(parallel_record.get("value"))
+            result = {
+                "component": definition["title"],
+                "component_id": component.get("component_id"),
+                "manufacturer": component.get("manufacturer"),
+                "model": component.get("model"),
+                "commercial_quantity": quantity,
+                "series_variable": definition["series_variable"],
+                "series_count": series_count,
+                "parallel_variable": definition["parallel_variable"],
+                "parallel_count": parallel_count,
+            }
+            if quantity is None or not quantity.is_integer() or quantity < 1:
+                result.update(status="FAIL", message="La cantidad física comercial debe ser un entero positivo.")
+            elif series_count is None or parallel_count is None:
+                result.update(status="HOLD", message="Falta definir cuántas unidades van en serie y cuántos strings en paralelo.")
+            elif (
+                not series_count.is_integer()
+                or not parallel_count.is_integer()
+                or series_count < 1
+                or parallel_count < 1
+            ):
+                result.update(status="FAIL", message="Las cantidades serie/paralelo deben ser enteros positivos.")
+            else:
+                topology_total = int(series_count) * int(parallel_count)
+                result["topology_total"] = topology_total
+                result["series_parallel_notation"] = f"{int(series_count)}S × {int(parallel_count)}P"
+                if topology_total == int(quantity):
+                    result.update(status="PASS", message="La cantidad comercial coincide con Ns × Np.")
+                else:
+                    result.update(
+                        status="FAIL",
+                        message=(
+                            f"La cantidad comercial ({int(quantity)}) no coincide con "
+                            f"{int(series_count)} × {int(parallel_count)} = {topology_total} unidades."
+                        ),
+                    )
+            checks.append(result)
+
+    for component in selected_components.values():
+        if component.get("component_type_id") == "mppt_controller":
+            quantity = _as_finite_number(component.get("quantity", 1))
+            selected_count = _as_finite_number(_record(values, "mppt_controller_unit_count").get("value"))
+            if quantity is None or selected_count is None:
+                checks.append({
+                    "component": "Controladores MPPT",
+                    "component_id": component.get("component_id"),
+                    "status": "HOLD",
+                    "message": "Falta resolver la cantidad física de controladores MPPT.",
+                })
+            elif not quantity.is_integer() or not selected_count.is_integer() or int(quantity) != int(selected_count):
+                checks.append({
+                    "component": "Controladores MPPT",
+                    "component_id": component.get("component_id"),
+                    "status": "FAIL",
+                    "message": "La cantidad física de controladores MPPT no coincide con mppt_controller_unit_count.",
+                })
+            else:
+                checks.append({
+                    "component": "Controladores MPPT",
+                    "component_id": component.get("component_id"),
+                    "status": "PASS",
+                    "message": f"{int(quantity)} controlador(es) MPPT seleccionados.",
+                })
+
+    for component in selected_components.values():
+        if component.get("component_type_id") != "inverter":
+            continue
+        quantity = _as_finite_number(component.get("quantity", 1))
+        total = _as_finite_number(_record(values, "inverter_total_unit_count").get("value"))
+        if quantity is None or total is None:
+            checks.append({
+                "component": "Inversor",
+                "component_id": component.get("component_id"),
+                "status": "HOLD",
+                "message": "No se ha resuelto la cantidad total de unidades de inversor.",
+            })
+        elif not quantity.is_integer() or not total.is_integer() or int(quantity) != int(total):
+            checks.append({
+                "component": "Inversor",
+                "component_id": component.get("component_id"),
+                "status": "FAIL",
+                "message": "La cantidad física seleccionada no coincide con inverter_total_unit_count.",
+            })
+        else:
+            series_count = _as_finite_number(_record(values, "inverter_units_series_count").get("value"))
+            parallel_count = _as_finite_number(_record(values, "inverter_units_parallel_count").get("value"))
+            if series_count is None or parallel_count is None:
+                checks.append({
+                    "component": "Inversor",
+                    "component_id": component.get("component_id"),
+                    "status": "HOLD",
+                    "message": "Falta definir la cantidad de inversores en serie y en paralelo.",
+                })
+            elif (
+                not series_count.is_integer()
+                or not parallel_count.is_integer()
+                or int(series_count) * int(parallel_count) != int(quantity)
+            ):
+                checks.append({
+                    "component": "Inversor",
+                    "component_id": component.get("component_id"),
+                    "status": "FAIL",
+                    "message": (
+                        f"La topología {series_count:g}S × {parallel_count:g}P no coincide "
+                        f"con la cantidad física {int(quantity)}."
+                    ),
+                })
+            else:
+                checks.append({
+                    "component": "Inversor",
+                    "component_id": component.get("component_id"),
+                    "status": "PASS",
+                    "message": (
+                        f"{int(quantity)} unidad(es): {int(series_count)}S × {int(parallel_count)}P. "
+                        "Revisar las puertas OEM de conexión en serie/paralelo."
+                    ),
+                })
+    return checks
+
+
+
+def enumerate_series_parallel_topologies(
+    total_count: int,
+    *,
+    series_variable: str,
+    parallel_variable: str,
+    constraints: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
+    """Enumerate integer factor pairs, applying hard/soft constraints to each dimension."""
+    if isinstance(total_count, bool) or not isinstance(total_count, int) or total_count < 1:
+        return []
+
+    relevant_variables = {series_variable, parallel_variable}
+    rules = [
+        item for item in (constraints or [])
+        if item.get("variable_id") in relevant_variables
+    ]
+    candidates: list[dict[str, Any]] = []
+    for series_count in range(1, total_count + 1):
+        if total_count % series_count:
+            continue
+        parallel_count = total_count // series_count
+        test_values = {
+            series_variable: {
+                "value": series_count,
+                "unit": "—",
+                "verification_status": "USER_SELECTED_TOPOLOGY_CANDIDATE",
+            },
+            parallel_variable: {
+                "value": parallel_count,
+                "unit": "—",
+                "verification_status": "USER_SELECTED_TOPOLOGY_CANDIDATE",
+            },
+        }
+        report = evaluate_design_constraints(test_values, rules)
+        if report["status"] == "FAIL":
+            continue
+        if report["status"] == "HOLD":
+            continue
+        candidates.append({
+            "series_count": series_count,
+            "parallel_count": parallel_count,
+            "total_count": total_count,
+            "notation": f"{series_count}S × {parallel_count}P",
+            "constraint_status": report["status"],
+            "warnings": [
+                item["message"]
+                for item in report["results"]
+                if item.get("status") == "WARNING"
+            ],
+        })
+    return candidates

@@ -179,6 +179,61 @@
         "IP and environmental rating based on installation location",
         "Cable glands and PE/chassis bonding only where specified"
       ]
+    },
+    "rs485_esd_protection": {
+      "quantity_min": 2,
+      "quantity_optional": 1,
+      "type_id": "rs485_esd_protection",
+      "requirements": [
+        "One protection network per mandatory RS-485 field channel; a third for BMS only when that bus is installed",
+        "Working voltage, clamp voltage, surge rating, capacitance and signal-integrity compatibility documented",
+        "Protective earth/chassis path coordinated with isolation boundaries and enclosure bonding"
+      ]
+    },
+    "rs485_termination_network": {
+      "quantity": "As determined by the number of physical bus ends and transceiver integration",
+      "type_id": "rs485_termination_network",
+      "requirements": [
+        "Termination impedance selected from cable characteristic impedance and manufacturer interface requirements",
+        "Install only at physical trunk ends; do not duplicate internal terminators",
+        "Bias/fail-safe provision only where required and only once per bus unless built into transceivers"
+      ]
+    },
+    "rs485_isolated_dc_dc": {
+      "quantity": "Per RS-485 channel that lacks integrated isolated field-side power",
+      "type_id": "isolated_dc_dc_converter",
+      "requirements": [
+        "Output voltage and current match the selected isolated RS-485 transceiver's field-side supply",
+        "Isolation voltage and insulation system appropriate to the interface and enclosure",
+        "No shared field-side return that bridges separate isolation domains"
+      ]
+    },
+    "auxiliary_reverse_polarity_tvs": {
+      "quantity": 1,
+      "type_id": "dc_input_protection",
+      "requirements": [
+        "Reverse-polarity method selected for 10.0–14.6 V battery operating window plus documented transients",
+        "TVS standoff/clamp values coordinated with DC/DC absolute maximum input and upstream fuse",
+        "Thermal energy and fault-clearing behaviour verified; do not choose solely by nominal voltage"
+      ]
+    },
+    "auxiliary_branch_fuse": {
+      "quantity": 1,
+      "type_id": "dc_fuse",
+      "requirements": [
+        "DC-rated interrupting capacity suitable for the prospective battery fault current",
+        "Current rating coordinated with auxiliary load current, conductor ampacity and converter input characteristics",
+        "Time-current characteristics coordinated with surge and startup behaviour"
+      ]
+    },
+    "electronic_pe_bonding": {
+      "quantity": "As required by final enclosure and protective-earth design",
+      "type_id": "protective_earth_bar",
+      "requirements": [
+        "PE bar, protective conductor and bonding kit sized from fault-protection study and applicable installation code",
+        "Keep PE/chassis bonding distinct from signal reference and isolated RS-485 field returns",
+        "Do not create a neutral-earth bond without explicit inverter/system documentation"
+      ]
     }
   },
   "bus_rules": [
@@ -186,7 +241,9 @@
     "A shared multidrop RS-485 bus is only allowed after baud rate, parity, protocol, addressing, bias, termination and galvanic reference compatibility are verified for every endpoint.",
     "Termination is placed at the physical ends of each transmission line according to cable impedance and transceiver module design; do not install duplicated terminators on every device.",
     "Bias/fail-safe network is placed once per bus unless the chosen transceiver provides verified fail-safe behaviour.",
-    "Maintain galvanic isolation between the MCU logic domain and field RS-485 where required by the grounding and fault study."
+    "Maintain galvanic isolation between the MCU logic domain and field RS-485 where required by the grounding and fault study.",
+    "Treat the ESP32 logic supply, each isolated RS-485 field-side supply, protective earth and signal reference as distinct electrical domains until the grounding/bonding study permits defined connections.",
+    "Each independent RS-485 bus has its own A/B wiring, termination/bias audit and isolation boundary; bus sharing is not assumed merely because the protocol is Modbus RTU."
   ],
   "prohibitions": [
     "Never connect PV, battery, inverter DC bus or 220/230 VAC directly to ESP32 GPIO or ADC.",
@@ -218,6 +275,9 @@
     "Select isolated RS-485 modules and establish whether isolation power is integrated.",
     "Calculate 5 V load budget with maximum ESP32 radio/CPU demand and all interface modules.",
     "Select auxiliary DC/DC, fuse, reverse-polarity/TVS protection and EMI filter from documented ratings.",
-    "Finalize connector, harness, enclosure and thermal integration in Siemens CAD."
+    "Finalize connector, harness, enclosure and thermal integration in Siemens CAD.",
+    "Document isolation boundaries, protective-earth bonding and surge/ESD return paths for each RS-485 channel.",
+    "Decide whether isolated field-side power is integrated in each transceiver or provided by separate isolated DC/DC converters.",
+    "Select termination/bias hardware only after cable impedance, line topology and selected transceiver module are known."
   ]
 }

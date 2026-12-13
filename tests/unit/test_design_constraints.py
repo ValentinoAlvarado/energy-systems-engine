@@ -5,6 +5,7 @@ from energy_engine.selection.design_constraints import (
     calculate_series_parallel_totals,
     derive_selected_component_constraints,
     derive_selected_topology_values,
+    enumerate_series_parallel_topologies,
     evaluate_design_constraints,
     evaluate_topology_review_gates,
 )
@@ -130,7 +131,8 @@ def test_ip500_12_plus_forbids_series_and_parallel_inverter_stacking():
     assert values["inverter_total_unit_count"]["value"] == 1
     result = evaluate_design_constraints(values, constraints)
     assert result["status"] == "PASS"
-    assert gates == []
+    gate_results = evaluate_topology_review_gates(values, gates)
+    assert all(item["evaluation_status"] == "PASS" for item in gate_results)
 
 
 def test_ip500_rejects_multiple_units_even_when_configured_as_one_single_instance():
@@ -234,3 +236,208 @@ def test_missing_one_topology_dimension_does_not_guess_total_count():
         "parallel_string_count": _value(None),
     })
     assert result["pv_module_total_count"] is None
+
+
+
+def test_pv_selected_commercial_quantity_must_equal_series_times_parallel_counts():
+    selected = {
+        "pv_module": {
+            "component_id": "PV-1",
+            "component_type_id": "pv_module",
+            "manufacturer": "CSUN",
+            "model": "CSUN165-36M",
+            "quantity": 12,
+        }
+    }
+    valid = validate_component_quantity_topology(
+        selected,
+        {
+            "series_module_count": _value(4),
+            "parallel_string_count": _value(3),
+        },
+    )
+    assert valid[0]["status"] == "PASS"
+    assert valid[0]["series_parallel_notation"] == "4S × 3P"
+
+    invalid = validate_component_quantity_topology(
+        selected,
+        {
+            "series_module_count": _value(4),
+            "parallel_string_count": _value(2),
+        },
+    )
+    assert invalid[0]["status"] == "FAIL"
+    assert "12" in invalid[0]["message"]
+
+
+def test_battery_quantity_must_equal_modules_in_series_times_parallel_strings():
+    selected = {
+        "battery_bank": {
+            "component_id": "BAT-1",
+            "component_type_id": "battery",
+            "manufacturer": "LiTech",
+            "model": "LP12100GB001",
+            "quantity": 2,
+        }
+    }
+    result = validate_component_quantity_topology(
+        selected,
+        {
+            "battery_modules_series_count": _value(1),
+            "battery_strings_parallel_count": _value(2),
+        },
+    )
+    assert result[0]["status"] == "PASS"
+    assert result[0]["topology_total"] == 2
+
+
+def test_component_quantity_topology_holds_when_any_topology_dimension_is_missing():
+    result = validate_component_quantity_topology(
+        {
+            "pv_module": {
+                "component_type_id": "pv_module",
+                "manufacturer": "CSUN",
+                "model": "CSUN165-36M",
+                "quantity": 12,
+            }
+        },
+        {"series_module_count": _value(4)},
+    )
+    assert result[0]["status"] == "HOLD"
+
+
+def test_embedded_electronics_requires_two_separate_rs485_and_auxiliary_roles():
+    result = validate_embedded_electronics_selection({
+        "rs485_mppt": {"component_type_id": "rs485_transceiver", "manufacturer": "Example", "model": "ISO-A"},
+        "rs485_ac_meter": {"component_type_id": "rs485_transceiver", "manufacturer": "Example", "model": "ISO-A"},
+    })
+    statuses = {item["slot_id"]: item["status"] for item in result}
+    assert statuses["rs485_mppt"] == "CANDIDATE"
+    assert statuses["rs485_ac_meter"] == "CANDIDATE"
+    assert statuses["embedded_devkit"] == "HOLD"
+    assert statuses["rs485_bms"] == "OPTIONAL_NOT_SELECTED"
+
+
+
+def test_series_parallel_factor_pairs_enumerate_only_exact_integer_topologies():
+    options = enumerate_series_parallel_topologies(
+        12,
+        series_variable="series_module_count",
+        parallel_variable="parallel_string_count",
+    )
+    assert [item["notation"] for item in options] == [
+        "1S × 12P",
+        "2S × 6P",
+        "3S × 4P",
+        "4S × 3P",
+        "6S × 2P",
+        "12S × 1P",
+    ]
+    assert all(item["series_count"] * item["parallel_count"] == 12 for item in options)
+
+
+def test_series_parallel_factor_pairs_obey_hard_user_limits():
+    options = enumerate_series_parallel_topologies(
+        12,
+        series_variable="series_module_count",
+        parallel_variable="parallel_string_count",
+        constraints=[
+            {
+                "constraint_id": "MAX-NS",
+                "variable_id": "series_module_count",
+                "operator": "<=",
+                "value": 4,
+                "unit": "—",
+                "severity": "HARD",
+            },
+            {
+                "constraint_id": "MAX-NP",
+                "variable_id": "parallel_string_count",
+                "operator": "<=",
+                "value": 4,
+                "unit": "—",
+                "severity": "HARD",
+            },
+        ],
+    )
+    assert [item["notation"] for item in options] == ["3S × 4P", "4S × 3P"]
+
+
+def test_series_parallel_topology_rejects_fractional_total_count():
+    assert enumerate_series_parallel_topologies(
+        12.5,  # type: ignore[arg-type]
+        series_variable="series_module_count",
+        parallel_variable="parallel_string_count",
+    ) == []
+
+
+def test_selected_mppt_quantity_is_recorded_as_integer_unit_count():
+    selected = {
+        "mppt": {
+            "component_id": "MPPT-1",
+            "component_type_id": "mppt_controller",
+            "manufacturer": "EPEVER",
+            "model": "XTRA2210N-XDS2",
+            "quantity": 2,
+        }
+    }
+    values = derive_selected_topology_values(selected)
+    assert values["mppt_controller_unit_count"]["value"] == 2
+
+
+
+def test_unrelated_hard_constraints_do_not_remove_pv_factor_pairs():
+    options = enumerate_series_parallel_topologies(
+        12,
+        series_variable="series_module_count",
+        parallel_variable="parallel_string_count",
+        constraints=base_design_constraints() + [{
+            "constraint_id": "MAX-INVERTER-UNITS",
+            "variable_id": "inverter_total_unit_count",
+            "operator": "==",
+            "value": 1,
+            "unit": "—",
+            "severity": "HARD",
+        }],
+    )
+    assert len(options) == 6
+
+
+
+def test_mppt_quantity_is_audited_against_selected_physical_units():
+    selected = {
+        "mppt": {
+            "component_id": "MPPT-2",
+            "component_type_id": "mppt_controller",
+            "manufacturer": "Example",
+            "model": "MPPT-20A",
+            "quantity": 2,
+        }
+    }
+    values = {"mppt_controller_unit_count": _value(2)}
+    result = validate_component_quantity_topology(selected, values)
+    assert result[0]["status"] == "PASS"
+
+
+def test_inverter_parallel_topology_requires_oem_permission_review():
+    selected = {
+        "inverter": {
+            "component_id": "INV-2",
+            "component_type_id": "inverter",
+            "manufacturer": "Example",
+            "model": "Inverter-500",
+            "quantity": 2,
+        }
+    }
+    constraints, gates = derive_selected_component_constraints(selected)
+    assert constraints == []
+    values = {
+        "inverter_total_unit_count": _value(2),
+        "inverter_units_series_count": _value(1),
+        "inverter_units_parallel_count": _value(2),
+    }
+    quantity = validate_component_quantity_topology(selected, values)
+    assert quantity[0]["status"] == "PASS"
+    evaluated = evaluate_topology_review_gates(values, gates)
+    parallel = next(x for x in evaluated if x["gate_id"].endswith("PARALLEL-PERMISSION"))
+    assert parallel["evaluation_status"] == "HOLD"

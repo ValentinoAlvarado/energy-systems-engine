@@ -2782,7 +2782,7 @@
       "label": "Módulos de batería en serie",
       "unit": "1",
       "dimension": "count",
-      "value_type": "number",
+      "value_type": "integer",
       "description": "Cantidad de unidades de batería conectadas en serie; decisión de configuración del banco.",
       "formula_refs": [
         "EQ-BAT-003"
@@ -2797,7 +2797,7 @@
       "label": "Strings de batería en paralelo",
       "unit": "1",
       "dimension": "count",
-      "value_type": "number",
+      "value_type": "integer",
       "description": "Cantidad de ramas de batería conectadas en paralelo; decisión de configuración del banco.",
       "formula_refs": [
         "EQ-BAT-003"

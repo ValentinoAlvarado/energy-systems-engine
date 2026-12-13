@@ -248,6 +248,91 @@
         "Serviceability, strain relief and labeling"
       ],
       "notes": "Final MPN selection follows the verified cable and enclosure design."
+    },
+    {
+      "selection_id": "EXT-AUX-REV-001",
+      "category": "dc_input_reverse_polarity_and_tvs",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Auxiliary battery branch protection"
+      ],
+      "selection_constraints": [
+        "Reverse-polarity behaviour documented",
+        "TVS standoff/clamp coordinated with DC/DC absolute maximum input",
+        "Fault energy and upstream fuse coordination"
+      ],
+      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
+    },
+    {
+      "selection_id": "EXT-AUX-FUSE-001",
+      "category": "auxiliary_branch_fuse",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Auxiliary 5 V electronics supply"
+      ],
+      "selection_constraints": [
+        "DC interrupt rating versus prospective battery fault current",
+        "Current rating versus load budget and conductor ampacity",
+        "Time-current coordination with startup and transient current"
+      ],
+      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
+    },
+    {
+      "selection_id": "EXT-RS485-ESD-001",
+      "category": "rs485_esd_protection",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "MPPT and SDM120 RS-485 bus protection"
+      ],
+      "selection_constraints": [
+        "Working and clamp voltage",
+        "Surge/ESD rating and capacitance",
+        "Signal integrity at supported baud rate",
+        "Surge return path to chassis/PE without bridging isolation"
+      ],
+      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
+    },
+    {
+      "selection_id": "EXT-RS485-ISO-PWR-001",
+      "category": "rs485_isolated_field_power",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Isolated field-side power for each RS-485 transceiver"
+      ],
+      "selection_constraints": [
+        "Whether the chosen transceiver integrates isolated DC/DC",
+        "Separate isolation domains per bus unless approved shared field supply",
+        "Output voltage/current, insulation rating, thermal derating"
+      ],
+      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
+    },
+    {
+      "selection_id": "EXT-PE-001",
+      "category": "protective_earth_bonding",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Cabinet protective-earth and bonding architecture"
+      ],
+      "selection_constraints": [
+        "PE conductor sizing from fault study and applicable code",
+        "PE bar and bonding kit compatible with enclosure",
+        "Keep PE distinct from DC negative and signal reference"
+      ],
+      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
+    },
+    {
+      "selection_id": "EXT-RS485-TERM-001",
+      "category": "rs485_termination_and_bias",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "RS-485 trunk termination and fail-safe bias"
+      ],
+      "selection_constraints": [
+        "Termination from cable impedance and transceiver design",
+        "Install only at physical ends",
+        "One bias provision per bus unless integrated fail-safe is verified"
+      ],
+      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
     }
   ],
   "engineering_gates": {
