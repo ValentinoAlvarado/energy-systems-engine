@@ -136,7 +136,13 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
     # while the user-owned parameters above remain untouched.
     inverter_attributes["inverter_continuous_power_w"]["verification_status"] = "UNVERIFIED_CANDIDATE"
     components["NG165:INV-001"]["attributes"] = list(inverter_attributes.values())
+    components["NG165:INV-001"]["image_url"] = (
+        "https://www.exasoft.cz/epever-ipower-ip500-12-plus-t-menic-12v-230v-0-5kw-cista-sinus_ie16512987.jpg"
+    )
     inverse_design._seed_reference_case()
+    assert components["NG165:INV-001"]["image_url"].startswith(
+        "https://www.jabloshop.cz/image/cache/"
+    )
     refreshed_inverter_attributes = {
         item.get("name"): item
         for item in components["NG165:INV-001"]["attributes"]
