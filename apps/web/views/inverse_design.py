@@ -13,6 +13,11 @@ import pandas as pd
 import streamlit as st
 
 from energy_engine.catalog.registry import get_attributes
+from energy_engine.catalog.public_libraries import (
+    PUBLIC_COMPONENT_LIBRARIES,
+    load_public_component_library,
+    search_public_component_frame,
+)
 from energy_engine.physics.pv.variable_catalog import get_solar_variables
 from energy_engine.selection.candidate_filter import evaluate_component_candidate
 from energy_engine.selection.design_constraints import (
@@ -867,6 +872,120 @@ def _supplier_credentials() -> SupplierCredentials:
         digikey_client_id=secret_values.get("digikey_client_id") or os.getenv("DIGIKEY_CLIENT_ID"),
         digikey_client_secret=secret_values.get("digikey_client_secret") or os.getenv("DIGIKEY_CLIENT_SECRET"),
     )
+
+
+@st.cache_data(ttl=24 * 60 * 60, show_spinner=False)
+def _load_public_component_library_cached(library_id: str) -> pd.DataFrame:
+    """Cache the public NREL/SAM CSVs for one day; no credentials or API keys."""
+    return load_public_component_library(library_id)
+
+
+def _render_public_catalog_search(slot_id: str, library_id: str) -> None:
+    """Search and import a record from an open CEC/SAM performance library."""
+    source = PUBLIC_COMPONENT_LIBRARIES[library_id]
+    results_key = f"inverse-public-results-{slot_id}"
+    error_key = f"inverse-public-error-{slot_id}"
+    query_key = f"inverse-public-query-{slot_id}"
+    selected_key = f"inverse-public-selected-{slot_id}"
+
+    with st.expander("Biblioteca pública global · NREL / CEC", expanded=False):
+        st.caption(
+            f"{source['label']} · {source['record_count_snapshot']:,} registros "
+            f"en la instantánea {source['snapshot_version']} · sin API key."
+        )
+        st.caption(source["scope"])
+        st.markdown(f"[Fuente CSV original]({source['source_url']})")
+        query = st.text_input(
+            "Fabricante, modelo, serie o código",
+            placeholder="Ej. Trina 450, Canadian Solar, ABB PVI",
+            key=query_key,
+        )
+        if st.button(
+            "Buscar en biblioteca pública",
+            key=f"inverse-public-search-{slot_id}",
+            width="stretch",
+        ):
+            if len(query.strip()) < 2:
+                st.session_state[error_key] = "Introduce al menos dos caracteres."
+                st.session_state[results_key] = []
+            else:
+                try:
+                    with st.spinner("Consultando la biblioteca pública de modelos…"):
+                        frame = _load_public_component_library_cached(library_id)
+                        matches = search_public_component_frame(
+                            library_id, frame, query, limit=50
+                        )
+                    st.session_state[results_key] = matches
+                    st.session_state[f"inverse-public-total-{slot_id}"] = len(frame)
+                    st.session_state[error_key] = None
+                    st.session_state.pop(selected_key, None)
+                except Exception as exc:
+                    st.session_state[results_key] = []
+                    st.session_state[error_key] = (
+                        f"No se pudo consultar la biblioteca pública: {type(exc).__name__}: {exc}"
+                    )
+
+        error = st.session_state.get(error_key)
+        if error:
+            st.warning(error)
+
+        matches = st.session_state.get(results_key, [])
+        if not matches:
+            st.caption("Escribe un fabricante o modelo y ejecuta la búsqueda.")
+            return
+
+        total_records = st.session_state.get(f"inverse-public-total-{slot_id}")
+        st.success(
+            f"{len(matches)} coincidencias mostradas"
+            + (f" · {total_records:,} registros totales en la fuente." if total_records else ".")
+        )
+        selected_index = st.selectbox(
+            "Modelo encontrado",
+            options=list(range(len(matches))),
+            format_func=lambda index: (
+                f"{matches[index].get('manufacturer') or 'Fabricante no identificado'}"
+                f" · {matches[index].get('model')}"
+            ),
+            key=selected_key,
+        )
+        candidate = matches[selected_index]
+        st.markdown(f"**{candidate.get('model')}**")
+        st.caption(
+            f"{candidate.get('manufacturer') or 'Fabricante no identificado'}"
+            f" · {candidate.get('application_scope')}"
+        )
+        preview_rows = [
+            {
+                "Parámetro": item["name"],
+                "Valor": item["value"],
+                "Unidad": item.get("unit") or "—",
+                "Estado": "Candidato · biblioteca pública",
+            }
+            for item in candidate.get("attributes", [])[:12]
+        ]
+        if preview_rows:
+            st.dataframe(preview_rows, width="stretch", hide_index=True)
+        st.warning(
+            "Este es un registro de rendimiento/modelo público, no una aprobación OEM. "
+            "Confirma el MPN comercial, la revisión de la ficha y los límites que no aparezcan "
+            "en esta biblioteca antes de utilizarlo en un diseño."
+        )
+        if st.button(
+            "Añadir al inventario local y seleccionar este modelo",
+            key=f"inverse-public-add-{slot_id}",
+            type="primary",
+            width="stretch",
+        ):
+            components = st.session_state.setdefault("ese_components", {})
+            component_id = candidate["component_id"]
+            if component_id not in components:
+                components[component_id] = candidate
+            st.session_state["inverse_supplier_pending_slot_assignment"] = {
+                "slot_id": slot_id,
+                "component_id": component_id,
+            }
+            st.success("Registro añadido al inventario local como candidato sin verificar.")
+            st.rerun()
 
 
 def _auto_supplier_constraints(
@@ -2681,6 +2800,10 @@ def render_inverse_design_page() -> None:
     selected_ids: dict[str, str | None] = {}
     st.subheader("Equipos principales")
     st.caption("Puedes comenzar por cualquier equipo; los filtros se actualizan con los datos disponibles.")
+    st.caption(
+        "Búsqueda pública sin credenciales: 21.677 registros de módulos FV CEC y "
+        "2.343 registros de inversores CEC/SAM. La cobertura pública se ampliará por familia."
+    )
 
     local_provider_status = provider_status(_supplier_credentials())
     connected_catalogs = [
@@ -2856,6 +2979,13 @@ def render_inverse_design_page() -> None:
                             for item in candidate_evaluations.values()
                         )
                         st.caption(f"{pass_count} filtros preliminares · {hold_count} en HOLD")
+
+                    public_library_id = {
+                        "pv_module": "cec_pv_modules",
+                        "inverter": "cec_inverters",
+                    }.get(component_type)
+                    if public_library_id:
+                        _render_public_catalog_search(slot_id, public_library_id)
 
                     with st.expander("Buscar otras marcas / MPN", expanded=False):
                         search_text = st.text_input(
