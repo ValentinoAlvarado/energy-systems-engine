@@ -2201,9 +2201,8 @@ def _component_parameter_summary(
         ),
         "mppt_controller": (
             "charge_current_max_a", "pv_input_voltage_max_v",
-            "pv_short_circuit_current_max_a", "mppt_voltage_min_v",
-            "mppt_voltage_max_v", "battery_voltage_min_v",
-            "battery_voltage_max_v",
+            "system_nominal_voltage_options", "pv_short_circuit_current_max_a",
+            "mppt_voltage_min_v", "mppt_voltage_max_v",
         ),
         "battery_bank": (
             "battery_voltage_nominal_v", "battery_voltage_min_v",
@@ -2274,7 +2273,7 @@ def _render_design_envelope(
             status = str(record.get("verification_status") or "UNKNOWN")
             provenance = record.get("provenance") or {}
 
-            if attribute_id.startswith(("maximum_", "max_")) and "_max_" not in attribute_id:
+            if attribute_id in {"maximum_system_voltage_v", "maximum_series_fuse_a"}:
                 windows.append({
                     "role": role,
                     "parameter": label,
