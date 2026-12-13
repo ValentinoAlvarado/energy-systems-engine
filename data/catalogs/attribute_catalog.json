@@ -3746,6 +3746,213 @@
         "Imax",
         "Maximum current direct connection"
       ]
+    },
+    {
+      "id": "pv_open_circuit_voltage_max_at_25c_v",
+      "label": "Voc máxima FV a 25 °C",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "mppt_voltage_min_offset_from_battery_v",
+      "label": "Margen inferior MPPT sobre tensión de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "pv_input_power_max_at_12v_w",
+      "label": "Potencia FV máxima a 12 V",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "pv_input_power_max_at_24v_w",
+      "label": "Potencia FV máxima a 24 V",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "pv_input_current_max_1s_a",
+      "label": "Corriente FV máxima transitoria (1 s)",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "rs485_aux_output_current_max_ma",
+      "label": "Corriente auxiliar máxima RS-485",
+      "unit": "mA",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "controller_operating_temperature_min_c",
+      "label": "Temperatura mínima MPPT (LCD)",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "controller_operating_temperature_max_c",
+      "label": "Temperatura máxima MPPT",
+      "unit": "°C",
+      "dimension": "temperature",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "lithium_system_voltage_auto_detect_supported",
+      "label": "Detección automática de tensión con litio",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "boolean",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "discharge_current_peak_max_a",
+      "label": "Corriente pico máxima de descarga",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "inverter_output_thd_max_pct",
+      "label": "THD máxima de salida del inversor",
+      "unit": "%",
+      "dimension": "ratio",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "inverter_rated_efficiency_min_pct",
+      "label": "Eficiencia nominal mínima del inversor",
+      "unit": "%",
+      "dimension": "ratio",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "inverter_idle_current_max_a",
+      "label": "Corriente máxima en vacío del inversor",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "inverter_output_frequency_options_hz",
+      "label": "Frecuencias nominales de salida del inversor",
+      "unit": "Hz",
+      "dimension": "frequency",
+      "value_type": "text",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "inverter_output_voltage_options_v",
+      "label": "Tensiones nominales de salida AC",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "text",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "measurement_current_min_a",
+      "label": "Corriente mínima de medida",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "measurement_starting_current_a",
+      "label": "Corriente de arranque del medidor",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "modbus_baud_min_bps",
+      "label": "Baud rate Modbus mínimo",
+      "unit": "bps",
+      "dimension": "data_rate",
+      "value_type": "integer",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "modbus_baud_max_bps",
+      "label": "Baud rate Modbus máximo",
+      "unit": "bps",
+      "dimension": "data_rate",
+      "value_type": "integer",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "modbus_address_min",
+      "label": "Dirección Modbus mínima",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "modbus_address_max",
+      "label": "Dirección Modbus máxima",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "modbus_parity_options",
+      "label": "Paridades Modbus admitidas",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
+    },
+    {
+      "id": "modbus_stop_bits_options",
+      "label": "Bits de parada Modbus admitidos",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
+      "aliases": []
     }
   ]
 }
