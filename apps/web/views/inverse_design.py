@@ -559,10 +559,18 @@ def _seed_reference_case() -> tuple[int, int]:
                 },
             })
 
-        # Enrich old sessions only when no user-supplied image already exists.
-        if not component.get("image_url"):
+        # Replace the one known broken catalogue URL from the previous release;
+        # preserve any image uploaded or chosen by the user.
+        legacy_broken_image = (
+            asset_id == "INV-001"
+            and component.get("image_url")
+            == "https://www.exasoft.cz/epever-ipower-ip500-12-plus-t-menic-12v-230v-0-5kw-cista-sinus_ie16512987.jpg"
+        )
+        if legacy_broken_image or not component.get("image_url"):
             for key in ("image_url", "image_status", "image_caption", "image_source_url"):
-                if visual.get(key) is not None and not component.get(key):
+                if visual.get(key) is not None and (
+                    legacy_broken_image or not component.get(key)
+                ):
                     component[key] = visual[key]
 
     # Preselect the reference case in its six corresponding cards, but never
