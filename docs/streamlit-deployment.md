@@ -3,19 +3,19 @@
 ## Canonical deployment coordinates
 
 - GitHub repository: `ValentinoAlvarado/energy-systems-engine`
-- Development branch: `feat/universal-engineering-mainline-v1`
+- Development branch: `feat/main`
 - Entrypoint: `apps/web/app.py`
-- Build marker: `ESE-SOLAR-ENGINE-2.8-GLOBAL-CATALOG-DISCOVERY`
+- Build marker: `ESE-ELECTRICAL-ENGINE-3`
 - Cloud runtime observed in the 2026-12-13 logs: Python 3.14.11
 - Streamlit observed in the same deployment: 1.68.0
 
-Do not deploy `main`; the development target is the feature branch above.
+The canonical application branch is `feat/main`. CI is triggered by pushes to this branch.
 
 ## Primary workflow
 
 The app opens in **Diseñador de sistema**. Secondary modules are grouped under **Herramientas avanzadas**.
 
-The system designer is compact and image-first:
+The system designer is compact and image-first. Its engineering workflow is staged by the physical electrical path: PV generation, PV DC/MPPT, BESS DC, AC distribution, measurement, PE/equipotential bonding and terminations.
 - Three-column equipment cards for the main roles, with centered full-width product media in a fixed-height frame.
 - Manufacturer, MPN, up to three key datasheet parameters and physical quantity on the card.
 - Additional parameters and commercial search remain collapsed until opened.
@@ -60,7 +60,7 @@ If no API is configured, the local selector still works but no live supplier alt
 
 ## NG-DEMO-165 reference case
 
-Use **Cargar / restaurar** to add and preselect the six baseline devices. Repeating restore enriches missing datasheet attributes and reference images while preserving user-edited component values, images and alternative selections.
+Use **Cargar / restaurar** to add and preselect the five baseline power-system devices. Repeating restore enriches missing datasheet attributes and reference images while preserving user-edited component values, images and alternative selections.
 
 Image layout uses a full-width 10.2 rem HTML media frame. External product photos render as contained background images over a local inline SVG category illustration; unavailable or blocked external URLs therefore fall back to a clean technical illustration instead of a broken-image icon.  The source status is shown as a compact caption. The current visual evidence statuses are:
 - **CSUN165-36M:** illustrative 165 W PV panel image, not an exact MPN photograph.
@@ -68,7 +68,6 @@ Image layout uses a full-width 10.2 rem HTML media frame. External product photo
 - **LiTech LP12100GB001:** exact product image remains pending; no visually similar 12 V / 100 Ah battery is substituted.
 - **EPEVER IP500-12-Plus:** family image from the adjacent IP500-12-Plus-E variant; it is explicitly labelled as a variant reference.
 - **Eastron SDM120-M MID:** official manufacturer product image. Manufacturer-published operating voltage is 85–276 V AC, rated current Ib/Iref is 5 A, and maximum direct current Imax is 45 A. These are distinct ratings.
-- **Espressif ESP32-S3-DevKitC-1:** official manufacturer board image; exact Flash/PSRAM suffix (for example N8R8/N16R8) still needs confirmation.
 
 The attribute catalogue includes the parameters displayed in the reference case. A source-backed datum is not by itself a full system-level compatibility approval.
 
@@ -80,15 +79,20 @@ Community Cloud's Python version is selected in deployment Advanced settings. A 
 
 ## Acceptance checks after deployment
 
-1. The build marker reads `ESE-SOLAR-ENGINE-2.8-GLOBAL-CATALOG-DISCOVERY`.
-2. Primary navigation contains `Diseñador de sistema` and `Herramientas avanzadas`.
-3. Loading NG-DEMO-165 preselects the six equipment cards.
-4. Each card distinguishes OEM-verified data from candidates and pending evidence.
-5. The range panel shows only documented limits and explicit design constraints.
-6. The XTRA battery-system nominal options are discrete 12 V and 24 V choices.
-7. SDM120-M MID shows 85–276 V AC, 5 A Ib/Iref and 45 A Imax separately.
-8. Topology selections remain integer and require OEM approval where series/parallel operation is not explicitly authorized.
+1. The build marker reads `ESE-ELECTRICAL-ENGINE-3`.
+2. The designer shows the ordered electrical stages and a separate parallel PE/protective-bonding route.
+3. Loading NG-DEMO-165 preselects five baseline power-system devices.
+4. PV gPV fuse, combiner, SPD, RCD and earth electrode remain conditional where applicability depends on topology/risk/site evidence.
+5. Seccionadores, fusibles and automatic breakers are shown as different functions.
+6. The engineering-studies page exposes the material/equation sequence and exports its JSON matrix.
+7. The matrix distinguishes REQUIRED, CONDITIONAL, OPTIONAL and PROJECT_DEPENDENT; an MPN selection never creates a PASS.
+8. Missing OEM/normative inputs remain HOLD; no cable section, protection rating or earth electrode resistance is fabricated.
 
 ## Cloud logs
 
 Use **Manage app → Cloud logs → Download log**. If the page is blank while logs end at `Uvicorn server started` without a Python exception, check Community Cloud health/static-asset/WebSocket routes. A code-only change cannot repair a platform-side routing fault.
+
+
+## Deterministic engineering scope
+
+The active design phase closes the electrical power system first: source/load topology, PV string envelope, conductors, protections, battery/inverter coordination, AC distribution and PE. Probabilistic optimization and the embedded controller/hardware redesign are deferred to later phases. See `docs/engineering/electrical_design_sequence.md` and the new **Secuencia eléctrica y materiales** engineering tab.

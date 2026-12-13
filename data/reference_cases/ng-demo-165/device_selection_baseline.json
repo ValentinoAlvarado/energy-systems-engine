@@ -953,6 +953,70 @@
         "Keep PE distinct from DC negative and signal reference"
       ],
       "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
+    },
+    {
+      "selection_id": "EXT-BAT-DISC-001",
+      "category": "battery_dc_isolator",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Battery branch between BESS and DC bus/inverter"
+      ],
+      "selection_constraints": [
+        "DC utilization category, isolation function and switching duty declared by exact manufacturer MPN",
+        "Rated voltage covers maximum battery operating/charge voltage",
+        "Current rating covers the maximum charge/discharge branch envelope under the actual topology",
+        "Pole arrangement follows the verified battery negative/common-ground architecture",
+        "A combined fuse-switch assembly is accepted only if certified for both functions"
+      ],
+      "notes": "The battery isolator and main fuse have different functions. No fixed 100 A selection is inferred from nominal inverter watts."
+    },
+    {
+      "selection_id": "EXT-PV-CABLE-CONN-001",
+      "category": "pv_dc_cable_and_connectors",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "PV module/string to MPPT"
+      ],
+      "selection_constraints": [
+        "Ampacity from the applicable table and actual insulation, installation method, grouping and site temperature",
+        "Voltage drop from the actual one-way length and return path",
+        "Short-circuit thermal withstand and protective-device coordination",
+        "Connector pair is OEM-compatible or explicitly certified as a mating pair",
+        "Rated voltage/current, conductor range, IP and environmental suitability match installation"
+      ],
+      "notes": "NotebookLM example: 6 mm² Cu, 10 m one-way, 8.71 A, 50 °C gives approximately 0.559 V / 2.95% using the stated resistivity model. Verify the applicable regulatory voltage-drop scope and actual run before declaring a violation."
+    },
+    {
+      "selection_id": "EXT-AC-DIST-001",
+      "category": "ac_distribution_and_branch_materials",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Inverter output to individual AC load branches"
+      ],
+      "selection_constraints": [
+        "Exact inverter output V/f/phase/neutral and grounding instructions verified for the selected MPN/manual revision",
+        "Load inventory, PF, continuous demand and starting events defined per circuit",
+        "Ampacity, voltage drop and fault withstand calculated for each branch and installation",
+        "Protection curves, minimum/maximum fault current and breaking capacity coordinated",
+        "RCD/IMD/SPD applicability follows source topology and installation rules"
+      ],
+      "notes": "The IPower-Plus N-pole restriction prohibits an N-PE bond at the inverter output as stated by OEM. It does not by itself establish the complete site earthing scheme; verify output isolation, PE bonding and fault measures."
+    },
+    {
+      "selection_id": "EXT-EARTH-001",
+      "category": "earthing_electrode_and_test_accessories",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Protective-earth network under the selected earthing arrangement"
+      ],
+      "selection_constraints": [
+        "Earthing arrangement and applicable CNE/IEC requirements identified first",
+        "Soil resistivity and electrode geometry/material/corrosion suitability documented",
+        "Measured earth resistance/loop impedance includes method, test point, instrument and report",
+        "PE continuity, bonding and automatic-disconnection or insulation-monitoring measures verified",
+        "Connection hardware compatible with conductor/electrode materials"
+      ],
+      "notes": "CNE-U 060-712 sets a maximum 25 Ω for electrode resistance; the protective measure must also satisfy touch-voltage and disconnection requirements. Dimensions alone do not prove RA."
     }
   ],
   "engineering_gates": {
@@ -970,15 +1034,15 @@
       "HOLD": "A critical attribute, exact variant, standard source, installation decision or implementation is missing."
     },
     "next_order": [
-      "Verificar MPN, variante y revisión OEM exactas del módulo FV, MPPT, batería/BMS, inversor y medidor AC.",
-      "Completar compatibilidad de tensión y corriente del arreglo FV con los límites de operación del MPPT.",
-      "Completar coordinación de corriente de carga MPPT–batería/BMS.",
-      "Completar coordinación temporal de corriente continua y sobrecarga inversor–batería/BMS.",
-      "Documentar por MPN las interfaces nativas, protocolos, puntos de telemetría, mapas de registros y revisiones OEM.",
-      "Seleccionar seccionamiento y protección FV/batería según topología, corriente prospectiva de falla y norma aplicable.",
-      "Calcular conductores DC/AC, terminales y equipos de distribución.",
-      "Resolver puesta a tierra y protección AC del inversor antes de seleccionar RCD/IMD.",
-      "Emitir BOM eléctrica revisada y matriz de conectividad comercial."
+      "Definir inventario de cargas AC/DC y perfil horario; incluir tensión, frecuencia, fases, FP y eventos de arranque.",
+      "Verificar MPN/variante/revisión OEM de módulo, MPPT, batería/BMS, inversor y medidor.",
+      "Cerrar Ns/Np y envolvente FV: Voc fría, Vmp caliente, Isc, fusible máximo módulo y límites MPPT.",
+      "Cerrar BESS–inversor: corriente y tensión bajo carga, límites BMS, curva/tiempo de surge y corriente de falla prospectiva.",
+      "Dimensionar por separado circuito FV, ramal batería/inversor, barra DC y cada ramal AC.",
+      "Seleccionar seccionamiento, fusibles/interruptores y SPD tras topología, corriente de falla, curvas y evaluación de riesgo.",
+      "Definir esquema PE/TT/TN/IT desde la fuente, instalación, manual OEM y CNE/IEC; no inferirlo únicamente por el borne N.",
+      "Dimensionar PE/bonding/electrodo y demostrar continuidad, resistencia/impedancia y desconexión/detección.",
+      "Emitir unifilar, memorias por circuito, BOM y matriz de coordinación revisada."
     ]
   },
   "commercial_connectivity_policy": {
@@ -986,5 +1050,188 @@
     "embedded_firmware_is_external": true,
     "optional_commercial_gateway": "industrial_iot_gateway",
     "incomplete_evidence_status": "HOLD"
+  },
+  "electrical_material_sequence": [
+    {
+      "sequence": 1,
+      "stage": "PV_GENERATION",
+      "flow": "Módulo(s) → strings → cable FV → conectores",
+      "materials": [
+        "pv_module",
+        "pv_cabling",
+        "power_connectors"
+      ],
+      "equations": [
+        "EQ-PV-003",
+        "EQ-PV-004",
+        "EQ-PV-005",
+        "EQ-PV-007",
+        "EQ-PV-008",
+        "EQ-CABLE-001"
+      ],
+      "gates": [
+        "Ns/Np explícitos",
+        "Voc fría",
+        "Vmp caliente",
+        "Isc del arreglo",
+        "temperatura y coeficientes OEM",
+        "rating máximo fusible serie módulo"
+      ]
+    },
+    {
+      "sequence": 2,
+      "stage": "PV_DC_PROTECTION_AND_MPPT",
+      "flow": "Strings → gPV/combinadora cuando aplique → seccionador → SPD evaluado → MPPT",
+      "materials": [
+        "pv_string_fuse",
+        "pv_combiner",
+        "pv_disconnect",
+        "surge_protection_dc",
+        "mppt_controller"
+      ],
+      "equations": [
+        "EQ-PV-004",
+        "EQ-PV-005",
+        "EQ-PV-008",
+        "EQ-CABLE-001"
+      ],
+      "gates": [
+        "aplicabilidad gPV por corriente inversa/topología",
+        "rating DC/PV y categoría de utilización del seccionador",
+        "Isc admisible y ventana real del MPPT",
+        "ampacidad/caída del cable",
+        "riesgo y coordinación SPD"
+      ]
+    },
+    {
+      "sequence": 3,
+      "stage": "BESS_DC",
+      "flow": "Batería/BMS → fusible → seccionador → barra DC → ramal inversor",
+      "materials": [
+        "battery_bank",
+        "external_bms",
+        "battery_main_fuse",
+        "battery_disconnect",
+        "dc_busbar",
+        "battery_dc_cabling"
+      ],
+      "equations": [
+        "EQ-BAT-001",
+        "EQ-BAT-002",
+        "EQ-BAT-003",
+        "EQ-INV-001",
+        "EQ-INV-002",
+        "EQ-INV-003",
+        "EQ-MPPT-001",
+        "EQ-MPPT-002",
+        "EQ-CABLE-001",
+        "EQ-CABLE-003",
+        "EQ-CABLE-004"
+      ],
+      "gates": [
+        "Ik prospectiva de batería",
+        "curva/tiempo BMS",
+        "I²t y poder de corte de fusible",
+        "surge inversor y duración",
+        "tensión bajo carga/caída de cable"
+      ]
+    },
+    {
+      "sequence": 4,
+      "stage": "AC_DISTRIBUTION",
+      "flow": "Inversor → tablero → protección por circuito → cables → cargas",
+      "materials": [
+        "inverter_main",
+        "ac_distribution_board",
+        "circuit_breaker",
+        "residual_current_protection",
+        "surge_protection_ac",
+        "ac_cabling",
+        "electrical_load"
+      ],
+      "equations": [
+        "EQ-AC-001",
+        "EQ-CABLE-003",
+        "EQ-CABLE-004",
+        "EQ-CABLE-005",
+        "EQ-CABLE-006"
+      ],
+      "gates": [
+        "inventario y perfil de cargas",
+        "V/f/fases y topología N/PE",
+        "Ik mínima/máxima del inversor",
+        "curvas y capacidad de corte",
+        "RCD/IMD/SPD según sistema y OEM"
+      ]
+    },
+    {
+      "sequence": 5,
+      "stage": "MEASUREMENT_AND_CONTROL",
+      "flow": "Fronteras de medida AC/DC → variables de sitio → supervisión",
+      "materials": [
+        "ac_meter",
+        "dc_meter",
+        "current_transformer",
+        "irradiance_sensor",
+        "temperature_sensor",
+        "energy_controller",
+        "industrial_iot_gateway"
+      ],
+      "equations": [
+        "EQ-AC-001",
+        "EQ-PV-002",
+        "EQ-PV-006"
+      ],
+      "gates": [
+        "fronteras de medida",
+        "rangos y exactitud",
+        "relación/burden TC",
+        "variables necesarias; pasarela opcional"
+      ]
+    },
+    {
+      "sequence": 6,
+      "stage": "PROTECTIVE_EARTH",
+      "flow": "Masas → bonding → barra PE → conductor PE → electrodo/sistema",
+      "materials": [
+        "protective_earth_bar",
+        "protective_bonding_kit",
+        "grounding_conductor",
+        "earth_electrode"
+      ],
+      "equations": [
+        "EQ-CABLE-004"
+      ],
+      "gates": [
+        "esquema de tierra real",
+        "sección y esfuerzo térmico PE",
+        "continuidad y bonding",
+        "RA/impedancia medida",
+        "desconexión o detección de falla"
+      ]
+    },
+    {
+      "sequence": 7,
+      "stage": "TERMINATIONS_AND_ENCLOSURE",
+      "flow": "Conductor/equipo → terminal → envolvente → identificación/mantenimiento",
+      "materials": [
+        "terminal_blocks"
+      ],
+      "equations": [],
+      "gates": [
+        "material/sección admitidos",
+        "rating térmico y eléctrico",
+        "par de apriete",
+        "IP y alivio de tensión"
+      ]
+    }
+  ],
+  "design_scope": {
+    "priority": "DETERMINISTIC_ELECTRICAL_SYSTEM",
+    "deferred_work": [
+      "probabilistic_optimization_model",
+      "embedded_controller_and_hardware_redesign"
+    ],
+    "current_target": "Close power topology, loads, conductor/protection sizing, BESS compatibility, AC earthing and BOM before probabilistic and embedded-system phases."
   }
 }

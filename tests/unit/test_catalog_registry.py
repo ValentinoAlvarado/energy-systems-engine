@@ -39,6 +39,7 @@ def test_catalog_registers_solar_system_component_families():
         "distribution_board",
         "current_transformer",
         "industrial_iot_gateway",
+        "earth_electrode",
     }.issubset(ids)
     assert "pv_forecast_model" not in ids
 
@@ -58,6 +59,14 @@ def test_component_attribute_set_is_family_specific():
     assert "dc_input_voltage_max_v" in inverter_attributes
     assert "conductor_cross_section_mm2" in cable_attributes
     assert "conductor_cross_section_mm2" not in module_attributes
+
+    fuse_attributes = {item["id"] for item in get_component_attributes("dc_fuse")}
+    isolator_attributes = {item["id"] for item in get_component_attributes("disconnect_switch")}
+    electrode_attributes = {item["id"] for item in get_component_attributes("earth_electrode")}
+    assert {"device_current_type", "fuse_category", "fuse_pre_arcing_i2t_a2s", "fuse_total_clearing_i2t_a2s"}.issubset(fuse_attributes)
+    assert {"device_current_type", "utilization_category"}.issubset(isolator_attributes)
+    assert {"earth_electrode_type", "earth_electrode_material", "earth_electrode_length_m"}.issubset(electrode_attributes)
+    assert "earth_electrode_resistance_ohm" not in electrode_attributes
 
 
 def test_formula_catalog_exposes_component_and_attribute_dependencies():

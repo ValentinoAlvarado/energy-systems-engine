@@ -70,44 +70,82 @@ _ATTRIBUTE_MAP = {
     "surge_ac_power_w": ("inverter_surge_power_w", "W"),
 }
 _ROLE_SLOTS = (
-    # Equipo principal de potencia y carga.
+    # 01 · Generación FV.
     ("Módulo fotovoltaico", "pv_module", "pv_module"),
+    # 02 · Circuito FV DC hasta el MPPT.
+    ("Cable FV DC", "cable", "pv_cabling"),
+    ("Conectores FV compatibles", "connector", "power_connectors"),
+    ("Fusible gPV de string (si aplica)", "dc_fuse", "pv_string_fuse"),
+    ("Caja combinadora (si hay strings paralelos)", "combiner_box", "pv_combiner"),
+    ("Seccionador FV DC", "disconnect_switch", "pv_disconnect"),
+    ("SPD FV DC (según evaluación)", "spd", "surge_protection_dc"),
     ("Controlador MPPT", "mppt_controller", "mppt_controller"),
+    # 03 · Almacenamiento y distribución DC.
     ("Banco de baterías / BESS", "battery", "battery_bank"),
+    ("BMS externo (solo si no está integrado)", "bms", "external_bms"),
+    ("Fusible principal DC de batería", "dc_fuse", "battery_main_fuse"),
+    ("Seccionador de batería DC", "disconnect_switch", "battery_disconnect"),
+    ("Barra colectora DC", "busbar", "dc_busbar"),
+    ("Cable batería–barra/inversor DC", "cable", "battery_dc_cabling"),
+    # 04 · Conversión DC/AC y distribución.
     ("Inversor DC/AC", "inverter", "inverter_main"),
+    ("Tablero de distribución AC", "distribution_board", "ac_distribution_board"),
+    ("Interruptor automático por circuito", "circuit_breaker", "circuit_breaker"),
+    ("Protección diferencial / residual (según esquema)", "rcd", "residual_current_protection"),
+    ("SPD AC (según evaluación)", "spd", "surge_protection_ac"),
+    ("Cableado de salida AC", "cable", "ac_cabling"),
     ("Carga eléctrica principal", "electrical_load", "electrical_load"),
+    ("Motor eléctrico AC (si existe)", "ac_motor", "ac_motor"),
+    ("Bomba (si existe)", "pump", "pump"),
+    ("Transformador AC (si la interfaz lo requiere)", "transformer", "transformer"),
+    # 05 · Medición y supervisión del sistema.
     ("Medidor de energía AC", "ac_meter", "ac_meter"),
-    ("BMS externo (solo si la batería no lo integra)", "bms", "external_bms"),
-    # Instrumentación y observabilidad: equipos comerciales, no MCU/firmware añadido.
-    ("Medidor de energía DC", "dc_meter", "dc_meter"),
+    ("Medidor de energía DC (si se justifica)", "dc_meter", "dc_meter"),
     ("Transformador de corriente (TC)", "current_transformer", "current_transformer"),
     ("Sensor de irradiancia POA", "irradiance_sensor", "irradiance_sensor"),
     ("Sensor de temperatura", "temperature_sensor", "temperature_sensor"),
-    ("Controlador de energía / EMS", "energy_controller", "energy_controller"),
-    ("Pasarela IoT industrial (solo cuando se requiera)", "industrial_iot_gateway", "industrial_iot_gateway"),
-    # Equipos de conversión, cargas y distribución que dependen de la topología.
-    ("Motor eléctrico AC", "ac_motor", "ac_motor"),
-    ("Bomba eléctrica", "pump", "pump"),
-    ("Transformador de potencia", "transformer", "transformer"),
-    ("Fusible de string FV (si aplica)", "dc_fuse", "pv_string_fuse"),
-    ("Fusible principal de batería", "dc_fuse", "battery_main_fuse"),
-    ("Seccionador FV DC", "disconnect_switch", "pv_disconnect"),
-    ("Caja combinadora FV", "combiner_box", "pv_combiner"),
-    ("Cable FV DC", "cable", "pv_cabling"),
-    ("Cable principal batería/inversor DC", "cable", "battery_dc_cabling"),
-    ("Cableado de salida AC", "cable", "ac_cabling"),
-    ("Barra colectora DC", "busbar", "dc_busbar"),
-    ("Tablero de distribución AC", "distribution_board", "ac_distribution_board"),
-    ("Protección automática AC/DC", "circuit_breaker", "circuit_breaker"),
-    ("SPD DC fotovoltaico", "spd", "surge_protection_dc"),
-    ("SPD AC salida", "spd", "surge_protection_ac"),
-    ("Protección diferencial AC", "rcd", "residual_current_protection"),
-    ("Conectores eléctricos", "connector", "power_connectors"),
-    ("Borneras / terminales", "terminal_block", "terminal_blocks"),
-    ("Barra de protección PE / tierra", "protective_earth_bar", "protective_earth_bar"),
+    ("EMS / controlador de energía", "energy_controller", "energy_controller"),
+    ("Pasarela industrial (solo si se requiere)", "industrial_iot_gateway", "industrial_iot_gateway"),
+    # 06 · Red PE paralela a los conductores activos.
+    ("Barra de protección PE", "protective_earth_bar", "protective_earth_bar"),
     ("Conductor de protección PE", "grounding_conductor", "grounding_conductor"),
-    ("Kit de unión equipotencial", "protective_bonding_kit", "protective_bonding_kit"),
+    ("Uniones equipotenciales", "protective_bonding_kit", "protective_bonding_kit"),
+    ("Electrodo de puesta a tierra (según esquema)", "earth_electrode", "earth_electrode"),
+    # 07 · Terminaciones.
+    ("Borneras / terminales", "terminal_block", "terminal_blocks"),
 )
+_ROLE_STAGE_BY_SLOT = {
+    "pv_module": "pv_generation",
+    "pv_cabling": "pv_dc", "power_connectors": "pv_dc",
+    "pv_string_fuse": "pv_dc", "pv_combiner": "pv_dc",
+    "pv_disconnect": "pv_dc", "surge_protection_dc": "pv_dc",
+    "mppt_controller": "pv_dc",
+    "battery_bank": "bess_dc", "external_bms": "bess_dc",
+    "battery_main_fuse": "bess_dc", "battery_disconnect": "bess_dc",
+    "dc_busbar": "bess_dc", "battery_dc_cabling": "bess_dc",
+    "inverter_main": "ac_distribution", "ac_distribution_board": "ac_distribution",
+    "circuit_breaker": "ac_distribution", "residual_current_protection": "ac_distribution",
+    "surge_protection_ac": "ac_distribution", "ac_cabling": "ac_distribution",
+    "electrical_load": "ac_distribution", "ac_motor": "ac_distribution",
+    "pump": "ac_distribution", "transformer": "ac_distribution",
+    "ac_meter": "measurement_control", "dc_meter": "measurement_control",
+    "current_transformer": "measurement_control", "irradiance_sensor": "measurement_control",
+    "temperature_sensor": "measurement_control", "energy_controller": "measurement_control",
+    "industrial_iot_gateway": "measurement_control",
+    "protective_earth_bar": "protective_earth", "grounding_conductor": "protective_earth",
+    "protective_bonding_kit": "protective_earth", "earth_electrode": "protective_earth",
+    "terminal_blocks": "accessories",
+}
+_ROLE_STAGE_LABELS = {
+    "pv_generation": ("01 · Generación fotovoltaica", "Definir Ns/Np y la envolvente eléctrica del generador."),
+    "pv_dc": ("02 · Circuito FV DC y MPPT", "Cableado, conectividad, protección condicional, aislamiento y límites de entrada del MPPT."),
+    "bess_dc": ("03 · BESS y distribución DC", "Batería/BMS, fusible principal, aislamiento, barras y ramal de potencia al inversor."),
+    "ac_distribution": ("04 · Conversión y distribución AC", "Inversor, tablero, protección por circuito, alimentadores y cargas."),
+    "measurement_control": ("05 · Medición y supervisión", "Instrumentación en fronteras eléctricas y variables del emplazamiento."),
+    "protective_earth": ("06 · Red PE y equipotencialidad", "Red de protección paralela a los conductores activos; no es neutro ni negativo DC."),
+    "accessories": ("07 · Terminaciones e integración", "Terminales y accesorios compatibles con conductores, equipos y envolventes."),
+}
+
 
 # Publicly browsable international product directories. These links do not imply bulk-data rights.
 _ENF_PUBLIC_DIRECTORY_BY_COMPONENT = {
@@ -191,6 +229,8 @@ _SLOT_SUPPLIER_FAMILY = {
     "rs485_esd_ac_meter": "Protección ESD RS-485",
     "rs485_esd_bms": "Protección ESD RS-485",
     "pv_disconnect": "Seccionador FV DC",
+    "battery_disconnect": "Seccionador de batería DC",
+    "earth_electrode": "Electrodo de puesta a tierra",
     "pv_combiner": "Caja combinadora FV",
     "pv_cabling": "Cable FV DC",
     "battery_dc_cabling": "Cable DC batería",
@@ -210,6 +250,8 @@ _SLOT_SUPPLIER_FAMILY = {
     "protective_earth_bar": "Barra PE / tierra",
     "grounding_conductor": "Conductor PE",
     "protective_bonding_kit": "Kit de unión equipotencial",
+    "battery_disconnect": "Seccionador de batería DC",
+    "earth_electrode": "Electrodo de puesta a tierra",
 }
 
 _VERIFICATION_OPTIONS = [
@@ -269,6 +311,8 @@ SUPPLIER_FAMILY_COMPONENT_TYPES = {
     "Barra PE / tierra": "protective_earth_bar",
     "Conductor PE": "grounding_conductor",
     "Kit de unión equipotencial": "protective_bonding_kit",
+    "Seccionador de batería DC": "disconnect_switch",
+    "Electrodo de puesta a tierra": "earth_electrode",
     "Otro componente": None,
 }
 FAMILY_REQUIREMENT_VARIABLES = {
@@ -293,6 +337,8 @@ FAMILY_REQUIREMENT_VARIABLES = {
     "Protección de entrada DC auxiliar": {"battery_voltage_range_max_v"},
     "Filtro EMI DC": set(),
     "Fusible DC de batería": {"inverter_dc_current_continuous_a", "inverter_dc_current_surge_a"},
+    "Seccionador de batería DC": {"battery_voltage_range_max_v", "inverter_dc_current_continuous_a", "mppt_battery_charge_current_a"},
+    "Electrodo de puesta a tierra": set(),
     "Seccionador FV DC": {"string_voc_cold_v", "pv_design_current_a"},
     "Caja combinadora FV": {"string_voc_cold_v", "pv_design_current_a", "parallel_string_count"},
     "Cable fotovoltaico DC": {"pv_design_current_a", "dc_voltage_drop_v", "corrected_ampacity_a"},
@@ -355,6 +401,10 @@ FAMILY_CANDIDATE_RULES = {
         ("rated_voltage_v", "string_voc_cold_v", ">="),
         ("rated_current_a", "pv_design_current_a", ">="),
     ],
+    # La rama de batería requiere calcular su envolvente real de carga/descarga;
+    # no se filtra usando un pico sin duración ni un umbral comercial arbitrario.
+    "Seccionador de batería DC": [],
+    "Electrodo de puesta a tierra": [],
     "Caja combinadora FV": [
         ("rated_voltage_v", "string_voc_cold_v", ">="),
         ("rated_current_a", "pv_design_current_a", ">="),
@@ -454,6 +504,19 @@ FAMILY_REQUIRED_VARIABLES = {
     "Interruptor diferencial AC": [
         "ac_voltage_v", "phase_count", "residual_current_trip_ma",
     ],
+    "Seccionador de batería DC": [
+        "battery_voltage_range_max_v", "inverter_dc_current_continuous_a",
+        "mppt_battery_charge_current_a",
+    ],
+    "Seccionador de batería DC": [
+        "battery_voltage_range_max_v", "inverter_dc_current_continuous_a",
+        "mppt_battery_charge_current_a",
+    ],
+    # RA is a measured installation outcome, not an OEM catalogue field.
+    "Electrodo de puesta a tierra": [],
+    "Barra PE / tierra": ["conductor_cross_section_mm2", "conductor_material"],
+    "Conductor PE": ["minimum_short_circuit_section_mm2", "conductor_cross_section_mm2"],
+    "Kit de unión equipotencial": ["conductor_cross_section_mm2", "terminal_specification"],
     "Conector eléctrico": ["rated_current_a", "rated_voltage_v", "connector_type"],
     "Bornera / terminal": ["rated_current_a", "rated_voltage_v", "terminal_pitch_mm"],
     "Cable de comunicaciones RS-485": ["conductor_cross_section_mm2", "cable_ampacity_a"],
@@ -3038,7 +3101,7 @@ def render_inverse_design_page() -> None:
     reference_col, action_col = st.columns([4, 1.35], vertical_alignment="center")
     with reference_col:
         st.markdown("**Caso de referencia · NG-DEMO-165**")
-        st.caption("6 equipos de partida · valores de ficha con estado y procedencia")
+        st.caption("5 equipos comerciales seleccionados · materiales y protecciones por cerrar")
     with action_col:
         if st.button(
             "Cargar / restaurar",
@@ -3095,14 +3158,44 @@ def render_inverse_design_page() -> None:
             )
 
     if not components:
-        st.info("Importa NG-DEMO-165 para cargar los seis equipos de prueba, o registra equipos propios en el catálogo.")
+        st.info("Importa NG-DEMO-165 para cargar los cinco equipos seleccionados, o registra equipos propios en el catálogo.")
     else:
+        st.subheader("Arquitectura eléctrica · secuencia de potencia")
+        st.markdown(
+            """
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:.2rem 0 .55rem">
+              <div style="border:1px solid rgba(128,128,128,.35);border-radius:9px;padding:10px">
+                <div style="font-size:.68rem;opacity:.7">01 · GENERACIÓN</div>
+                <div style="font-weight:650">Campo FV</div><div style="font-size:.78rem">Módulos y strings</div>
+              </div>
+              <div style="border:1px solid rgba(128,128,128,.35);border-radius:9px;padding:10px">
+                <div style="font-size:.68rem;opacity:.7">02–03 · DC</div>
+                <div style="font-weight:650">Protección + BESS</div><div style="font-size:.78rem">MPPT, batería y bus DC</div>
+              </div>
+              <div style="border:1px solid rgba(128,128,128,.35);border-radius:9px;padding:10px">
+                <div style="font-size:.68rem;opacity:.7">04 · AC</div>
+                <div style="font-weight:650">Inversor + tablero</div><div style="font-size:.78rem">Protección por ramal y cargas</div>
+              </div>
+              <div style="border:1px solid rgba(128,128,128,.35);border-radius:9px;padding:10px">
+                <div style="font-size:.68rem;opacity:.7">05 · MEDICIÓN</div>
+                <div style="font-weight:650">Supervisión</div><div style="font-size:.78rem">Energía y variables de sitio</div>
+              </div>
+            </div>
+            <div style="border-left:3px solid rgba(80,130,175,.8);padding:.48rem .72rem;margin:.2rem 0 .65rem;background:rgba(128,128,128,.07);font-size:.82rem">
+              <strong>06 · Red PE paralela:</strong> masas expuestas → bonding → barra PE → conductor PE → sistema de tierra.
+              No se representa como un conductor activo en serie.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
         show_auxiliary_components = st.checkbox(
-            "Mostrar instrumentación, maniobra, protección y distribución comercial",
-            value=False,
+            "Mostrar todas las etapas y materiales de la instalación",
+            value=True,
             key="inverse_show_auxiliary_components",
         )
-        card_columns = st.columns(3)
+        active_stage = None
+        card_columns = []
+        stage_card_index = 0
         for index, (label, component_type, slot_id) in enumerate(_ROLE_SLOTS):
             if slot_id not in _CORE_ROLE_SLOT_IDS and not show_auxiliary_components:
                 existing_selection = st.session_state.get(f"inverse-anchor-{slot_id}")
@@ -3110,18 +3203,15 @@ def render_inverse_design_page() -> None:
                     selected_ids[slot_id] = existing_selection
                 continue
 
-            if slot_id == "dc_meter":
+            stage = _ROLE_STAGE_BY_SLOT.get(slot_id, "accessories")
+            if stage != active_stage:
+                stage_title, stage_description = _ROLE_STAGE_LABELS[stage]
                 st.divider()
-                st.subheader("Instrumentación y observabilidad comercial")
-                st.caption("Medidores, transformadores de corriente, sensores y EMS; selecciona capacidades reales de cada fabricante.")
-            elif slot_id == "ac_motor":
-                st.divider()
-                st.subheader("Cargas y transformación")
-                st.caption("Motores, bombas y transformadores comerciales asociados a la topología.")
-            elif slot_id == "pv_string_fuse":
-                st.divider()
-                st.subheader("Protección, maniobra y distribución")
-                st.caption("Los ratings deben verificarse contra tensión, corriente, cortocircuito, instalación y norma aplicable.")
+                st.subheader(stage_title)
+                st.caption(stage_description)
+                card_columns = st.columns(3)
+                stage_card_index = 0
+                active_stage = stage
 
             compatible = [
                 key for key, item in components.items()
@@ -3155,7 +3245,7 @@ def render_inverse_design_page() -> None:
             if current_is_incompatible and current_component not in visible_compatible:
                 visible_compatible.append(current_component)
 
-            with card_columns[index % 3]:
+            with card_columns[stage_card_index % 3]:
                 with st.container(border=True):
                     _render_component_visual(
                         components.get(current_component),
@@ -3303,6 +3393,7 @@ def render_inverse_design_page() -> None:
                             st.session_state["inverse_reveal_supplier_panel_on_next_run"] = True
                             st.rerun()
 
+            stage_card_index += 1
             if excluded_for_slot:
                 excluded_rows = [
                     {

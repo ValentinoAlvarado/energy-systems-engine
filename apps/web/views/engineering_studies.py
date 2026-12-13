@@ -7,6 +7,9 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
+from energy_engine.catalog.registry import get_formulas
+from energy_engine.selection.material_sequence import build_material_sequence_matrix
+
 from energy_engine.physics.conductors.ampacity import (
     check_conductor_overload_coordination, evaluate_conductor_candidate,
     rank_conductor_candidates,
@@ -103,6 +106,7 @@ def render_engineering_studies_page() -> None:
     tabs = st.tabs([
         "Conductores y protecciones", "BESS y motores", "Tierra y SPD",
         "Térmico OEM", "BOM y economía", "Normativa y cumplimiento",
+        "Secuencia eléctrica y materiales",
     ])
 
     with tabs[0]:
@@ -458,6 +462,128 @@ def render_engineering_studies_page() -> None:
                 _show_result(studies["compliance_matrix"])
             except (ValueError, TypeError, KeyError) as exc:
                 st.error(str(exc))
+
+    with tabs[6]:
+        st.subheader("Secuencia física de la instalación")
+        st.caption(
+            "Diseño determinista del sistema eléctrico de potencia. La selección comercial se mantiene separada "
+            "de la compatibilidad calculada y de la liberación de ingeniería."
+        )
+        st.markdown(
+            """
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:.2rem 0 .55rem">
+              <div style="border:1px solid rgba(128,128,128,.35);border-radius:9px;padding:10px">
+                <div style="font-size:.68rem;opacity:.7">01 · FV</div><div style="font-weight:650">Generación</div><div style="font-size:.78rem">Ns/Np, Voc, Vmp, Isc</div>
+              </div>
+              <div style="border:1px solid rgba(128,128,128,.35);border-radius:9px;padding:10px">
+                <div style="font-size:.68rem;opacity:.7">02–03 · DC</div><div style="font-weight:650">Protección + BESS</div><div style="font-size:.78rem">Fusibles, seccionamiento, bus DC</div>
+              </div>
+              <div style="border:1px solid rgba(128,128,128,.35);border-radius:9px;padding:10px">
+                <div style="font-size:.68rem;opacity:.7">04 · AC</div><div style="font-weight:650">Distribución</div><div style="font-size:.78rem">Tablero, ramales y cargas</div>
+              </div>
+              <div style="border:1px solid rgba(128,128,128,.35);border-radius:9px;padding:10px">
+                <div style="font-size:.68rem;opacity:.7">05 · CONTROL</div><div style="font-weight:650">Medición</div><div style="font-size:.78rem">Fronteras eléctricas</div>
+              </div>
+            </div>
+            <div style="border-left:3px solid rgba(80,130,175,.8);padding:.48rem .72rem;margin:.2rem 0 .65rem;background:rgba(128,128,128,.07);font-size:.82rem">
+              <strong>06 · Red PE paralela:</strong> masas expuestas → bonding → barra PE → conductor PE → sistema de tierra.
+              No es un conductor activo en serie.
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        components = st.session_state.get("ese_components", {})
+        selected_by_slot = {}
+        initial_matrix = build_material_sequence_matrix(formulas=get_formulas())
+        for row in initial_matrix["rows"]:
+            slot_id = row["Rol"]
+            selected_id = st.session_state.get(f"inverse-anchor-{slot_id}")
+            if selected_id in components:
+                selected_by_slot[slot_id] = components[selected_id]
+        matrix = build_material_sequence_matrix(
+            selected_components=selected_by_slot,
+            formulas=get_formulas(),
+        )
+        required_count = matrix["counts"].get("REQUIRED", 0)
+        mandatory_missing = sum(
+            1 for row in matrix["rows"]
+            if row["Aplicabilidad"] == "REQUIRED" and row["Estado de selección"] == "NOT_SELECTED"
+        )
+        candidate_hold = matrix["counts"].get("SELECTED_HOLD", 0)
+        metrics = st.columns(3)
+        metrics[0].metric("Materiales obligatorios", required_count)
+        metrics[1].metric("Obligatorios sin selección", mandatory_missing)
+        metrics[2].metric("MPN seleccionados en HOLD", candidate_hold)
+        st.caption(
+            "CONDITIONAL y OPTIONAL no se convierten en obligatorios por defecto. "
+            "Un MPN seleccionado no obtiene PASS de ingeniería."
+        )
+        for stage in matrix["stages"]:
+            with st.container(border=True):
+                st.markdown(f"**{stage['sequence']:02d} · {stage['title']}**")
+                st.caption(stage["flow"])
+                st.caption(stage["purpose"])
+                stage_rows = [
+                    {
+                        "Material": row["Material"],
+                        "Necesidad": row["Aplicabilidad"],
+                        "Selección actual": row["Selección"],
+                        "Estado": row["Estado de selección"],
+                        "Ecuaciones": row["Ecuaciones"],
+                        "Estudios": row["Estudios"],
+                    }
+                    for row in stage["materials"]
+                ]
+                st.dataframe(pd.DataFrame(stage_rows), width="stretch", hide_index=True)
+                st.caption("Criterios de cierre: " + " · ".join(stage["gate_ids"]))
+        equation_ids = set()
+        for row in matrix["rows"]:
+            for entry in row["Ecuaciones"].split("; "):
+                equation_id = entry.split(" · ", 1)[0].strip()
+                if equation_id.startswith("EQ-"):
+                    equation_ids.add(equation_id)
+        formula_map = {item["id"]: item for item in get_formulas()}
+        with st.expander("Ecuaciones vinculadas a la BOM", expanded=False):
+            formula_rows = []
+            for equation_id in sorted(equation_ids):
+                formula = formula_map.get(equation_id)
+                if not formula:
+                    continue
+                formula_rows.append({
+                    "ID": equation_id,
+                    "Disciplina": formula.get("domain"),
+                    "Ecuación": formula.get("title"),
+                    "Expresión": formula.get("equation"),
+                    "Entradas necesarias": ", ".join(formula.get("inputs", [])),
+                    "Salida": formula.get("output"),
+                    "Implementación": formula.get("implementation_status"),
+                    "Supuestos / límites": " ".join(formula.get("assumptions", [])),
+                })
+            if formula_rows:
+                st.dataframe(pd.DataFrame(formula_rows), width="stretch", hide_index=True)
+        st.markdown("**Secuencia de cálculo por circuito**")
+        st.markdown(
+            """
+            1. Definir fuente/carga, tensión, corriente, longitud y régimen de operación.
+            2. Determinar ampacidad tabulada y factores de corrección trazables.
+            3. Calcular caída de tensión y pérdidas a temperatura de operación.
+            4. Calcular corriente de falla máxima y mínima en el punto de instalación.
+            5. Verificar soportabilidad adiabática, rating/poder de corte y curva de protección.
+            6. Verificar coordinación, selectividad, tiempo de desconexión y compatibilidad OEM.
+            7. Consolidar cada circuito en el unifilar y en la BOM.
+            """
+        )
+        st.info(
+            "No se asignan secciones, ratings, factores, constantes adiabáticas ni categorías por defecto. "
+            "Los datos normativos y OEM que falten siguen en HOLD."
+        )
+        export = {"schema_version": matrix["schema_version"], "case_id": "NG-DEMO-165", "sequence": matrix}
+        st.download_button(
+            "Exportar matriz de materiales y ecuaciones (JSON)",
+            data=json.dumps(export, ensure_ascii=False, indent=2),
+            file_name="ng-demo-165-electrical-material-sequence.json",
+            mime="application/json",
+        )
 
     st.divider()
     st.subheader("Expediente técnico del proyecto")

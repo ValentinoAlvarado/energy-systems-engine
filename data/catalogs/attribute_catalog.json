@@ -4342,6 +4342,114 @@
       "value_type": "text",
       "description": "Fuente del cálculo, medición o simulación determinista de energía entregada en la frontera declarada.",
       "formula_refs": []
+    },
+    {
+      "id": "fuse_category",
+      "label": "Categoría de fusible",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Categoría declarada por fabricante y norma de producto (por ejemplo, gPV); no inferir por apariencia.",
+      "formula_refs": []
+    },
+    {
+      "id": "fuse_pre_arcing_i2t_a2s",
+      "label": "Integral de prearco I²t",
+      "unit": "A²·s",
+      "dimension": "fuse_energy",
+      "value_type": "number",
+      "description": "Energía pasante de prearco publicada para la tensión y corriente de ensayo.",
+      "formula_refs": []
+    },
+    {
+      "id": "fuse_total_clearing_i2t_a2s",
+      "label": "Integral total de despeje I²t",
+      "unit": "A²·s",
+      "dimension": "fuse_energy",
+      "value_type": "number",
+      "description": "Energía pasante hasta despeje completo en las condiciones OEM declaradas.",
+      "formula_refs": []
+    },
+    {
+      "id": "utilization_category",
+      "label": "Categoría de utilización",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Categoría AC/DC asignada por fabricante para la maniobra prevista; no intercambiar categorías.",
+      "formula_refs": []
+    },
+    {
+      "id": "earth_electrode_type",
+      "label": "Tipo/geometría del electrodo",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Varilla, placa, anillo, malla u otra geometría del electrodo instalado.",
+      "formula_refs": []
+    },
+    {
+      "id": "earth_electrode_material",
+      "label": "Material del electrodo",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Material base y construcción declarada por fabricante.",
+      "formula_refs": []
+    },
+    {
+      "id": "earth_electrode_coating",
+      "label": "Recubrimiento del electrodo",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Tipo y espesor del recubrimiento anticorrosivo, cuando aplique.",
+      "formula_refs": []
+    },
+    {
+      "id": "earth_electrode_length_m",
+      "label": "Longitud del electrodo",
+      "unit": "m",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Longitud geométrica del electrodo instalado.",
+      "formula_refs": []
+    },
+    {
+      "id": "earth_electrode_diameter_mm",
+      "label": "Diámetro del electrodo",
+      "unit": "mm",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Diámetro geométrico; no confundir con sección del conductor PE.",
+      "formula_refs": []
+    },
+    {
+      "id": "pv_disconnect_compatibility_status",
+      "label": "Estado de compatibilidad del seccionador FV DC",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "text",
+      "description": "Estado del filtro/estudio de compatibilidad para un seccionador FV DC; no constituye liberación de instalación.",
+      "formula_refs": []
+    },
+    {
+      "id": "battery_disconnect_compatibility_status",
+      "label": "Estado de compatibilidad del seccionador de batería DC",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "text",
+      "description": "Estado del filtro/estudio de compatibilidad para aislamiento de batería DC; no sustituye coordinación del fusible ni verificación OEM.",
+      "formula_refs": []
+    },
+    {
+      "id": "protective_earth_design_status",
+      "label": "Estado del diseño de protección PE y puesta a tierra",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "text",
+      "description": "Estado global del estudio PE/tierra; requiere esquema, cálculos, mediciones y evidencia normativa aplicable.",
+      "formula_refs": []
     }
   ]
 }

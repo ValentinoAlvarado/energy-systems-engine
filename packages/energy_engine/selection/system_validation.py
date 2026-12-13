@@ -631,7 +631,7 @@ def evaluate_system_engineering_readiness(
         ("PROT-AC-OVERCURRENT", "Protección contra sobrecorriente AC", ("circuit_breaker",), "Curva, In, Icu/Ics, tensión, fases, Icc y coordinación con conductor/inversor."),
         ("PROT-ISOLATION", "Seccionamiento y aislamiento", ("disconnect_switch", "dc_disconnect"), "Dispositivo de aislamiento DC/AC, categoría de utilización, tensión/corriente y capacidad de corte."),
         ("PROT-SPD", "Protección contra sobretensiones", ("spd",), "Evaluación de riesgo, topología de tierra, Ucpv/Uc, Up, tipo, ubicación y longitud de cable."),
-        ("PROT-EARTHING", "Puesta a tierra y equipotencialidad", ("grounding_conductor", "protective_earth_bar", "protective_bonding_kit"), "Esquema IT/TN/TT, PE, continuidad, electrodos, equipotencialidad y coordinación OEM."),
+        ("PROT-EARTHING", "Puesta a tierra y equipotencialidad", ("grounding_conductor", "protective_earth_bar", "protective_bonding_kit", "earth_electrode"), "Esquema IT/TN/TT, PE, continuidad, electrodos, equipotencialidad y coordinación OEM."),
         ("PROT-RCD", "Protección diferencial / vigilancia de aislamiento", ("rcd",), "Tipo de diferencial o IMD aplicable al inversor, topología de neutro, corrientes residuales y documentación OEM."),
     )
     circuit_records = list((conductor_study.get("circuits") or {}).values())

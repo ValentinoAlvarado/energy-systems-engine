@@ -294,6 +294,89 @@
       ],
       "notes": "La capacidad de corte y esfuerzo térmico se verifican por separado con Ik,max; no reutilizar una única corriente para ambos extremos.",
       "implementation_status": "IMPLEMENTED_STUDY_SERVICE"
+    },
+    {
+      "id": "ES-PROT-008",
+      "title": "Selección de seccionador DC FV",
+      "domain": "Protecciones",
+      "equation": "Ue ≥ Voc,string,cold; Ie ≥ Idesign,PV; DC/PV utilization category",
+      "inputs": [
+        "string_voc_cold_v",
+        "pv_design_current_a",
+        "rated_voltage_v",
+        "rated_current_a",
+        "utilization_category",
+        "pole_count"
+      ],
+      "output": "pv_disconnect_compatibility_status",
+      "components": [
+        "disconnect_switch",
+        "pv_module",
+        "cable"
+      ],
+      "assumptions": [
+        "El factor de corriente de diseño procede de la norma/edición adoptada y condición del circuito; no se fija universalmente.",
+        "Categoría, tensión, corriente y polos deben coincidir con el MPN OEM exacto.",
+        "No sustituye una protección contra sobrecorriente."
+      ],
+      "notes": "Filtro preliminar; no libera el dispositivo ni sustituye la verificación de aislamiento/maniobra.",
+      "implementation_status": "CATALOGUED_PENDING_EXECUTABLE_SERVICE"
+    },
+    {
+      "id": "ES-PROT-009",
+      "title": "Selección de seccionador de batería DC",
+      "domain": "Protecciones",
+      "equation": "Ue ≥ Vbat,max; Ie ≥ max(Ibranch,charge, Ibranch,discharge)",
+      "inputs": [
+        "battery_voltage_range_max_v",
+        "inverter_dc_current_continuous_a",
+        "mppt_battery_charge_current_a",
+        "rated_voltage_v",
+        "rated_current_a",
+        "utilization_category",
+        "pole_count"
+      ],
+      "output": "battery_disconnect_compatibility_status",
+      "components": [
+        "disconnect_switch",
+        "battery",
+        "inverter",
+        "mppt_controller"
+      ],
+      "assumptions": [
+        "Corrientes de rama derivadas de la topología y balance real; no sumar corrientes incompatibles.",
+        "Categoría de utilización y servicio DC según el fabricante.",
+        "El seccionador no sustituye el fusible principal."
+      ],
+      "notes": "No usar un valor de pico sin duración como corriente de servicio continua.",
+      "implementation_status": "CATALOGUED_PENDING_EXECUTABLE_SERVICE"
+    },
+    {
+      "id": "ES-EARTH-001",
+      "title": "Coordinación de red PE y puesta a tierra",
+      "domain": "Puesta a tierra",
+      "equation": "S_PE ≥ Ik·√t/k; continuity/bonding; RA/Zs as applicable",
+      "inputs": [
+        "fault_current_a",
+        "protection_clearing_time_s",
+        "thermal_k_a_sqrt_s_per_mm2",
+        "earth_electrode_resistance_ohm",
+        "grounding_system"
+      ],
+      "output": "protective_earth_design_status",
+      "components": [
+        "grounding_conductor",
+        "protective_earth_bar",
+        "protective_bonding_kit",
+        "earth_electrode"
+      ],
+      "assumptions": [
+        "k y condiciones térmicas proceden de la norma/tabla adoptada y el conductor.",
+        "TT/TN/IT se identifica desde la fuente y la instalación, no por preferencia.",
+        "RA es resultado de medición; no se deduce de geometría de catálogo."
+      ],
+      "notes": "Los servicios actuales cubren TT/TN acotados. No declarar IT completo sin vigilancia de aislamiento y evaluación de primer/segundo defecto.",
+      "implementation_status": "CATALOGUED_PARTIAL_STUDY_SERVICE"
     }
   ]
 }

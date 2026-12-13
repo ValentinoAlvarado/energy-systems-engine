@@ -389,7 +389,11 @@
         "rated_current_a",
         "breaking_capacity_ka",
         "operating_temperature_min_c",
-        "operating_temperature_max_c"
+        "operating_temperature_max_c",
+        "device_current_type",
+        "fuse_category",
+        "fuse_pre_arcing_i2t_a2s",
+        "fuse_total_clearing_i2t_a2s"
       ],
       "ports": [
         "línea",
@@ -426,7 +430,9 @@
         "pole_count",
         "operating_temperature_min_c",
         "operating_temperature_max_c",
-        "ingress_protection_ip"
+        "ingress_protection_ip",
+        "device_current_type",
+        "utilization_category"
       ],
       "ports": [
         "línea",
@@ -1026,6 +1032,23 @@
         "DI/DO",
         "DC supply",
         "PE"
+      ]
+    },
+    {
+      "id": "earth_electrode",
+      "label": "Electrodo de puesta a tierra",
+      "family": "protection",
+      "description": "Electrodo enterrado. La geometría y el material no acreditan resistencia de tierra ni eficacia de desconexión.",
+      "attribute_ids": [
+        "earth_electrode_type",
+        "earth_electrode_material",
+        "earth_electrode_coating",
+        "earth_electrode_length_m",
+        "earth_electrode_diameter_mm"
+      ],
+      "ports": [
+        "borne de conexión",
+        "terreno"
       ]
     }
   ],
