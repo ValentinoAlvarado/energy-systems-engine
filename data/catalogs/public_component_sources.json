@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "title": "Public component catalog source registry",
+  "policy": {
+    "no_api_credentials_required_for_public_sources": true,
+    "never_mark_public_model_records_as_oem_verified": true,
+    "exact_mpn_and_datasheet_review_required_for_engineering_approval": true,
+    "commercial_price_stock_and_delivery_are_not_inferred_from_performance_libraries": true,
+    "keep_original_source_columns_and_units": true
+  },
+  "sources": [
+    {
+      "id": "cec_pv_modules",
+      "category": "pv_module",
+      "label": "Módulos fotovoltaicos CEC / NREL SAM",
+      "url": "https://raw.githubusercontent.com/NatLabRockies/SAM/develop/deploy/libraries/CEC%20Modules.csv",
+      "repository": "https://github.com/NatLabRockies/SAM",
+      "source_page": "https://sam.nlr.gov/photovoltaic/pv-cost-component.html",
+      "snapshot_dataset_version": "2026.7.3",
+      "snapshot_dataset_date": "2026-06-23",
+      "repository_last_modified": "2026-07-01",
+      "snapshot_record_count": 21677,
+      "format": "CSV",
+      "public_access": true,
+      "authentication_required": false,
+      "coverage": "CEC PV module performance model library",
+      "limitations": [
+        "Not a complete worldwide product register.",
+        "A CEC/SAM row is a performance-model record, not a complete manufacturer datasheet.",
+        "Exact commercial MPN/variant, certification status, warranty and availability require separate verification.",
+        "Not every module brand or model sold outside the CEC market is included."
+      ]
+    },
+    {
+      "id": "cec_inverters",
+      "category": "inverter",
+      "label": "Inversores CEC / NREL SAM",
+      "url": "https://raw.githubusercontent.com/NatLabRockies/SAM/develop/deploy/libraries/CEC%20Inverters.csv",
+      "repository": "https://github.com/NatLabRockies/SAM",
+      "source_page": "https://sam.nlr.gov/photovoltaic/pv-cost-component.html",
+      "snapshot_dataset_version": "SAM develop · biblioteca CEC",
+      "snapshot_dataset_date": null,
+      "repository_last_modified": "2026-07-01",
+      "snapshot_record_count": 2343,
+      "format": "CSV",
+      "public_access": true,
+      "authentication_required": false,
+      "coverage": "CEC inverter performance model library",
+      "limitations": [
+        "The library is primarily grid-connected; it does not represent all off-grid/hybrid products.",
+        "CEC/SAM parameter records do not prove battery compatibility, surge capability, islanding or backup operation.",
+        "Exact OEM datasheet and MPN/variant review is required before engineering approval."
+      ]
+    }
+  ],
+  "license_and_attribution": {
+    "sam_repository_license": "BSD-3-Clause",
+    "note": "NREL SAM states that its current module and inverter CSV libraries may be copied for research and use with other models. Retain source attribution; review any third-party dataset notices before redistribution.",
+    "attribution": "National Laboratory of the Rockies (NLR), System Advisor Model (SAM), CEC Modules and CEC Inverters libraries."
+  }
+}
