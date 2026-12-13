@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import hashlib
 import html
 import json
@@ -2906,20 +2907,20 @@ def render_inverse_design_page() -> None:
                         type="primary",
                     )
                 if apply_discrete:
-                st.session_state["inverse_discrete_choices"] = next_discrete_choices
-                updated_result = run_inverse_design(
-                    known_values,
-                    inverse_choices,
-                    discrete_choices=next_discrete_choices,
-                )
-                updated_result = _attach_engineering_validation(
-                    updated_result,
-                    constraints=active_design_constraints,
-                    selected_components=selected_component_records,
-                    review_gates=topology_review_gates,
-                )
-                st.session_state["inverse_design_result"] = updated_result
-                st.rerun()
+                    st.session_state["inverse_discrete_choices"] = next_discrete_choices
+                    updated_result = run_inverse_design(
+                        known_values,
+                        inverse_choices,
+                        discrete_choices=next_discrete_choices,
+                    )
+                    updated_result = _attach_engineering_validation(
+                        updated_result,
+                        constraints=active_design_constraints,
+                        selected_components=selected_component_records,
+                        review_gates=topology_review_gates,
+                    )
+                    st.session_state["inverse_design_result"] = updated_result
+                    st.rerun()
 
         with st.expander("Trazabilidad · variables, ecuaciones y requisitos", expanded=False):
             labels = _variable_labels()
