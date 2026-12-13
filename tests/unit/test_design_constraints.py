@@ -498,3 +498,19 @@ def test_single_litech_battery_has_admissible_1s1p_topology_with_ip500():
     )
     assert [(item["series_count"], item["parallel_count"]) for item in options] == [(1, 1)]
 
+
+def test_ip500_topology_seed_uses_exact_identity_when_component_type_is_missing():
+    selected = {
+        "inverter": {
+            "manufacturer": "EPEVER",
+            "model": "IP500-12-Plus",
+            "quantity": 1,
+        }
+    }
+    values = derive_selected_topology_values(selected)
+    assert values["inverter_total_unit_count"]["value"] == 1
+    assert values["inverter_units_series_count"]["value"] == 1
+    assert values["inverter_units_parallel_count"]["value"] == 1
+    constraints, _ = derive_selected_component_constraints(selected)
+    assert evaluate_design_constraints(values, constraints)["status"] == "PASS"
+

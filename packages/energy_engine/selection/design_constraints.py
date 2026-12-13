@@ -337,7 +337,10 @@ def derive_selected_topology_values(
         quantity = _as_finite_number(component.get("quantity", 1))
         count = int(quantity) if quantity is not None and quantity.is_integer() and quantity >= 1 else 0
 
-        if component.get("component_type_id") == "inverter" and count >= 1:
+        is_inverter = component.get("component_type_id") == "inverter" or (
+            manufacturer == "epever" and model == "ip500-12-plus"
+        )
+        if is_inverter and count >= 1:
             values["inverter_total_unit_count"] = {
                 "value": count,
                 "unit": "—",

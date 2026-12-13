@@ -51,7 +51,12 @@ def _lookup(
     component_types: set[str] | None = None,
 ) -> dict[str, Any]:
     direct = _record(values.get(variable_id))
-    if direct.get("value") is not None:
+    direct_status = str(direct.get("verification_status") or "").upper()
+    if variable_id in values and (
+        direct.get("value") is not None or direct_status in {"CONFLICT", "FAILED_VALIDATION"}
+    ):
+        # A conflict is authoritative evidence of ambiguity; do not hide it by
+        # falling back to a component attribute with an apparently valid value.
         return direct
     for component in components.values():
         if component_types and component.get("component_type_id") not in component_types:
@@ -237,17 +242,22 @@ def evaluate_system_engineering_readiness(
                 required_evidence="Manual OEM exacto, diagrama de conexión, límites de unidades y condiciones de sincronización/aislamiento.",
             )
         elif int(parallel) > 1:
-            permission = inverter.get("topology_permissions", {}).get("parallel", {})
+            permissions = inverter.get("topology_permissions") or {}
+            permission = permissions.get("parallel", {}) if isinstance(permissions, dict) else {}
+            maximum_units = _number(permission.get("maximum_units")) if isinstance(permission, dict) else None
             supported = (
                 isinstance(permission, dict)
                 and permission.get("supported") is True
-                and permission.get("source_reference")
-                and permission.get("source_revision")
-                and permission.get("source_location")
-                and permission.get("evidence_text")
+                and bool(permission.get("source_reference"))
+                and bool(permission.get("source_revision"))
+                and bool(permission.get("source_location"))
+                and bool(permission.get("evidence_text"))
                 and permission.get("reviewed_by_engineering") is True
-                and _number(permission.get("maximum_units")) is not None
-                and int(parallel) <= int(permission.get("maximum_units"))
+                and maximum_units is not None
+                and maximum_units.is_integer()
+                and maximum_units >= 1
+                and parallel.is_integer()
+                and parallel <= maximum_units
             )
             add(
                 "INV-PARALLEL-OEM-PERMISSION",
@@ -705,11 +715,14 @@ def evaluate_system_engineering_readiness(
         if not c.get("manufacturer") or not c.get("model")
         or c.get("record_status") != "VERIFIED_OEM"
     ]
+    no_selected_equipment = not bool(selected_components)
     add(
         "EVIDENCE-EXACT-MPN-REVISION",
         "Evidencia OEM",
         "Identidad exacta de producto, revisión y trazabilidad",
-        "HOLD" if unreviewed else "PASS",
+        "HOLD" if no_selected_equipment or unreviewed else "PASS",
+        "No hay equipos seleccionados; no se puede declarar cerrada la trazabilidad OEM."
+        if no_selected_equipment else
         "Hay equipos sin identidad MPN/revisión/expediente OEM revisado."
         if unreviewed else
         "Todos los equipos tienen estado VERIFIED_OEM en su registro.",
@@ -725,7 +738,9 @@ def evaluate_system_engineering_readiness(
         "BIZ-COMMERCIAL-BOM",
         "Empresa y ciclo de vida",
         "BOM costeada, disponibilidad y suministro",
-        "HOLD" if procurement_missing else "WARNING",
+        "HOLD" if no_selected_equipment or procurement_missing else "WARNING",
+        "No hay equipos seleccionados; todavía no existe una BOM que pueda costearse."
+        if no_selected_equipment else
         "No hay precio verificable para: " + ", ".join(procurement_missing[:8]) + "."
         if procurement_missing else
         "Hay precios cargados, pero deben verificarse vigencia, moneda, impuestos, stock y entrega.",
