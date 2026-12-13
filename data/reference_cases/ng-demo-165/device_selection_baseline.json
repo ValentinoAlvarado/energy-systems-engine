@@ -1,0 +1,279 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "NG-DEMO-165",
+  "case_type": "reference_validation_case",
+  "description": "Demostrador fotovoltaico aislado de referencia. Este caso no limita la escala, tensión ni topología admitidas por Energy Systems Engine.",
+  "baseline_status": "DEVICE_BASELINE_RECORDED_OEM_VERIFICATION_PENDING",
+  "system_intent": {
+    "topology": "off_grid",
+    "pv_module_nominal_power_w": 165,
+    "battery_nominal_voltage_v": 12.8,
+    "battery_nominal_capacity_ah": 100
+  },
+  "selected_assets": [
+    {
+      "asset_id": "PV-MOD-001",
+      "category": "pv_module",
+      "manufacturer": "CSUN",
+      "model": "CSUN165-36M",
+      "declared_project_rating": {
+        "maximum_power_w": 165
+      },
+      "selection_status": "SELECTED",
+      "oem_verification_status": "PENDING",
+      "required_oem_evidence": [
+        "Exact datasheet revision and model variant",
+        "Pmax, Voc, Isc, Vmp and Imp at STC",
+        "Voc and Isc temperature coefficients with units",
+        "Pmax temperature coefficient and NOCT or NMOT",
+        "Maximum system voltage and maximum series fuse rating",
+        "Connector type and terminal details"
+      ],
+      "notes": "The 165 W project rating is recorded as the selected module rating. Electrical limits and temperature coefficients are not certified by this baseline."
+    },
+    {
+      "asset_id": "MPPT-001",
+      "category": "solar_charge_controller_mppt",
+      "manufacturer": "EPEVER",
+      "model": "XTRA2210N-XDS2",
+      "selection_status": "SELECTED",
+      "oem_verification_status": "PENDING",
+      "required_oem_evidence": [
+        "Exact hardware revision and manual",
+        "Absolute maximum PV input voltage",
+        "MPPT operating voltage window under the selected battery voltage",
+        "Maximum PV short-circuit input current",
+        "Rated charge current and supported battery profile",
+        "Communication interface, protocol, connector pinout and isolation requirements"
+      ],
+      "notes": "Do not substitute data from another XTRA2210N variant without confirming equivalence."
+    },
+    {
+      "asset_id": "BESS-001",
+      "category": "battery",
+      "manufacturer": "LiTech",
+      "model": "LP12100GB001",
+      "declared_project_rating": {
+        "nominal_voltage_v": 12.8,
+        "nominal_capacity_ah": 100,
+        "chemistry": "LiFePO4"
+      },
+      "selection_status": "SELECTED",
+      "oem_verification_status": "PENDING",
+      "required_oem_evidence": [
+        "Exact battery datasheet and integrated BMS documentation",
+        "Maximum continuous charge current",
+        "Maximum continuous discharge current",
+        "Peak discharge current and permitted duration",
+        "Low-voltage cutoff and charge-voltage limits",
+        "Temperature operating and charging limits",
+        "Short-circuit protection characteristics and terminal specifications"
+      ],
+      "notes": "The integrated BMS is part of the selected battery. Its current-time limits must be compared with the inverter surge envelope."
+    },
+    {
+      "asset_id": "INV-001",
+      "category": "inverter_dc_ac",
+      "manufacturer": "EPEVER",
+      "model": "IP500-12-Plus",
+      "declared_project_rating": {
+        "continuous_ac_power_w": 500,
+        "surge_ac_power_w": 1000
+      },
+      "selection_status": "SELECTED",
+      "oem_verification_status": "PENDING",
+      "required_oem_evidence": [
+        "Exact manual and hardware revision",
+        "Permitted DC input voltage range and low-voltage cutoff",
+        "Continuous and surge power with surge duration",
+        "Efficiency or input-current data at relevant operating points",
+        "AC output voltage, frequency, waveform and neutral arrangement",
+        "Earthing, neutral-earth bonding and residual-current protection instructions"
+      ],
+      "notes": "The project ratings are recorded as previously selected design values; surge coordination remains pending against the battery BMS current-time curve."
+    },
+    {
+      "asset_id": "MTR-AC-001",
+      "category": "ac_energy_meter",
+      "manufacturer": "Eastron",
+      "model": "SDM120-M MID",
+      "selection_status": "SELECTED",
+      "oem_verification_status": "PENDING",
+      "required_oem_evidence": [
+        "Exact meter variant and datasheet",
+        "Voltage and current measurement ranges",
+        "Direct connection rating and wiring diagram",
+        "RS-485 physical interface and Modbus RTU register map",
+        "Supply and environmental requirements"
+      ],
+      "notes": "The meter is intended for AC-side measurement. Confirm the exact suffix and communications variant before procurement."
+    },
+    {
+      "asset_id": "DAQ-001",
+      "category": "embedded_data_acquisition_devkit",
+      "manufacturer": "Espressif",
+      "model": "ESP32-S3 DevKit",
+      "selection_status": "SELECTED",
+      "oem_verification_status": "VARIANT_IDENTIFICATION_PENDING",
+      "required_oem_evidence": [
+        "Exact DevKit board variant and revision",
+        "Power input requirements and available 5 V/3.3 V rails",
+        "GPIO allocation and electrical limits",
+        "USB and programming interface"
+      ],
+      "notes": "The exact DevKit variant must be identified. GPIO/ADC pins must not be connected directly to PV, battery bus, inverter DC or AC mains."
+    }
+  ],
+  "held_assets": [
+    {
+      "asset_id": "MTR-DC-001",
+      "category": "dc_energy_meter",
+      "manufacturer": "Eastron",
+      "model": "DCM230",
+      "selection_status": "HOLD",
+      "hold_reason": "The DC meter was explicitly placed on hold in the project scope. It is not part of the active measurement BOM unless a later requirement justifies and approves its inclusion."
+    }
+  ],
+  "external_device_selection_queue": [
+    {
+      "selection_id": "EXT-DAQ-001",
+      "category": "isolated_rs485_interface",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "MPPT communications",
+        "AC meter communications"
+      ],
+      "selection_constraints": [
+        "Electrical isolation appropriate to the interface design",
+        "Compatible RS-485 transceiver and bus topology",
+        "Logic-side compatibility with the exact ESP32-S3 DevKit",
+        "ESD and surge protection appropriate to the installation",
+        "Documented terminal pinout and power requirements"
+      ],
+      "notes": "Select the transceiver or interface module only after documenting the exact equipment-side RS-485 connections. No direct GPIO-to-RS-485 connection."
+    },
+    {
+      "selection_id": "EXT-AUX-001",
+      "category": "dc_dc_auxiliary_power_converter",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Regulated low-voltage supply for ESP32-S3 and communication interfaces"
+      ],
+      "selection_constraints": [
+        "Input range compatible with the battery bus over its full operating range",
+        "Regulated output compatible with the selected DevKit power input",
+        "Continuous output current with documented thermal derating",
+        "Input/output protection and grounding/isolation requirements",
+        "EMC suitability for a switching-power installation"
+      ],
+      "notes": "A nominal 12.8 V to 5 V conversion is the design intent; exact input range, current rating and isolation class remain to be calculated."
+    },
+    {
+      "selection_id": "EXT-PV-PROT-001",
+      "category": "pv_dc_isolator_and_protection",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "PV module to MPPT branch"
+      ],
+      "selection_constraints": [
+        "DC voltage rating above the verified cold-corrected string Voc",
+        "Current rating coordinated with verified Isc, module limits and conductor ampacity",
+        "Correct DC/PV utilization category and polarity requirements",
+        "Protection selection conditional on topology, reverse-current exposure and applicable code",
+        "SPD decision based on site, earthing, cable route and applicable standard"
+      ],
+      "notes": "Do not assume a string fuse or SPD is automatically required. Select devices after topology and applicable standards are evidenced."
+    },
+    {
+      "selection_id": "EXT-BAT-PROT-001",
+      "category": "battery_main_fuse_disconnect",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Battery bus to inverter branch"
+      ],
+      "selection_constraints": [
+        "DC voltage rating suitable for the battery circuit",
+        "Current rating coordinated with inverter continuous and surge demand",
+        "Breaking capacity compatible with prospective battery short-circuit current",
+        "Coordination with conductor ampacity, terminal ratings and BMS protection",
+        "Manufacturer-approved installation location and cable arrangement"
+      ],
+      "notes": "Do not select an ANL/Mega fuse by nominal inverter watts alone. Battery fault-current and time-current evidence are required."
+    },
+    {
+      "selection_id": "EXT-DC-DIST-001",
+      "category": "dc_bus_distribution_and_cabling",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Battery distribution",
+        "Inverter DC branch",
+        "Auxiliary DC/DC branch"
+      ],
+      "selection_constraints": [
+        "Continuous and transient current envelope",
+        "Cable length, installation method, ambient temperature and grouping",
+        "Voltage-drop target and conductor temperature",
+        "Terminal, lug, busbar and enclosure temperature ratings",
+        "Short-circuit withstand and protective-device coordination"
+      ],
+      "notes": "Conductor cross-section and busbar ratings remain design outputs, not guessed catalogue defaults."
+    },
+    {
+      "selection_id": "EXT-AC-PROT-001",
+      "category": "ac_output_protection_and_earthing",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Inverter AC output to loads"
+      ],
+      "selection_constraints": [
+        "Exact inverter output topology and neutral/earth instructions",
+        "System earthing arrangement and fault protection method",
+        "Rated voltage, current, breaking capacity and trip characteristics",
+        "RCD/IMD selection justified by the inverter topology and applicable rules",
+        "Protective-earth conductor and bonding details"
+      ],
+      "notes": "No automatic neutral-earth bond is permitted. The selected protective measure must follow the exact inverter manual and installation design."
+    },
+    {
+      "selection_id": "EXT-CONN-001",
+      "category": "connectors_terminals_glands_and_enclosure_accessories",
+      "status": "NOT_SELECTED",
+      "required_for": [
+        "Mechanical and electrical integration"
+      ],
+      "selection_constraints": [
+        "Compatibility with cable sizes and conductor materials",
+        "Voltage/current ratings and environmental/IP rating",
+        "Mechanical fit in the Siemens Designcenter assembly",
+        "Serviceability, strain relief and labeling"
+      ],
+      "notes": "Final MPN selection follows the verified cable and enclosure design."
+    }
+  ],
+  "engineering_gates": {
+    "rule": "A selected product is not equivalent to an OEM-verified product or a verified compatible connection.",
+    "verification_states": [
+      "SELECTED",
+      "OEM_VERIFIED",
+      "COMPATIBILITY_VERIFIED",
+      "PROCUREMENT_APPROVED",
+      "HOLD"
+    ],
+    "audit_policy": {
+      "PASS": "Critical inputs and governing OEM/standard evidence are verified and the implemented criterion is satisfied.",
+      "FAIL": "A violation is demonstrated with verified values.",
+      "HOLD": "A critical attribute, exact variant, standard source, installation decision or implementation is missing."
+    },
+    "next_order": [
+      "Identify and verify exact variants and OEM sources for the selected module, MPPT, battery/BMS, inverter, AC meter and ESP32-S3 DevKit.",
+      "Complete PV-to-MPPT voltage and current compatibility using the exact CSUN module and XTRA2210N-XDS2 data.",
+      "Complete MPPT-to-battery charge-current compatibility.",
+      "Complete inverter-to-battery continuous and surge current-time coordination.",
+      "Select isolated RS-485 interfaces and auxiliary DC/DC supply.",
+      "Select PV and battery disconnect/protection devices.",
+      "Calculate DC and AC conductors, terminals and distribution hardware.",
+      "Resolve inverter AC earthing and protection architecture before selecting RCD/IMD devices.",
+      "Generate a reviewed BOM for physical integration."
+    ]
+  }
+}
