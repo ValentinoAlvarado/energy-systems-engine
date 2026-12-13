@@ -10,4 +10,4 @@ def test_integrated_system_designer_renders_without_user_data():
 
     assert len(app.exception) == 0
     assert any("Diseñador de sistema" in item.value for item in app.header)
-    assert any("Cómo usar el diseñador" in item.label for item in app.expander)
+    assert any("Guía rápida" in item.label for item in app.expander)
