@@ -508,15 +508,12 @@ FAMILY_REQUIRED_VARIABLES = {
         "battery_voltage_range_max_v", "inverter_dc_current_continuous_a",
         "mppt_battery_charge_current_a",
     ],
-    "Seccionador de batería DC": [
-        "battery_voltage_range_max_v", "inverter_dc_current_continuous_a",
-        "mppt_battery_charge_current_a",
-    ],
     # RA is a measured installation outcome, not an OEM catalogue field.
     "Electrodo de puesta a tierra": [],
-    "Barra PE / tierra": ["conductor_cross_section_mm2", "conductor_material"],
-    "Conductor PE": ["minimum_short_circuit_section_mm2", "conductor_cross_section_mm2"],
-    "Kit de unión equipotencial": ["conductor_cross_section_mm2", "terminal_specification"],
+    # These are material attributes, not derived project variables; keep them in the component attribute catalog.
+    "Barra PE / tierra": [],
+    "Conductor PE": [],
+    "Kit de unión equipotencial": [],
     "Conector eléctrico": ["rated_current_a", "rated_voltage_v", "connector_type"],
     "Bornera / terminal": ["rated_current_a", "rated_voltage_v", "terminal_pitch_mm"],
     "Cable de comunicaciones RS-485": ["conductor_cross_section_mm2", "cable_ampacity_a"],
