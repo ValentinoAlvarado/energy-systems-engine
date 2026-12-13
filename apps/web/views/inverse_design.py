@@ -2228,15 +2228,22 @@ def _render_component_visual(
     component: dict[str, Any] | None,
     *,
     component_type: str,
-    width: int = 124,
 ) -> None:
-    image_url = (component or {}).get("image_url")
+    """Render a centered, full-card product image with consistent geometry."""
+    component = component or {}
+    image_url = component.get("image_url")
+    rendered = False
+
     if isinstance(image_url, str) and image_url.startswith(("https://", "http://")):
         try:
-            st.image(image_url, width=width)
+            # Stretch to the card width; CSS keeps the image fully visible and
+            # centered inside the shared media frame without cropping.
+            st.image(image_url, width="stretch")
+            rendered = True
         except Exception:
-            image_url = None
-    if not image_url:
+            rendered = False
+
+    if not rendered:
         icons = {
             "pv_module": "☀️",
             "mppt_controller": "⚡",
@@ -2254,25 +2261,30 @@ def _render_component_visual(
         icon = icons.get(component_type, "▦")
         st.markdown(
             f"""
-            <div style="
-                height:112px; width:100%; display:flex; align-items:center;
-                justify-content:center; flex-direction:column; gap:4px;
-                background:rgba(128,128,128,.07);
-                border:1px dashed rgba(128,128,128,.32); border-radius:7px;">
-                <div style="font-size:34px">{icon}</div>
-                <div style="font-size:10px; letter-spacing:.05em; opacity:.65">
-                    IMAGEN PENDIENTE
-                </div>
+            <div class="ese-product-image-placeholder">
+                <div class="ese-product-image-icon">{icon}</div>
+                <div class="ese-product-image-label">FOTOGRAFÍA PENDIENTE</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-    caption = (component or {}).get("image_caption")
-    if caption:
-        st.caption(caption)
-    source_url = (component or {}).get("image_source_url")
-    if source_url:
-        st.markdown(f"[Fuente de imagen]({source_url})")
+
+    status = str(component.get("image_status") or "EXACT_IMAGE_PENDING")
+    status_labels = {
+        "OEM_PRODUCT_IMAGE": "Imagen oficial OEM",
+        "OEM_BOARD_FAMILY_IMAGE": "Imagen OEM · familia",
+        "MODEL_LISTING": "Imagen del modelo comercial",
+        "FAMILY_VARIANT_REFERENCE": "Referencia de variante",
+        "REFERENCE_ONLY": "Imagen ilustrativa",
+        "EXACT_IMAGE_PENDING": "Fotografía exacta pendiente",
+        "USER_UPLOADED": "Imagen del proyecto",
+    }
+    status_label = status_labels.get(status, "Imagen por verificar")
+    source_url = component.get("image_source_url")
+    if isinstance(source_url, str) and source_url.startswith(("https://", "http://")):
+        st.caption(f"{status_label} · [Origen]({source_url})")
+    else:
+        st.caption(status_label)
 
 
 def _component_parameter_summary(
@@ -2633,7 +2645,6 @@ def render_inverse_design_page() -> None:
                     _render_component_visual(
                         components.get(current_component),
                         component_type=component_type,
-                        width=118,
                     )
                     st.markdown(f"**{label}**")
 
