@@ -459,6 +459,26 @@ def _seed_reference_case() -> tuple[int, int]:
                 },
             })
 
+        for reference in asset.get("reference_attributes", []):
+            if not isinstance(reference, dict) or not reference.get("name"):
+                continue
+            attributes.append({
+                "name": str(reference["name"]),
+                "value": reference.get("value"),
+                "unit": reference.get("unit"),
+                "verification_status": reference.get(
+                    "verification_status", "UNVERIFIED_CANDIDATE"
+                ),
+                "provenance": {
+                    **(reference.get("provenance") or {}),
+                    "source_location": (
+                        reference.get("provenance", {}).get("source_location")
+                        or "Manufacturer / product reference; exact hardware revision pending."
+                    ),
+                },
+            })
+
+        visual = asset.get("visual") or {}
         components[component_id] = {
             "component_id": component_id,
             "asset_id": asset_id,
@@ -472,6 +492,10 @@ def _seed_reference_case() -> tuple[int, int]:
             "attributes": attributes,
             "ports": [],
             "document_ids": [],
+            "image_url": visual.get("image_url"),
+            "image_status": visual.get("image_status", "EXACT_IMAGE_PENDING"),
+            "image_caption": visual.get("image_caption"),
+            "image_source_url": visual.get("image_source_url"),
             "record_status": "REGISTERED_UNVERIFIED",
             "selection_status": asset.get("selection_status", "SELECTED"),
         }
