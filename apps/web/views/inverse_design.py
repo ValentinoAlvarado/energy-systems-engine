@@ -540,6 +540,34 @@ def _seed_reference_case() -> tuple[int, int]:
             if visual.get(key) is not None and not component.get(key):
                 component[key] = visual[key]
 
+    # Preselect the reference case in its six corresponding cards, but never
+    # replace an equipment choice the user has already made in this session.
+    reference_slots = {
+        "PV-MOD-001": "pv_module",
+        "MPPT-001": "mppt_controller",
+        "BESS-001": "battery_bank",
+        "INV-001": "inverter_main",
+        "MTR-AC-001": "ac_meter",
+        "DAQ-001": "embedded_devkit",
+    }
+    quantity_by_slot = st.session_state.setdefault("inverse_component_quantities", {})
+    for asset_id, slot_id in reference_slots.items():
+        component_id = f"NG165:{asset_id}"
+        if component_id not in components:
+            continue
+        widget_key = f"inverse-anchor-{slot_id}"
+        current_choice = st.session_state.get(widget_key)
+        if current_choice not in components:
+            st.session_state[widget_key] = component_id
+        st.session_state.setdefault(
+            f"inverse-quantity-{slot_id}",
+            quantity_by_slot.get(slot_id, components[component_id].get("quantity", 1)),
+        )
+        quantity_by_slot.setdefault(
+            slot_id,
+            components[component_id].get("quantity", 1),
+        )
+
     st.session_state["inverse_held_assets"] = baseline.get("held_assets", [])
     st.session_state["inverse_external_queue"] = baseline.get("external_device_selection_queue", [])
     project = st.session_state.setdefault("ese_project", {})
