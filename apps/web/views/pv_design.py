@@ -194,7 +194,7 @@ def render_pv_design_page() -> None:
             {"Variable": "Temperatura mínima de célula", "Valor": design.get("design_cell_temperature_c"), "Origen": "Condición de diseño", "Ecuación": "EQ-PV-003 / EQ-PV-004"},
             {"Variable": "Factor de pérdidas FV", "Valor": design.get("pv_loss_factor"), "Origen": "Presupuesto de pérdidas del proyecto", "Ecuación": "EQ-PV-006"},
         ],
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -220,7 +220,7 @@ def render_pv_design_page() -> None:
                     }
                     for item in items
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -300,7 +300,7 @@ def render_pv_design_page() -> None:
                 "Datos faltantes": ", ".join(resolved.get("missing", [])) or "—",
                 "Datos sin verificar": ", ".join(resolved.get("unverified", [])) or "—",
             })
-    st.dataframe(results, use_container_width=True, hide_index=True)
+    st.dataframe(results, width="stretch", hide_index=True)
     st.caption(
         "PASS indica que la ecuación se ejecutó con entradas resueltas y verificadas. "
         "No certifica por sí solo límites MPPT/OEM, protecciones, instalación ni cumplimiento normativo."
