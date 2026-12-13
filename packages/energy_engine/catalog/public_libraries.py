@@ -188,7 +188,7 @@ def normalize_public_component_record(
             # CEC stores gamma_pmp in %/K; the canonical attribute is 1/K.
             attributes.append(_attribute(
                 name="temperature_coefficient_pmax_per_k",
-                value=gamma_pmp / 100.0,
+                value=round(gamma_pmp / 100.0, 8),
                 unit="1/K",
                 source_column="gamma_pmp",
                 library=library,
