@@ -28,6 +28,20 @@ def test_ng_demo_165_populates_visual_cards_and_parameter_windows():
     components = app.session_state["ese_components"]
     assert len(components) == 6
     assert components["NG165:PV-MOD-001"]["image_url"]
+    component_selectors = [
+        item for item in app.selectbox
+        if item.label == "Fabricante / modelo"
+    ]
+    assert len(component_selectors) >= 6
+    selected_ids = {item.value for item in component_selectors if item.value}
+    assert {
+        "NG165:PV-MOD-001",
+        "NG165:MPPT-001",
+        "NG165:BESS-001",
+        "NG165:INV-001",
+        "NG165:MTR-AC-001",
+        "NG165:DAQ-001",
+    } <= selected_ids
     assert any(
         "Rangos de operación y límites documentados" in item.label
         for item in app.expander
