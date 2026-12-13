@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import html
 import json
 import os
 from datetime import datetime, timezone
@@ -863,32 +864,68 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
             evaluate_candidate_constraints(item, evaluation_constraints)
             for item in candidates
         ]
-        rows = []
+        st.caption(f"{len(candidates)} resultados · vista compacta de producto")
         for index, item in enumerate(candidates):
-            prices = item.get("price_breaks") or []
-            price_text = "; ".join(
-                f"{price.get('quantity') or '—'}+: {price.get('price')} {price.get('currency') or ''}"
-                for price in prices[:3]
-            )
+            evaluation = evaluations[index]
             mapped = item.get("canonical_attributes") or {}
-            mapped_count = sum(record.get("value") is not None for record in mapped.values())
-            rows.append({
-                "ID": index,
-                "Evaluación preliminar": evaluations[index].get("status"),
-                "Atributos mapeados": mapped_count,
-                "Fuente": item.get("provider"),
-                "Fabricante": item.get("manufacturer"),
-                "MPN": item.get("mpn"),
-                "N.º distribuidor": item.get("distributor_part_number"),
-                "Descripción": item.get("description"),
-                "Distribuidor": item.get("seller"),
-                "Stock": item.get("stock_quantity") or item.get("availability"),
-                "Precio por tramo": price_text,
-                "Plazo (días)": item.get("lead_time_days") or item.get("lead_time"),
-                "Actualizado (UTC)": item.get("retrieved_at_utc"),
-                "Estado ciclo de vida": item.get("lifecycle"),
-            })
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+            mapped_count = sum(
+                record.get("value") is not None
+                for record in mapped.values()
+                if isinstance(record, dict)
+            )
+            prices = item.get("price_breaks") or []
+            price_text = " · ".join(
+                f"{price.get('quantity') or '1'}+: {price.get('price')} {price.get('currency') or ''}".strip()
+                for price in prices[:3]
+            ) or (
+                f"{item.get('unit_price')} {item.get('currency') or ''}".strip()
+                if item.get("unit_price") is not None else "Precio no publicado"
+            )
+            stock_text = item.get("stock_quantity")
+            if stock_text is None:
+                stock_text = item.get("availability") or "Stock no informado"
+            lead_text = item.get("lead_time_days") or item.get("lead_time") or "Plazo no informado"
+            lifecycle_text = item.get("lifecycle") or "Ciclo de vida no informado"
+            updated_text = item.get("retrieved_at_utc") or "Fecha no informada"
+            labels = [
+                ("ESTADO", evaluation.get("status") or "HOLD"),
+                ("FUENTE", item.get("provider") or "—"),
+                ("FABRICANTE", item.get("manufacturer") or "—"),
+                ("MPN", item.get("mpn") or "Sin MPN"),
+                ("DISTRIBUIDOR", item.get("seller") or "—"),
+                ("N.º DISTRIBUIDOR", item.get("distributor_part_number") or "—"),
+                ("STOCK", stock_text),
+                ("PRECIO", price_text),
+                ("PLAZO", lead_text),
+                ("CICLO DE VIDA", lifecycle_text),
+                ("ATRIBUTOS MAPEADOS", f"{mapped_count}/{len(mapped)}"),
+                ("ACTUALIZADO UTC", updated_text),
+            ]
+            with st.container(border=True):
+                image_col, details_col = st.columns([0.8, 5.2], vertical_alignment="center")
+                image_url = item.get("image_url")
+                if isinstance(image_url, str) and image_url.startswith(("https://", "http://")):
+                    try:
+                        image_col.image(image_url, width=88)
+                    except Exception:
+                        image_col.caption("Sin imagen")
+                else:
+                    image_col.caption("Sin imagen")
+                details_col.markdown(
+                    f"**{html.escape(str(item.get('manufacturer') or 'Fabricante desconocido'))}**"
+                    f" · {html.escape(str(item.get('mpn') or 'MPN no informado'))}"
+                )
+                if item.get("description"):
+                    details_col.caption(str(item.get("description")))
+                chips = " ".join(
+                    f"<span style='display:inline-block;border:1px solid rgba(128,128,128,.35);"
+                    f"border-radius:4px;padding:2px 6px;margin:2px 3px 2px 0;font-size:11px;'>"
+                    f"<b>{html.escape(str(label))}</b> {html.escape(str(value))}</span>"
+                    for label, value in labels
+                )
+                details_col.markdown(chips, unsafe_allow_html=True)
+                if item.get("datasheet_url"):
+                    details_col.markdown(f"[Datasheet]({item['datasheet_url']})")
         selected_index = st.selectbox(
             "Candidato para inspección / incorporación",
             list(range(len(candidates))),
