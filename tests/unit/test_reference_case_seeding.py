@@ -27,7 +27,7 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
     }
     for slot_id, component_id in expected_slots.items():
         assert state[f"inverse-anchor-{slot_id}"] == component_id
-        assert state[f"inverse-quantity-{slot_id}"] == 1
+        assert state["inverse_component_quantities"][slot_id] == 1
 
     assert components["NG165:PV-MOD-001"]["image_url"]
     assert components["NG165:MPPT-001"]["image_url"]
