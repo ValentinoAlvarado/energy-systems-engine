@@ -37,6 +37,18 @@ Los registros importados se guardan como `PUBLIC_DATABASE_CANDIDATE`. El dataset
 
 La promoción a modelo OEM verificado exige hoja de datos del fabricante correspondiente a la variante exacta, revisión, condiciones de ensayo y fuente/localización del parámetro.
 
+## Directorios internacionales consultables
+
+Los enlaces siguientes abren directorios públicos de ENF para búsqueda/filtrado en el navegador. La búsqueda web pública no significa que la exportación completa esté libre para redistribución:
+
+- Paneles FV: https://www.enfsolar.com/pv/panel
+- Inversores solares: https://www.enfsolar.com/pv/inverter
+- Sistemas de almacenamiento: https://www.enfsolar.com/pv/storage-system
+- Controladores de carga y accesorios: https://www.enfsolar.com/pv/installation-accessories?type=charge_controllers
+- Accesorios de instalación (cables, fusibles, conectores, cajas combinadoras): https://www.enfsolar.com/pv/installation-accessories
+
+ENF describe la descarga Excel/API de sus bases completas como productos de suscripción. La aplicación enlaza los directorios públicos y no copia ni extrae en masa un conjunto de datos de suscripción. Para añadir un modelo localizado allí, confirma fabricante/MPN y ficha técnica y regístralo como candidato con su procedencia.
+
 ## Familias sin una biblioteca abierta mundial equivalente
 
 La versión actual no dispone de un CSV global y de libre redistribución, equivalente al CEC, para MPPT comerciales, baterías, BMS, protecciones, medidores, transceptores RS-485, conductores, conectores y balance-of-system. Para esas familias el plan es incorporar conectores específicos de fabricantes y datos importados de hojas de datos/catálogos con permiso de uso. Los agregadores electrónicos cubren componentes electrónicos, pero no todos los módulos FV, controladores de carga, baterías ni inversores solares.
