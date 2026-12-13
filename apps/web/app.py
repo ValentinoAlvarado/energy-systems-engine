@@ -33,7 +33,7 @@ from energy_engine.catalog.registry import (
     validate_catalogs,
 )
 
-APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.4-CENTERED-PRODUCT-MEDIA"
+APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.5-LOCAL-VECTOR-FALLBACKS"
 
 st.set_page_config(
     page_title="Solar Energy Systems Engine",
@@ -163,61 +163,48 @@ st.markdown(
         font-size: .82rem;
       }
 
-      /* Product media frame: same size, full card width, centered, never cropped. */
-      [data-testid="stImage"] {
-        width: 100% !important;
-        height: 10.2rem !important;
-        min-height: 10.2rem !important;
-        box-sizing: border-box !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        overflow: hidden !important;
-        margin: .05rem 0 .35rem !important;
-        padding: .45rem !important;
-        background: rgba(128,128,128,.055);
-        border: 1px solid rgba(128,128,128,.16);
-        border-radius: 8px;
-      }
-      [data-testid="stImage"] > div {
-        width: 100% !important;
-        height: 100% !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-      }
-      [data-testid="stImage"] img {
-        display: block !important;
-        width: 100% !important;
-        height: 100% !important;
-        max-width: 100% !important;
-        max-height: 100% !important;
-        object-fit: contain !important;
-        object-position: center center !important;
-        margin: auto !important;
-      }
-      .ese-product-image-placeholder {
+      /* Custom product media: fixed full-width frame; SVG fallback is always local. */
+      .ese-product-media-frame {
+        position: relative;
+        display: block;
         width: 100%;
         height: 10.2rem;
+        min-height: 10.2rem;
         box-sizing: border-box;
+        overflow: hidden;
+        margin: .05rem 0 .35rem;
+        padding: .35rem;
+        border: 1px solid rgba(128,128,128,.18);
+        border-radius: 8px;
+        background: rgba(128,128,128,.055);
+      }
+      .ese-product-illustration {
+        position: absolute;
+        inset: .35rem;
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-direction: column;
-        gap: .35rem;
-        margin: .05rem 0 .35rem;
-        background: rgba(128,128,128,.055);
-        border: 1px dashed rgba(128,128,128,.35);
-        border-radius: 8px;
+        width: auto;
+        height: auto;
+        pointer-events: none;
       }
-      .ese-product-image-icon {
-        font-size: 2.5rem;
-        line-height: 1;
+      .ese-product-illustration svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
       }
-      .ese-product-image-label {
-        font-size: .63rem;
-        letter-spacing: .07em;
-        opacity: .66;
+      .ese-product-photo {
+        position: absolute;
+        z-index: 2;
+        inset: .35rem;
+        width: auto;
+        height: auto;
+        background-color: transparent;
+        background-repeat: no-repeat;
+        background-position: center center;
+        background-size: contain;
+        pointer-events: none;
       }
       [data-testid="stCaptionContainer"] {
         font-size: .7rem !important;
