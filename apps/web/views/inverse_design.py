@@ -2109,15 +2109,31 @@ def _build_live_selection_preview(
 
 
 def render_inverse_design_page() -> None:
-    st.header("Diseño inverso del sistema fotovoltaico")
+    st.header("Diseñador de sistema")
     st.caption(
-        "Selecciona equipos ancla, fija objetivos y condiciones, y despeja los parámetros restantes "
-        "mediante las ecuaciones registradas. Los resultados conservan su procedencia y estado."
+        "Un solo espacio de trabajo para seleccionar equipos comerciales, definir topologías, "
+        "propagar ecuaciones y auditar la configuración completa."
     )
+    with st.expander("Cómo usar el diseñador", expanded=False):
+        st.markdown(
+            """
+            1. **Carga un caso de referencia** o registra componentes en
+               *Herramientas avanzadas → Catálogo de componentes*.
+            2. **Selecciona cualquier equipo principal**: módulo FV, MPPT, batería,
+               inversor, medidor o electrónica de control. No hay un orden obligatorio.
+            3. **Busca un modelo comercial** desde el campo del componente. Las
+               restricciones derivadas estrechan los resultados cuando existen datos y
+               unidades suficientes; lo que no se puede demostrar queda en HOLD.
+            4. **Declara cantidades y topologías**: unidades físicas, módulos por string,
+               strings en paralelo y ramas admitidas por el fabricante.
+            5. **Introduce condiciones y ejecuta la síntesis** para revisar cálculos,
+               compatibilidad, protecciones pendientes y lista de materiales.
+            """
+        )
     st.info(
-        "La ingeniería inversa no inventa datos OEM ni normativos. "
-        "Los resultados calculados con candidatos o supuestos se marcan CANDIDATE; "
-        "los datos críticos ausentes permanecen HOLD."
+        "Este es el espacio principal del proyecto. Las herramientas avanzadas sirven "
+        "para registrar fichas, estudiar conductores o consultar modelos; no son pasos "
+        "obligatorios de navegación. Los datos OEM o normativos ausentes permanecen en HOLD."
     )
 
     components: dict[str, dict[str, Any]] = st.session_state.setdefault("ese_components", {})
@@ -2137,7 +2153,7 @@ def render_inverse_design_page() -> None:
             if pending_slot not in _CORE_ROLE_SLOT_IDS:
                 st.session_state["inverse_show_auxiliary_components"] = True
             st.session_state["inverse_supplier_panel_open"] = True
-    with st.expander("Preparar el caso NG-DEMO-165", expanded=not bool(components)):
+    with st.expander("Cargar caso de referencia NG-DEMO-165", expanded=not bool(components)):
         st.write(
             "Importa la selección inicial ya registrada en la línea base del proyecto: "
             "CSUN165-36M, XTRA2210N-XDS2, LP12100GB001, IP500-12-Plus, SDM120-M MID y ESP32-S3 DevKit."
@@ -2160,7 +2176,11 @@ def render_inverse_design_page() -> None:
         "los módulos FV o cualquier equipo auxiliar; las restricciones se propagan desde cada ancla."
     )
     if not components:
-        st.warning("Primero importa NG-DEMO-165 o registra equipos en el catálogo de componentes.")
+        st.warning(
+            "Todavía no hay componentes en este proyecto. Carga NG-DEMO-165 arriba o "
+            "registra tus equipos en Herramientas avanzadas → Catálogo de componentes; "
+            "después regresa aquí para dimensionarlos en este mismo espacio."
+        )
     else:
         show_auxiliary_components = st.checkbox(
             "Mostrar protecciones, cableado, distribución y hardware auxiliar",
