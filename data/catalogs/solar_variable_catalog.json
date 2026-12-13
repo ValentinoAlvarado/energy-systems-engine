@@ -2102,6 +2102,134 @@
       "description": "Indicar LAGGING (inductivo) o LEADING (capacitivo) para el signo del término reactivo.",
       "variable_class": "A",
       "class_label": "Diseño / usuario"
+    },
+    {
+      "id": "inverter_units_series_count",
+      "label": "Unidades de inversor en serie",
+      "unit": "—",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_OEM_TOPOLOGY_PERMISSION",
+      "description": "Cantidad de inversores conectados en serie. Por defecto no se permite; requiere autorización explícita del fabricante.",
+      "variable_class": "A",
+      "class_label": "Diseño / topología"
+    },
+    {
+      "id": "inverter_units_parallel_count",
+      "label": "Unidades de inversor en paralelo",
+      "unit": "—",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_OEM_TOPOLOGY_PERMISSION",
+      "description": "Cantidad de inversores conectados en paralelo. Requiere sincronización y paralelismo expresamente admitidos por OEM.",
+      "variable_class": "A",
+      "class_label": "Diseño / topología"
+    },
+    {
+      "id": "mppt_controller_unit_count",
+      "label": "Unidades de controladores MPPT",
+      "unit": "—",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "mppt_controller"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_SYSTEM_ARCHITECTURE_REVIEW",
+      "description": "Número de controladores independientes. Cada MPPT mantiene su propio campo FV salvo arquitectura OEM documentada.",
+      "variable_class": "A",
+      "class_label": "Diseño / topología"
+    },
+    {
+      "id": "module_total_count",
+      "label": "Cantidad total de módulos FV",
+      "unit": "—",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module"
+      ],
+      "equation_refs": [
+        "EQ-PV-004",
+        "EQ-PV-005",
+        "EQ-PV-006"
+      ],
+      "resolution_policy": "CALCULATE_FROM_SERIES_AND_PARALLEL_COUNTS",
+      "description": "Producto entero de módulos en serie por string y número de strings en paralelo.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "battery_module_total_count",
+      "label": "Cantidad total de módulos de batería",
+      "unit": "—",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "battery",
+        "battery_rack"
+      ],
+      "equation_refs": [
+        "EQ-BAT-003"
+      ],
+      "resolution_policy": "CALCULATE_FROM_SERIES_AND_PARALLEL_COUNTS",
+      "description": "Producto entero de módulos de batería en serie por strings paralelos.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "inverter_total_unit_count",
+      "label": "Cantidad total de inversores",
+      "unit": "—",
+      "source_role": "project_design_choice",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_TOPOLOGY_SELECTION",
+      "description": "Cantidad total de unidades del modelo seleccionado; una cantidad mayor que uno requiere permiso explícito de operación serie/paralelo del OEM.",
+      "variable_class": "A",
+      "class_label": "Diseño / topología"
+    },
+    {
+      "id": "battery_terminal_voltage_under_load_min_v",
+      "label": "Tensión mínima en terminales de batería bajo carga",
+      "unit": "V",
+      "source_role": "design_operating_condition",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "battery",
+        "inverter",
+        "cable"
+      ],
+      "equation_refs": [
+        "EQ-INV-001",
+        "EQ-INV-002",
+        "EQ-CABLE-001"
+      ],
+      "resolution_policy": "CALCULATE_WITH_CABLE_DROP_AND_VALIDATE_AGAINST_OEM",
+      "description": "Tensión mínima que llega al inversor tras caída en cables y respuesta de batería/BMS; debe superar el umbral de entrada del inversor.",
+      "variable_class": "E",
+      "class_label": "Calculado"
     }
   ],
   "classification": {

@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "NG-DEMO-165",
+  "evidence_rules": [
+    {
+      "rule_id": "IP500-12-PLUS-STANDALONE-ONLY",
+      "component": "EPEVER IP500-12-Plus",
+      "status": "VERIFIED_FROM_OEM_MANUAL",
+      "hard_constraints": [
+        {
+          "variable_id": "inverter_units_parallel_count",
+          "operator": "==",
+          "value": 1,
+          "unit": "—"
+        },
+        {
+          "variable_id": "inverter_units_series_count",
+          "operator": "==",
+          "value": 1,
+          "unit": "—"
+        }
+      ],
+      "evidence": {
+        "document": "EPEVER IPower-Plus User Manual",
+        "revision": "V3.4",
+        "url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+        "page": 2,
+        "notes": "El fabricante prohíbe conectar múltiples unidades en paralelo o en serie."
+      }
+    },
+    {
+      "rule_id": "IP500-12-PLUS-DC-WINDOW",
+      "component": "EPEVER IP500-12-Plus",
+      "status": "VERIFIED_FROM_OEM_MANUAL",
+      "hard_constraints": [
+        {
+          "variable_id": "dc_input_voltage_min_v",
+          "operator": "==",
+          "value": 10.8,
+          "unit": "V"
+        },
+        {
+          "variable_id": "dc_input_voltage_max_v",
+          "operator": "==",
+          "value": 16,
+          "unit": "V"
+        }
+      ],
+      "evidence": {
+        "document": "EPEVER IPower-Plus User Manual",
+        "revision": "V3.4",
+        "url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+        "page": 43,
+        "notes": "Tensión nominal de entrada 12 VDC; ventana 10.8–16.0 VDC."
+      }
+    },
+    {
+      "rule_id": "LITECH-BATTERY-VOLTAGE-ENVELOPE",
+      "component": "LiTech LP12100GB001",
+      "status": "VERIFIED_FROM_OEM_PRODUCT_PAGE",
+      "hard_constraints": [
+        {
+          "variable_id": "battery_voltage_range_min_v",
+          "operator": "==",
+          "value": 10,
+          "unit": "V"
+        },
+        {
+          "variable_id": "battery_voltage_range_max_v",
+          "operator": "==",
+          "value": 14.6,
+          "unit": "V"
+        }
+      ],
+      "evidence": {
+        "document": "LiTech product specification page",
+        "url": "https://litechpower.com/product/lifepo4-12v-12-8v-100ah-battery-pack-lp12100gb001/",
+        "notes": "12.8 V nominal, 10.0–14.6 V operating range."
+      }
+    },
+    {
+      "rule_id": "BATTERY_INVERTER_LOADED_VOLTAGE-OVERLAP",
+      "component": "LiTech LP12100GB001 + EPEVER IP500-12-Plus",
+      "status": "ENGINEERING_CONSTRAINT",
+      "hard_constraints": [
+        {
+          "variable_id": "battery_terminal_voltage_under_load_min_v",
+          "operator": ">=",
+          "value": 10.8,
+          "unit": "V"
+        }
+      ],
+      "evidence": {
+        "documents": [
+          "LiTech product page",
+          "EPEVER IPower-Plus manual"
+        ],
+        "notes": "Aunque la batería puede llegar a 10.0 V, el inversor declara mínimo 10.8 V. La tensión en terminales del inversor bajo carga debe mantenerse por encima del umbral tras caídas de cable; establecer corte/alarma antes de entrar en región incompatible."
+      }
+    },
+    {
+      "rule_id": "IP500-12-PLUS-SURGE-BMS",
+      "component": "LiTech LP12100GB001 + EPEVER IP500-12-Plus",
+      "status": "HOLD",
+      "required_evidence": [
+        "Inverter surge efficiency or input-current vs time curve",
+        "Exact duration and temperature/SOC conditions for 320 A BMS peak",
+        "BMS over-current trip delay and reset behaviour",
+        "Battery impedance / terminal voltage sag under surge"
+      ],
+      "notes": "No se puede confirmar coordinación temporal comparando solo 1000 W/5 s con un valor de pico de 320 A sin duración documentada."
+    },
+    {
+      "rule_id": "XTRA2210N-XDS2-EXACT-VARIANT",
+      "component": "EPEVER XTRA2210N-XDS2",
+      "status": "PROVISIONAL_FAMILY_SOURCE_HOLD_EXACT_SUFFIX",
+      "provisional_limits": {
+        "pv_open_circuit_voltage_max_at_min_temperature_v": 100,
+        "pv_open_circuit_voltage_max_at_25c_v": 92,
+        "mppt_voltage_lower_offset_from_battery_v": 2,
+        "mppt_voltage_max_v": 72,
+        "rated_charge_current_a": 20,
+        "rated_charge_power_w_at_12v": 260
+      },
+      "evidence": {
+        "document": "EPEVER XTRA-N MPPT Solar Charge Controller User Manual",
+        "revision": "V4.6",
+        "url": "https://www.epever.com/wp-content/uploads/2021/04/XTRA-N-Manual-EN-V4.6.pdf",
+        "notes": "Los valores publicados para XTRA2210N son provisionales hasta comprobar que la variante XDS2 y la revisión física corresponden a la misma hoja de especificaciones."
+      }
+    },
+    {
+      "rule_id": "LITECH-BMS-PARALLEL-LIMIT",
+      "component": "LiTech LP12100GB001",
+      "status": "HOLD",
+      "notes": "La página de producto declara Daisy-Chain, pero no cuantifica número máximo de baterías en paralelo/serie ni especifica configuración del BMS para el banco."
+    }
+  ]
+}

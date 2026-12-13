@@ -1,0 +1,223 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "NG-DEMO-165",
+  "subsystem_id": "NG165-DAQ-EMBEDDED",
+  "title": "Subsistema electrónico empotrado de adquisición y comunicaciones",
+  "design_intent": "Adquirir telemetría de MPPT, medidor AC y opcionalmente BMS, sin implementar medición de potencia propia ni conectar señales de potencia a GPIO/ADC.",
+  "architecture_status": "ARCHITECTURE_DEFINED_COMPONENT_SELECTION_PENDING",
+  "power_architecture": {
+    "source": "Bus de batería nominal 12.8 V LiFePO4",
+    "source_operating_voltage_range_v": {
+      "min": 10,
+      "max": 14.6,
+      "verification_status": "OEM_CATALOG_PAGE",
+      "source": "https://litechpower.com/product/lifepo4-12v-12-8v-100ah-battery-pack-lp12100gb001/"
+    },
+    "branch_sequence": [
+      "Fusible de rama auxiliar DC",
+      "Protección de polaridad/transitorios coordinada",
+      "Filtro EMI de entrada DC",
+      "Convertidor DC/DC regulado a 5 V",
+      "Distribución protegida de 5 V al DevKit y periféricos"
+    ],
+    "output_rail": {
+      "voltage_v": 5,
+      "verification_status": "PROJECT_REQUIREMENT",
+      "note": "La variante exacta del ESP32-S3 DevKit y su pin de alimentación aceptado deben confirmarse antes de fijar potencia y conectores."
+    },
+    "logic_rail": {
+      "voltage_v": 3.3,
+      "source": "Regulador local de la variante exacta ESP32-S3 DevKit",
+      "verification_status": "VARIANT_PENDING"
+    },
+    "dc_dc_selection": {
+      "input_min_v": 10,
+      "input_max_v": 14.6,
+      "output_v": 5,
+      "output_current_a": null,
+      "isolation_required": "DETERMINE_FROM_GROUNDING_AND_INTERFACE_ARCHITECTURE",
+      "thermal_derating_required": true,
+      "status": "NOT_SELECTED"
+    },
+    "power_budget": {
+      "status": "HOLD",
+      "required_inputs": [
+        "ESP32-S3 board worst-case current including Wi-Fi/Bluetooth if enabled",
+        "Each isolated RS-485 module current on logic and field sides",
+        "Any auxiliary sensors or status indicators",
+        "Conversion efficiency and thermal derating",
+        "Startup and transient current"
+      ],
+      "rule": "No escoger el convertidor por una corriente nominal arbitraria; sumar cargas máximas, margen de diseño y derating según el OEM."
+    }
+  },
+  "communications": [
+    {
+      "endpoint": "MPPT EPEVER XTRA2210N-XDS2",
+      "interface": "RS-485",
+      "required": true,
+      "quantity": 1,
+      "port": "Dedicated isolated bus 1",
+      "protocol": "Modbus RTU / EPEVER register map",
+      "status": "EXACT_PINOUT_AND_REVISION_PENDING",
+      "notes": "El RJ45 EPEVER no es Ethernet. Verificar pinout de esta revisión; no asumir que los 5 V auxiliares alimentan la interfaz."
+    },
+    {
+      "endpoint": "Medidor AC Eastron SDM120-M MID",
+      "interface": "RS-485",
+      "required": true,
+      "quantity": 1,
+      "port": "Dedicated isolated bus 2",
+      "protocol": "Modbus RTU",
+      "status": "EXACT_SUFFIX_AND_REGISTER_MAP_PENDING"
+    },
+    {
+      "endpoint": "Batería LiTech LP12100GB001 integrated BMS",
+      "interface": "RS-485/232 (CANBus alternative)",
+      "required": false,
+      "quantity": 1,
+      "port": "Dedicated isolated bus 3 or CAN adapter",
+      "protocol": "Manufacturer Modbus protocol / register map",
+      "status": "PINOUT_BAUD_PARITY_REGISTER_MAP_PENDING",
+      "notes": "El fabricante publica RS-485/232, CANBus, UART y Bluetooth, pero faltan datos de cableado y protocolo para integrar."
+    }
+  ],
+  "minimum_hardware": {
+    "esp32_s3_devkit": {
+      "quantity": 1,
+      "status": "SELECTED_VARIANT_PENDING",
+      "type_id": "embedded_data_acquisition_devkit",
+      "requirements": [
+        "Complete DevKit board, not bare MCU",
+        "3.3 V UART logic compatibility",
+        "Known power input range and peak current",
+        "UART/GPIO mapping and USB/programming access",
+        "Mounting and connector details"
+      ]
+    },
+    "isolated_rs485_interfaces": {
+      "quantity_min": 2,
+      "quantity_optional": 1,
+      "type_id": "rs485_transceiver",
+      "requirements": [
+        "One independent isolated interface per field bus as default architecture",
+        "3.3 V logic compatibility or verified level translation",
+        "Field-side galvanic isolation and isolated power",
+        "ESD/surge/common-mode rating",
+        "Half/full duplex and bit-rate compatibility",
+        "Documented A/B terminal labeling and termination/bias options"
+      ]
+    },
+    "isolated_field_power": {
+      "quantity": "As required by selected interface modules",
+      "requirements": [
+        "Integrated isolated DC/DC per interface preferred, or separate isolated DC/DC channel per port",
+        "Do not bridge isolation barriers through shared field-side ground"
+      ]
+    },
+    "auxiliary_dc_dc": {
+      "quantity": 1,
+      "type_id": "dc_dc_converter",
+      "requirements": [
+        "10.0–14.6 V minimum declared input coverage with suitable transient margin",
+        "Regulated 5.0 V output",
+        "Continuous output current established by load budget",
+        "Documented thermal derating, ripple, EMI and short-circuit behaviour"
+      ]
+    },
+    "auxiliary_fuse": {
+      "quantity": 1,
+      "type_id": "dc_input_protection",
+      "requirements": [
+        "DC voltage rating, current rating and breaking capacity selected from branch load and prospective battery fault current",
+        "Coordination with conductor, converter input current and BMS"
+      ]
+    },
+    "reverse_polarity_and_transient_protection": {
+      "quantity": 1,
+      "type_id": "dc_input_protection",
+      "requirements": [
+        "Reverse-polarity behaviour defined",
+        "TVS/transient clamp selected from actual bus/transient envelope",
+        "Coordination with DC/DC absolute maximum input and upstream fuse"
+      ]
+    },
+    "emi_filter": {
+      "quantity": 1,
+      "type_id": "emi_filter",
+      "requirements": [
+        "Rated DC voltage/current from load budget",
+        "Insertion loss over identified switching/noise spectrum",
+        "Thermal rise and common/differential-mode configuration"
+      ]
+    },
+    "carrier_board": {
+      "quantity": 1,
+      "type_id": "carrier_board",
+      "requirements": [
+        "Mechanical mounting and connectors only",
+        "Protected 5 V distribution and signal interconnect",
+        "No shunt, divider, power-meter IC or custom calibrated power-measurement circuitry"
+      ]
+    },
+    "terminals_and_harness": {
+      "quantity": "As determined by final wiring",
+      "type_id": "terminal_block",
+      "requirements": [
+        "Wire cross-section, current and voltage ratings",
+        "Strain relief and polarity-safe connectors",
+        "Separate routing of noisy power conductors and low-level communications",
+        "Label both ends and retain pinout documentation"
+      ]
+    },
+    "enclosure": {
+      "quantity": 1,
+      "type_id": "electronic_enclosure",
+      "requirements": [
+        "Fit in NG-DEMO-165 cabinet and CAD assembly",
+        "Thermal dissipation and access to USB/terminals",
+        "IP and environmental rating based on installation location",
+        "Cable glands and PE/chassis bonding only where specified"
+      ]
+    }
+  },
+  "bus_rules": [
+    "Default to three independent buses (MPPT, SDM120, BMS) rather than tying all device ports together.",
+    "A shared multidrop RS-485 bus is only allowed after baud rate, parity, protocol, addressing, bias, termination and galvanic reference compatibility are verified for every endpoint.",
+    "Termination is placed at the physical ends of each transmission line according to cable impedance and transceiver module design; do not install duplicated terminators on every device.",
+    "Bias/fail-safe network is placed once per bus unless the chosen transceiver provides verified fail-safe behaviour.",
+    "Maintain galvanic isolation between the MCU logic domain and field RS-485 where required by the grounding and fault study."
+  ],
+  "prohibitions": [
+    "Never connect PV, battery, inverter DC bus or 220/230 VAC directly to ESP32 GPIO or ADC.",
+    "Do not use the ESP32 ADC as a substitute for the Eastron commercial meter.",
+    "Do not power the embedded subsystem from a meter or MPPT auxiliary output until its pinout, isolation, maximum current and load budget are documented.",
+    "Do not inject DC ground, PE, shield and isolated RS-485 reference together without an explicit grounding design."
+  ],
+  "pcb_policy": {
+    "custom_power_measurement_pcb": false,
+    "carrier_interconnect_pcb_allowed": true,
+    "allowed_functions": [
+      "Connectors",
+      "Protected low-current DC distribution",
+      "Mounting of commercial isolated transceiver modules",
+      "Fuse/terminal placement where designed",
+      "Status LEDs and service connectors"
+    ],
+    "prohibited_functions": [
+      "Custom voltage/current measurement front end",
+      "Shunt-based energy measurement",
+      "Uncalibrated AC/DC sensing routed to MCU ADC"
+    ]
+  },
+  "open_gates": [
+    "Identify exact ESP32-S3 DevKit variant and revision.",
+    "Obtain exact EPEVER XTRA2210N-XDS2 RJ45 pinout and protocol settings.",
+    "Obtain Eastron SDM120-M MID exact suffix, RS-485 settings and register-map revision.",
+    "Obtain LiTech BMS wiring pinout, Modbus register map, baud/parity/address and allowed bus configuration.",
+    "Select isolated RS-485 modules and establish whether isolation power is integrated.",
+    "Calculate 5 V load budget with maximum ESP32 radio/CPU demand and all interface modules.",
+    "Select auxiliary DC/DC, fuse, reverse-polarity/TVS protection and EMI filter from documented ratings.",
+    "Finalize connector, harness, enclosure and thermal integration in Siemens CAD."
+  ]
+}

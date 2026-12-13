@@ -37,6 +37,10 @@
     {
       "id": "software",
       "label": "Modelos y servicios de software"
+    },
+    {
+      "id": "communication",
+      "label": "Comunicaciones y adquisición electrónica"
     }
   ],
   "component_types": [
@@ -276,7 +280,10 @@
         "dc_output_voltage_v",
         "dc_output_current_max_a",
         "rated_power_w",
-        "conversion_efficiency_pct"
+        "conversion_efficiency_pct",
+        "galvanic_isolation_voltage_v",
+        "output_ripple_mv",
+        "quiescent_current_ma"
       ],
       "ports": [
         "entrada DC+/-",
@@ -778,12 +785,174 @@
       "label": "Transceptor / interfaz RS-485 aislada",
       "family": "communication",
       "description": "Interfaz física de comunicaciones RS-485, con o sin aislamiento galvánico. La variante y el método de aislamiento deben documentarse.",
-      "attribute_ids": [],
+      "attribute_ids": [
+        "logic_voltage_v",
+        "galvanic_isolation_voltage_v",
+        "data_rate_mbps",
+        "rs485_transceiver_channel_count",
+        "rs485_common_mode_min_v",
+        "rs485_common_mode_max_v",
+        "rs485_termination_resistance_ohm",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
       "ports": [
         "bus RS-485 A/B",
         "lado lógico UART",
         "alimentación",
         "referencia/PE según fabricante"
+      ]
+    },
+    {
+      "id": "embedded_data_acquisition_devkit",
+      "label": "Placa de desarrollo / DevKit de adquisición",
+      "family": "communication",
+      "description": "Placa de desarrollo completa con MCU, alimentación y conectividad; la variante exacta debe identificarse.",
+      "attribute_ids": [
+        "logic_voltage_v",
+        "dc_input_voltage_min_v",
+        "dc_input_voltage_max_v",
+        "rated_power_w",
+        "communication_protocol",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c",
+        "dimensions_mm"
+      ],
+      "ports": [
+        "USB/alimentación",
+        "UART0",
+        "UART1",
+        "UART2",
+        "GPIO de control",
+        "GND lógica"
+      ]
+    },
+    {
+      "id": "dc_input_protection",
+      "label": "Protección de entrada DC auxiliar",
+      "family": "protection",
+      "description": "Fusible y protección de polaridad/transitorios de la rama auxiliar de electrónica; ratings coordinados con la alimentación y cable.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "breaking_capacity_ka",
+        "surge_protection_voltage_up_v",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "DC+ entrada",
+        "DC- entrada",
+        "DC+ protegido",
+        "PE/chasis si aplica"
+      ]
+    },
+    {
+      "id": "emi_filter",
+      "label": "Filtro EMI de alimentación",
+      "family": "communication",
+      "description": "Filtro de entrada/salida DC con curvas de atenuación y corriente documentadas.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "filter_attenuation_db",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "IN+",
+        "IN-",
+        "OUT+",
+        "OUT-",
+        "chasis/PE si corresponde"
+      ]
+    },
+    {
+      "id": "terminal_block",
+      "label": "Bornera / terminal de conexión",
+      "family": "distribution",
+      "description": "Terminal de alimentación o señal con rating de tensión/corriente, sección de conductor y montaje.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "rated_current_a",
+        "conductor_cross_section_mm2",
+        "wire_gauge_awg",
+        "terminal_pitch_mm",
+        "ingress_protection_ip"
+      ],
+      "ports": [
+        "polo(s) de entrada/salida",
+        "PE si aplica"
+      ]
+    },
+    {
+      "id": "carrier_board",
+      "label": "Placa portadora / backplane de interconexión",
+      "family": "communication",
+      "description": "Placa de soporte, conectividad y distribución de baja potencia. No sustituye medidores certificados ni implementa medición de potencia.",
+      "attribute_ids": [
+        "dimensions_mm",
+        "mounting_dimensions_mm",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "conectores DevKit",
+        "zócalos/terminales RS-485",
+        "distribución 5V",
+        "punto GND/chasis definido"
+      ]
+    },
+    {
+      "id": "communication_cable",
+      "label": "Cable de comunicaciones",
+      "family": "communication",
+      "description": "Cable RS-485 apantallado o par trenzado con impedancia y características apropiadas al bus y entorno.",
+      "attribute_ids": [
+        "conductor_material",
+        "conductor_cross_section_mm2",
+        "cable_length_m",
+        "rated_voltage_v",
+        "ingress_protection_ip"
+      ],
+      "ports": [
+        "A",
+        "B",
+        "referencia opcional",
+        "pantalla/drenaje"
+      ]
+    },
+    {
+      "id": "electronic_enclosure",
+      "label": "Envolvente de electrónica empotrada",
+      "family": "distribution",
+      "description": "Envolvente y elementos de montaje para electrónica, con IP, temperatura, distancias y disipación verificadas.",
+      "attribute_ids": [
+        "dimensions_mm",
+        "ingress_protection_ip",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c",
+        "weight_kg"
+      ],
+      "ports": [
+        "pasacables",
+        "puntos de fijación",
+        "unión equipotencial si aplica"
+      ]
+    },
+    {
+      "id": "rs485_termination_network",
+      "label": "Red de terminación / polarización RS-485",
+      "family": "communication",
+      "description": "Terminación y fail-safe según impedancia, longitud y topología del bus. No instalar resistencias duplicadas sin diseño.",
+      "attribute_ids": [
+        "rs485_termination_resistance_ohm",
+        "rated_voltage_v"
+      ],
+      "ports": [
+        "A",
+        "B",
+        "bias+ / bias- si diseñado"
       ]
     }
   ],

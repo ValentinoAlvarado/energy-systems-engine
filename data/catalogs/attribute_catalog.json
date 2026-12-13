@@ -3288,6 +3288,273 @@
         "EQ-CABLE-006"
       ],
       "aliases": []
+    },
+    {
+      "id": "inverter_units_series_count",
+      "label": "Unidades de inversor en serie",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Cantidad de inversores conectados en serie; solo se permite cuando el fabricante documenta expresamente esa topología.",
+      "formula_refs": [],
+      "aliases": [
+        "inverter units in series",
+        "inversores en serie"
+      ]
+    },
+    {
+      "id": "inverter_units_parallel_count",
+      "label": "Unidades de inversor en paralelo",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Cantidad de inversores conectados en paralelo; depende de la autorización OEM de operación paralela.",
+      "formula_refs": [],
+      "aliases": [
+        "inverter units in parallel",
+        "inversores en paralelo"
+      ]
+    },
+    {
+      "id": "mppt_controller_unit_count",
+      "label": "Unidades de controladores MPPT",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Cantidad de controladores independientes. No equivale a strings FV ni implica compartir entradas.",
+      "formula_refs": [],
+      "aliases": [
+        "mppt controller count",
+        "number of mppt controllers"
+      ]
+    },
+    {
+      "id": "logic_voltage_v",
+      "label": "Tensión lógica de interfaz",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión lógica de las señales UART/RS-485 del lado del controlador.",
+      "formula_refs": [],
+      "aliases": [
+        "logic voltage",
+        "uart logic voltage",
+        "logic-side voltage"
+      ]
+    },
+    {
+      "id": "galvanic_isolation_voltage_v",
+      "label": "Tensión de aislamiento galvánico",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión de aislamiento declarada por el fabricante, con forma de onda, duración y norma de ensayo.",
+      "formula_refs": [],
+      "aliases": [
+        "isolation voltage",
+        "galvanic isolation voltage",
+        "isolation test voltage"
+      ]
+    },
+    {
+      "id": "data_rate_mbps",
+      "label": "Velocidad máxima de datos",
+      "unit": "Mbit/s",
+      "dimension": "data_rate",
+      "value_type": "number",
+      "description": "Velocidad máxima de datos declarada; verificar carga, longitud y topología.",
+      "formula_refs": [],
+      "aliases": [
+        "data rate",
+        "maximum data rate",
+        "bit rate"
+      ]
+    },
+    {
+      "id": "rs485_transceiver_channel_count",
+      "label": "Canales RS-485 independientes",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Número de canales transceptores independientes disponibles en el módulo.",
+      "formula_refs": [],
+      "aliases": [
+        "rs485 channels",
+        "transceiver channels"
+      ]
+    },
+    {
+      "id": "rs485_common_mode_min_v",
+      "label": "Límite inferior de modo común RS-485",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior del rango de modo común del receptor RS-485.",
+      "formula_refs": [],
+      "aliases": [
+        "common mode voltage min",
+        "rs485 common mode minimum"
+      ]
+    },
+    {
+      "id": "rs485_common_mode_max_v",
+      "label": "Límite superior de modo común RS-485",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite superior del rango de modo común del receptor RS-485.",
+      "formula_refs": [],
+      "aliases": [
+        "common mode voltage max",
+        "rs485 common mode maximum"
+      ]
+    },
+    {
+      "id": "rs485_termination_resistance_ohm",
+      "label": "Resistencia de terminación RS-485",
+      "unit": "Ω",
+      "dimension": "resistance",
+      "value_type": "number",
+      "description": "Valor de terminación de línea instalado o integrado; solo se aplica en los extremos del bus.",
+      "formula_refs": [],
+      "aliases": [
+        "rs485 termination resistance",
+        "bus termination resistor"
+      ]
+    },
+    {
+      "id": "output_ripple_mv",
+      "label": "Rizado de salida",
+      "unit": "mV",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Rizado pico a pico o RMS según condición y banda de medida indicada por el fabricante.",
+      "formula_refs": [],
+      "aliases": [
+        "output ripple",
+        "ripple voltage"
+      ]
+    },
+    {
+      "id": "quiescent_current_ma",
+      "label": "Corriente en vacío",
+      "unit": "mA",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Consumo propio del convertidor o módulo en vacío.",
+      "formula_refs": [],
+      "aliases": [
+        "quiescent current",
+        "no load current"
+      ]
+    },
+    {
+      "id": "filter_attenuation_db",
+      "label": "Atenuación del filtro EMI",
+      "unit": "dB",
+      "dimension": "attenuation",
+      "value_type": "number",
+      "description": "Atenuación del filtro con curva frecuencia/impedancia y configuración de medida.",
+      "formula_refs": [],
+      "aliases": [
+        "filter attenuation",
+        "insertion loss"
+      ]
+    },
+    {
+      "id": "terminal_pitch_mm",
+      "label": "Paso entre terminales",
+      "unit": "mm",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Distancia entre centros de terminales o pines.",
+      "formula_refs": [],
+      "aliases": [
+        "terminal pitch",
+        "pitch"
+      ]
+    },
+    {
+      "id": "wire_gauge_awg",
+      "label": "Calibre de conductor AWG",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Calibre AWG admitido por el terminal o conector.",
+      "formula_refs": [],
+      "aliases": [
+        "wire gauge",
+        "awg range"
+      ]
+    },
+    {
+      "id": "module_total_count",
+      "label": "Cantidad total de módulos FV",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Resultado entero de módulos FV: módulos en serie por string multiplicados por strings paralelos.",
+      "formula_refs": [],
+      "aliases": [
+        "total pv modules",
+        "pv module count total"
+      ]
+    },
+    {
+      "id": "battery_module_total_count",
+      "label": "Cantidad total de módulos de batería",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Resultado entero de módulos BESS: módulos en serie por strings paralelos.",
+      "formula_refs": [],
+      "aliases": [
+        "total battery modules",
+        "battery pack count total"
+      ]
+    },
+    {
+      "id": "country_of_origin",
+      "label": "País de origen",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "País de origen declarado. No equivale al país de expedición ni confirma entrega al país de destino.",
+      "formula_refs": [],
+      "aliases": [
+        "country of origin"
+      ]
+    },
+    {
+      "id": "inverter_total_unit_count",
+      "label": "Cantidad total de inversores",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Cantidad física total de inversores del modelo seleccionado, independientemente de su posible configuración serie/paralelo.",
+      "formula_refs": [],
+      "aliases": [
+        "total inverter units",
+        "number of inverters",
+        "cantidad de inversores"
+      ]
+    },
+    {
+      "id": "battery_terminal_voltage_under_load_min_v",
+      "label": "Tensión mínima de batería en terminales bajo carga",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión mínima real en los terminales del inversor bajo carga, después de la caída de tensión del cableado y la respuesta del BMS.",
+      "formula_refs": [
+        "EQ-INV-001",
+        "EQ-INV-002"
+      ],
+      "aliases": [
+        "battery voltage at inverter terminals under load",
+        "minimum loaded battery voltage",
+        "tensión mínima bajo carga en inversor"
+      ]
     }
   ]
 }
