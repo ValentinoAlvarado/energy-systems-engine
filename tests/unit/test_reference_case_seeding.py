@@ -142,3 +142,35 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
         for item in components["NG165:INV-001"]["attributes"]
     }
     assert refreshed_inverter_attributes["inverter_continuous_power_w"]["verification_status"] == "VERIFIED_FROM_SOURCE"
+
+
+
+def test_component_visual_uses_full_width_centered_media_frame(monkeypatch):
+    calls = {"images": [], "captions": []}
+
+    class FakeStreamlit:
+        @staticmethod
+        def image(url, *, width):
+            calls["images"].append((url, width))
+
+        @staticmethod
+        def caption(value):
+            calls["captions"].append(value)
+
+    monkeypatch.setattr(inverse_design, "st", FakeStreamlit())
+
+    inverse_design._render_component_visual(
+        {
+            "image_url": "https://assets.example.test/mppt.png",
+            "image_status": "MODEL_LISTING",
+            "image_caption": "Product listing photo.",
+            "image_source_url": "https://vendor.example.test/mppt",
+        },
+        component_type="mppt_controller",
+    )
+
+    assert calls["images"] == [
+        ("https://assets.example.test/mppt.png", "stretch")
+    ]
+    assert len(calls["captions"]) == 1
+    assert "modelo comercial" in calls["captions"][0]
