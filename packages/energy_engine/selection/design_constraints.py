@@ -411,13 +411,13 @@ def derive_selected_topology_values(
         if manufacturer == "litech" and model == "lp12100gb001" and count == 1:
             values["battery_modules_series_count"] = {
                 "value": 1,
-                "unit": "—",
+                "unit": "1",
                 "verification_status": "INFERRED",
                 "provenance": {"component_id": component.get("component_id")},
             }
             values["battery_strings_parallel_count"] = {
                 "value": 1,
-                "unit": "—",
+                "unit": "1",
                 "verification_status": "INFERRED",
                 "provenance": {"component_id": component.get("component_id")},
             }

@@ -8,6 +8,8 @@ from energy_engine.selection.design_constraints import (
     enumerate_series_parallel_topologies,
     evaluate_design_constraints,
     evaluate_topology_review_gates,
+    validate_component_quantity_topology,
+    validate_embedded_electronics_selection,
 )
 
 
