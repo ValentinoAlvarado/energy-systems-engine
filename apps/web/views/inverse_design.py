@@ -426,6 +426,7 @@ def _component_label(component: dict[str, Any]) -> str:
 
 
 def _seed_reference_case() -> tuple[int, int]:
+    """Seed NG-DEMO-165 and safely enrich existing project records with new reference metadata."""
     if not _BASELINE_PATH.is_file():
         raise FileNotFoundError(f"No se encontró la línea base: {_BASELINE_PATH}")
     with _BASELINE_PATH.open("r", encoding="utf-8") as stream:
@@ -434,21 +435,75 @@ def _seed_reference_case() -> tuple[int, int]:
     components = st.session_state.setdefault("ese_components", {})
     added = 0
     existing = 0
+
     for asset in baseline.get("selected_assets", []):
         asset_id = str(asset.get("asset_id") or asset.get("model"))
         component_id = f"NG165:{asset_id}"
-        if component_id in components:
-            existing += 1
-            continue
-
         component_type = _COMPONENT_TYPE_BY_ASSET.get(asset.get("category"))
-        attributes = []
-        for raw_name, raw_value in (asset.get("declared_project_rating") or {}).items():
+        declared_ratings = asset.get("declared_project_rating") or {}
+        visual = asset.get("visual") or {}
+
+        component = components.get(component_id)
+        if component is None:
+            component = {
+                "component_id": component_id,
+                "asset_id": asset_id,
+                "category": asset.get("category", "Componente externo"),
+                "component_type_id": component_type,
+                "manufacturer": asset.get("manufacturer"),
+                "model": asset.get("model"),
+                "technology": declared_ratings.get("chemistry"),
+                "quantity": 1,
+                "description": asset.get("notes", ""),
+                "attributes": [],
+                "ports": [],
+                "document_ids": [],
+                "record_status": "REGISTERED_UNVERIFIED",
+                "selection_status": asset.get("selection_status", "SELECTED"),
+            }
+            components[component_id] = component
+            added += 1
+        else:
+            existing += 1
+            # Preserve user edits; only fill missing identity metadata.
+            component.setdefault("component_id", component_id)
+            component.setdefault("asset_id", asset_id)
+            component.setdefault("category", asset.get("category", "Componente externo"))
+            component.setdefault("component_type_id", component_type)
+            component.setdefault("manufacturer", asset.get("manufacturer"))
+            component.setdefault("model", asset.get("model"))
+            component.setdefault("technology", declared_ratings.get("chemistry"))
+            component.setdefault("quantity", 1)
+            component.setdefault("description", asset.get("notes", ""))
+
+        raw_attributes = component.get("attributes")
+        if raw_attributes is None:
+            raw_attributes = []
+            component["attributes"] = raw_attributes
+
+        def _add_reference_attribute(record: dict[str, Any]) -> None:
+            name = str(record.get("name") or "")
+            if not name:
+                return
+            if isinstance(raw_attributes, dict):
+                if name not in raw_attributes:
+                    raw_attributes[name] = record
+                return
+            if isinstance(raw_attributes, list):
+                existing_names = {
+                    str(item.get("attribute_id") or item.get("name") or item.get("id"))
+                    for item in raw_attributes
+                    if isinstance(item, dict)
+                }
+                if name not in existing_names:
+                    raw_attributes.append(record)
+
+        for raw_name, raw_value in declared_ratings.items():
             mapped = _ATTRIBUTE_MAP.get(raw_name)
             if mapped is None:
                 continue
             variable_id, unit = mapped
-            attributes.append({
+            _add_reference_attribute({
                 "name": variable_id,
                 "value": raw_value,
                 "unit": unit,
@@ -463,7 +518,8 @@ def _seed_reference_case() -> tuple[int, int]:
         for reference in asset.get("reference_attributes", []):
             if not isinstance(reference, dict) or not reference.get("name"):
                 continue
-            attributes.append({
+            provenance = reference.get("provenance") or {}
+            _add_reference_attribute({
                 "name": str(reference["name"]),
                 "value": reference.get("value"),
                 "unit": reference.get("unit"),
@@ -471,36 +527,18 @@ def _seed_reference_case() -> tuple[int, int]:
                     "verification_status", "UNVERIFIED_CANDIDATE"
                 ),
                 "provenance": {
-                    **(reference.get("provenance") or {}),
+                    **provenance,
                     "source_location": (
-                        reference.get("provenance", {}).get("source_location")
+                        provenance.get("source_location")
                         or "Manufacturer / product reference; exact hardware revision pending."
                     ),
                 },
             })
 
-        visual = asset.get("visual") or {}
-        components[component_id] = {
-            "component_id": component_id,
-            "asset_id": asset_id,
-            "category": asset.get("category", "Componente externo"),
-            "component_type_id": component_type,
-            "manufacturer": asset.get("manufacturer"),
-            "model": asset.get("model"),
-            "technology": (asset.get("declared_project_rating") or {}).get("chemistry"),
-            "quantity": 1,
-            "description": asset.get("notes", ""),
-            "attributes": attributes,
-            "ports": [],
-            "document_ids": [],
-            "image_url": visual.get("image_url"),
-            "image_status": visual.get("image_status", "EXACT_IMAGE_PENDING"),
-            "image_caption": visual.get("image_caption"),
-            "image_source_url": visual.get("image_source_url"),
-            "record_status": "REGISTERED_UNVERIFIED",
-            "selection_status": asset.get("selection_status", "SELECTED"),
-        }
-        added += 1
+        # Enrich old sessions with new images, without replacing any user-supplied image.
+        for key in ("image_url", "image_status", "image_caption", "image_source_url"):
+            if visual.get(key) is not None and not component.get(key):
+                component[key] = visual[key]
 
     st.session_state["inverse_held_assets"] = baseline.get("held_assets", [])
     st.session_state["inverse_external_queue"] = baseline.get("external_device_selection_queue", [])
