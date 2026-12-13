@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from apps.web.views import inverse_design
 
 
-def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypatch):
+def test_ng_demo_seed_preselects_five_electrical_roles_and_enriches_legacy_records(monkeypatch):
     state = {
         "ese_components": {},
         "ese_project": {},
@@ -12,10 +12,12 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
 
     added, existing = inverse_design._seed_reference_case()
 
-    assert added == 6
+    assert added == 5
     assert existing == 0
     components = state["ese_components"]
-    assert len(components) == 6
+    assert len(components) == 5
+    assert "NG165:DAQ-001" not in components
+    assert "inverse-anchor-embedded_devkit" not in state
 
     expected_slots = {
         "pv_module": "NG165:PV-MOD-001",
@@ -23,7 +25,6 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
         "battery_bank": "NG165:BESS-001",
         "inverter_main": "NG165:INV-001",
         "ac_meter": "NG165:MTR-AC-001",
-        "embedded_devkit": "NG165:DAQ-001",
     }
     for slot_id, component_id in expected_slots.items():
         assert state[f"inverse-anchor-{slot_id}"] == component_id
@@ -33,6 +34,8 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
     assert components["NG165:MPPT-001"]["image_url"]
     assert components["NG165:BESS-001"]["image_status"] == "EXACT_IMAGE_PENDING"
     assert components["NG165:INV-001"]["image_status"] == "FAMILY_VARIANT_REFERENCE"
+    assert components["NG165:MPPT-001"]["connectivity_profiles"][0]["verification_status"] == "UNVERIFIED"
+    assert components["NG165:MTR-AC-001"]["connectivity_profiles"][0]["protocol"] == "Modbus RTU"
 
     pv_attributes = {
         item.get("name"): item for item in components["NG165:PV-MOD-001"]["attributes"]
@@ -102,7 +105,7 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
     added_again, existing_again = inverse_design._seed_reference_case()
 
     assert added_again == 0
-    assert existing_again == 6
+    assert existing_again == 5
     assert state["inverse-anchor-pv_module"] == "USER:PV"
     assert components["USER:PV"]["image_url"] == "https://example.invalid/user-owned-image.png"
     assert components["NG165:BESS-001"]["image_status"] == "EXACT_IMAGE_PENDING"
