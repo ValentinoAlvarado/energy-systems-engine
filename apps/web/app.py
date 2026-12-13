@@ -33,7 +33,7 @@ from energy_engine.catalog.registry import (
     validate_catalogs,
 )
 
-APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.3-DATASHEET-RANGES"
+APP_BUILD_ID = "ESE-SOLAR-ENGINE-2.4-CENTERED-PRODUCT-MEDIA"
 
 st.set_page_config(
     page_title="Solar Energy Systems Engine",
@@ -163,20 +163,67 @@ st.markdown(
         font-size: .82rem;
       }
 
-      /* Product photos occupy one consistent visual slot across all cards. */
+      /* Product media frame: same size, full card width, centered, never cropped. */
       [data-testid="stImage"] {
-        height: 7.4rem;
+        width: 100% !important;
+        height: 10.2rem !important;
+        min-height: 10.2rem !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        margin: .05rem 0 .35rem !important;
+        padding: .45rem !important;
+        background: rgba(128,128,128,.055);
+        border: 1px solid rgba(128,128,128,.16);
+        border-radius: 8px;
+      }
+      [data-testid="stImage"] > div {
+        width: 100% !important;
+        height: 100% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      [data-testid="stImage"] img {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        object-fit: contain !important;
+        object-position: center center !important;
+        margin: auto !important;
+      }
+      .ese-product-image-placeholder {
+        width: 100%;
+        height: 10.2rem;
+        box-sizing: border-box;
         display: flex;
         align-items: center;
         justify-content: center;
-        overflow: hidden;
-        margin: .05rem 0 .25rem;
+        flex-direction: column;
+        gap: .35rem;
+        margin: .05rem 0 .35rem;
+        background: rgba(128,128,128,.055);
+        border: 1px dashed rgba(128,128,128,.35);
+        border-radius: 8px;
       }
-      [data-testid="stImage"] img {
-        max-height: 7.1rem !important;
-        max-width: 100% !important;
-        width: auto !important;
-        object-fit: contain !important;
+      .ese-product-image-icon {
+        font-size: 2.5rem;
+        line-height: 1;
+      }
+      .ese-product-image-label {
+        font-size: .63rem;
+        letter-spacing: .07em;
+        opacity: .66;
+      }
+      [data-testid="stCaptionContainer"] {
+        font-size: .7rem !important;
+        line-height: 1.2 !important;
+        margin-top: -.05rem !important;
+        margin-bottom: .25rem !important;
       }
 
       [data-testid="stTabs"] {
