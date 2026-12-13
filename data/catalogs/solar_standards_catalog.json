@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "scope": "solar_pv_electrical_installations",
-  "policy": "References below were named in the NotebookLM specification. The uploaded text does not provide enough edition, clause/table, page and source-document detail to treat its numerical factors as approved engineering rules.",
+  "policy": "Este registro identifica referencias técnicas y sus alcances. No constituye una matriz de cumplimiento: cada proyecto debe determinar jurisdicción, aplicabilidad, edición adoptada, cláusula/tabla, evidencia, cálculo, plano, ensayo y responsable. No se habilitan factores numéricos sin fuente normativa exacta.",
   "standards": [
     {
       "id": "NEC-690",
@@ -158,6 +158,81 @@
         "edition/year",
         "device scope/rating",
         "breaking-capacity/time-current table/page"
+      ]
+    },
+    {
+      "id": "NTP-IEC-60364-7-712-2025",
+      "title": "Instalaciones eléctricas de baja tensión. Parte 7-712: Requisitos para instalaciones o ubicaciones especiales. Sistemas de suministro de energía solar fotovoltaica (FV)",
+      "jurisdiction": "Peru",
+      "edition": "2025",
+      "scope": "Norma Técnica Peruana para requisitos de seguridad en instalaciones fotovoltaicas de baja tensión. La aplicabilidad legal/contractual concreta debe ser definida por el responsable del proyecto y la autoridad competente.",
+      "source_url": "https://www.gob.pe/institucion/inacal/noticias/1369787-conoce-la-norma-tecnica-que-garantiza-la-seguridad-en-instalaciones-de-sistemas-fotovoltaicos",
+      "status": "NATIONAL_STANDARD_APPROVED_APPLICABILITY_REVIEW_REQUIRED",
+      "required_evidence": [
+        "Jurisdicción y ámbito de aplicación",
+        "Cláusulas exactas y edición adoptada",
+        "Matriz requisito–cálculo–plano–ensayo",
+        "Responsable de revisión y aprobación"
+      ]
+    },
+    {
+      "id": "IEC-62548-1",
+      "title": "Photovoltaic (PV) arrays — Part 1: Design requirements",
+      "jurisdiction": "International",
+      "edition": "IEC 62548-1:2023+AMD1:2025 CSV, Edition 1.1",
+      "scope": "Diseño del array FV, cableado DC, protecciones, seccionamiento y puesta a tierra; incluye PCE dentro del alcance descrito por IEC. No cubre dispositivos de almacenamiento, cargas ni red AC/DC de distribución que alimenta las cargas.",
+      "source_url": "https://webstore.iec.ch/en/publication/110893",
+      "status": "CURRENT_CONSOLIDATED_VERSION_APPLICABILITY_AND_CLAUSE_MAPPING_REQUIRED",
+      "required_evidence": [
+        "Cláusulas aplicables al diseño concreto",
+        "Datos OEM de módulos y PCE",
+        "Cálculo de cableado, protección, seccionamiento y puesta a tierra",
+        "Planos y verificación documentada"
+      ]
+    },
+    {
+      "id": "IEC-62619",
+      "title": "Secondary cells and batteries containing alkaline or other non-acid electrolytes — Safety requirements for secondary lithium cells and batteries, for use in industrial applications",
+      "jurisdiction": "International",
+      "edition": "IEC 62619:2022, Edition 2.0",
+      "scope": "Requisitos y ensayos de seguridad para baterías secundarias de litio en aplicaciones industriales, incluidas aplicaciones estacionarias.",
+      "source_url": "https://webstore.iec.ch/en/publication/64073",
+      "status": "CURRENT_PRODUCT_SAFETY_REFERENCE_MODEL_CONFORMITY_REQUIRED",
+      "required_evidence": [
+        "Certificado/declaración y reportes de ensayo del modelo exacto",
+        "Configuración de celdas, BMS y envolvente",
+        "Condiciones estacionarias y límites de operación",
+        "Revisión de aplicabilidad jurisdiccional"
+      ]
+    },
+    {
+      "id": "IEC-63056",
+      "title": "Secondary cells and batteries containing alkaline or other non-acid electrolytes — Safety requirements for secondary lithium cells and batteries for use in electrical energy storage systems",
+      "jurisdiction": "International",
+      "edition": "IEC 63056:2020, Edition 1.0",
+      "scope": "Requisitos y ensayos de seguridad de baterías de litio para sistemas de almacenamiento de energía eléctrica; verificar exclusiones y aplicabilidad al tamaño/tipo de batería considerado.",
+      "source_url": "https://webstore.iec.ch/en/publication/29224",
+      "status": "CURRENT_PRODUCT_SAFETY_REFERENCE_APPLICABILITY_REVIEW_REQUIRED",
+      "required_evidence": [
+        "Modelo exacto y capacidad/arquitectura del sistema",
+        "Declaración/certificación y ensayos pertinentes",
+        "Alcance de aplicación y exclusiones",
+        "Coordinación con BMS y protecciones del sistema"
+      ]
+    },
+    {
+      "id": "IEC-62109-1",
+      "title": "Photovoltaic power systems — Safety — Power conversion equipment — Part 1: General requirements",
+      "jurisdiction": "International",
+      "edition": "IEC 62109-1:2026, Edition 2.0",
+      "scope": "Requisitos generales de seguridad del equipo de conversión de potencia para sistemas FV, dentro de los límites de tensión y alcance publicados por IEC.",
+      "source_url": "https://webstore.iec.ch/en/publication/86154",
+      "status": "CURRENT_PUBLICATION_LOCAL_ADOPTION_AND_PRODUCT_CONFORMITY_REVIEW_REQUIRED",
+      "required_evidence": [
+        "Declaración/certificado y reportes de seguridad del PCE exacto",
+        "MPN, revisión y configuración instalada",
+        "Edición adoptada por la jurisdicción",
+        "Correspondencia con los requisitos particulares del tipo de inversor"
       ]
     }
   ],

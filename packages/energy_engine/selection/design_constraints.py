@@ -329,22 +329,41 @@ def derive_selected_component_constraints(
 def derive_selected_topology_values(
     selected_components: dict[str, dict[str, Any]],
 ) -> dict[str, dict[str, Any]]:
-    """Seed only physically determined one-device topologies from selected assets."""
+    """Seed physical counts without treating inverter topology as a PV-string topology."""
     values: dict[str, dict[str, Any]] = {}
     for component in selected_components.values():
         manufacturer = str(component.get("manufacturer") or "").strip().casefold()
         model = str(component.get("model") or "").strip().casefold()
-        quantity = component.get("quantity", 1)
-        try:
-            count = int(quantity)
-        except (TypeError, ValueError):
-            count = 0
+        quantity = _as_finite_number(component.get("quantity", 1))
+        count = int(quantity) if quantity is not None and quantity.is_integer() and quantity >= 1 else 0
+
         if component.get("component_type_id") == "inverter" and count >= 1:
             values["inverter_total_unit_count"] = {
                 "value": count,
                 "unit": "—",
                 "verification_status": "USER_DECLARED",
-                "provenance": {"component_id": component.get("component_id")},
+                "provenance": {
+                    "component_id": component.get("component_id"),
+                    "method": "physical BOM quantity; independent of PV string count",
+                },
+            }
+            values["inverter_units_series_count"] = {
+                "value": 1,
+                "unit": "—",
+                "verification_status": "USER_DECLARED",
+                "provenance": {
+                    "component_id": component.get("component_id"),
+                    "method": "no series stacking assumed for inverter AC outputs",
+                },
+            }
+            values["inverter_units_parallel_count"] = {
+                "value": count,
+                "unit": "—",
+                "verification_status": "USER_DECLARED_CANDIDATE" if count > 1 else "USER_DECLARED",
+                "provenance": {
+                    "component_id": component.get("component_id"),
+                    "method": "candidate parallel arrangement only; OEM authorization remains a separate gate",
+                },
             }
 
         if manufacturer == "epever" and model == "ip500-12-plus" and count >= 1:
@@ -356,6 +375,7 @@ def derive_selected_topology_values(
                     "source": "EPEVER IPower-Plus User Manual V3.4",
                     "page": 43,
                     "url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+                    "source_location": "DC input voltage range, page 43",
                 },
             }
             values["dc_input_voltage_max_v"] = {
@@ -366,26 +386,10 @@ def derive_selected_topology_values(
                     "source": "EPEVER IPower-Plus User Manual V3.4",
                     "page": 43,
                     "url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+                    "source_location": "DC input voltage range, page 43",
                 },
             }
-            values["inverter_units_series_count"] = {
-                "value": 1,
-                "unit": "—",
-                "verification_status": "INFERRED",
-                "provenance": {"method": "single selected model instance", "model": component.get("model")},
-            }
-            values["inverter_units_parallel_count"] = {
-                "value": 1,
-                "unit": "—",
-                "verification_status": "INFERRED",
-                "provenance": {"method": "single selected model instance", "model": component.get("model")},
-            }
-            values["inverter_total_unit_count"] = {
-                "value": count,
-                "unit": "—",
-                "verification_status": "USER_DECLARED",
-                "provenance": {"component_id": component.get("component_id")},
-            }
+
         if component.get("component_type_id") == "mppt_controller" and count >= 1:
             values["mppt_controller_unit_count"] = {
                 "value": count,
@@ -393,6 +397,7 @@ def derive_selected_topology_values(
                 "verification_status": "USER_DECLARED",
                 "provenance": {"component_id": component.get("component_id")},
             }
+
         if manufacturer == "litech" and model == "lp12100gb001":
             values["battery_voltage_range_min_v"] = {
                 "value": 10.0,
@@ -401,6 +406,7 @@ def derive_selected_topology_values(
                 "provenance": {
                     "source": "LiTech LP12100GB001 product specification",
                     "url": "https://litechpower.com/product/lifepo4-12v-12-8v-100ah-battery-pack-lp12100gb001/",
+                    "source_location": "Operating voltage range: 10.0–14.6 V",
                 },
             }
             values["battery_voltage_range_max_v"] = {
@@ -410,6 +416,7 @@ def derive_selected_topology_values(
                 "provenance": {
                     "source": "LiTech LP12100GB001 product specification",
                     "url": "https://litechpower.com/product/lifepo4-12v-12-8v-100ah-battery-pack-lp12100gb001/",
+                    "source_location": "Operating voltage range: 10.0–14.6 V",
                 },
             }
 

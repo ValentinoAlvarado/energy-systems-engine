@@ -477,8 +477,14 @@ def test_single_litech_battery_has_admissible_1s1p_topology_with_ip500():
 
     base_report = evaluate_design_constraints(
         {
+            "series_module_count": _value(1, "—"),
+            "parallel_string_count": _value(1, "—"),
             "battery_modules_series_count": _value(1, "1"),
             "battery_strings_parallel_count": _value(1, "1"),
+            "inverter_units_series_count": _value(1, "—"),
+            "inverter_units_parallel_count": _value(1, "—"),
+            "inverter_total_unit_count": _value(1, "—"),
+            "battery_terminal_voltage_under_load_min_v": _value(11.2, "V"),
         },
         active_constraints,
     )

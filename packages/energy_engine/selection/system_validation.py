@@ -1,0 +1,812 @@
+from __future__ import annotations
+
+from collections import Counter
+from typing import Any
+
+
+_VERIFIED_STATES = {
+    "VERIFIED_FROM_OEM",
+    "VERIFIED_FROM_SOURCE",
+    "VERIFIED_EXPERIMENTALLY",
+    "VERIFIED_NORMATIVE_SOURCE",
+    "MEASURED",
+}
+_STATUS_ORDER = {"PASS": 0, "WARNING": 1, "HOLD": 2, "FAIL": 3}
+
+
+def _number(value: Any) -> float | None:
+    if isinstance(value, bool) or value is None:
+        return None
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        return None
+    return parsed if parsed == parsed and abs(parsed) != float("inf") else None
+
+
+def _record(value: Any) -> dict[str, Any]:
+    if isinstance(value, dict):
+        return value
+    return {"value": value}
+
+
+def _component_attribute(component: dict[str, Any], attribute_id: str) -> dict[str, Any]:
+    attributes = component.get("attributes") or []
+    if isinstance(attributes, dict):
+        return _record(attributes.get(attribute_id))
+    if isinstance(attributes, list):
+        for item in attributes:
+            if not isinstance(item, dict):
+                continue
+            key = item.get("attribute_id") or item.get("name") or item.get("id")
+            if str(key or "") == attribute_id:
+                return item
+    return {}
+
+
+def _lookup(
+    variable_id: str,
+    values: dict[str, Any],
+    components: dict[str, dict[str, Any]],
+    component_types: set[str] | None = None,
+) -> dict[str, Any]:
+    direct = _record(values.get(variable_id))
+    if direct.get("value") is not None:
+        return direct
+    for component in components.values():
+        if component_types and component.get("component_type_id") not in component_types:
+            continue
+        found = _component_attribute(component, variable_id)
+        if found.get("value") is not None:
+            return found
+    return direct
+
+
+def _first_component(
+    components: dict[str, dict[str, Any]],
+    *component_types: str,
+) -> dict[str, Any] | None:
+    for component in components.values():
+        if component.get("component_type_id") in component_types:
+            return component
+    return None
+
+
+def _verified(record: dict[str, Any]) -> bool:
+    status = str(record.get("verification_status") or "").upper()
+    provenance = record.get("provenance") or {}
+    if status not in _VERIFIED_STATES or not isinstance(provenance, dict):
+        return False
+    source = (
+        provenance.get("source_url")
+        or provenance.get("url")
+        or provenance.get("source")
+        or provenance.get("document")
+    )
+    location = (
+        provenance.get("source_location")
+        or provenance.get("page")
+        or provenance.get("clause_or_table")
+    )
+    return bool(source and location and provenance.get("reviewed_by_engineering") is True)
+
+
+def _equation_status(equations: list[dict[str, Any]], equation_id: str) -> str:
+    for equation in equations:
+        if equation.get("equation_id") == equation_id:
+            status = str(equation.get("status") or "HOLD").upper()
+            return status if status in {"PASS", "WARNING", "HOLD", "FAIL"} else "HOLD"
+    return "HOLD"
+
+
+def evaluate_system_engineering_readiness(
+    *,
+    selected_components: dict[str, dict[str, Any]],
+    values: dict[str, Any],
+    equations: list[dict[str, Any]] | None = None,
+    quantity_checks: list[dict[str, Any]] | None = None,
+    topology_review: list[dict[str, Any]] | None = None,
+    country: str | None = None,
+) -> dict[str, Any]:
+    """Build a conservative, multi-discipline design-release review.
+
+    PASS is reserved for checks with complete, reviewed evidence. Missing design
+    inputs or unreviewed source values remain HOLD. This report is not a substitute
+    for a licensed engineer's calculations, inspection, or statutory approval.
+    """
+    equations = equations or []
+    quantity_checks = quantity_checks or []
+    topology_review = topology_review or []
+    checks: list[dict[str, Any]] = []
+
+    def add(
+        check_id: str,
+        domain: str,
+        title: str,
+        status: str,
+        message: str,
+        *,
+        severity: str = "MAJOR",
+        required_evidence: str = "",
+        reference: str = "",
+        scope: str = "RELEASE_GATE",
+    ) -> None:
+        checks.append({
+            "check_id": check_id,
+            "domain": domain,
+            "title": title,
+            "status": status,
+            "severity": severity,
+            "message": message,
+            "required_evidence": required_evidence,
+            "reference": reference,
+            "scope": scope,
+            "release_blocking": status in {"FAIL", "HOLD"},
+        })
+
+    pv = _first_component(selected_components, "pv_module")
+    mppt = _first_component(selected_components, "mppt_controller")
+    battery = _first_component(selected_components, "battery", "battery_rack")
+    inverter = _first_component(selected_components, "inverter", "hybrid_inverter")
+    ac_meter = _first_component(selected_components, "ac_meter")
+
+    # 1. The three topologies are independent engineering decisions.
+    add(
+        "ARCH-TOPOLOGY-INDEPENDENCE",
+        "Arquitectura",
+        "Independencia entre campo FV, almacenamiento e inversores",
+        "PASS",
+        "El número de strings FV no determina el número de inversores. Cada subsistema se dimensiona con sus propias restricciones y después se verifica la interfaz eléctrica.",
+        severity="CRITICAL",
+        reference="IEC 62548-1:2023+AMD1:2025; alcance de diseño de arrays FV y PCE.",
+        scope="ARCHITECTURAL_INVARIANT",
+    )
+
+    # 2. Inverter topology is not a generic Ns x Np array.
+    if inverter is None:
+        add(
+            "INV-TOPOLOGY-MISSING",
+            "Conversión DC/AC",
+            "Arquitectura de conversión",
+            "HOLD",
+            "No hay un inversor seleccionado; no se puede validar la topología de salida AC.",
+            required_evidence="Inversor exacto, MPN, variante, tensión DC, tensión/frecuencia AC y arquitectura admitida.",
+        )
+    else:
+        quantity = _number(inverter.get("quantity", 1))
+        series = _number(_lookup("inverter_units_series_count", values, selected_components).get("value"))
+        parallel = _number(_lookup("inverter_units_parallel_count", values, selected_components).get("value"))
+        total = _number(_lookup("inverter_total_unit_count", values, selected_components).get("value"))
+        model = str(inverter.get("model") or "")
+        manufacturer = str(inverter.get("manufacturer") or "")
+        is_ip500 = manufacturer.casefold() == "epever" and model.casefold() == "ip500-12-plus"
+        if quantity is None or not quantity.is_integer() or quantity < 1:
+            add(
+                "INV-TOPOLOGY-QUANTITY",
+                "Conversión DC/AC",
+                "Cantidad física de inversores",
+                "FAIL",
+                "La cantidad comercial de inversores debe ser un entero positivo.",
+                severity="CRITICAL",
+            )
+        elif series is None or parallel is None or total is None:
+            add(
+                "INV-TOPOLOGY-UNRESOLVED",
+                "Conversión DC/AC",
+                "Disposición de unidades de inversor",
+                "HOLD",
+                "La cantidad física está registrada, pero no está resuelta la disposición de las unidades.",
+                required_evidence="Diagrama unifilar AC/DC y topología expresamente autorizada por el fabricante.",
+            )
+        elif not series.is_integer() or not parallel.is_integer() or not total.is_integer():
+            add(
+                "INV-TOPOLOGY-INTEGER",
+                "Conversión DC/AC",
+                "Integridad discreta de la topología del inversor",
+                "FAIL",
+                "Las cantidades físicas de inversores son discretas; no admiten valores fraccionarios.",
+                severity="CRITICAL",
+            )
+        elif int(total) != int(quantity) or int(series * parallel) != int(quantity):
+            add(
+                "INV-TOPOLOGY-CONSISTENCY",
+                "Conversión DC/AC",
+                "Conciliación de unidades del inversor",
+                "FAIL",
+                "La cantidad comercial no coincide con la disposición declarada.",
+                severity="CRITICAL",
+            )
+        elif is_ip500 and (int(series) != 1 or int(parallel) != 1 or int(quantity) != 1):
+            add(
+                "INV-IPOWER-PLUS-STANDALONE",
+                "Conversión DC/AC",
+                "Prohibición OEM de conexión múltiple del IPower-Plus",
+                "FAIL",
+                "El EPEVER IP500-12-Plus seleccionado debe operar como unidad independiente; el fabricante prohíbe conexiones múltiples en serie o paralelo.",
+                severity="CRITICAL",
+                required_evidence="No aplica para ampliar el número: seleccionar otra arquitectura/equipo cuya operación múltiple esté documentada.",
+                reference="EPEVER IPower-Plus User Manual V3.4, safety instructions, página impresa 2.",
+            )
+        elif int(series) > 1:
+            add(
+                "INV-SERIES-OEM-PERMISSION",
+                "Conversión DC/AC",
+                "Autorización OEM de inversores en serie",
+                "HOLD",
+                "No se presume que las salidas de inversores puedan conectarse en serie. La continuidad de tensión, sincronismo, aislamiento y protección requiere aprobación explícita del modelo.",
+                required_evidence="Manual OEM exacto, diagrama de conexión, límites de unidades y condiciones de sincronización/aislamiento.",
+            )
+        elif int(parallel) > 1:
+            permission = inverter.get("topology_permissions", {}).get("parallel", {})
+            supported = (
+                isinstance(permission, dict)
+                and permission.get("supported") is True
+                and permission.get("source_reference")
+                and permission.get("source_revision")
+                and permission.get("source_location")
+                and permission.get("evidence_text")
+                and permission.get("reviewed_by_engineering") is True
+                and _number(permission.get("maximum_units")) is not None
+                and int(parallel) <= int(permission.get("maximum_units"))
+            )
+            add(
+                "INV-PARALLEL-OEM-PERMISSION",
+                "Conversión DC/AC",
+                "Autorización OEM de inversores en paralelo",
+                "PASS" if supported else "HOLD",
+                "La conexión en paralelo está documentada para esta variante y dentro del número máximo autorizado."
+                if supported else
+                "La igualdad de unidades está conciliada, pero no demuestra que el inversor admita paralelo, sincronización, reparto de carga ni número múltiple.",
+                required_evidence="Autorización OEM de la variante exacta: sincronización, reparto de carga, cableado, máximo de unidades, firmware y protecciones.",
+                reference=str(permission.get("source_reference") or ""),
+            )
+        else:
+            add(
+                "INV-SINGLE-STANDALONE",
+                "Conversión DC/AC",
+                "Operación de una unidad independiente",
+                "PASS",
+                "Una unidad física se configura como un inversor independiente. Esta decisión no depende del número de strings FV.",
+                severity="CRITICAL",
+            )
+
+    # Carry forward failed or unresolved arithmetic checks without treating them as OEM approval.
+    for item in quantity_checks:
+        status = str(item.get("status") or "HOLD").upper()
+        if status not in {"FAIL", "HOLD"}:
+            continue
+        component_label = str(item.get("component") or item.get("model") or "Componente")
+        add(
+            "BOM-" + str(len(checks) + 1).zfill(3),
+            "Topología y BOM",
+            "Conciliación de cantidad comercial — " + component_label,
+            status,
+            str(item.get("message") or "La cantidad comercial/topológica requiere resolución."),
+            severity="CRITICAL" if status == "FAIL" else "MAJOR",
+            required_evidence="Cantidad física, Ns × Np y selección BOM consistentes.",
+        )
+
+    # 3. PV string operating envelope and MPPT input interface.
+    for equation_id, title, evidence in (
+        ("EQ-PV-004", "Voc de string en condición fría", "Voc OEM, coeficiente beta-Voc, temperatura mínima de célula y Ns."),
+        ("EQ-PV-007", "Vmp de string en condición caliente", "Vmp OEM, coeficiente beta-Vmp, temperatura máxima de célula y ventana MPPT."),
+        ("EQ-PV-005", "Corriente Isc de campo FV", "Isc OEM, coeficiente térmico, temperatura máxima y Np."),
+    ):
+        status = _equation_status(equations, equation_id)
+        add(
+            "PV-" + equation_id,
+            "Generador FV",
+            title,
+            status,
+            "La ecuación está resuelta y satisface sus verificaciones."
+            if status == "PASS" else
+            "La comprobación no puede cerrarse con los parámetros y evidencias actuales.",
+            severity="CRITICAL",
+            required_evidence=evidence,
+        )
+
+    cold_voc = _lookup("string_voc_cold_v", values, selected_components, {"pv_module"})
+    mppt_vmax = _lookup("pv_input_voltage_max_v", values, selected_components, {"mppt_controller"})
+    if cold_voc.get("value") is None or mppt_vmax.get("value") is None:
+        add(
+            "PV-MPPT-ABSOLUTE-VOLTAGE",
+            "Interfaz FV–MPPT",
+            "Voc fría frente a tensión absoluta máxima del MPPT",
+            "HOLD",
+            "Falta Voc fría calculada o el límite absoluto de entrada del MPPT exacto.",
+            severity="CRITICAL",
+            required_evidence="Voc fría calculada con beta-Voc y Tmin; límite absoluto de entrada DC del MPN/revisión exactos.",
+        )
+    else:
+        v_cold = _number(cold_voc.get("value"))
+        v_limit = _number(mppt_vmax.get("value"))
+        if v_cold is None or v_limit is None:
+            status = "HOLD"
+            message = "Uno de los límites no es numérico o finito."
+        elif v_cold > v_limit:
+            status = "FAIL" if _verified(cold_voc) and _verified(mppt_vmax) else "HOLD"
+            message = "La Voc fría candidata excede el máximo del MPPT." if status == "FAIL" else "La comparación sugiere exceso de tensión, pero falta revisión de la evidencia."
+        else:
+            status = "PASS" if _verified(cold_voc) and _verified(mppt_vmax) else "HOLD"
+            message = "Voc fría dentro del límite con evidencia revisada." if status == "PASS" else "La comparación numérica está dentro del límite declarado, pero las fuentes aún no están revisadas por ingeniería."
+        add(
+            "PV-MPPT-ABSOLUTE-VOLTAGE",
+            "Interfaz FV–MPPT",
+            "Voc fría frente a tensión absoluta máxima del MPPT",
+            status,
+            message,
+            severity="CRITICAL",
+            required_evidence="Revisión de Voc fría, coeficiente térmico, temperatura de diseño y rating DC absoluto.",
+        )
+
+    if mppt is None:
+        add(
+            "MPPT-MISSING",
+            "Conversión FV–DC",
+            "Controlador de carga MPPT",
+            "HOLD",
+            "No hay controlador MPPT seleccionado para evaluar la interfaz FV–batería.",
+            severity="CRITICAL",
+        )
+    else:
+        mppt_attrs = _component_attribute(mppt, "pv_short_circuit_current_max_a")
+        if mppt_attrs.get("value") is None:
+            add(
+                "MPPT-ISC-LIMIT",
+                "Conversión FV–DC",
+                "Límite de corriente de cortocircuito FV del MPPT",
+                "HOLD",
+                "No se ha registrado el límite de Isc admisible en la entrada FV del controlador.",
+                severity="CRITICAL",
+                required_evidence="Isc máxima de entrada permitida por el MPPT exacto y su revisión.",
+            )
+        charge_status = _equation_status(equations, "EQ-MPPT-002")
+        add(
+            "MPPT-BATTERY-CHARGE-COORDINATION",
+            "Conversión FV–DC / BESS",
+            "Coordinación de corriente de carga MPPT–batería/BMS",
+            charge_status,
+            "Corriente de carga verificada frente a los límites de MPPT y batería/BMS."
+            if charge_status == "PASS" else
+            "Falta cerrar la corriente de carga del punto operativo y/o el límite de carga OEM del BMS.",
+            severity="CRITICAL",
+            required_evidence="Icharge calculada, límite MPPT, límite BMS/batería, tensión objetivo y condiciones térmicas.",
+        )
+        if str(mppt.get("model") or "").upper() == "XTRA2210N-XDS2":
+            add(
+                "MPPT-EXACT-VARIANT",
+                "Evidencia OEM",
+                "Revisión exacta de EPEVER XTRA2210N-XDS2",
+                "HOLD",
+                "La evidencia disponible corresponde a la familia XTRA-N; siguen pendientes la revisión física XDS2, pinout y mapa de registros.",
+                severity="MAJOR",
+                required_evidence="Etiqueta física, revisión de hardware/firmware y manual que vincule expresamente la variante XDS2.",
+                reference="EPEVER XTRA-N datasheet y manual V4.6; equivalencia XDS2 por confirmar.",
+            )
+
+    # 4. Battery energy, charge/discharge, autonomy and BMS.
+    if battery is None:
+        add(
+            "BESS-MISSING",
+            "Almacenamiento",
+            "Sistema de almacenamiento",
+            "HOLD",
+            "No se ha seleccionado una batería/BESS.",
+            severity="CRITICAL",
+        )
+    else:
+        for equation_id, title, evidence in (
+            ("EQ-BAT-001", "Consistencia de energía nominal del módulo", "Vnom, capacidad Ah y energía nominal OEM con misma condición."),
+            ("EQ-BAT-002", "Energía utilizable del banco", "DoD de diseño limitada por DoD máxima OEM/BMS, SOH y energía nominal."),
+            ("EQ-BAT-004", "Autonomía ante la carga AC", "Energía utilizable, eficiencia del inversor en el punto de operación y perfil de carga."),
+        ):
+            status = _equation_status(equations, equation_id)
+            add(
+                "BESS-" + equation_id,
+                "Almacenamiento",
+                title,
+                status,
+                "La ecuación está resuelta." if status == "PASS" else
+                "No se puede aprobar esta magnitud sin todos los parámetros físicos y su procedencia.",
+                severity="CRITICAL" if equation_id != "EQ-BAT-004" else "MAJOR",
+                required_evidence=evidence,
+            )
+        if _lookup("battery_charge_current_max_a", values, selected_components, {"battery", "bms"}).get("value") is None:
+            add(
+                "BESS-CHARGE-CURRENT-RATING",
+                "Almacenamiento / BMS",
+                "Límite OEM de corriente de carga de batería/BMS",
+                "HOLD",
+                "No se ha registrado el límite máximo de corriente de carga de la batería o de su BMS.",
+                severity="CRITICAL",
+                required_evidence="Corriente máxima de carga y condiciones permitidas por MPN, temperatura, SOC y revisión.",
+            )
+        if _lookup("bms_peak_duration_s", values, selected_components, {"battery", "bms"}).get("value") is None:
+            add(
+                "BESS-BMS-PEAK-DURATION",
+                "Almacenamiento / BMS",
+                "Duración admisible de corriente pico del BMS",
+                "HOLD",
+                "El valor de corriente pico declarado no determina cuánto tiempo puede entregarse ni el retardo de disparo del BMS.",
+                severity="CRITICAL",
+                required_evidence="Curva I(t), duración de pico, retardo de protección, SOC, temperatura e impedancia de batería.",
+            )
+
+    # 5. Inverter operating limits and AC load interface.
+    if inverter is not None:
+        continuous_rating = _lookup("inverter_continuous_power_w", values, selected_components, {"inverter", "hybrid_inverter"})
+        load_power = _lookup("ac_load_power_w", values, selected_components, {"electrical_load", "ac_motor", "pump"})
+        if continuous_rating.get("value") is None or load_power.get("value") is None:
+            add(
+                "INV-CONTINUOUS-LOAD",
+                "Conversión DC/AC",
+                "Potencia continua del inversor frente a demanda AC",
+                "HOLD",
+                "Falta una potencia continua OEM o una demanda AC definida en la frontera del sistema.",
+                severity="CRITICAL",
+                required_evidence="Potencia activa/aparente de cargas, simultaneidad, PF, tensión, fases y rating continuo/derating del inversor.",
+            )
+        else:
+            rating = _number(continuous_rating.get("value"))
+            demand = _number(load_power.get("value"))
+            if rating is None or demand is None:
+                status = "HOLD"
+                message = "La potencia de carga o el rating no es numérico y finito."
+            elif demand > rating:
+                status = "FAIL" if _verified(continuous_rating) else "HOLD"
+                message = "La demanda declarada supera el rating continuo del inversor." if status == "FAIL" else "La demanda supera el rating publicado, pero la fuente no tiene revisión de ingeniería."
+            elif _verified(continuous_rating):
+                status = "WARNING"
+                message = "La demanda declarada cabe en la potencia continua publicada; aún faltan simultaneidad, PF, temperatura, tensión DC y margen de diseño."
+            else:
+                status = "HOLD"
+                message = "La comparación numérica parece admisible, pero el rating OEM no está revisado por ingeniería."
+            add(
+                "INV-CONTINUOUS-LOAD",
+                "Conversión DC/AC",
+                "Potencia continua del inversor frente a demanda AC",
+                status,
+                message,
+                severity="CRITICAL",
+                required_evidence="Perfil de carga, PF, demanda simultánea, temperatura/derating y curva OEM de potencia continua.",
+            )
+
+        surge_power = _lookup("load_surge_power_required_w", values, selected_components)
+        surge_duration = _lookup("load_surge_duration_required_s", values, selected_components)
+        if surge_power.get("value") is None or surge_duration.get("value") is None:
+            add(
+                "INV-LOAD-SURGE",
+                "Conversión DC/AC",
+                "Capacidad de arranque y sobrecarga",
+                "HOLD",
+                "No existe un perfil de arranque de cargas. La potencia continua no representa el arranque de motores, bombas o compresores.",
+                severity="CRITICAL",
+                required_evidence="Potencia transitoria, duración, factor de potencia, corriente de arranque y secuencia de arranque.",
+            )
+        else:
+            rated_surge = _lookup("inverter_surge_power_w", values, selected_components, {"inverter", "hybrid_inverter"})
+            rated_duration = _lookup("inverter_surge_duration_s", values, selected_components, {"inverter", "hybrid_inverter"})
+            if rated_surge.get("value") is None or rated_duration.get("value") is None:
+                add(
+                    "INV-OEM-SURGE-RATING",
+                    "Conversión DC/AC",
+                    "Rating OEM de sobrecarga",
+                    "HOLD",
+                    "No se ha registrado el rating de sobrecarga y su duración en el punto correspondiente.",
+                    severity="CRITICAL",
+                    required_evidence="Curva P(t), duración, tensión DC, temperatura y condición de ensayo del fabricante.",
+                )
+            else:
+                req_p, max_p = _number(surge_power.get("value")), _number(rated_surge.get("value"))
+                req_t, max_t = _number(surge_duration.get("value")), _number(rated_duration.get("value"))
+                status = "HOLD"
+                message = "Faltan valores numéricos finitos para comparar el evento transitorio."
+                if None not in (req_p, max_p, req_t, max_t):
+                    if req_p > max_p or req_t > max_t:
+                        status = "FAIL" if _verified(rated_surge) and _verified(rated_duration) else "HOLD"
+                        message = "La demanda transitoria rebasa el sobre de sobrecarga declarado." if status == "FAIL" else "La demanda transitoria rebasa el rating publicado, pendiente de validar evidencia OEM."
+                    else:
+                        status = "WARNING"
+                        message = "El evento cabe en potencia y duración declaradas; falta coordinación DC–batería/BMS y derating térmico."
+                add(
+                    "INV-OEM-SURGE-RATING",
+                    "Conversión DC/AC",
+                    "Rating OEM de sobrecarga frente al arranque",
+                    status,
+                    message,
+                    severity="CRITICAL",
+                    required_evidence="Curvas de carga, tiempo, temperatura, tensión DC, potencia y PF.",
+                )
+
+        surge_coordination = _equation_status(equations, "EQ-INV-003")
+        add(
+            "INV-BMS-SURGE-COORDINATION",
+            "Conversión DC/AC / BESS",
+            "Coordinación dinámica inversor–batería–BMS",
+            surge_coordination,
+            "La coordinación de corriente y duración está verificada."
+            if surge_coordination == "PASS" else
+            "No se puede inferir coordinación comparando solamente potencia pico del inversor con corriente pico del BMS.",
+            severity="CRITICAL",
+            required_evidence="I_DC(t), V_batería bajo carga, eficiencia de sobrecarga, I_BMS(t), SOC y temperatura.",
+        )
+
+        output_options_v = _lookup("inverter_output_voltage_options_v", values, selected_components, {"inverter", "hybrid_inverter"})
+        output_options_hz = _lookup("inverter_output_frequency_options_hz", values, selected_components, {"inverter", "hybrid_inverter"})
+        if output_options_v.get("value") is not None and output_options_hz.get("value") is not None:
+            add(
+                "INV-AC-LOAD-INTERFACE",
+                "Interfaz AC",
+                "Tensión, frecuencia, fases y esquema de neutro",
+                "HOLD",
+                "El catálogo contiene opciones del inversor, pero no se ha seleccionado y contrastado una salida con la tensión, frecuencia, fases y esquema de puesta a tierra de las cargas.",
+                severity="CRITICAL",
+                required_evidence="Tensión y frecuencia de cada carga, número de fases, conductores, esquema de neutro, protección y manual exacto del inversor.",
+            )
+
+    # 6. DC voltage window and conductor voltage-drop coordination.
+    batt_vmin = _lookup("battery_voltage_min_v", values, selected_components, {"battery", "battery_rack"})
+    batt_vmax = _lookup("battery_voltage_max_v", values, selected_components, {"battery", "battery_rack"})
+    inv_vmin = _lookup("dc_input_voltage_min_v", values, selected_components, {"inverter", "hybrid_inverter"})
+    inv_vmax = _lookup("dc_input_voltage_max_v", values, selected_components, {"inverter", "hybrid_inverter"})
+    if all(x.get("value") is not None for x in (batt_vmin, batt_vmax, inv_vmin, inv_vmax)):
+        bmin, bmax, imin, imax = map(_number, (batt_vmin.get("value"), batt_vmax.get("value"), inv_vmin.get("value"), inv_vmax.get("value")))
+        if None in (bmin, bmax, imin, imax):
+            status, message = "HOLD", "La ventana DC contiene límites no numéricos."
+        elif max(bmin, imin) > min(bmax, imax):
+            status = "FAIL" if all(_verified(x) for x in (batt_vmin, batt_vmax, inv_vmin, inv_vmax)) else "HOLD"
+            message = "No existe intersección entre la ventana de batería y la entrada DC del inversor."
+        else:
+            status = "PASS" if all(_verified(x) for x in (batt_vmin, batt_vmax, inv_vmin, inv_vmax)) else "HOLD"
+            message = "Existe intersección estática de ventanas DC; esto no demuestra tensión suficiente bajo carga."
+        add(
+            "DC-BATTERY-INVERTER-WINDOW",
+            "Interfaz DC batería–inversor",
+            "Intersección de ventanas de tensión",
+            status,
+            message,
+            severity="CRITICAL",
+            required_evidence="Ventanas OEM revisadas, tensión mínima bajo carga, caída DC, BMS cutoff y condiciones de temperatura.",
+        )
+        if bmin < imin:
+            add(
+                "DC-LOW-VOLTAGE-CUTOFF",
+                "Interfaz DC batería–inversor",
+                "Coordinación del corte por baja tensión",
+                "WARNING",
+                "El límite inferior publicado de la batería está por debajo del mínimo de entrada del inversor; el inversor puede desconectarse antes del límite inferior de batería. Debe coordinarse el umbral del sistema.",
+                required_evidence="Tensión terminal bajo carga, caída de cable, respuesta BMS y umbral de alarma/corte.",
+            )
+    else:
+        add(
+            "DC-BATTERY-INVERTER-WINDOW",
+            "Interfaz DC batería–inversor",
+            "Intersección de ventanas de tensión",
+            "HOLD",
+            "Faltan límites de tensión de batería o del inversor para comprobar la intersección DC.",
+            severity="CRITICAL",
+            required_evidence="Vmin/Vmax de batería/BMS y Vin,min/Vin,max del inversor para la variante exacta.",
+        )
+
+    cable = _first_component(selected_components, "cable")
+    add(
+        "CABLE-AMPACITY-DROP-FAULT",
+        "Conductores",
+        "Ampacidad, caída de tensión y cortocircuito",
+        "HOLD" if cable is None else "HOLD",
+        "No hay un estudio completo de conductores. La sección no se aprueba sin material, aislamiento, longitud, método de instalación, agrupamiento, temperatura, ampacidad corregida, caída de tensión y esfuerzo térmico de cortocircuito.",
+        severity="CRITICAL",
+        required_evidence="Memoria DC y AC por circuito, método de instalación, tablas normativas vigentes, Icc, tiempo de despeje y terminales.",
+    )
+
+    # 7. Protection, isolation, earthing and surge protection.
+    protection_gates = (
+        ("PROT-DC-OVERCURRENT", "Protección contra sobrecorriente DC", ("dc_fuse",), "Fusibles gPV/ramal/batería coordinados con Isc, corriente inversa, cable, tensión DC y capacidad de corte."),
+        ("PROT-AC-OVERCURRENT", "Protección contra sobrecorriente AC", ("circuit_breaker",), "Curva, In, Icu/Ics, tensión, fases, Icc y coordinación con conductor/inversor."),
+        ("PROT-ISOLATION", "Seccionamiento y aislamiento", ("disconnect_switch", "dc_disconnect"), "Dispositivo de aislamiento DC/AC, categoría de utilización, tensión/corriente y capacidad de corte."),
+        ("PROT-SPD", "Protección contra sobretensiones", ("spd",), "Evaluación de riesgo, topología de tierra, Ucpv/Uc, Up, tipo, ubicación y longitud de cable."),
+        ("PROT-EARTHING", "Puesta a tierra y equipotencialidad", ("grounding_conductor", "protective_earth_bar", "protective_bonding_kit"), "Esquema IT/TN/TT, PE, continuidad, electrodos, equipotencialidad y coordinación OEM."),
+        ("PROT-RCD", "Protección diferencial / vigilancia de aislamiento", ("rcd",), "Tipo de diferencial o IMD aplicable al inversor, topología de neutro, corrientes residuales y documentación OEM."),
+    )
+    for check_id, title, types, evidence in protection_gates:
+        found = any(c.get("component_type_id") in types for c in selected_components.values())
+        add(
+            check_id,
+            "Protecciones y seguridad",
+            title,
+            "HOLD",
+            "No hay una validación cerrada de este subsistema. " + ("Hay un elemento en el BOM, pero falta comprobar rating, selección, coordinación e instalación." if found else "No se ha incorporado un elemento al BOM ni se ha documentado su aplicabilidad/no aplicabilidad."),
+            severity="CRITICAL",
+            required_evidence=evidence,
+        )
+
+    # 8. Thermal/environmental and product qualification.
+    max_cell = _lookup("maximum_cell_temperature_c", values, selected_components)
+    if max_cell.get("value") is None:
+        add(
+            "THERMAL-HOT-CELL",
+            "Térmico y ambiente",
+            "Temperatura máxima de célula",
+            "HOLD",
+            "No está definida la condición térmica caliente requerida para comprobar Vmp, potencia y derating.",
+            required_evidence="Temperatura de diseño del sitio, irradiancia, montaje/ventilación y condición OEM de módulo.",
+        )
+    for component, label in ((pv, "Módulo FV"), (mppt, "MPPT"), (battery, "Batería"), (inverter, "Inversor")):
+        if component is None:
+            continue
+        attrs = _component_attribute(component, "operating_temperature_max_c")
+        if attrs.get("value") is None:
+            add(
+                "ENV-" + label.upper().replace(" ", "-"),
+                "Térmico y ambiente",
+                "Límite ambiental/derating — " + label,
+                "HOLD",
+                "No se ha registrado el rango ambiental y la curva de derating de la variante exacta.",
+                required_evidence="Temperatura de operación, altitud, ventilación, humedad, IP y curvas de derating OEM.",
+            )
+
+    # 9. Standards, conformity and jurisdiction.
+    if str(country or "").strip().casefold() in {"pe", "peru", "perú"}:
+        add(
+            "NORM-PE-NTP-IEC-60364-7-712-2025",
+            "Normativa Perú",
+            "Aplicabilidad de NTP-IEC 60364-7-712:2025",
+            "HOLD",
+            "La norma peruana es la referencia nacional para instalaciones FV de baja tensión, pero el proyecto aún necesita una matriz requisito–plano–cálculo–ensayo con edición, cláusula, evidencia y responsable.",
+            severity="CRITICAL",
+            required_evidence="Matriz de cumplimiento de la NTP-IEC 60364-7-712:2025 y demás partes del CNE/NTP aplicables al emplazamiento.",
+            reference="INACAL: NTP-IEC 60364-7-712:2025.",
+        )
+    else:
+        add(
+            "NORM-JURISDICTION",
+            "Normativa",
+            "Jurisdicción y marco normativo del proyecto",
+            "HOLD",
+            "No se ha declarado la jurisdicción. No se deben aplicar tablas, factores o criterios de otra jurisdicción por defecto.",
+            severity="CRITICAL",
+            required_evidence="País, autoridad competente, código eléctrico aplicable, ediciones adoptadas y requisitos del propietario/operador.",
+        )
+
+    add(
+        "NORM-IEC-62548-1-2025",
+        "Normativa FV",
+        "Matriz de cumplimiento del campo FV",
+        "HOLD",
+        "IEC 62548-1:2023+AMD1:2025 cubre el array FV, cableado DC, dispositivos de protección, seccionamiento y puesta a tierra; no sustituye la evaluación del almacenamiento, las cargas ni la red de distribución AC/DC.",
+        severity="CRITICAL",
+        required_evidence="Matriz de cláusulas aplicables al campo FV y PCE, cálculos, planos, inspecciones y ensayos.",
+        reference="IEC 62548-1:2023+AMD1:2025 CSV.",
+    )
+    add(
+        "NORM-BATTERY-CONFORMITY",
+        "Normativa de almacenamiento",
+        "Seguridad y conformidad del módulo Li-ion/BESS",
+        "HOLD",
+        "No se ha incorporado evidencia de ensayo/conformidad de seguridad del modelo exacto de batería ni de su aplicación estacionaria.",
+        severity="CRITICAL",
+        required_evidence="Certificados/declaraciones y reportes de ensayo del MPN exacto; evaluar IEC 62619:2022 e IEC 63056:2020 según alcance y jurisdicción.",
+        reference="IEC 62619:2022; IEC 63056:2020.",
+    )
+    add(
+        "NORM-PCE-CONFORMITY",
+        "Normativa de conversión",
+        "Seguridad del equipo de conversión de potencia",
+        "HOLD",
+        "La potencia nominal y la compatibilidad eléctrica no sustituyen la evidencia de seguridad del convertidor exacto.",
+        severity="CRITICAL",
+        required_evidence="Declaración/certificado y ensayos de seguridad del inversor exacto; comprobar la edición aplicable de IEC 62109 y su adopción local.",
+        reference="IEC 62109-1:2026; edición particular de inversores sujeta a verificación.",
+    )
+
+    # 10. OEM evidence, commissioning, procurement and operations.
+    unreviewed = [
+        c for c in selected_components.values()
+        if not c.get("manufacturer") or not c.get("model")
+        or c.get("record_status") != "VERIFIED_OEM"
+    ]
+    add(
+        "EVIDENCE-EXACT-MPN-REVISION",
+        "Evidencia OEM",
+        "Identidad exacta de producto, revisión y trazabilidad",
+        "HOLD" if unreviewed else "PASS",
+        "Hay equipos sin identidad MPN/revisión/expediente OEM revisado."
+        if unreviewed else
+        "Todos los equipos tienen estado VERIFIED_OEM en su registro.",
+        severity="MAJOR",
+        required_evidence="Fabricante, MPN completo/sufijo, revisión HW/FW, ficha/manual, fecha, página, fragmento y revisión de ingeniería.",
+    )
+
+    procurement_missing = []
+    for component in selected_components.values():
+        if not any(component.get(k) is not None for k in ("unit_price", "price", "cost_pen", "price_pen")):
+            procurement_missing.append(str(component.get("model") or component.get("component_id") or "Equipo"))
+    add(
+        "BIZ-COMMERCIAL-BOM",
+        "Empresa y ciclo de vida",
+        "BOM costeada, disponibilidad y suministro",
+        "HOLD" if procurement_missing else "WARNING",
+        "No hay precio verificable para: " + ", ".join(procurement_missing[:8]) + "."
+        if procurement_missing else
+        "Hay precios cargados, pero deben verificarse vigencia, moneda, impuestos, stock y entrega.",
+        severity="MAJOR",
+        required_evidence="Oferta/proveedor, fecha, moneda, impuestos, stock, lead time, Incoterm/entrega Perú, garantía y alternativa homologada.",
+    )
+    add(
+        "OPS-COMMISSIONING-MAINTENANCE",
+        "Operación y mantenimiento",
+        "Puesta en servicio, aceptación y mantenimiento",
+        "HOLD",
+        "No existe todavía un protocolo aprobado de inspección, pruebas iniciales, aceptación, periodicidad de mantenimiento, repuestos y gestión de fin de vida.",
+        severity="MAJOR",
+        required_evidence="Plan FAT/SAT, ensayos eléctricos, torque/continuidad/aislamiento/polaridad, configuración OEM, acta de aceptación, O&M y repuestos.",
+    )
+
+    connectivity_profiles = [
+        profile
+        for component in selected_components.values()
+        for profile in (component.get("connectivity_profiles") or [])
+        if isinstance(profile, dict)
+    ]
+    unverified_connectivity = [
+        profile for profile in connectivity_profiles
+        if str(profile.get("verification_status") or "").upper() not in _VERIFIED_STATES
+    ]
+    add(
+        "OPS-COMMS-NATIVE-TELEMETRY",
+        "Operación y observabilidad",
+        "Conectividad y telemetría OEM nativa",
+        "WARNING" if unverified_connectivity else "PASS" if connectivity_profiles else "HOLD",
+        "Hay perfiles de comunicación cuya variante, pinout, mapa de registros o pruebas no están verificados."
+        if unverified_connectivity else
+        "Hay perfiles de comunicación declarados." if connectivity_profiles else
+        "No hay perfiles OEM de comunicación/telemetría registrados.",
+        severity="MINOR",
+        required_evidence="MPN/revisión exactos, interfaz física, pinout, protocolo, mapa de registros, lectura de prueba y condiciones de aislamiento.",
+        scope="OBSERVABILITY_NOT_POWER_SAFETY",
+    )
+
+    counts = Counter(item["status"] for item in checks)
+    overall = max(
+        ("PASS", "WARNING", "HOLD", "FAIL"),
+        key=lambda status: _STATUS_ORDER[status] if counts[status] else -1,
+    )
+    # Use the highest-severity status actually present; an empty report is never a PASS.
+    if not checks:
+        overall = "HOLD"
+    domain_summary: list[dict[str, Any]] = []
+    for domain in dict.fromkeys(item["domain"] for item in checks):
+        domain_items = [item for item in checks if item["domain"] == domain]
+        domain_counts = Counter(item["status"] for item in domain_items)
+        domain_status = max(
+            ("PASS", "WARNING", "HOLD", "FAIL"),
+            key=lambda status: _STATUS_ORDER[status] if domain_counts[status] else -1,
+        )
+        domain_summary.append({
+            "domain": domain,
+            "status": domain_status,
+            "pass": domain_counts["PASS"],
+            "warning": domain_counts["WARNING"],
+            "hold": domain_counts["HOLD"],
+            "fail": domain_counts["FAIL"],
+            "total": len(domain_items),
+        })
+
+    return {
+        "overall_status": overall,
+        "counts": {
+            "PASS": counts["PASS"],
+            "WARNING": counts["WARNING"],
+            "HOLD": counts["HOLD"],
+            "FAIL": counts["FAIL"],
+            "TOTAL": len(checks),
+        },
+        "domain_summary": domain_summary,
+        "checks": checks,
+        "release_allowed": overall == "PASS",
+        "policy": (
+            "FAIL = incompatibilidad demostrada; HOLD = evidencia o cálculo crítico pendiente; "
+            "WARNING = condición de diseño que requiere aceptación/mitigación; PASS = verificación cerrada "
+            "con datos y evidencia revisados. Un resultado PASS no sustituye inspección ni aprobación profesional."
+        ),
+    }

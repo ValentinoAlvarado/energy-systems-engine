@@ -20,6 +20,7 @@ from energy_engine.catalog.public_libraries import (
 )
 from energy_engine.physics.pv.variable_catalog import get_solar_variables
 from energy_engine.selection.candidate_filter import evaluate_component_candidate
+from energy_engine.selection.system_validation import evaluate_system_engineering_readiness
 from energy_engine.selection.design_constraints import (
     base_design_constraints,
     calculate_series_parallel_totals,
@@ -2220,11 +2221,10 @@ def _render_topology_factor_selectors(
     selected_components: dict[str, dict[str, Any]],
     constraints: list[dict[str, Any]],
 ) -> dict[str, dict[str, Any]]:
-    """Let the user explicitly choose integer Ns × Np combinations for selected BOM counts."""
+    """Select PV and battery Ns×Np independently; inverter AC topology is not a PV array."""
     definitions = (
         ("pv_module", "Campo fotovoltaico", "series_module_count", "parallel_string_count"),
         ("battery", "Banco de baterías", "battery_modules_series_count", "battery_strings_parallel_count"),
-        ("inverter", "Banco de inversores", "inverter_units_series_count", "inverter_units_parallel_count"),
     )
     topology_values: dict[str, dict[str, Any]] = {}
     for component_type, label, series_variable, parallel_variable in definitions:
@@ -2249,7 +2249,7 @@ def _render_topology_factor_selectors(
         )
         st.markdown(f"**{label} · {quantity} unidades**")
         if not options:
-            st.error("Sin combinación entera admisible para los límites HARD actuales.")
+            st.error("Sin combinación entera que satisfaga las restricciones HARD de este subsistema.")
             continue
         choices: list[tuple[int, int] | None] = [None] + [
             (item["series_count"], item["parallel_count"])
@@ -2260,7 +2260,7 @@ def _render_topology_factor_selectors(
             choices,
             format_func=lambda value: "Sin decidir" if value is None else f"{value[0]}S × {value[1]}P",
             key=f"inverse-topology-choice-{component_type}",
-            help="Debe cumplirse cantidad física = Ns × Np. La autorización OEM se verifica por separado.",
+            help="La cantidad física debe coincidir con Ns × Np. Las restricciones OEM se evalúan por separado.",
         )
         if selected_choice is None:
             continue
@@ -2287,6 +2287,33 @@ def _render_topology_factor_selectors(
             },
         }
         st.caption(f"{quantity} unidades · {series_count}S × {parallel_count}P · pendiente de validación OEM")
+
+    # Inverters are conversion equipment on the AC side, not modules in a PV string.
+    inverter = next(
+        (item for item in selected_components.values() if item.get("component_type_id") == "inverter"),
+        None,
+    )
+    if inverter is not None:
+        quantity = inverter.get("quantity", 1)
+        manufacturer = str(inverter.get("manufacturer") or "")
+        model = str(inverter.get("model") or "")
+        st.markdown(f"**Banco de inversores · {quantity} unidad(es) físicas**")
+        if quantity == 1:
+            st.info(
+                "1 inversor independiente. No se asigna Ns/Np a partir de los strings FV; "
+                "el acoplamiento FV ocurre en la entrada MPPT/DC y la salida del inversor se valida en AC."
+            )
+        elif manufacturer.casefold() == "epever" and model.casefold() == "ip500-12-plus":
+            st.error(
+                "El IP500-12-Plus se debe utilizar como unidad independiente. "
+                "El manual OEM prohíbe conectar varias unidades en serie o paralelo."
+            )
+        else:
+            st.warning(
+                "La cantidad física no autoriza conexión múltiple. El motor registra 1S × Np como "
+                "hipótesis de trabajo, pero bloquea su aprobación hasta verificar sincronización, "
+                "reparto de carga y máximo de unidades en documentación OEM de la variante exacta."
+            )
     return topology_values
 
 
@@ -2302,6 +2329,14 @@ def _attach_engineering_validation(
     quantity_report = validate_component_quantity_topology(selected_components, values)
     review_report = evaluate_topology_review_gates(values, review_gates)
     totals = calculate_series_parallel_totals(values)
+    readiness = evaluate_system_engineering_readiness(
+        selected_components=selected_components,
+        values=values,
+        equations=result.get("equations", []),
+        quantity_checks=quantity_report,
+        topology_review=review_report,
+        country=st.session_state.get("ese_project", {}).get("country"),
+    )
 
     quantity_failures = sum(item.get("status") == "FAIL" for item in quantity_report)
     quantity_holds = sum(item.get("status") == "HOLD" for item in quantity_report)
@@ -2323,10 +2358,15 @@ def _attach_engineering_validation(
     }
     result["oem_topology_review"] = review_report
     result["topology_totals"] = totals
-    result["engineering_status"] = (
-        "FAIL" if any_hard_fail else "HOLD" if any_hold else
-        "PASS_WITH_WARNINGS" if constraint_report["status"] == "PASS_WITH_WARNINGS" else "PASS"
-    )
+    result["engineering_readiness"] = readiness
+
+    statuses = [
+        readiness.get("overall_status", "HOLD"),
+        "FAIL" if any_hard_fail else "PASS",
+        "HOLD" if any_hold else "PASS",
+    ]
+    priority = {"PASS": 0, "WARNING": 1, "HOLD": 2, "FAIL": 3}
+    result["engineering_status"] = max(statuses, key=lambda item: priority.get(item, 2))
     return result
 
 
@@ -3595,6 +3635,57 @@ def render_inverse_design_page() -> None:
         help="Carga Mouser, Nexar y DigiKey solo cuando necesitas consultar alternativas comerciales.",
     ):
         _render_supplier_search(result or preview_result)
+
+        readiness = result.get("engineering_readiness", {})
+        if readiness:
+            review = readiness.get("checks", [])
+            summary = readiness.get("counts", {})
+            with st.expander(
+                f"Revisión multidisciplinaria de ingeniería · {summary.get('TOTAL', len(review))} verificaciones",
+                expanded=True,
+            ):
+                st.markdown(f"**Liberación del diseño: {readiness.get('overall_status', 'HOLD')}**")
+                st.caption(readiness.get("policy", "Las comprobaciones pendientes no constituyen autorización de construcción."))
+                status_cols = st.columns(4)
+                for column, status in zip(status_cols, ("PASS", "WARNING", "HOLD", "FAIL")):
+                    column.metric(status, summary.get(status, 0))
+                if readiness.get("domain_summary"):
+                    st.markdown("**Estado por disciplina**")
+                    st.dataframe(
+                        pd.DataFrame(readiness["domain_summary"]),
+                        width="stretch",
+                        hide_index=True,
+                    )
+                if review:
+                    st.markdown("**Registro de verificaciones y acciones de cierre**")
+                    review_rows = [
+                        {
+                            "ID": item.get("check_id"),
+                            "Disciplina": item.get("domain"),
+                            "Verificación": item.get("title"),
+                            "Estado": item.get("status"),
+                            "Severidad": item.get("severity"),
+                            "Diagnóstico": item.get("message"),
+                            "Evidencia / acción requerida": item.get("required_evidence"),
+                            "Referencia": item.get("reference"),
+                        }
+                        for item in review
+                    ]
+                    st.dataframe(
+                        pd.DataFrame(review_rows),
+                        width="stretch",
+                        hide_index=True,
+                    )
+                if not readiness.get("release_allowed", False):
+                    st.error(
+                        "No liberar para construcción, compra definitiva ni puesta en servicio: "
+                        "existen FAIL/HOLD y/o advertencias de ingeniería por resolver."
+                    )
+                else:
+                    st.success(
+                        "Las verificaciones registradas están cerradas; todavía se requieren revisión profesional, "
+                        "inspección y aceptación del proyecto."
+                    )
 
     with st.expander("Elementos pendientes / HOLD"):
         held_assets = st.session_state.get("inverse_held_assets", [])

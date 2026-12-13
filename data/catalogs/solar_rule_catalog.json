@@ -4,7 +4,8 @@
   "state_model": {
     "PASS": "All inputs and governing OEM/normative evidence are verified and the criterion is satisfied.",
     "FAIL": "A limit violation is demonstrated with verified values.",
-    "HOLD": "A critical input, source, curve, or implementation is missing."
+    "HOLD": "A critical input, source, curve, normative mapping or implementation is missing; release is blocked.",
+    "WARNING": "A risk, caveat or design condition needs mitigation/acceptance; it is not an approval."
   },
   "rules": [
     {
@@ -127,6 +128,107 @@
         "Applicable IEC/UNE/NEC clauses",
         "RCD/IMD device type and trip characteristics"
       ]
+    },
+    {
+      "id": "CHECK-TOPOLOGY-INDEPENDENCE",
+      "title": "Independencia entre topología FV, banco de baterías y banco de inversores",
+      "inputs": [
+        "series_module_count",
+        "parallel_string_count",
+        "battery_modules_series_count",
+        "battery_strings_parallel_count",
+        "inverter_units_series_count",
+        "inverter_units_parallel_count"
+      ],
+      "criterion": "No se impone igualdad entre strings FV y unidades de inversor; cada topología se valida en su propio subsistema y en sus interfaces.",
+      "implementation": "energy_engine.selection.system_validation.evaluate_system_engineering_readiness",
+      "status": "IMPLEMENTED_AS_ARCHITECTURAL_GATE",
+      "required_evidence": [
+        "Topología FV y cantidad BOM",
+        "Topología del banco de baterías y cantidad BOM",
+        "Cantidad física de inversores",
+        "Autorización OEM para operación múltiple de inversores"
+      ]
+    },
+    {
+      "id": "CHECK-INVERTER-OEM-PARALLEL",
+      "title": "Autorización OEM para operación múltiple de inversores",
+      "inputs": [
+        "inverter_total_unit_count",
+        "inverter_units_series_count",
+        "inverter_units_parallel_count"
+      ],
+      "criterion": "La serie no se presume; paralelo requiere autorización OEM explícita para MPN/revisión, sincronización, reparto de carga y número máximo.",
+      "implementation": "energy_engine.selection.system_validation.evaluate_system_engineering_readiness",
+      "status": "IMPLEMENTED_AS_HOLD_FAIL_GATE",
+      "required_evidence": [
+        "Manual OEM exacto y revisión",
+        "Diagrama de interconexión/sincronización",
+        "Máximo de unidades y sharing",
+        "Condiciones de protección y puesta en marcha"
+      ]
+    },
+    {
+      "id": "CHECK-DC-BATTERY-INVERTER-WINDOW",
+      "title": "Intersección de ventana DC batería–inversor",
+      "inputs": [
+        "battery_voltage_min_v",
+        "battery_voltage_max_v",
+        "dc_input_voltage_min_v",
+        "dc_input_voltage_max_v",
+        "battery_terminal_voltage_under_load_min_v"
+      ],
+      "criterion": "La ventana estática debe intersectar; adicionalmente la tensión real en terminales bajo carga, tras caída de conductor y respuesta BMS, debe respetar el mínimo del inversor.",
+      "implementation": "energy_engine.selection.system_validation.evaluate_system_engineering_readiness",
+      "status": "IMPLEMENTED_AS_PARTIAL_GATE",
+      "required_evidence": [
+        "Ventanas OEM revisadas",
+        "Vbat bajo carga y caída de cable",
+        "Umbral BMS/corte",
+        "Condiciones térmicas y SOC"
+      ]
+    },
+    {
+      "id": "CHECK-CONDUCTOR-PROTECTION-RELEASE",
+      "title": "Ampacidad, caída de tensión y coordinación de cortocircuito",
+      "inputs": [
+        "conductor_cross_section_mm2",
+        "cable_length_m",
+        "cable_ampacity_a",
+        "corrected_ampacity_a",
+        "fault_current_a",
+        "protection_clearing_time_s",
+        "breaking_capacity_ka"
+      ],
+      "criterion": "Sección, ampacidad corregida, caída de tensión, soportabilidad térmica, capacidad de corte y coordinación deben demostrarse por circuito.",
+      "implementation": "energy_engine.selection.system_validation.evaluate_system_engineering_readiness",
+      "status": "IMPLEMENTED_AS_HOLD_GATE",
+      "required_evidence": [
+        "Material/aislamiento/método de instalación",
+        "Temperatura y agrupamiento",
+        "Icc y tiempo de despeje",
+        "Tabla/cláusula normativa y rating del dispositivo"
+      ]
+    },
+    {
+      "id": "CHECK-ENGINEERING-RELEASE-REGISTER",
+      "title": "Liberación multidisciplinaria del diseño",
+      "inputs": [
+        "engineering_status",
+        "design_constraints",
+        "oem_topology_review",
+        "component_quantity_validation"
+      ],
+      "criterion": "FAIL bloquea por incompatibilidad demostrada; HOLD bloquea por evidencia/cálculo faltante; WARNING requiere mitigación; PASS exige revisión y evidencia cerradas.",
+      "implementation": "energy_engine.selection.system_validation.evaluate_system_engineering_readiness",
+      "status": "IMPLEMENTED",
+      "required_evidence": [
+        "Registro de verificaciones",
+        "Responsable y fecha de revisión",
+        "Cierre de acciones",
+        "Planos, ensayos y aceptación"
+      ]
     }
-  ]
+  ],
+  "release_policy": "A system-level PASS is only possible when applicable critical gates are closed with reviewed evidence. Candidate arithmetic or an OEM listing is not design approval."
 }
