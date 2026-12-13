@@ -535,10 +535,11 @@ def _seed_reference_case() -> tuple[int, int]:
                 },
             })
 
-        # Enrich old sessions with new images, without replacing any user-supplied image.
-        for key in ("image_url", "image_status", "image_caption", "image_source_url"):
-            if visual.get(key) is not None and not component.get(key):
-                component[key] = visual[key]
+        # Enrich old sessions only when no user-supplied image already exists.
+        if not component.get("image_url"):
+            for key in ("image_url", "image_status", "image_caption", "image_source_url"):
+                if visual.get(key) is not None and not component.get(key):
+                    component[key] = visual[key]
 
     # Preselect the reference case in its six corresponding cards, but never
     # replace an equipment choice the user has already made in this session.
