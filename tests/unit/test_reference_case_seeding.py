@@ -145,37 +145,6 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
 
 
 
-def test_component_visual_uses_full_width_centered_media_frame(monkeypatch):
-    calls = {"images": [], "captions": []}
-
-    class FakeStreamlit:
-        @staticmethod
-        def image(url, *, width):
-            calls["images"].append((url, width))
-
-        @staticmethod
-        def caption(value):
-            calls["captions"].append(value)
-
-    monkeypatch.setattr(inverse_design, "st", FakeStreamlit())
-
-    inverse_design._render_component_visual(
-        {
-            "image_url": "https://assets.example.test/mppt.png",
-            "image_status": "MODEL_LISTING",
-            "image_caption": "Product listing photo.",
-            "image_source_url": "https://vendor.example.test/mppt",
-        },
-        component_type="mppt_controller",
-    )
-
-    assert calls["images"] == [
-        ("https://assets.example.test/mppt.png", "stretch")
-    ]
-    assert len(calls["captions"]) == 1
-    assert "modelo comercial" in calls["captions"][0]
-
-
 
 def test_component_media_frame_uses_local_vector_fallback_and_full_width_photo(monkeypatch):
     calls = {"markup": [], "captions": []}
