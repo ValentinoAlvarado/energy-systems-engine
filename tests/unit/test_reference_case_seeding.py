@@ -85,3 +85,11 @@ def test_ng_demo_seed_preselects_six_roles_and_enriches_legacy_records(monkeypat
     assert mppt_attributes["system_nominal_voltage_options"]["value"] == [12, 24]
     assert "battery_voltage_min_v" not in mppt_attributes
     assert "battery_voltage_max_v" not in mppt_attributes
+
+    meter_attributes = {
+        item.get("name"): item for item in components["NG165:MTR-AC-001"]["attributes"]
+    }
+    assert meter_attributes["operating_voltage_min_v"]["value"] == 85
+    assert meter_attributes["operating_voltage_max_v"]["value"] == 276
+    assert meter_attributes["rated_current_a"]["value"] == 5
+    assert meter_attributes["maximum_direct_current_a"]["value"] == 45
