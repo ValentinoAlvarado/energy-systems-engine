@@ -2859,8 +2859,8 @@ def render_inverse_design_page() -> None:
                 st.dataframe(pd.DataFrame(report["results"]), width="stretch", hide_index=True)
         quantity_results = result.get("component_quantity_validation", {}).get("results", [])
         if quantity_results:
-            st.markdown("**Conciliación MPN/cantidad comercial frente a serie-paralelo**")
-            st.dataframe(pd.DataFrame(quantity_results), width="stretch", hide_index=True)
+            with st.expander("Cantidad comercial · conciliación serie/paralelo", expanded=False):
+                st.dataframe(pd.DataFrame(quantity_results), width="stretch", hide_index=True)
         review_results = result.get("oem_topology_review", [])
         if review_results:
             with st.expander("Verificaciones OEM pendientes", expanded=False):
