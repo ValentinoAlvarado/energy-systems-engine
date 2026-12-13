@@ -98,3 +98,8 @@ La respuesta conserva imagen, datasheet, atributos, precio por cantidad, stock, 
 clasificación RoHS/REACH y payload original. La API requiere una aplicación de producción
 habilitada para Product Information V4; las credenciales sandbox no garantizan acceso al
 catálogo de producción.
+
+
+### Nexar: imagen, datasheet y especificaciones
+
+La consulta GraphQL solicita `bestImage`, `bestDatasheet`, `specs` y datos de oferta. Estos campos pueden depender del esquema y del plan habilitado en Nexar. Si el API rechaza un campo opcional, el conector reduce la consulta en niveles y conserva la búsqueda base; no convierte una ausencia de imagen o datasheet en un dato inventado. La respuesta original se conserva para auditoría.

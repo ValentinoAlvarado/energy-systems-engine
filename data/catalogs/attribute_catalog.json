@@ -3371,7 +3371,8 @@
         "logic-side voltage",
         "VIO",
         "Logic Supply Voltage",
-        "Logic Input Voltage"
+        "Logic Input Voltage",
+        "Logic Voltage"
       ]
     },
     {

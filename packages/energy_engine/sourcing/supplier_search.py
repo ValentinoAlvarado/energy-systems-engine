@@ -524,19 +524,39 @@ def _nexar_graphql_query(
     currency: str,
     *,
     exact_mpn: bool = False,
+    detail_level: str = "rich",
 ) -> str:
-    # JSON quoting safely escapes all user-entered search characters inside GraphQL strings.
     q = json.dumps(query, ensure_ascii=False)
     country_value = json.dumps(country)
     currency_value = json.dumps(currency)
     search_field = "supSearchMpn" if exact_mpn else "supSearch"
+    optional_fields = ""
+    if detail_level == "rich":
+        optional_fields = (
+            "bestImage { url } bestDatasheet { url } "
+            "specs { attribute { shortname name group } displayValue } category { name path } octopartUrl "
+        )
+    elif detail_level == "datasheet":
+        optional_fields = "bestDatasheet { url } octopartUrl "
     return (
         "query SupplierSearch { "
         f"{search_field}(q: {q}, limit: {int(limit)}, country: {country_value}, currency: {currency_value}) {{ "
-        "hits results { part { mpn shortDescription manufacturer { name } "
-        "estimatedFactoryLeadDays sellers(authorizedOnly: true) { company { name } offers { clickUrl inventoryLevel "
+        f"hits results {{ part {{ mpn shortDescription manufacturer {{ name }} {optional_fields}"
+        "estimatedFactoryLeadDays sellers(authorizedOnly: true) { company { name } country offers { sku moq packaging updated clickUrl inventoryLevel "
         "factoryLeadDays prices { price currency quantity } } } } } } }"
     )
+
+
+def _nexar_optional_fields_unavailable(errors: list[Any]) -> bool:
+    message = " ".join(
+        _as_text(item.get("message")) or str(item)
+        for item in errors if isinstance(item, dict)
+    ).casefold()
+    return any(marker in message for marker in (
+        "cannot query field", "unknown field", "field is not available",
+        "not included in your plan", "not authorized to access field",
+    ))
+
 
 
 def normalize_nexar_part(part: dict[str, Any], query: str) -> list[dict[str, Any]]:
@@ -544,6 +564,19 @@ def normalize_nexar_part(part: dict[str, Any], query: str) -> list[dict[str, Any
     mpn = _as_text(part.get("mpn"))
     description = _as_text(part.get("shortDescription"))
     sellers = part.get("sellers") or []
+    best_image = part.get("bestImage") or {}
+    best_datasheet = part.get("bestDatasheet") or {}
+    category = part.get("category") or {}
+    raw_attributes: dict[str, Any] = {}
+    for spec in part.get("specs") or []:
+        if not isinstance(spec, dict):
+            continue
+        attribute = spec.get("attribute") or {}
+        label = _as_text(attribute.get("shortname")) or _as_text(attribute.get("name"))
+        value = _as_text(spec.get("displayValue"))
+        if label and value:
+            raw_attributes[label] = value
+    canonical, unmapped = map_supplier_attributes_to_canonical(raw_attributes)
     normalized: list[dict[str, Any]] = []
     for seller in sellers:
         company = (seller.get("company") or {}).get("name")
@@ -553,30 +586,31 @@ def normalize_nexar_part(part: dict[str, Any], query: str) -> list[dict[str, Any
                 "retrieved_at_utc": _retrieved_at_utc(),
                 "manufacturer": _as_text(manufacturer),
                 "mpn": mpn,
-                "distributor_part_number": None,
+                "distributor_part_number": _as_text(offer.get("sku")),
                 "description": description,
-                "category": None,
-                "datasheet_url": None,
-                "product_url": _as_text(offer.get("clickUrl")),
-                "image_url": None,
+                "category": _as_text(category.get("name")),
+                "datasheet_url": _as_text(best_datasheet.get("url")),
+                "product_url": _as_text(offer.get("clickUrl") or part.get("octopartUrl")),
+                "image_url": _as_text(best_image.get("url")),
                 "availability": None,
                 "stock_quantity": offer.get("inventoryLevel"),
                 "lifecycle": None,
                 "lead_time_days": offer.get("factoryLeadDays") or part.get("estimatedFactoryLeadDays"),
-                "minimum_order_quantity": None,
+                "minimum_order_quantity": offer.get("moq"),
                 "order_multiple": None,
+                "packaging": _as_text(offer.get("packaging")),
+                "seller": _as_text(company),
+                "seller_country": _as_text(seller.get("country")),
+                "offer_updated": _as_text(offer.get("updated")),
                 "price_breaks": [
-                    {
-                        "quantity": price.get("quantity"),
-                        "price": price.get("price"),
-                        "currency": price.get("currency"),
-                    }
+                    {"quantity": price.get("quantity"), "price": price.get("price"), "currency": price.get("currency")}
                     for price in (offer.get("prices") or [])
                 ],
-                "seller": _as_text(company),
-                "attributes": {},
+                "attributes": raw_attributes,
+                "canonical_attributes": canonical,
+                "unmapped_attributes": unmapped,
                 "search_query": query,
-                "raw_provider": {"part": part, "offer": offer},
+                "raw_provider": {"part": part, "seller": seller, "offer": offer},
             })
     if not normalized:
         normalized.append({
@@ -586,23 +620,29 @@ def normalize_nexar_part(part: dict[str, Any], query: str) -> list[dict[str, Any
             "mpn": mpn,
             "distributor_part_number": None,
             "description": description,
-            "category": None,
-            "datasheet_url": None,
-            "product_url": None,
-            "image_url": None,
+            "category": _as_text(category.get("name")),
+            "datasheet_url": _as_text(best_datasheet.get("url")),
+            "product_url": _as_text(part.get("octopartUrl")),
+            "image_url": _as_text(best_image.get("url")),
             "availability": None,
             "stock_quantity": None,
             "lifecycle": None,
             "lead_time_days": part.get("estimatedFactoryLeadDays"),
             "minimum_order_quantity": None,
             "order_multiple": None,
-            "price_breaks": [],
+            "packaging": None,
             "seller": None,
-            "attributes": {},
+            "seller_country": None,
+            "offer_updated": None,
+            "price_breaks": [],
+            "attributes": raw_attributes,
+            "canonical_attributes": canonical,
+            "unmapped_attributes": unmapped,
             "search_query": query,
             "raw_provider": {"part": part},
         })
     return normalized
+
 
 
 def search_nexar(
@@ -622,18 +662,30 @@ def search_nexar(
         raise ValueError("La consulta de Nexar no puede estar vacía.")
     limit = max(1, min(int(limit), 50))
     token = _nexar_access_token(client_id, client_secret, opener=opener)
-    payload = {
-        "query": _nexar_graphql_query(
-            query, limit, country, currency, exact_mpn=exact_mpn
+    response: dict[str, Any] = {}
+    for detail_level in ("rich", "datasheet", "basic"):
+        payload = {
+            "query": _nexar_graphql_query(
+                query, limit, country, currency,
+                exact_mpn=exact_mpn, detail_level=detail_level
+            )
+        }
+        response = _request_json(
+            "https://api.nexar.com/graphql",
+            method="POST",
+            headers={"Authorization": f"Bearer {token}"},
+            payload=payload,
+            opener=opener,
         )
-    }
-    response = _request_json(
-        "https://api.nexar.com/graphql",
-        method="POST",
-        headers={"Authorization": f"Bearer {token}"},
-        payload=payload,
-        opener=opener,
-    )
+        errors = response.get("errors") or []
+        if not errors:
+            break
+        if detail_level == "basic" or not _nexar_optional_fields_unavailable(errors):
+            messages = "; ".join(
+                _as_text(item.get("message")) or str(item)
+                for item in errors if isinstance(item, dict)
+            )
+            raise SupplierSearchError(messages or "Nexar devolvió errores GraphQL.")
     if response.get("errors"):
         messages = "; ".join(
             _as_text(item.get("message")) or str(item)

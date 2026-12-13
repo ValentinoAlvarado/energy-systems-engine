@@ -470,3 +470,89 @@ def test_digikey_exact_mpn_search_rejects_partial_or_different_mpn():
         opener=opener,
     )
     assert [item["mpn"] for item in results] == ["ABC123"]
+
+
+
+def test_nexar_requests_product_image_datasheet_and_technical_specs():
+    query = _nexar_graphql_query(
+        "ISO1410DWR", limit=5, country="PE", currency="USD"
+    )
+    assert "bestImage { url }" in query
+    assert "bestDatasheet { url }" in query
+    assert "specs { attribute { shortname name group } displayValue }" in query
+    assert "category { name path }" in query
+    assert query.count("{") == query.count("}")
+
+
+def test_nexar_normalizer_exposes_image_datasheet_and_canonical_specs():
+    rows = normalize_nexar_part(
+        {
+            "mpn": "ISO1410DWR",
+            "shortDescription": "Isolated RS-485 transceiver",
+            "manufacturer": {"name": "Texas Instruments"},
+            "bestImage": {"url": "https://example.test/iso1410.png"},
+            "bestDatasheet": {"url": "https://example.test/iso1410.pdf"},
+            "octopartUrl": "https://octopart.com/part/iso1410",
+            "category": {"name": "Interface ICs"},
+            "specs": [
+                {"attribute": {"shortname": "Logic Voltage", "name": "Logic Supply Voltage"}, "displayValue": "3.3 V"},
+                {"attribute": {"shortname": "Isolation Voltage", "name": "Isolation Voltage"}, "displayValue": "2.5 kVrms"},
+            ],
+            "sellers": [{
+                "company": {"name": "Authorized Distributor"},
+                "country": "US",
+                "offers": [{
+                    "sku": "ISO1410-SKU", "moq": 1, "packaging": "Tube",
+                    "updated": "2026-12-12T12:00:00Z",
+                    "clickUrl": "https://seller.test/iso1410",
+                    "inventoryLevel": 100,
+                    "prices": [{"quantity": 1, "price": 4.1, "currency": "USD"}],
+                }],
+            }],
+        },
+        "ISO1410DWR",
+    )
+    assert rows[0]["image_url"].endswith("iso1410.png")
+    assert rows[0]["datasheet_url"].endswith("iso1410.pdf")
+    assert rows[0]["distributor_part_number"] == "ISO1410-SKU"
+    assert rows[0]["seller_country"] == "US"
+    assert rows[0]["canonical_attributes"]["logic_voltage_v"]["value"] == 3.3
+
+
+def test_nexar_falls_back_when_optional_image_or_spec_fields_are_not_available():
+    responses = [
+        _Response({"access_token": "test-access-token"}),
+        _Response({"errors": [{"message": 'Cannot query field "bestImage" on type "supPart".'}]}),
+        _Response({
+            "data": {
+                "supSearch": {
+                    "hits": 1,
+                    "results": [{
+                        "part": {
+                            "mpn": "X123",
+                            "shortDescription": "Fallback part",
+                            "manufacturer": {"name": "Example"},
+                            "bestDatasheet": {"url": "https://example.test/x123.pdf"},
+                            "sellers": [],
+                        }
+                    }],
+                }
+            }
+        }),
+    ]
+    captured = []
+    def opener(request, timeout=20):
+        captured.append(request)
+        return responses.pop(0)
+
+    results = search_nexar(
+        "X123",
+        client_id="test-fallback-client",
+        client_secret="test-fallback-secret",
+        opener=opener,
+    )
+    assert len(results) == 1
+    assert results[0]["datasheet_url"].endswith("x123.pdf")
+    assert len(captured) == 3
+    assert "bestImage { url }" in json.loads(captured[1].data.decode("utf-8"))["query"]
+    assert "bestImage { url }" not in json.loads(captured[2].data.decode("utf-8"))["query"]
