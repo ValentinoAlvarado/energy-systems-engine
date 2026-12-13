@@ -2224,65 +2224,146 @@ def _component_attribute_records(component: dict[str, Any]) -> dict[str, dict[st
     return records
 
 
+def _component_illustration_svg(component_type: str) -> str:
+    """Local category illustration used when an external MPN photo is absent/unreachable."""
+    drawings = {
+        "pv_module": """
+          <rect x="245" y="18" width="150" height="204" rx="7" fill="#152C48" stroke="#73879B" stroke-width="5"/>
+          <path d="M295 18V222 M345 18V222 M245 59H395 M245 100H395 M245 141H395 M245 182H395" stroke="#78A6CB" stroke-width="2"/>
+          <rect x="255" y="8" width="15" height="9" rx="2" fill="#AAB5C0"/>
+          <rect x="370" y="8" width="15" height="9" rx="2" fill="#AAB5C0"/>
+          <text x="320" y="238" text-anchor="middle" font-size="11" fill="#637487">PV MODULE</text>
+        """,
+        "mppt_controller": """
+          <rect x="235" y="12" width="170" height="208" rx="18" fill="#E8EDF2" stroke="#64748B" stroke-width="5"/>
+          <rect x="260" y="38" width="120" height="64" rx="6" fill="#155B91" stroke="#8CA7BB" stroke-width="4"/>
+          <rect x="274" y="51" width="92" height="38" rx="3" fill="#9FD5E8"/>
+          <path d="M284 74h18l8-12 9 18 8-7h27" stroke="#17638A" stroke-width="3" fill="none"/>
+          <g fill="#256A9D"><circle cx="274" cy="126" r="9"/><circle cx="302" cy="126" r="9"/><circle cx="330" cy="126" r="9"/><circle cx="358" cy="126" r="9"/></g>
+          <rect x="270" y="157" width="100" height="28" rx="5" fill="#256A9D"/>
+          <text x="320" y="176" fill="white" text-anchor="middle" font-size="13" font-weight="700">MPPT</text>
+          <path d="M225 45h10 M225 185h10 M405 45h10 M405 185h10" stroke="#334155" stroke-width="8"/>
+        """,
+        "battery": """
+          <rect x="115" y="65" width="410" height="132" rx="18" fill="#303B48" stroke="#697887" stroke-width="5"/>
+          <rect x="155" y="49" width="52" height="18" rx="5" fill="#C7CDD4" stroke="#586474" stroke-width="3"/>
+          <rect x="430" y="49" width="52" height="18" rx="5" fill="#C7CDD4" stroke="#586474" stroke-width="3"/>
+          <circle cx="181" cy="49" r="8" fill="#A72D2D"/><circle cx="456" cy="49" r="8" fill="#252A30"/>
+          <rect x="150" y="91" width="340" height="78" rx="8" fill="#E5E9ED"/>
+          <rect x="150" y="91" width="340" height="20" rx="6" fill="#1B5B72"/>
+          <text x="320" y="106" fill="white" text-anchor="middle" font-size="12" font-weight="700">LiFePO₄ · BESS</text>
+          <text x="320" y="137" fill="#263849" text-anchor="middle" font-size="23" font-weight="700">12.8 V · 100 Ah</text>
+          <text x="320" y="155" fill="#526273" text-anchor="middle" font-size="11">ILUSTRACIÓN DE CATEGORÍA</text>
+        """,
+        "inverter_main": """
+          <rect x="100" y="62" width="440" height="132" rx="22" fill="#D8DEE5" stroke="#768493" stroke-width="5"/>
+          <rect x="115" y="80" width="72" height="94" rx="10" fill="#B8C2CC"/>
+          <path d="M132 93h38 M132 103h38 M132 113h38 M132 123h38 M132 133h38 M132 143h38" stroke="#7B8794" stroke-width="3"/>
+          <rect x="245" y="82" width="160" height="76" rx="12" fill="#F5F7F9" stroke="#97A4B1" stroke-width="3"/>
+          <rect x="267" y="96" width="73" height="34" rx="4" fill="#135C91"/>
+          <path d="M276 113h13l7-8 9 16 9-8h17" stroke="#C1E5F4" stroke-width="2.6" fill="none"/>
+          <circle cx="370" cy="113" r="10" fill="#667788"/>
+          <rect x="433" y="90" width="83" height="64" rx="8" fill="#B7C1CA"/>
+          <path d="M449 101h50 M449 113h50 M449 125h50 M449 137h50" stroke="#64748B" stroke-width="3"/>
+          <circle cx="140" cy="202" r="8" fill="#B52B2B"/><circle cx="170" cy="202" r="8" fill="#262B31"/>
+          <text x="320" y="224" text-anchor="middle" font-size="11" fill="#637487">DC / AC · 500 W</text>
+        """,
+        "ac_meter": """
+          <rect x="245" y="15" width="150" height="205" rx="13" fill="#F2F4F6" stroke="#8B99A8" stroke-width="5"/>
+          <rect x="262" y="34" width="116" height="26" rx="4" fill="#155B91"/>
+          <text x="320" y="52" text-anchor="middle" fill="white" font-size="14" font-weight="700">kWh METER</text>
+          <rect x="264" y="73" width="112" height="57" rx="5" fill="#263B4A"/>
+          <rect x="275" y="83" width="90" height="36" rx="3" fill="#BFE2B7"/>
+          <text x="320" y="107" text-anchor="middle" fill="#25432D" font-size="17" font-weight="700">000.00</text>
+          <circle cx="320" cy="151" r="10" fill="#7B8794"/>
+          <g fill="#B7C0CA"><rect x="265" y="4" width="20" height="14" rx="2"/><rect x="355" y="4" width="20" height="14" rx="2"/><rect x="265" y="217" width="20" height="14" rx="2"/><rect x="355" y="217" width="20" height="14" rx="2"/></g>
+          <text x="320" y="185" text-anchor="middle" fill="#536272" font-size="12">DIN · 1P</text>
+        """,
+        "embedded_data_acquisition_devkit": """
+          <rect x="272" y="8" width="96" height="220" rx="12" fill="#173F35" stroke="#557A6D" stroke-width="5"/>
+          <rect x="289" y="22" width="62" height="62" rx="7" fill="#A9B5BE" stroke="#7C8790" stroke-width="3"/>
+          <rect x="298" y="31" width="44" height="44" rx="4" fill="#66737D"/>
+          <text x="320" y="57" text-anchor="middle" fill="#E8EEF1" font-size="10">ESP32-S3</text>
+          <rect x="300" y="101" width="40" height="29" rx="4" fill="#17232B" stroke="#8CA49B" stroke-width="2"/>
+          <rect x="301" y="150" width="38" height="18" rx="4" fill="#B9C2C9"/>
+          <rect x="300" y="195" width="40" height="24" rx="4" fill="#B9C2C9"/>
+          <g fill="#D6B76A"><circle cx="281" cy="95" r="3"/><circle cx="281" cy="111" r="3"/><circle cx="281" cy="127" r="3"/><circle cx="281" cy="143" r="3"/><circle cx="281" cy="159" r="3"/><circle cx="359" cy="95" r="3"/><circle cx="359" cy="111" r="3"/><circle cx="359" cy="127" r="3"/><circle cx="359" cy="143" r="3"/><circle cx="359" cy="159" r="3"/></g>
+          <text x="320" y="241" text-anchor="middle" fill="#637487" font-size="11">DEVKIT · ILUSTRACIÓN</text>
+        """,
+        "rs485_mppt": """
+          <rect x="120" y="55" width="400" height="132" rx="15" fill="#1C654B" stroke="#6D9885" stroke-width="5"/>
+          <rect x="140" y="75" width="95" height="48" rx="6" fill="#D9C28C" stroke="#816F43" stroke-width="3"/>
+          <g fill="#A98C52"><circle cx="158" cy="91" r="5"/><circle cx="181" cy="91" r="5"/><circle cx="204" cy="91" r="5"/><circle cx="158" cy="108" r="5"/><circle cx="181" cy="108" r="5"/><circle cx="204" cy="108" r="5"/></g>
+          <rect x="270" y="81" width="102" height="80" rx="8" fill="#252E38" stroke="#8B9AA7" stroke-width="3"/>
+          <text x="321" y="124" text-anchor="middle" fill="#DAE4EA" font-size="14" font-weight="700">RS-485</text>
+          <rect x="410" y="74" width="82" height="94" rx="5" fill="#D5D9DD" stroke="#82909B" stroke-width="3"/>
+          <g fill="#B6BEC5"><rect x="420" y="85" width="62" height="12" rx="2"/><rect x="420" y="105" width="62" height="12" rx="2"/><rect x="420" y="125" width="62" height="12" rx="2"/><rect x="420" y="145" width="62" height="12" rx="2"/></g>
+          <text x="320" y="211" text-anchor="middle" fill="#637487" font-size="11">TRANSCEPTOR AISLADO · ILUSTRACIÓN</text>
+        """,
+    }
+    drawing = drawings.get(component_type, """
+      <rect x="165" y="42" width="310" height="155" rx="16" fill="#E4E9EE" stroke="#8997A5" stroke-width="5"/>
+      <path d="M205 85h230 M205 115h230 M205 145h230" stroke="#A4AFBA" stroke-width="8" stroke-linecap="round"/>
+      <text x="320" y="226" text-anchor="middle" fill="#637487" font-size="12">COMPONENTE ELÉCTRICO</text>
+    """)
+    return (
+        '<svg viewBox="0 0 640 250" width="100%" height="100%" '
+        'preserveAspectRatio="xMidYMid meet" role="img" '
+        'aria-label="Ilustración técnica de la categoría de componente" '
+        'xmlns="http://www.w3.org/2000/svg">'
+        '<rect x="0" y="0" width="640" height="250" rx="12" fill="#F4F6F8"/>'
+        f'{drawing}</svg>'
+    )
+
+
 def _render_component_visual(
     component: dict[str, Any] | None,
     *,
     component_type: str,
 ) -> None:
-    """Render a centered, full-card product image with consistent geometry."""
+    """Full-width media frame with a local SVG fallback; failed URLs never show broken-image icons."""
     component = component or {}
     image_url = component.get("image_url")
-    rendered = False
+    safe_image_url = ""
+    if isinstance(image_url, str) and image_url.startswith("https://"):
+        if not any(char in image_url for char in ('"', "'", "\\", "\r", "\n", "(", ")")):
+            safe_image_url = html.escape(image_url, quote=True)
 
-    if isinstance(image_url, str) and image_url.startswith(("https://", "http://")):
-        try:
-            # Stretch to the card width; CSS keeps the image fully visible and
-            # centered inside the shared media frame without cropping.
-            st.image(image_url, width="stretch")
-            rendered = True
-        except Exception:
-            rendered = False
+    svg = _component_illustration_svg(component_type)
+    photo_layer = (
+        '<div class="ese-product-photo" '
+        f'style="background-image:url(&quot;{safe_image_url}&quot;)"></div>'
+        if safe_image_url else ""
+    )
+    st.markdown(
+        '<div class="ese-product-media-frame">'
+        f'<div class="ese-product-illustration">{svg}</div>'
+        f'{photo_layer}'
+        '</div>',
+        unsafe_allow_html=True,
+    )
 
-    if not rendered:
-        icons = {
-            "pv_module": "☀️",
-            "mppt_controller": "⚡",
-            "battery": "🔋",
-            "inverter": "〰️",
-            "ac_meter": "▥",
-            "embedded_data_acquisition_devkit": "▦",
-            "rs485_transceiver": "⇄",
-            "bms": "▤",
-            "dc_dc_converter": "↕",
-            "dc_fuse": "⏚",
-            "circuit_breaker": "⊣",
-            "cable": "⌁",
-        }
-        icon = icons.get(component_type, "▦")
-        st.markdown(
-            f"""
-            <div class="ese-product-image-placeholder">
-                <div class="ese-product-image-icon">{icon}</div>
-                <div class="ese-product-image-label">FOTOGRAFÍA PENDIENTE</div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-    status = str(component.get("image_status") or "EXACT_IMAGE_PENDING")
+    status = str(component.get("image_status") or "")
     status_labels = {
-        "OEM_PRODUCT_IMAGE": "Imagen oficial OEM",
-        "OEM_BOARD_FAMILY_IMAGE": "Imagen OEM · familia",
-        "MODEL_LISTING": "Imagen del modelo comercial",
-        "FAMILY_VARIANT_REFERENCE": "Referencia de variante",
-        "REFERENCE_ONLY": "Imagen ilustrativa",
-        "EXACT_IMAGE_PENDING": "Fotografía exacta pendiente",
-        "USER_UPLOADED": "Imagen del proyecto",
+        "OEM_PRODUCT_IMAGE": "Foto OEM externa · referencia MID por confirmar",
+        "OEM_BOARD_FAMILY_IMAGE": "Foto OEM de familia · variante por confirmar",
+        "MODEL_LISTING": "Foto de catálogo comercial · revisión por confirmar",
+        "FAMILY_VARIANT_REFERENCE": "Foto de variante de familia · no es el MPN exacto",
+        "REFERENCE_ONLY": "Imagen ilustrativa · no identifica el MPN",
+        "EXACT_IMAGE_PENDING": "Ilustración técnica · fotografía exacta pendiente",
+        "USER_UPLOADED": "Imagen aportada al proyecto",
     }
-    status_label = status_labels.get(status, "Imagen por verificar")
+    if safe_image_url:
+        status_label = status_labels.get(status, "Fotografía externa · referencia por verificar")
+    elif component:
+        status_label = status_labels.get(status, "Ilustración de categoría · imagen pendiente")
+    else:
+        status_label = "Ilustración de categoría · selecciona un MPN"
+
     source_url = component.get("image_source_url")
-    if isinstance(source_url, str) and source_url.startswith(("https://", "http://")):
-        st.caption(f"{status_label} · [Origen]({source_url})")
+    if isinstance(source_url, str) and source_url.startswith("https://"):
+        safe_source = html.escape(source_url, quote=True)
+        st.caption(f"{status_label} · [Origen]({safe_source})")
     else:
         st.caption(status_label)
 
