@@ -775,15 +775,32 @@ def _seed_reference_case() -> tuple[int, int]:
                 },
             })
 
-        profile_ids = {
-            item.get("profile_id")
-            for item in component.setdefault("connectivity_profiles", [])
-            if isinstance(item, dict)
+        connectivity_profiles = component.setdefault("connectivity_profiles", [])
+        profiles_by_id = {
+            str(item.get("profile_id")): item
+            for item in connectivity_profiles
+            if isinstance(item, dict) and item.get("profile_id")
         }
         for profile in asset.get("connectivity_profiles", []):
-            if isinstance(profile, dict) and profile.get("profile_id") not in profile_ids:
-                component["connectivity_profiles"].append(dict(profile))
-                profile_ids.add(profile["profile_id"])
+            if not isinstance(profile, dict) or not profile.get("profile_id"):
+                continue
+            profile_id = str(profile["profile_id"])
+            current_profile = profiles_by_id.get(profile_id)
+            if current_profile is None:
+                stored_profile = dict(profile)
+                connectivity_profiles.append(stored_profile)
+                profiles_by_id[profile_id] = stored_profile
+                continue
+
+            # Promote a seeded profile only when new source-backed evidence
+            # supersedes its prior UNVERIFIED/UNKNOWN state. Keep custom fields
+            # already attached by the user unless the new baseline supplies them.
+            old_status = str(current_profile.get("verification_status") or "UNKNOWN").upper()
+            new_status = str(profile.get("verification_status") or "UNKNOWN").upper()
+            if old_status in {"UNVERIFIED", "UNKNOWN", "UNVERIFIED_CANDIDATE"} and new_status in {
+                "VERIFIED_FROM_SOURCE", "VERIFIED_FROM_OEM"
+            }:
+                current_profile.update(dict(profile))
 
         for reference in asset.get("reference_attributes", []):
             if not isinstance(reference, dict) or not reference.get("name"):
