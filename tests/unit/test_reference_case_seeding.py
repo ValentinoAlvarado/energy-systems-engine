@@ -174,3 +174,61 @@ def test_component_visual_uses_full_width_centered_media_frame(monkeypatch):
     ]
     assert len(calls["captions"]) == 1
     assert "modelo comercial" in calls["captions"][0]
+
+
+
+def test_component_media_frame_uses_local_vector_fallback_and_full_width_photo():
+    calls = {"markup": [], "captions": []}
+
+    class FakeStreamlit:
+        @staticmethod
+        def markdown(value, **kwargs):
+            calls["markup"].append(value)
+
+        @staticmethod
+        def caption(value):
+            calls["captions"].append(value)
+
+    inverse_design.st = FakeStreamlit()
+    inverse_design._render_component_visual(
+        {
+            "image_url": "https://assets.example.test/inverter.jpg",
+            "image_status": "FAMILY_VARIANT_REFERENCE",
+            "image_source_url": "https://vendor.example.test/inverter",
+        },
+        component_type="inverter_main",
+    )
+
+    markup = calls["markup"][-1]
+    assert 'class="ese-product-media-frame"' in markup
+    assert 'class="ese-product-photo"' in markup
+    assert "assets.example.test/inverter.jpg" in markup
+    assert "<svg" in markup
+    assert "DC / AC" in markup
+    assert "style=" in markup
+    assert "background-image:url" in markup
+    assert "variant" in calls["captions"][-1].lower()
+
+    calls["markup"].clear()
+    calls["captions"].clear()
+    inverse_design._render_component_visual(
+        {
+            "image_url": None,
+            "image_status": "EXACT_IMAGE_PENDING",
+            "image_source_url": "https://vendor.example.test/battery",
+        },
+        component_type="battery",
+    )
+    fallback = calls["markup"][-1]
+    assert 'class="ese-product-media-frame"' in fallback
+    assert 'class="ese-product-photo"' not in fallback
+    assert "<svg" in fallback
+    assert "LiFePO" in fallback
+    assert "fotografía exacta pendiente" in calls["captions"][-1].lower()
+
+    calls["markup"].clear()
+    calls["captions"].clear()
+    inverse_design._render_component_visual(None, component_type="rs485_mppt")
+    assert "<svg" in calls["markup"][-1]
+    assert "RS-485" in calls["markup"][-1]
+    assert "selecciona un MPN" in calls["captions"][-1]
