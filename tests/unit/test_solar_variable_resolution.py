@@ -9,6 +9,9 @@ from energy_engine.physics.pv.variable_catalog import (
 
 def test_all_solar_formula_inputs_have_source_policies():
     assert validate_solar_variable_catalog() == []
+    from energy_engine.physics.pv.variable_catalog import get_solar_variables
+
+    assert not any(item["id"].startswith("forecast_") for item in get_solar_variables())
 
 
 def test_series_and_parallel_counts_are_project_choices_not_datasheet_values():
