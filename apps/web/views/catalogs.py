@@ -69,7 +69,7 @@ def render_attribute_catalog_page() -> None:
     st.metric("Atributos en el diccionario", len(attributes))
     st.dataframe(
         rows,
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
         height=560,
     )
@@ -124,7 +124,7 @@ def render_formula_page(repository_root: Path) -> None:
         if item in attributes_by_id
     ]
     st.markdown("**Datos requeridos**")
-    st.dataframe(input_rows, use_container_width=True, hide_index=True)
+    st.dataframe(input_rows, width="stretch", hide_index=True)
 
     output = attributes_by_id.get(selected.get("output"), {})
     st.markdown(
