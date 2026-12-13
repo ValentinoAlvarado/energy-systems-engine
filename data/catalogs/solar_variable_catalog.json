@@ -918,78 +918,6 @@
       "class_label": "OEM / datasheet"
     },
     {
-      "id": "forecast_q10_w",
-      "label": "Pronóstico FV q0.1",
-      "unit": "W",
-      "source_role": "forecast_output",
-      "extract_from_datasheet": false,
-      "editable_by_user": true,
-      "component_types": [
-        "pv_forecast_model"
-      ],
-      "equation_refs": [
-        "EQ-FCST-001"
-      ],
-      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
-      "description": "Cuantil q10 de potencia del modelo de pronóstico versionado.",
-      "variable_class": "E",
-      "class_label": "Calculada"
-    },
-    {
-      "id": "forecast_q50_w",
-      "label": "Pronóstico FV q0.5",
-      "unit": "W",
-      "source_role": "forecast_output",
-      "extract_from_datasheet": false,
-      "editable_by_user": true,
-      "component_types": [
-        "pv_forecast_model"
-      ],
-      "equation_refs": [
-        "EQ-FCST-001"
-      ],
-      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
-      "description": "Cuantil q50 de potencia del modelo de pronóstico versionado.",
-      "variable_class": "E",
-      "class_label": "Calculada"
-    },
-    {
-      "id": "forecast_q90_w",
-      "label": "Pronóstico FV q0.9",
-      "unit": "W",
-      "source_role": "forecast_output",
-      "extract_from_datasheet": false,
-      "editable_by_user": true,
-      "component_types": [
-        "pv_forecast_model"
-      ],
-      "equation_refs": [
-        "EQ-FCST-001"
-      ],
-      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
-      "description": "Cuantil q90 de potencia del modelo de pronóstico versionado.",
-      "variable_class": "E",
-      "class_label": "Calculada"
-    },
-    {
-      "id": "forecast_interval_hours",
-      "label": "Duración del intervalo de pronóstico",
-      "unit": "h",
-      "source_role": "forecast_configuration",
-      "extract_from_datasheet": false,
-      "editable_by_user": true,
-      "component_types": [
-        "pv_forecast_model"
-      ],
-      "equation_refs": [
-        "EQ-FCST-001"
-      ],
-      "resolution_policy": "REQUIRES_EXPLICIT_SOURCE",
-      "description": "Duración del intervalo de pronóstico.",
-      "variable_class": "A",
-      "class_label": "Diseño / usuario"
-    },
-    {
       "id": "temperature_coefficient_vmp_per_k",
       "label": "Coeficiente térmico relativo de Vmp",
       "unit": "1/K",
@@ -2373,26 +2301,6 @@
       ],
       "resolution_policy": "CALCULATE_FROM_EQUATION",
       "description": "Coste nivelado según frontera energética definida.",
-      "variable_class": "E",
-      "class_label": "Calculado"
-    },
-    {
-      "id": "forecast_energy_quantile_envelope_kwh",
-      "label": "Envolvente marginal de energía pronosticada",
-      "unit": "kWh",
-      "source_role": "calculated",
-      "extract_from_datasheet": false,
-      "editable_by_user": false,
-      "component_types": [
-        "pv_module",
-        "inverter",
-        "hybrid_inverter"
-      ],
-      "equation_refs": [
-        "EQ-FCST-001"
-      ],
-      "resolution_policy": "CALCULATE_FROM_EQUATION",
-      "description": "Suma por cuantiles horarios; no es cuantil agregado conjunto.",
       "variable_class": "E",
       "class_label": "Calculado"
     },
