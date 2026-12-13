@@ -607,6 +607,7 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                     },
                 }
                 st.success(f"Candidato incorporado: {component_id}. Revisa su datasheet antes de utilizar atributos.")
+                st.rerun()
             else:
                 st.info("Este candidato ya está registrado en el proyecto.")
     else:
