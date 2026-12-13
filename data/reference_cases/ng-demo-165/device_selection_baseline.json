@@ -335,10 +335,10 @@
       ],
       "notes": "The meter is intended for AC-side measurement. Confirm the exact suffix and communications variant before procurement.",
       "visual": {
-        "image_url": "https://www.eastrongroup.com/eastrongroup/2024/04/25/sdm120-m-5-3.png",
-        "image_status": "OEM_FAMILY_IMAGE",
-        "image_caption": "Imagen oficial de la familia SDM120-M; confirmar sufijo MID exacto.",
-        "image_source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html"
+        "image_url": "https://www.eastrongroup.com/eastrongroup/2024/04/25/sdm120-m-5-2.png",
+        "image_status": "OEM_PRODUCT_IMAGE",
+        "image_caption": "Imagen oficial Eastron SDM120-M; comprobar el sufijo MID en la etiqueta del equipo recibido.",
+        "image_source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html"
       },
       "reference_attributes": [
         {
@@ -367,25 +367,25 @@
         },
         {
           "name": "operating_voltage_min_v",
-          "value": 100,
+          "value": 85,
           "unit": "V",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Límite inferior de tensión operativa publicada por Eastron.",
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Electrical Characteristics → Input & Output → Voltage → Operational Voltage, 85–276 V AC.",
+            "note": "Límite inferior de tensión operativa del SDM120-M MID.",
             "reviewed_by_engineering": false
           }
         },
         {
           "name": "operating_voltage_max_v",
-          "value": 277,
+          "value": 276,
           "unit": "V",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.eastrongroup.com/product/ev-charging-metering/mid-din-rail-single-phase-multifunction-ev-charger-meter.html",
-            "source_location": "Ficha/listado de producto; referencia vinculada al MPN de NG-DEMO-165.",
-            "note": "Límite superior de tensión operativa publicada por Eastron.",
+            "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
+            "source_location": "Electrical Characteristics → Input & Output → Voltage → Operational Voltage, 85–276 V AC.",
+            "note": "Límite superior de tensión operativa del SDM120-M MID.",
             "reviewed_by_engineering": false
           }
         }
@@ -407,9 +407,9 @@
       "notes": "The exact DevKit variant must be identified. GPIO/ADC pins must not be connected directly to PV, battery bus, inverter DC or AC mains.",
       "visual": {
         "image_url": "https://www.espressif.com/sites/default/files/dev-board/ESP32-S3-DevKitC-1%20%E5%B0%8F.png",
-        "image_status": "OEM_FAMILY_IMAGE",
-        "image_caption": "Imagen oficial ESP32-S3-DevKitC-1; variante y revisión de la placa todavía por identificar.",
-        "image_source_url": "https://www.espressif.com/en/products/devkits/esp32-devkitc/overview"
+        "image_status": "OEM_BOARD_FAMILY_IMAGE",
+        "image_caption": "Imagen oficial ESP32-S3-DevKitC-1; confirmar variante exacta de flash/PSRAM (N8R8, N16R8 u otra).",
+        "image_source_url": "https://www.espressif.com/en/dev-board/esp32-s3-devkitc-1-en"
       },
       "reference_attributes": []
     }
