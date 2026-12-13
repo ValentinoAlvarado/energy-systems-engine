@@ -26,6 +26,7 @@ from energy_engine.sourcing.supplier_search import (
     evaluate_candidate_constraints,
     provider_status,
     search_mouser,
+    search_mouser_part_number,
     search_nexar,
 )
 
@@ -685,10 +686,15 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
         }
         for attribute_id, rule in constraints.items()
     }
+    exact_mpn = st.text_input(
+        "MPN exacto / código de parte (opcional)",
+        placeholder="Ej. ISO1410DWR, XTRA2210N-XDS2",
+        key="inverse_supplier_mpn",
+    )
     c1, c2 = st.columns([3, 1])
     custom_query = c1.text_input(
-        "Búsqueda adicional / MPN / descripción",
-        placeholder="Ej. aislamiento galvánico, 3.3 V logic, half-duplex, MPN exacto",
+        "Búsqueda por descripción / características",
+        placeholder="Ej. aislamiento galvánico, 3.3 V logic, half-duplex",
         key="inverse_supplier_query",
     )
     limit = c2.number_input(
@@ -700,7 +706,8 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
         key="inverse_supplier_limit",
     )
     generated_query = build_parametric_search_query(family_label, requirement_values, custom_query)
-    st.caption(f"Consulta generada: {generated_query}")
+    search_query = f"MPN EXACTO: {exact_mpn.strip()}" if exact_mpn.strip() else generated_query
+    st.caption(f"Consulta generada: {search_query}")
 
     with st.expander("Registrar un equipo o una oferta OEM / distribuidor", expanded=False):
         st.caption(
@@ -769,11 +776,11 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                         "attributes": {},
                         "canonical_attributes": {},
                         "unmapped_attributes": [],
-                        "search_query": generated_query,
+                        "search_query": search_query,
                         "raw_provider": {},
                     }
                     st.session_state.setdefault("inverse_supplier_results", []).append(manual_candidate)
-                    st.session_state["inverse_supplier_query_used"] = generated_query
+                    st.session_state["inverse_supplier_query_used"] = search_query
                     st.session_state["inverse_supplier_family_used"] = family_label
                     st.session_state["inverse_supplier_constraints_used"] = constraints
                     st.success("Candidato manual registrado en esta sesión como no verificado.")
@@ -802,29 +809,37 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                         if not credentials.mouser_api_key:
                             errors.append("Mouser: falta MOUSER_API_KEY.")
                             continue
-                        found.extend(search_mouser(
-                            generated_query,
-                            api_key=credentials.mouser_api_key,
-                            limit=int(limit),
-                        ))
+                        if exact_mpn.strip():
+                            found.extend(search_mouser_part_number(
+                                exact_mpn,
+                                api_key=credentials.mouser_api_key,
+                                limit=int(limit),
+                            ))
+                        else:
+                            found.extend(search_mouser(
+                                generated_query,
+                                api_key=credentials.mouser_api_key,
+                                limit=int(limit),
+                            ))
                     elif source == "Nexar / Octopart":
                         if not credentials.nexar_client_id or not credentials.nexar_client_secret:
                             errors.append("Nexar: faltan NEXAR_CLIENT_ID / NEXAR_CLIENT_SECRET.")
                             continue
                         found.extend(search_nexar(
-                            generated_query,
+                            exact_mpn.strip() or generated_query,
                             client_id=credentials.nexar_client_id,
                             client_secret=credentials.nexar_client_secret,
                             country="PE",
                             currency="USD",
                             limit=int(limit),
+                            exact_mpn=bool(exact_mpn.strip()),
                         ))
                 except Exception as exc:
                     errors.append(f"{source}: {type(exc).__name__}: {exc}")
 
             st.session_state["inverse_supplier_results"] = found
             st.session_state["inverse_supplier_errors"] = errors
-            st.session_state["inverse_supplier_query_used"] = generated_query
+            st.session_state["inverse_supplier_query_used"] = search_query
             st.session_state["inverse_supplier_family_used"] = family_label
             st.session_state["inverse_supplier_constraints_used"] = constraints
             st.rerun()
@@ -835,7 +850,7 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
     candidates = st.session_state.get("inverse_supplier_results", [])
     if candidates:
         used_query = st.session_state.get("inverse_supplier_query_used")
-        if used_query and used_query != generated_query:
+        if used_query and used_query != search_query:
             st.warning(
                 "Los resultados mostrados pertenecen a una consulta anterior. "
                 "Ejecuta nuevamente la búsqueda para evaluar con los filtros actuales."

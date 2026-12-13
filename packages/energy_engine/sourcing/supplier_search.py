@@ -381,6 +381,50 @@ def normalize_mouser_product(product: dict[str, Any], query: str) -> dict[str, A
     }
 
 
+def search_mouser_part_number(
+    part_number: str,
+    *,
+    api_key: str,
+    limit: int = 50,
+    opener: Callable[..., Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Exact Mouser/MPN lookup using the documented part-number endpoint."""
+    if not api_key:
+        raise SupplierSearchError("Falta MOUSER_API_KEY.")
+    part_number = part_number.strip()
+    if not part_number:
+        raise ValueError("El MPN no puede estar vacío.")
+    limit = max(1, min(int(limit), 50))
+    url = "https://api.mouser.com/api/v1/search/partnumber"
+    url += "?" + urllib.parse.urlencode({"apiKey": api_key})
+    payload = {
+        "SearchByPartRequest": {
+            "mouserPartNumber": part_number,
+            "partSearchOptions": "Exact",
+        }
+    }
+    response = _request_json(url, method="POST", payload=payload, opener=opener)
+    search_results = response.get("SearchResults") or {}
+    errors = response.get("Errors") or search_results.get("Errors") or []
+    if errors:
+        messages = "; ".join(
+            _as_text(item.get("Message")) or str(item)
+            for item in errors if isinstance(item, dict)
+        )
+        raise SupplierSearchError(messages or "Mouser reportó un error de búsqueda por MPN.")
+
+    products = search_results.get("Parts") or []
+    normalized = [
+        normalize_mouser_product(item, f"MPN EXACTO: {part_number}")
+        for item in products if isinstance(item, dict)
+    ]
+    return [
+        item for item in normalized
+        if (item.get("mpn") or "").strip().casefold() == part_number.casefold()
+        or (item.get("distributor_part_number") or "").strip().casefold() == part_number.casefold()
+    ][:limit]
+
+
 def search_mouser(
     query: str,
     *,
@@ -463,14 +507,22 @@ def _nexar_access_token(
     return str(token)
 
 
-def _nexar_graphql_query(query: str, limit: int, country: str, currency: str) -> str:
+def _nexar_graphql_query(
+    query: str,
+    limit: int,
+    country: str,
+    currency: str,
+    *,
+    exact_mpn: bool = False,
+) -> str:
     # JSON quoting safely escapes all user-entered search characters inside GraphQL strings.
     q = json.dumps(query, ensure_ascii=False)
     country_value = json.dumps(country)
     currency_value = json.dumps(currency)
+    search_field = "supSearchMpn" if exact_mpn else "supSearch"
     return (
         "query SupplierSearch { "
-        f"supSearch(q: {q}, limit: {int(limit)}, country: {country_value}, currency: {currency_value}) {{ "
+        f"{search_field}(q: {q}, limit: {int(limit)}, country: {country_value}, currency: {currency_value}) {{ "
         "hits results { part { mpn shortDescription manufacturer { name } "
         "estimatedFactoryLeadDays sellers(authorizedOnly: true) { company { name } offers { clickUrl inventoryLevel "
         "factoryLeadDays prices { price currency quantity } } } } } } }"
@@ -551,6 +603,7 @@ def search_nexar(
     country: str = "PE",
     currency: str = "USD",
     limit: int = 20,
+    exact_mpn: bool = False,
     opener: Callable[..., Any] | None = None,
 ) -> list[dict[str, Any]]:
     if not client_id or not client_secret:
@@ -560,7 +613,9 @@ def search_nexar(
     limit = max(1, min(int(limit), 50))
     token = _nexar_access_token(client_id, client_secret, opener=opener)
     payload = {
-        "query": _nexar_graphql_query(query, limit, country, currency)
+        "query": _nexar_graphql_query(
+            query, limit, country, currency, exact_mpn=exact_mpn
+        )
     }
     response = _request_json(
         "https://api.nexar.com/graphql",

@@ -14,6 +14,7 @@ from energy_engine.sourcing.supplier_search import (
     map_supplier_attributes_to_canonical,
     provider_status,
     search_mouser,
+    search_mouser_part_number,
     _nexar_graphql_query,
 )
 
@@ -45,7 +46,7 @@ def test_build_parametric_search_query_includes_only_supplied_constraints():
         "interfaz RS-485 aislada",
         {
             "rated_voltage_v": {"value": 5},
-            "maximum_current_a": {"value": 0.25},
+            "rated_current_a": {"value": 0.25},
             "unknown_value": {"value": None},
         },
         "half duplex transceiver",
@@ -288,3 +289,51 @@ def test_nexar_without_seller_offers_keeps_part_level_lead_time():
     assert len(rows) == 1
     assert rows[0]["lead_time_days"] == 21
     assert rows[0]["retrieved_at_utc"]
+
+
+
+def test_mouser_exact_mpn_search_uses_part_number_endpoint_and_filters_exact_result():
+    captured = []
+    payload = {
+        "SearchResults": {
+            "Parts": [
+                {
+                    "Manufacturer": "Texas Instruments",
+                    "ManufacturerPartNumber": "ISO1410DWR",
+                    "MouserPartNumber": "595-ISO1410DWR",
+                    "Description": "Isolated RS-485 transceiver",
+                },
+                {
+                    "Manufacturer": "Texas Instruments",
+                    "ManufacturerPartNumber": "ISO1410DWRQ1",
+                    "MouserPartNumber": "595-ISO1410DWRQ1",
+                    "Description": "Automotive isolated RS-485 transceiver",
+                },
+            ],
+        }
+    }
+    results = search_mouser_part_number(
+        "ISO1410DWR",
+        api_key="test-key",
+        opener=_opener_for(payload, captured),
+    )
+    request, _ = captured[0]
+    body = json.loads(request.data.decode("utf-8"))
+    assert request.method == "POST"
+    assert "/api/v1/search/partnumber?" in request.full_url
+    assert body["SearchByPartRequest"]["mouserPartNumber"] == "ISO1410DWR"
+    assert body["SearchByPartRequest"]["partSearchOptions"] == "Exact"
+    assert len(results) == 1
+    assert results[0]["mpn"] == "ISO1410DWR"
+
+
+def test_nexar_exact_mpn_query_uses_mpn_matching_operation():
+    query = _nexar_graphql_query(
+        "ISO1410DWR",
+        limit=5,
+        country="PE",
+        currency="USD",
+        exact_mpn=True,
+    )
+    assert 'supSearchMpn(q: "ISO1410DWR"' in query
+    assert "supSearch(" not in query

@@ -80,3 +80,8 @@ A manually registered quote is declared commercial evidence only. It does not ve
 Results with the same manufacturer and MPN are grouped as one component identity. Each distributor/API/manual quote remains a separate offer under that identity, including seller, distributor SKU, stock, price breaks, currency, lead time, quote reference and UTC retrieval time. This makes alternative vendors comparable without duplicating the physical component in the BOM.
 
 Inverse calculations for series-module count, parallel-string count and battery module/string counts are treated as discrete decisions. When an algebraic inverse produces a non-integer value, the engine presents the adjacent integer candidates and does not propagate a fractional physical count. The operator must select an available integer candidate; the engine then recalculates the forward equations and records the selected count as an inferred design decision, not as an OEM specification.
+
+
+## Exact manufacturer part-number lookup
+
+The page separates an optional **exact MPN** input from free-text keyword search. When supplied, the Mouser adapter calls the part-number endpoint with exact matching and filters the response again against the requested MPN/distributor part number. Nexar uses `supSearchMpn` for a known MPN and `supSearch` for description/category/partial-number discovery. Electrical constraints are still evaluated after retrieval; an exact part-number match does not by itself establish compatibility.
