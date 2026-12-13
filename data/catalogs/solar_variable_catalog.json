@@ -2230,6 +2230,211 @@
       "description": "Tensión mínima que llega al inversor tras caída en cables y respuesta de batería/BMS; debe superar el umbral de entrada del inversor.",
       "variable_class": "E",
       "class_label": "Calculado"
+    },
+    {
+      "id": "converter_power_balance",
+      "label": "Balance de potencia de convertidor",
+      "unit": "W",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module",
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "electrical_load"
+      ],
+      "equation_refs": [
+        "EQ-CONV-001"
+      ],
+      "resolution_policy": "CALCULATE_FROM_EQUATION",
+      "description": "Balance de potencia entrada/salida.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "ac_active_power_w",
+      "label": "Potencia activa AC calculada",
+      "unit": "W",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module",
+        "mppt_controller",
+        "inverter",
+        "hybrid_inverter",
+        "electrical_load"
+      ],
+      "equation_refs": [
+        "EQ-AC-001"
+      ],
+      "resolution_policy": "CALCULATE_FROM_EQUATION",
+      "description": "Potencia activa calculada desde tensión, corriente, fases y factor de potencia.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "dc_voltage_drop_v",
+      "label": "Caída de tensión DC",
+      "unit": "V",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "cable",
+        "dc_cable",
+        "ac_cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-001"
+      ],
+      "resolution_policy": "CALCULATE_FROM_EQUATION",
+      "description": "Caída de tensión calculada en conductor ida/retorno.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "cable_loss_w",
+      "label": "Pérdida resistiva de cable",
+      "unit": "W",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "cable",
+        "dc_cable",
+        "ac_cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-002"
+      ],
+      "resolution_policy": "CALCULATE_FROM_EQUATION",
+      "description": "Pérdida por efecto Joule.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "motor_input_power_w",
+      "label": "Potencia eléctrica de entrada a motor",
+      "unit": "W",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "ac_motor",
+        "electrical_load"
+      ],
+      "equation_refs": [
+        "EQ-LOAD-001"
+      ],
+      "resolution_policy": "CALCULATE_FROM_EQUATION",
+      "description": "Potencia de entrada aproximada desde potencia mecánica y eficiencia.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "net_present_cost_pen",
+      "label": "Coste presente neto",
+      "unit": "PEN",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module",
+        "battery",
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-ECON-001"
+      ],
+      "resolution_policy": "CALCULATE_FROM_EQUATION",
+      "description": "Coste de ciclo de vida descontado.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "lcoe_pen_kwh",
+      "label": "Coste nivelado de energía",
+      "unit": "PEN/kWh",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module",
+        "battery",
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-ECON-002"
+      ],
+      "resolution_policy": "CALCULATE_FROM_EQUATION",
+      "description": "Coste nivelado según frontera energética definida.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "forecast_energy_quantile_envelope_kwh",
+      "label": "Envolvente marginal de energía pronosticada",
+      "unit": "kWh",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "pv_module",
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [
+        "EQ-FCST-001"
+      ],
+      "resolution_policy": "CALCULATE_FROM_EQUATION",
+      "description": "Suma por cuantiles horarios; no es cuantil agregado conjunto.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "ac_single_phase_voltage_change_v",
+      "label": "Variación de tensión AC monofásica",
+      "unit": "V",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "cable",
+        "dc_cable",
+        "ac_cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-005"
+      ],
+      "resolution_policy": "CALCULATE_FROM_EQUATION",
+      "description": "Variación fasorial aproximada de tensión monofásica, con signo.",
+      "variable_class": "E",
+      "class_label": "Calculado"
+    },
+    {
+      "id": "ac_three_phase_voltage_change_v",
+      "label": "Variación de tensión AC trifásica equilibrada",
+      "unit": "V",
+      "source_role": "calculated",
+      "extract_from_datasheet": false,
+      "editable_by_user": false,
+      "component_types": [
+        "cable",
+        "dc_cable",
+        "ac_cable"
+      ],
+      "equation_refs": [
+        "EQ-CABLE-006"
+      ],
+      "resolution_policy": "CALCULATE_FROM_EQUATION",
+      "description": "Variación fasorial aproximada de tensión línea-línea en sistema equilibrado, con signo.",
+      "variable_class": "E",
+      "class_label": "Calculado"
     }
   ],
   "classification": {

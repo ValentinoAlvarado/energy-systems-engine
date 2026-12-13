@@ -245,7 +245,7 @@ def derive_selected_component_constraints(
                     "variable_id": "battery_modules_series_count",
                     "operator": "==",
                     "value": 1,
-                    "unit": "—",
+                    "unit": "1",
                     "severity": "HARD",
                     "source": "OEM_VOLTAGE_INTERSECTION",
                     "source_reference": "EPEVER IPower-Plus User Manual V3.4, IP500-12 input range 10.8–16.0 V; LiTech LP12100GB001, 10.0–14.6 V",
