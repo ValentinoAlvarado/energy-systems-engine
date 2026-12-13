@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from apps.web.views import inverse_design
 
 
-def test_ng_demo_seed_preselects_five_electrical_roles_and_enriches_legacy_records(monkeypatch):
+def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypatch):
     state = {
         "ese_components": {},
         "ese_project": {},
@@ -12,10 +12,10 @@ def test_ng_demo_seed_preselects_five_electrical_roles_and_enriches_legacy_recor
 
     added, existing = inverse_design._seed_reference_case()
 
-    assert added == 5
+    assert added == 6
     assert existing == 0
     components = state["ese_components"]
-    assert len(components) == 5
+    assert len(components) == 6
     assert "NG165:DAQ-001" not in components
     assert "inverse-anchor-embedded_devkit" not in state
 
@@ -25,6 +25,7 @@ def test_ng_demo_seed_preselects_five_electrical_roles_and_enriches_legacy_recor
         "battery_bank": "NG165:BESS-001",
         "inverter_main": "NG165:INV-001",
         "ac_meter": "NG165:MTR-AC-001",
+        "electrical_load": "NG165:LOAD-AC-001",
     }
     for slot_id, component_id in expected_slots.items():
         assert state[f"inverse-anchor-{slot_id}"] == component_id
@@ -36,6 +37,22 @@ def test_ng_demo_seed_preselects_five_electrical_roles_and_enriches_legacy_recor
     assert components["NG165:INV-001"]["image_status"] == "FAMILY_VARIANT_REFERENCE"
     assert components["NG165:MPPT-001"]["connectivity_profiles"][0]["verification_status"] == "UNVERIFIED"
     assert components["NG165:MTR-AC-001"]["connectivity_profiles"][0]["protocol"] == "Modbus RTU"
+
+    load = components["NG165:LOAD-AC-001"]
+    assert load["component_type_id"] == "electrical_load"
+    assert load["selection_status"] == "SELECTED"
+    load_attributes = {item.get("name"): item for item in load["attributes"]}
+    assert load_attributes["rated_power_w"]["value"] == 100
+    assert load_attributes["rated_power_w"]["verification_status"] == "VERIFIED_FROM_OEM"
+    assert load_attributes["ac_voltage_v"]["value"] == 220
+    assert load_attributes["ac_voltage_v"]["verification_status"] == "VERIFIED_FROM_OEM"
+    assert load_attributes["power_factor"]["value"] == 1.0
+    assert load_attributes["power_factor"]["verification_status"] == "PROJECT_ASSUMPTION"
+    assert load["oem_verification_status"] == "VERIFIED_FROM_OEM"
+    assert load["product_code"] == "920056542905"
+    assert load["procurement_status"] == "RETAILER_LISTS_IN_STOCK_NOT_PURCHASED_CONFIRM_AT_CHECKOUT"
+    assert load["supplier_source_url"].startswith("https://globaltec.com.pe/")
+    assert load["manufacturer_source_url"].startswith("https://www.signify.com/")
 
     pv_attributes = {
         item.get("name"): item for item in components["NG165:PV-MOD-001"]["attributes"]
@@ -105,7 +122,7 @@ def test_ng_demo_seed_preselects_five_electrical_roles_and_enriches_legacy_recor
     added_again, existing_again = inverse_design._seed_reference_case()
 
     assert added_again == 0
-    assert existing_again == 5
+    assert existing_again == 6
     assert state["inverse-anchor-pv_module"] == "USER:PV"
     assert components["USER:PV"]["image_url"] == "https://example.invalid/user-owned-image.png"
     assert components["NG165:BESS-001"]["image_status"] == "EXACT_IMAGE_PENDING"

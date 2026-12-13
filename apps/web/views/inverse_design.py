@@ -61,6 +61,7 @@ _COMPONENT_TYPE_BY_ASSET = {
     "battery": "battery",
     "inverter_dc_ac": "inverter",
     "ac_energy_meter": "ac_meter",
+    "electrical_load": "electrical_load",
 }
 _ATTRIBUTE_MAP = {
     "maximum_power_w": ("maximum_power_w", "W"),
@@ -68,6 +69,8 @@ _ATTRIBUTE_MAP = {
     "nominal_capacity_ah": ("capacity_ah", "Ah"),
     "continuous_ac_power_w": ("inverter_continuous_power_w", "W"),
     "surge_ac_power_w": ("inverter_surge_power_w", "W"),
+    "rated_power_w": ("rated_power_w", "W"),
+    "ac_voltage_v": ("ac_voltage_v", "V"),
 }
 _ROLE_SLOTS = (
     # 01 · Generación FV.
@@ -747,6 +750,7 @@ def _seed_reference_case() -> tuple[int, int]:
                 "component_type_id": component_type,
                 "manufacturer": asset.get("manufacturer"),
                 "model": asset.get("model"),
+                "product_code": asset.get("product_code"),
                 "technology": declared_ratings.get("chemistry"),
                 "quantity": 1,
                 "description": asset.get("notes", ""),
@@ -756,6 +760,10 @@ def _seed_reference_case() -> tuple[int, int]:
                 "document_ids": [],
                 "record_status": "REGISTERED_UNVERIFIED",
                 "selection_status": asset.get("selection_status", "SELECTED"),
+                "oem_verification_status": asset.get("oem_verification_status"),
+                "procurement_status": asset.get("procurement_status"),
+                "supplier_source_url": asset.get("supplier_source_url"),
+                "manufacturer_source_url": asset.get("manufacturer_source_url"),
             }
             components[component_id] = component
             added += 1
@@ -768,9 +776,14 @@ def _seed_reference_case() -> tuple[int, int]:
             component.setdefault("component_type_id", component_type)
             component.setdefault("manufacturer", asset.get("manufacturer"))
             component.setdefault("model", asset.get("model"))
+            component.setdefault("product_code", asset.get("product_code"))
             component.setdefault("technology", declared_ratings.get("chemistry"))
             component.setdefault("quantity", 1)
             component.setdefault("description", asset.get("notes", ""))
+            component.setdefault("oem_verification_status", asset.get("oem_verification_status"))
+            component.setdefault("procurement_status", asset.get("procurement_status"))
+            component.setdefault("supplier_source_url", asset.get("supplier_source_url"))
+            component.setdefault("manufacturer_source_url", asset.get("manufacturer_source_url"))
 
         raw_attributes = component.get("attributes")
         if raw_attributes is None:
@@ -879,7 +892,7 @@ def _seed_reference_case() -> tuple[int, int]:
                 ):
                     component[key] = visual[key]
 
-    # Preselect the reference case in its six corresponding cards, but never
+    # Preselect five baseline power/measurement devices plus the temporary AC test load, but never
     # replace an equipment choice the user has already made in this session.
     reference_slots = {
         "PV-MOD-001": "pv_module",
@@ -887,6 +900,7 @@ def _seed_reference_case() -> tuple[int, int]:
         "BESS-001": "battery_bank",
         "INV-001": "inverter_main",
         "MTR-AC-001": "ac_meter",
+        "LOAD-AC-001": "electrical_load",
     }
     quantity_by_slot = st.session_state.setdefault("inverse_component_quantities", {})
     for asset_id, slot_id in reference_slots.items():
@@ -3098,7 +3112,7 @@ def render_inverse_design_page() -> None:
     reference_col, action_col = st.columns([4, 1.35], vertical_alignment="center")
     with reference_col:
         st.markdown("**Caso de referencia · NG-DEMO-165**")
-        st.caption("5 equipos comerciales seleccionados · materiales y protecciones por cerrar")
+        st.caption("5 equipos de potencia/medición + 1 carga AC experimental de 100 W")
     with action_col:
         if st.button(
             "Cargar / restaurar",
@@ -3155,7 +3169,7 @@ def render_inverse_design_page() -> None:
             )
 
     if not components:
-        st.info("Importa NG-DEMO-165 para cargar los cinco equipos seleccionados, o registra equipos propios en el catálogo.")
+        st.info("Importa NG-DEMO-165 para cargar cinco equipos base y la lámpara experimental de 100 W, o registra otros componentes.")
     else:
         st.subheader("Arquitectura eléctrica · secuencia de potencia")
         st.markdown(

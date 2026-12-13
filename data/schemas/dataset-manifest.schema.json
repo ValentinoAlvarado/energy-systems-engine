@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://energy-systems-engine.local/schemas/dataset-manifest.schema.json",
+  "title": "ESE Dataset Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset_id",
+    "dataset_version",
+    "tenant_id",
+    "project_id",
+    "site_ids",
+    "system_ids",
+    "experiment_ids",
+    "created_at_utc",
+    "source_layer",
+    "time_range",
+    "variables",
+    "row_count",
+    "quality_summary",
+    "split_policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "dataset_id": {
+      "type": "string"
+    },
+    "dataset_version": {
+      "type": "string"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "site_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "system_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "experiment_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "created_at_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "source_layer": {
+      "enum": [
+        "RAW",
+        "VALIDATED",
+        "CURATED",
+        "FEATURE_VIEW"
+      ]
+    },
+    "storage_uri": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "time_range": {
+      "type": "object",
+      "required": [
+        "start_utc",
+        "end_utc"
+      ],
+      "properties": {
+        "start_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "end_utc": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        }
+      }
+    },
+    "variables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "variable_id",
+          "unit",
+          "origin"
+        ],
+        "properties": {
+          "variable_id": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "MEASURED",
+              "CALCULATED",
+              "INFERRED",
+              "ASSUMED",
+              "SYNTHETIC"
+            ]
+          }
+        }
+      }
+    },
+    "row_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "quality_summary": {
+      "type": "object",
+      "properties": {
+        "valid_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "missing_fraction": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "suspect_rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicate_timestamps": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "target_definition": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "split_policy": {
+      "enum": [
+        "TIME_BLOCKED",
+        "SITE_HOLDOUT",
+        "SYSTEM_HOLDOUT",
+        "TIME_AND_SYSTEM_HOLDOUT",
+        "NOT_DEFINED"
+      ]
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

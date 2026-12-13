@@ -1,0 +1,606 @@
+{
+  "schema_version": "1.0.0",
+  "title": "ESE Canonical Telemetry Variable Catalog",
+  "description": "Manufacturer-neutral variables used to normalize telemetry, experiment inputs and derived observations across energy systems. Instrument-native signal/register names map to these stable variable_id values.",
+  "units_policy": "Use the canonical unit in each entry. Preserve raw instrument value/unit and conversion provenance before writing canonical value/unit.",
+  "sign_conventions": {
+    "battery_current_a": "positive = current into battery (charging); negative = current out of battery (discharging)",
+    "dc_bus_current_a": "positive = current from BESS towards DC bus/inverter; negative = reverse direction",
+    "ac_active_power_w": "for the off-grid inverter output boundary, positive = inverter supplying AC loads"
+  },
+  "missing_data_policy": "Missing observations remain absent/null with quality flags. Never replace missing sensor values with zero.",
+  "variables": [
+    {
+      "variable_id": "ac_voltage_v",
+      "display_name": "Tensión AC RMS",
+      "canonical_unit": "V",
+      "dimension": "voltage",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "AC meter / power analyzer"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [
+        "EQ-AC-001"
+      ],
+      "semantic_definition": "Tensión RMS medida en la frontera o rama identificada."
+    },
+    {
+      "variable_id": "ac_current_a",
+      "display_name": "Corriente AC RMS",
+      "canonical_unit": "A",
+      "dimension": "current",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "AC meter / current sensor"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [
+        "EQ-AC-001"
+      ],
+      "semantic_definition": "Corriente RMS; registrar fase/ramal en el contexto de la observación."
+    },
+    {
+      "variable_id": "ac_active_power_w",
+      "display_name": "Potencia activa AC",
+      "canonical_unit": "W",
+      "dimension": "power",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "AC meter / power analyzer"
+      ],
+      "allowed_origins": [
+        "MEASURED",
+        "CALCULATED"
+      ],
+      "equation_refs": [
+        "EQ-AC-001"
+      ],
+      "semantic_definition": "Potencia activa en la frontera indicada; positive means inverter-to-load for the off-grid output boundary."
+    },
+    {
+      "variable_id": "ac_reactive_power_var",
+      "display_name": "Potencia reactiva AC",
+      "canonical_unit": "var",
+      "dimension": "power",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "AC meter / power analyzer"
+      ],
+      "allowed_origins": [
+        "MEASURED",
+        "CALCULATED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Potencia reactiva; conservar convención inductiva/capacitiva en provenance."
+    },
+    {
+      "variable_id": "ac_apparent_power_va",
+      "display_name": "Potencia aparente AC",
+      "canonical_unit": "VA",
+      "dimension": "power",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "AC meter / power analyzer"
+      ],
+      "allowed_origins": [
+        "MEASURED",
+        "CALCULATED"
+      ],
+      "equation_refs": [
+        "EQ-AC-001"
+      ],
+      "semantic_definition": "Potencia aparente calculada o medida."
+    },
+    {
+      "variable_id": "ac_power_factor",
+      "display_name": "Factor de potencia AC",
+      "canonical_unit": "1",
+      "dimension": "dimensionless",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "AC meter / power analyzer"
+      ],
+      "allowed_origins": [
+        "MEASURED",
+        "CALCULATED",
+        "ASSUMED"
+      ],
+      "equation_refs": [
+        "EQ-AC-001"
+      ],
+      "semantic_definition": "Indicar leading/lagging y método del instrumento cuando esté disponible."
+    },
+    {
+      "variable_id": "ac_frequency_hz",
+      "display_name": "Frecuencia AC",
+      "canonical_unit": "Hz",
+      "dimension": "frequency",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "AC meter / power analyzer"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Frecuencia fundamental reportada por el instrumento."
+    },
+    {
+      "variable_id": "ac_active_energy_wh",
+      "display_name": "Energía activa AC acumulada",
+      "canonical_unit": "Wh",
+      "dimension": "energy",
+      "data_type": "numeric",
+      "temporal_kind": "CUMULATIVE_COUNTER",
+      "default_aggregation": "counter_delta",
+      "typical_sources": [
+        "AC meter"
+      ],
+      "allowed_origins": [
+        "MEASURED",
+        "CALCULATED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Contador acumulativo; tratar rollover/reset antes de derivar incrementos."
+    },
+    {
+      "variable_id": "pv_voltage_v",
+      "display_name": "Tensión DC del generador FV",
+      "canonical_unit": "V",
+      "dimension": "voltage",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "MPPT telemetry / DC meter"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [
+        "EQ-PV-004",
+        "EQ-PV-007"
+      ],
+      "semantic_definition": "Tensión en el punto de medida PV identificado."
+    },
+    {
+      "variable_id": "pv_current_a",
+      "display_name": "Corriente DC del generador FV",
+      "canonical_unit": "A",
+      "dimension": "current",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "MPPT telemetry / DC meter"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [
+        "EQ-PV-005",
+        "EQ-PV-008"
+      ],
+      "semantic_definition": "Corriente en la frontera PV identificada."
+    },
+    {
+      "variable_id": "pv_power_w",
+      "display_name": "Potencia DC del generador FV",
+      "canonical_unit": "W",
+      "dimension": "power",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "MPPT telemetry / DC meter"
+      ],
+      "allowed_origins": [
+        "MEASURED",
+        "CALCULATED"
+      ],
+      "equation_refs": [
+        "EQ-PV-006"
+      ],
+      "semantic_definition": "Potencia en la frontera PV; marcar CALCULATED si se obtiene como V×I."
+    },
+    {
+      "variable_id": "battery_voltage_v",
+      "display_name": "Tensión terminal de batería",
+      "canonical_unit": "V",
+      "dimension": "voltage",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "BMS / DC meter"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [
+        "EQ-BAT-001",
+        "EQ-INV-001"
+      ],
+      "semantic_definition": "Tensión medida en bornes y bajo la condición de carga indicada."
+    },
+    {
+      "variable_id": "battery_current_a",
+      "display_name": "Corriente de batería con signo",
+      "canonical_unit": "A",
+      "dimension": "current",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "BMS / DC meter"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [
+        "EQ-BAT-002",
+        "EQ-BAT-003"
+      ],
+      "semantic_definition": "Convención canónica: positiva hacia dentro de batería (carga), negativa hacia fuera (descarga); documentar cualquier transformación de signo."
+    },
+    {
+      "variable_id": "battery_charge_current_a",
+      "display_name": "Corriente de carga de batería",
+      "canonical_unit": "A",
+      "dimension": "current",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "MPPT telemetry / BMS"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [
+        "EQ-MPPT-001",
+        "EQ-MPPT-002"
+      ],
+      "semantic_definition": "Magnitud de corriente de carga; no usar como sustituto de la corriente firmada si existe descarga."
+    },
+    {
+      "variable_id": "battery_soc_pct",
+      "display_name": "Estado de carga BESS",
+      "canonical_unit": "%",
+      "dimension": "ratio",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "last",
+      "typical_sources": [
+        "BMS"
+      ],
+      "allowed_origins": [
+        "MEASURED",
+        "INFERRED"
+      ],
+      "equation_refs": [
+        "EQ-BAT-002",
+        "EQ-BAT-004"
+      ],
+      "semantic_definition": "SOC reportado por BMS o estimado; origin debe distinguir ambos."
+    },
+    {
+      "variable_id": "battery_temperature_c",
+      "display_name": "Temperatura de batería",
+      "canonical_unit": "°C",
+      "dimension": "temperature",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "BMS / temperature sensor"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Temperatura con ubicación/celda/sensor identificados."
+    },
+    {
+      "variable_id": "bms_charge_limit_a",
+      "display_name": "Límite de corriente de carga BMS",
+      "canonical_unit": "A",
+      "dimension": "current",
+      "data_type": "numeric",
+      "temporal_kind": "STATE",
+      "default_aggregation": "last",
+      "typical_sources": [
+        "BMS"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Límite dinámico publicado por el BMS; no confundir con corriente real."
+    },
+    {
+      "variable_id": "bms_discharge_limit_a",
+      "display_name": "Límite de corriente de descarga BMS",
+      "canonical_unit": "A",
+      "dimension": "current",
+      "data_type": "numeric",
+      "temporal_kind": "STATE",
+      "default_aggregation": "last",
+      "typical_sources": [
+        "BMS"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Límite dinámico publicado por el BMS; no confundir con corriente real."
+    },
+    {
+      "variable_id": "bms_alarm_state",
+      "display_name": "Estado de alarma BMS",
+      "canonical_unit": "1",
+      "dimension": "categorical",
+      "data_type": "categorical",
+      "temporal_kind": "STATE",
+      "default_aggregation": "last",
+      "typical_sources": [
+        "BMS"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Código/estado OEM; mantener diccionario de códigos por fabricante y firmware."
+    },
+    {
+      "variable_id": "dc_bus_voltage_v",
+      "display_name": "Tensión del bus DC",
+      "canonical_unit": "V",
+      "dimension": "voltage",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "DC meter / voltage sensor"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Tensión en la frontera DC definida."
+    },
+    {
+      "variable_id": "dc_bus_current_a",
+      "display_name": "Corriente del bus DC con signo",
+      "canonical_unit": "A",
+      "dimension": "current",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "DC meter / current sensor"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Convención canónica: positiva desde BESS hacia el bus/inversor."
+    },
+    {
+      "variable_id": "dc_bus_power_w",
+      "display_name": "Potencia del bus DC",
+      "canonical_unit": "W",
+      "dimension": "power",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "DC meter / voltage-current sensors"
+      ],
+      "allowed_origins": [
+        "MEASURED",
+        "CALCULATED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Marcar CALCULATED cuando se derive de V×I."
+    },
+    {
+      "variable_id": "dc_energy_wh",
+      "display_name": "Energía DC acumulada",
+      "canonical_unit": "Wh",
+      "dimension": "energy",
+      "data_type": "numeric",
+      "temporal_kind": "CUMULATIVE_COUNTER",
+      "default_aggregation": "counter_delta",
+      "typical_sources": [
+        "DC energy meter"
+      ],
+      "allowed_origins": [
+        "MEASURED",
+        "CALCULATED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Contador acumulativo; resolver rollover/reset."
+    },
+    {
+      "variable_id": "controller_temperature_c",
+      "display_name": "Temperatura del controlador MPPT",
+      "canonical_unit": "°C",
+      "dimension": "temperature",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "MPPT telemetry"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Lectura reportada por el controlador; ubicación térmica interna según OEM."
+    },
+    {
+      "variable_id": "controller_state",
+      "display_name": "Estado operativo MPPT",
+      "canonical_unit": "1",
+      "dimension": "categorical",
+      "data_type": "categorical",
+      "temporal_kind": "STATE",
+      "default_aggregation": "last",
+      "typical_sources": [
+        "MPPT telemetry"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Código de estado según mapa OEM y revisión de firmware."
+    },
+    {
+      "variable_id": "poa_irradiance_w_m2",
+      "display_name": "Irradiancia en plano del arreglo",
+      "canonical_unit": "W/m²",
+      "dimension": "irradiance",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "Pyranometer / reference cell"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [
+        "EQ-PV-002",
+        "EQ-PV-006"
+      ],
+      "semantic_definition": "Debe registrar orientación, inclinación, calibración y ubicación."
+    },
+    {
+      "variable_id": "module_temperature_c",
+      "display_name": "Temperatura del módulo FV",
+      "canonical_unit": "°C",
+      "dimension": "temperature",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "Backsheet temperature sensor"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [
+        "EQ-PV-003",
+        "EQ-PV-007"
+      ],
+      "semantic_definition": "Medida de módulo; no sustituir por temperatura ambiente."
+    },
+    {
+      "variable_id": "ambient_temperature_c",
+      "display_name": "Temperatura ambiente",
+      "canonical_unit": "°C",
+      "dimension": "temperature",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "Ambient temperature sensor"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Registrar ubicación y protección radiativa del sensor."
+    },
+    {
+      "variable_id": "commanded_load_power_w",
+      "display_name": "Potencia AC ordenada a la carga",
+      "canonical_unit": "W",
+      "dimension": "power",
+      "data_type": "numeric",
+      "temporal_kind": "COMMAND",
+      "default_aggregation": "last",
+      "typical_sources": [
+        "Experiment controller / manual event"
+      ],
+      "allowed_origins": [
+        "ASSUMED",
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Consigna de ensayo, no potencia medida; contrastar con ac_active_power_w."
+    },
+    {
+      "variable_id": "load_state",
+      "display_name": "Estado de conexión de carga",
+      "canonical_unit": "1",
+      "dimension": "categorical",
+      "data_type": "categorical",
+      "temporal_kind": "STATE",
+      "default_aggregation": "last",
+      "typical_sources": [
+        "Experiment event log / contact auxiliary"
+      ],
+      "allowed_origins": [
+        "MEASURED",
+        "ASSUMED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Registrar ON/OFF y método de confirmación."
+    },
+    {
+      "variable_id": "inverter_temperature_c",
+      "display_name": "Temperatura del inversor",
+      "canonical_unit": "°C",
+      "dimension": "temperature",
+      "data_type": "numeric",
+      "temporal_kind": "INSTANTANEOUS",
+      "default_aggregation": "time_weighted_mean",
+      "typical_sources": [
+        "Inverter telemetry / temperature sensor"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "No hay lectura nativa confirmada en el MPN actual."
+    },
+    {
+      "variable_id": "inverter_state",
+      "display_name": "Estado operativo del inversor",
+      "canonical_unit": "1",
+      "dimension": "categorical",
+      "data_type": "categorical",
+      "temporal_kind": "STATE",
+      "default_aggregation": "last",
+      "typical_sources": [
+        "Inverter telemetry / event log"
+      ],
+      "allowed_origins": [
+        "MEASURED"
+      ],
+      "equation_refs": [],
+      "semantic_definition": "Código de estado de firmware/revisión; no inferirlo desde potencia."
+    }
+  ]
+}

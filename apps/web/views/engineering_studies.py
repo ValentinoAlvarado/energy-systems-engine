@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+from pathlib import Path
 from typing import Any
 
 import pandas as pd
@@ -106,7 +107,7 @@ def render_engineering_studies_page() -> None:
     tabs = st.tabs([
         "Conductores y protecciones", "BESS y motores", "Tierra y SPD",
         "Térmico OEM", "BOM y economía", "Normativa y cumplimiento",
-        "Secuencia eléctrica y materiales",
+        "Secuencia eléctrica y materiales", "Experimento & datos AI/ML",
     ])
 
     with tabs[0]:
@@ -584,6 +585,85 @@ def render_engineering_studies_page() -> None:
             file_name="ng-demo-165-electrical-material-sequence.json",
             mime="application/json",
         )
+
+    with tabs[7]:
+        st.subheader("Demostrador de producto y contratos de datos")
+        st.caption(
+            "La carga patrón demuestra el flujo de aplicación: gemelo eléctrico, experimento reproducible, "
+            "adquisición trazable y reconciliación modelo–medición."
+        )
+        repository_root = Path(__file__).resolve().parents[3]
+        case_root = repository_root / "data" / "reference_cases" / "ng-demo-165"
+        experiment_path = case_root / "experiments" / "ac-load-step-100w.json"
+        baseline_path = case_root / "device_selection_baseline.json"
+        try:
+            experiment = json.loads(experiment_path.read_text(encoding="utf-8"))
+            case_baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
+            experiment_spec = case_baseline["experimental_load_test"]
+        except (OSError, json.JSONDecodeError, KeyError) as exc:
+            st.error(f"No se pudo cargar la especificación del experimento: {exc}")
+        else:
+            readiness = experiment_spec["data_readiness"]
+            metrics = st.columns(4)
+            metrics[0].metric("Carga patrón", "100 W")
+            metrics[1].metric("Etapa activa", "900 s")
+            metrics[2].metric("Energía ideal", "25 Wh")
+            metrics[3].metric("Dataset medido", "0 observaciones")
+            st.info(
+                "Experimento PLANNED: contratos y secuencia definidos; todavía no ejecutado "
+                "y sin mediciones reales registradas."
+            )
+            st.markdown("**Secuencia de ensayo**")
+            st.dataframe(pd.DataFrame(experiment["load_schedule"]), width="stretch", hide_index=True)
+            st.markdown("**Cobertura de adquisición por frontera eléctrica**")
+            st.dataframe(pd.DataFrame(experiment_spec["measurement_coverage"]), width="stretch", hide_index=True)
+            st.markdown("**Plan de adquisición por instrumento**")
+            st.dataframe(
+                pd.DataFrame([
+                    {
+                        "Activo": stream["asset_id"],
+                        "Instrumento": stream.get("instrument_model") or "No seleccionado",
+                        "Variables": ", ".join(stream["canonical_variable_ids"]),
+                        "Estado": stream["status"],
+                        "Cadencia verificada (s)": stream.get("verified_sample_interval_s"),
+                    }
+                    for stream in experiment["measurement_plan"]
+                ]),
+                width="stretch",
+                hide_index=True,
+            )
+            st.markdown("**Estado de preparación de datos**")
+            st.json(readiness)
+            st.markdown(
+                "**Jerarquía de identidad:** `tenant → project → site → system → asset → signal`  
+"
+                "**Capas:** RAW → VALIDATED → CURATED → FEATURE_VIEW"
+            )
+            st.caption(
+                "Cada observación debe registrar timestamp UTC, unidad, origen (MEASURED/CALCULATED/"
+                "INFERRED/ASSUMED/SYNTHETIC), calidad, instrumento, calibración y procedencia. "
+                "Los datos sintéticos nunca se presentan como mediciones."
+            )
+            st.download_button(
+                "Exportar especificación del experimento (JSON)",
+                data=json.dumps(experiment, ensure_ascii=False, indent=2),
+                file_name="ng-demo-165-ac-load-step-experiment.json",
+                mime="application/json",
+            )
+            st.download_button(
+                "Exportar cobertura de telemetría (JSON)",
+                data=json.dumps(
+                    {
+                        "data_contract_versions": case_baseline["product_demonstrator"]["data_contract_versions"],
+                        "measurement_coverage": experiment_spec["measurement_coverage"],
+                        "data_readiness": readiness,
+                    },
+                    ensure_ascii=False,
+                    indent=2,
+                ),
+                file_name="ng-demo-165-telemetry-coverage.json",
+                mime="application/json",
+            )
 
     st.divider()
     st.subheader("Expediente técnico del proyecto")

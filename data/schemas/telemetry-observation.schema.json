@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://energy-systems-engine.local/schemas/telemetry-observation.schema.json",
+  "title": "ESE Telemetry Observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tenant_id",
+    "project_id",
+    "site_id",
+    "system_id",
+    "experiment_id",
+    "run_id",
+    "observation_id",
+    "timestamp_utc",
+    "asset_id",
+    "signal_id",
+    "variable_id",
+    "value",
+    "unit",
+    "origin",
+    "quality",
+    "time_sync_status",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "site_id": {
+      "type": "string"
+    },
+    "system_id": {
+      "type": "string"
+    },
+    "experiment_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "observation_id": {
+      "type": "string"
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "asset_id": {
+      "type": "string"
+    },
+    "signal_id": {
+      "type": "string"
+    },
+    "variable_id": {
+      "type": "string"
+    },
+    "value": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "boolean"
+        }
+      ]
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origin": {
+      "enum": [
+        "MEASURED",
+        "CALCULATED",
+        "INFERRED",
+        "ASSUMED",
+        "SYNTHETIC"
+      ]
+    },
+    "quality": {
+      "enum": [
+        "VALID",
+        "SUSPECT",
+        "INVALID",
+        "ESTIMATED",
+        "UNREVIEWED"
+      ]
+    },
+    "uncertainty_abs": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "sample_interval_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "aggregation_window_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "instrument_model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "instrument_serial": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "calibration_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "time_sync_status": {
+      "enum": [
+        "SYNCED_UTC",
+        "HOST_CLOCK_UNVERIFIED",
+        "UNSYNCED",
+        "UNKNOWN"
+      ]
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

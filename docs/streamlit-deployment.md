@@ -96,3 +96,13 @@ Use **Manage app → Cloud logs → Download log**. If the page is blank while l
 ## Deterministic engineering scope
 
 The active design phase closes the electrical power system first: source/load topology, PV string envelope, conductors, protections, battery/inverter coordination, AC distribution and PE. Probabilistic optimization and the embedded controller/hardware redesign are deferred to later phases. See `docs/engineering/electrical_design_sequence.md` and the new **Secuencia eléctrica y materiales** engineering tab.
+
+
+## Product demonstrator and data contracts
+
+NG-DEMO-165 includes the temporary Philips 100 W / 220 V / E27 AC load in its reference case. The engineering studies workspace exposes **Experimento & datos AI/ML**, which shows the planned load sequence, measurement coverage, pending instrument interfaces, and versioned data contracts. The experiment is still PLANNED; no measurement dataset or ML training is claimed. See `docs/product/scalable_energy_application_demo.md`.
+
+
+## Experimento y datos para el producto
+
+La pestaña **Experimento & datos AI/ML** muestra la secuencia de carga, cobertura instrumental y estado de preparación de datos. La ejecución se mantiene PLANNED hasta ejecutar el ensayo; no se incluye dataset ficticio ni se afirma entrenamiento ML. Ver `docs/product/scalable_energy_application_demo.md` y los contratos de `data/schemas/`.
