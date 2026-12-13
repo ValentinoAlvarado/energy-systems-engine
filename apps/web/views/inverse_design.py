@@ -2132,6 +2132,280 @@ def _build_live_selection_preview(
     return preview
 
 
+def _component_attribute_records(component: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    raw = component.get("attributes") or []
+    if isinstance(raw, dict):
+        return {
+            str(name): (dict(value) if isinstance(value, dict) else {"value": value})
+            for name, value in raw.items()
+        }
+    records: dict[str, dict[str, Any]] = {}
+    if isinstance(raw, list):
+        for item in raw:
+            if not isinstance(item, dict):
+                continue
+            name = item.get("attribute_id") or item.get("name") or item.get("id")
+            if name:
+                records[str(name)] = dict(item)
+    return records
+
+
+def _render_component_visual(
+    component: dict[str, Any] | None,
+    *,
+    component_type: str,
+    width: int = 124,
+) -> None:
+    image_url = (component or {}).get("image_url")
+    if isinstance(image_url, str) and image_url.startswith(("https://", "http://")):
+        try:
+            st.image(image_url, width=width)
+        except Exception:
+            image_url = None
+    if not image_url:
+        icons = {
+            "pv_module": "☀️",
+            "mppt_controller": "⚡",
+            "battery": "🔋",
+            "inverter": "〰️",
+            "ac_meter": "▥",
+            "embedded_data_acquisition_devkit": "▦",
+            "rs485_transceiver": "⇄",
+            "bms": "▤",
+            "dc_dc_converter": "↕",
+            "dc_fuse": "⏚",
+            "circuit_breaker": "⊣",
+            "cable": "⌁",
+        }
+        icon = icons.get(component_type, "▦")
+        st.markdown(
+            f"""
+            <div style="
+                height:112px; width:100%; display:flex; align-items:center;
+                justify-content:center; flex-direction:column; gap:4px;
+                background:rgba(128,128,128,.07);
+                border:1px dashed rgba(128,128,128,.32); border-radius:7px;">
+                <div style="font-size:34px">{icon}</div>
+                <div style="font-size:10px; letter-spacing:.05em; opacity:.65">
+                    IMAGEN PENDIENTE
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    caption = (component or {}).get("image_caption")
+    if caption:
+        st.caption(caption)
+    source_url = (component or {}).get("image_source_url")
+    if source_url:
+        st.markdown(f"[Fuente de imagen]({source_url})")
+
+
+def _component_parameter_summary(
+    component: dict[str, Any],
+    slot_id: str,
+) -> list[tuple[str, Any, str, str]]:
+    records = _component_attribute_records(component)
+    definitions = {item.get("id"): item for item in get_attributes()}
+    priorities = {
+        "pv_module": (
+            "maximum_power_w", "vmp_v", "imp_a", "voc_v", "isc_a",
+            "power_tolerance_pct", "maximum_system_voltage_v",
+        ),
+        "mppt_controller": (
+            "charge_current_max_a", "pv_input_voltage_max_v",
+            "pv_short_circuit_current_max_a", "mppt_voltage_min_v",
+            "mppt_voltage_max_v", "battery_voltage_min_v",
+            "battery_voltage_max_v",
+        ),
+        "battery_bank": (
+            "battery_voltage_nominal_v", "battery_voltage_min_v",
+            "battery_voltage_max_v", "capacity_ah", "nominal_energy_kwh",
+            "discharge_current_max_a",
+        ),
+        "inverter_main": (
+            "inverter_continuous_power_w", "inverter_surge_power_w",
+            "inverter_surge_duration_s", "dc_input_voltage_min_v",
+            "dc_input_voltage_max_v", "ac_voltage_v",
+        ),
+        "ac_meter": (
+            "ac_voltage_v", "operating_voltage_min_v",
+            "operating_voltage_max_v", "rated_current_a",
+        ),
+        "embedded_devkit": (
+            "logic_voltage_v", "operating_temperature_min_c",
+            "operating_temperature_max_c",
+        ),
+        "rs485_mppt": (
+            "galvanic_isolation_voltage_v", "logic_voltage_v",
+            "communication_protocol",
+        ),
+        "rs485_ac_meter": (
+            "galvanic_isolation_voltage_v", "logic_voltage_v",
+            "communication_protocol",
+        ),
+    }
+    output: list[tuple[str, Any, str, str]] = []
+    for attribute_id in priorities.get(slot_id, ()):
+        record = records.get(attribute_id)
+        if not record or record.get("value") is None:
+            continue
+        definition = definitions.get(attribute_id, {})
+        output.append((
+            str(definition.get("label") or attribute_id),
+            record.get("value"),
+            str(record.get("unit") or definition.get("unit") or ""),
+            str(record.get("verification_status") or "UNKNOWN"),
+        ))
+        if len(output) >= 4:
+            break
+    return output
+
+
+def _render_design_envelope(
+    selected_component_records: dict[str, dict[str, Any]],
+    constraints: list[dict[str, Any]],
+) -> None:
+    """Show only evidenced OEM windows and explicit user/design bounds."""
+    definitions = {item.get("id"): item for item in get_attributes()}
+    windows: list[dict[str, Any]] = []
+    consumed: set[tuple[str, str]] = set()
+
+    for slot_id, component in selected_component_records.items():
+        records = _component_attribute_records(component)
+        role = next(
+            (label for label, _, candidate_slot in _ROLE_SLOTS if candidate_slot == slot_id),
+            slot_id,
+        )
+        for attribute_id, record in records.items():
+            if record.get("value") is None:
+                continue
+            definition = definitions.get(attribute_id, {})
+            unit = str(record.get("unit") or definition.get("unit") or "")
+            label = str(definition.get("label") or attribute_id)
+            value = record.get("value")
+            status = str(record.get("verification_status") or "UNKNOWN")
+            provenance = record.get("provenance") or {}
+
+            if "_min_" in attribute_id:
+                maximum_id = attribute_id.replace("_min_", "_max_", 1)
+                maximum = records.get(maximum_id)
+                if maximum and maximum.get("value") is not None:
+                    maximum_unit = str(
+                        maximum.get("unit")
+                        or definitions.get(maximum_id, {}).get("unit")
+                        or ""
+                    )
+                    if unit.casefold() == maximum_unit.casefold():
+                        windows.append({
+                            "role": role,
+                            "parameter": re.sub(r"\s*(mínimo|máximo).*", "", label, flags=re.I),
+                            "minimum": value,
+                            "maximum": maximum.get("value"),
+                            "unit": unit,
+                            "status": (
+                                "VERIFIED_FROM_SOURCE"
+                                if status == maximum.get("verification_status") == "VERIFIED_FROM_SOURCE"
+                                else "UNVERIFIED / MIXED"
+                            ),
+                            "source": provenance.get("source_url") or provenance.get("source") or "Ficha pendiente",
+                        })
+                        consumed.add((slot_id, attribute_id))
+                        consumed.add((slot_id, maximum_id))
+                        continue
+
+            if "_max_" in attribute_id:
+                minimum_id = attribute_id.replace("_max_", "_min_", 1)
+                if (slot_id, minimum_id) in consumed:
+                    continue
+                minimum = records.get(minimum_id)
+                if minimum and minimum.get("value") is not None:
+                    continue
+                windows.append({
+                    "role": role,
+                    "parameter": label,
+                    "minimum": None,
+                    "maximum": value,
+                    "unit": unit,
+                    "status": status,
+                    "source": provenance.get("source_url") or provenance.get("source") or "Ficha pendiente",
+                })
+                consumed.add((slot_id, attribute_id))
+                continue
+
+            if "_min_" in attribute_id:
+                windows.append({
+                    "role": role,
+                    "parameter": label,
+                    "minimum": value,
+                    "maximum": None,
+                    "unit": unit,
+                    "status": status,
+                    "source": provenance.get("source_url") or provenance.get("source") or "Ficha pendiente",
+                })
+                consumed.add((slot_id, attribute_id))
+
+    for constraint in constraints:
+        variable_id = constraint.get("variable_id")
+        definition = definitions.get(variable_id, {})
+        operator = constraint.get("operator")
+        if operator == "between":
+            lower, upper = constraint.get("lower"), constraint.get("upper")
+        elif operator in {">=", ">"}:
+            lower, upper = constraint.get("value"), None
+        elif operator in {"<=", "<"}:
+            lower, upper = None, constraint.get("value")
+        else:
+            continue
+        windows.append({
+            "role": "Diseño del proyecto",
+            "parameter": definition.get("label") or variable_id,
+            "minimum": lower,
+            "maximum": upper,
+            "unit": constraint.get("unit") or definition.get("unit") or "",
+            "status": constraint.get("severity") or "HARD",
+            "source": constraint.get("source_reference") or "Límite de usuario",
+        })
+
+    if not windows:
+        st.caption("Sin ventanas numéricas documentadas todavía. No se inventan mínimos ni máximos.")
+        return
+
+    columns = st.columns(3)
+    for index, item in enumerate(windows):
+        lower = "—" if item["minimum"] is None else f"{item['minimum']}"
+        upper = "—" if item["maximum"] is None else f"{item['maximum']}"
+        if item["minimum"] is None:
+            value_text = f"≤ {upper} {item['unit']}".strip()
+        elif item["maximum"] is None:
+            value_text = f"≥ {lower} {item['unit']}".strip()
+        else:
+            value_text = f"{lower} – {upper} {item['unit']}".strip()
+        with columns[index % 3]:
+            with st.container(border=True):
+                st.caption(item["role"])
+                st.markdown(f"**{item['parameter']}**")
+                st.markdown(
+                    f"<div style='font-size:1.15rem;font-weight:650;margin:.1rem 0 .25rem'>"
+                    f"{html.escape(value_text)}</div>",
+                    unsafe_allow_html=True,
+                )
+                status = item["status"]
+                status_label = {
+                    "VERIFIED_FROM_SOURCE": "Fuente OEM",
+                    "UNVERIFIED_CANDIDATE": "Candidato · revisar",
+                    "CANDIDATE": "Candidato",
+                    "HARD": "Límite HARD",
+                    "SOFT": "Límite SOFT",
+                }.get(status, status)
+                st.caption(status_label)
+                source = item.get("source")
+                if isinstance(source, str) and source.startswith(("https://", "http://")):
+                    st.caption(f"[Documento de origen]({source})")
+                else:
+                    st.caption(str(source))
+
+
 def render_inverse_design_page() -> None:
     st.header("Diseñador de sistema")
     st.caption(
