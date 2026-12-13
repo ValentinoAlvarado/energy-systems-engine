@@ -107,6 +107,19 @@ _ROLE_SLOTS = (
     ("Conductor de protección PE", "grounding_conductor", "grounding_conductor"),
     ("Kit de unión equipotencial", "protective_bonding_kit", "protective_bonding_kit"),
 )
+
+# Roles visible in the first pass; all other BOM roles remain available on demand.
+_CORE_ROLE_SLOT_IDS = frozenset({
+    "pv_module",
+    "mppt_controller",
+    "battery_bank",
+    "inverter_main",
+    "ac_meter",
+    "embedded_devkit",
+    "rs485_mppt",
+    "rs485_ac_meter",
+})
+
 _SLOT_SUPPLIER_FAMILY = {
     "pv_module": "Módulo fotovoltaico",
     "mppt_controller": "Controlador MPPT",
@@ -896,7 +909,7 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
             }
             for item in statuses
         ]),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
 
@@ -1001,7 +1014,7 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                 }
                 for attribute_id, rule in automatic_constraints.items()
             ]),
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
     else:
@@ -1043,7 +1056,7 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
                     "Unidad": rule.get("unit") or "—",
                 }
                 for key, rule in current_filters.items()
-            ]), use_container_width=True, hide_index=True)
+            ]), width="stretch", hide_index=True)
             remove_id = st.selectbox(
                 "Filtro manual que se retirará",
                 list(current_filters),
@@ -1219,7 +1232,7 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
         "Buscar alternativas comerciales",
         type="primary",
         key="inverse_supplier_search",
-        use_container_width=True,
+        width="stretch",
     )
     if search_clicked or manual_trigger:
         search_config = {
@@ -1402,10 +1415,10 @@ def _render_supplier_search(result: dict[str, Any] | None) -> None:
             selected_candidate = candidates[selected_index]
             selected_evaluation = evaluations[selected_index]
             if selected_evaluation.get("checks"):
-                st.dataframe(pd.DataFrame(selected_evaluation["checks"]), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(selected_evaluation["checks"]), width="stretch", hide_index=True)
             if selected_candidate.get("unmapped_attributes"):
                 with st.expander("Atributos de proveedor sin mapear"):
-                    st.dataframe(pd.DataFrame(selected_candidate["unmapped_attributes"]), use_container_width=True, hide_index=True)
+                    st.dataframe(pd.DataFrame(selected_candidate["unmapped_attributes"]), width="stretch", hide_index=True)
 
             if st.button("Incorporar como candidato no verificado", key="inverse_supplier_add_candidate"):
                 manufacturer_key = (selected_candidate.get("manufacturer") or "").strip().casefold()
@@ -1697,7 +1710,7 @@ def _render_design_constraints() -> list[dict[str, Any]]:
                 "Límite": target,
                 "Tipo": item.get("severity"),
             })
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
         remove_id = st.selectbox(
             "Restricción a retirar",
             [item["constraint_id"] for item in constraints],
@@ -1854,24 +1867,24 @@ def _render_embedded_electronics_manifest() -> None:
         for key, item in minimum.items():
             rows.append({
                 "Elemento": key.replace("_", " ").title(),
-                "Cantidad": item.get("quantity", "Por determinar"),
+                "Cantidad": str(item.get("quantity") if item.get("quantity") is not None else "Por determinar"),
                 "Tipo de catálogo": item.get("type_id", "—"),
                 "Estado": item.get("status", "SELECCIÓN PENDIENTE"),
                 "Criterios": "; ".join(item.get("requirements", [])),
             })
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
         st.markdown("**Buses de comunicación**")
         st.dataframe(pd.DataFrame([
             {
                 "Equipo": item.get("endpoint"),
                 "Interfaz": item.get("interface"),
-                "Cantidad": item.get("quantity"),
+                "Cantidad": str(item.get("quantity") if item.get("quantity") is not None else "Por determinar"),
                 "Obligatorio": item.get("required"),
                 "Protocolo": item.get("protocol"),
                 "Estado": item.get("status"),
             }
             for item in comms
-        ]), use_container_width=True, hide_index=True)
+        ]), width="stretch", hide_index=True)
         st.markdown("**Reglas de diseño**")
         for rule in manifest.get("bus_rules", []):
             st.write(f"- {rule}")
@@ -2108,6 +2121,11 @@ def render_inverse_design_page() -> None:
     )
 
     components: dict[str, dict[str, Any]] = st.session_state.setdefault("ese_components", {})
+    if st.session_state.pop("inverse_reveal_auxiliary_on_next_run", False):
+        st.session_state["inverse_show_auxiliary_components"] = True
+    if st.session_state.pop("inverse_reveal_supplier_panel_on_next_run", False):
+        st.session_state["inverse_supplier_panel_open"] = True
+
     pending_assignment = st.session_state.pop("inverse_supplier_pending_slot_assignment", None)
     if isinstance(pending_assignment, dict):
         pending_slot = pending_assignment.get("slot_id")
@@ -2116,6 +2134,9 @@ def render_inverse_design_page() -> None:
         if pending_slot in valid_slots and pending_component in components:
             # Set widget state before the corresponding selectbox is instantiated.
             st.session_state[f"inverse-anchor-{pending_slot}"] = pending_component
+            if pending_slot not in _CORE_ROLE_SLOT_IDS:
+                st.session_state["inverse_show_auxiliary_components"] = True
+            st.session_state["inverse_supplier_panel_open"] = True
     with st.expander("Preparar el caso NG-DEMO-165", expanded=not bool(components)):
         st.write(
             "Importa la selección inicial ya registrada en la línea base del proyecto: "
@@ -2141,8 +2162,33 @@ def render_inverse_design_page() -> None:
     if not components:
         st.warning("Primero importa NG-DEMO-165 o registra equipos en el catálogo de componentes.")
     else:
+        show_auxiliary_components = st.checkbox(
+            "Mostrar protecciones, cableado, distribución y hardware auxiliar",
+            value=False,
+            key="inverse_show_auxiliary_components",
+            help=(
+                "Abre los 33 roles auxiliares del BOM. Los equipos seleccionados se "
+                "conservan aunque cierres esta sección."
+            ),
+        )
+        if not show_auxiliary_components:
+            hidden_selected = sum(
+                1
+                for _, _, slot_id in _ROLE_SLOTS
+                if slot_id not in _CORE_ROLE_SLOT_IDS
+                and st.session_state.get(f"inverse-anchor-{slot_id}") in components
+            )
+            st.caption(
+                f"Vista inicial reducida a los equipos principales. "
+                f"{hidden_selected} componente(s) auxiliar(es) ya seleccionado(s) permanecen en el proyecto."
+            )
         columns = st.columns(2)
         for index, (label, component_type, slot_id) in enumerate(_ROLE_SLOTS):
+            if slot_id not in _CORE_ROLE_SLOT_IDS and not show_auxiliary_components:
+                existing_selection = st.session_state.get(f"inverse-anchor-{slot_id}")
+                if existing_selection in components:
+                    selected_ids[slot_id] = existing_selection
+                continue
             compatible = [
                 key for key, item in components.items()
                 if item.get("component_type_id") == component_type
@@ -2267,12 +2313,16 @@ def render_inverse_design_page() -> None:
                         placeholder="Código",
                         key=f"inverse-slot-mpn-{slot_id}",
                     )
-                    if button_col.button("Buscar", key=f"inverse-slot-search-{slot_id}", use_container_width=True):
+                    if button_col.button("Buscar", key=f"inverse-slot-search-{slot_id}", width="stretch"):
                         st.session_state["inverse_supplier_family"] = _SLOT_SUPPLIER_FAMILY[slot_id]
                         st.session_state["inverse_supplier_query"] = search_text
                         st.session_state["inverse_supplier_mpn"] = exact_mpn
                         st.session_state["inverse_supplier_trigger_search"] = True
                         st.session_state["inverse_supplier_active_slot"] = slot_id
+                        st.session_state["inverse_reveal_auxiliary_on_next_run"] = (
+                            slot_id not in _CORE_ROLE_SLOT_IDS
+                        )
+                        st.session_state["inverse_reveal_supplier_panel_on_next_run"] = True
                         st.rerun()
 
     if excluded_candidate_rows:
@@ -2282,7 +2332,7 @@ def render_inverse_design_page() -> None:
         ):
             st.dataframe(
                 pd.DataFrame(excluded_candidate_rows),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
     if live_selection_preview.get("preview_conflicts"):
@@ -2323,7 +2373,7 @@ def render_inverse_design_page() -> None:
             }
             for slot, component_id in selected_components.items()
         ]
-        st.dataframe(pd.DataFrame(selected_rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(selected_rows), width="stretch", hide_index=True)
 
     selected_component_records = {
         slot: {
@@ -2378,7 +2428,7 @@ def render_inverse_design_page() -> None:
             "Hay valores contradictorios entre componentes seleccionados y/o datos manuales. "
             "Las variables en conflicto quedan bloqueadas en HOLD; no se elige un valor automáticamente."
         )
-        st.dataframe(pd.DataFrame(conflicts), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(conflicts), width="stretch", hide_index=True)
 
     if manual_values:
         with st.expander("Administrar datos manuales de esta sesión"):
@@ -2400,7 +2450,7 @@ def render_inverse_design_page() -> None:
     st.markdown("**Comprobación de roles del subsistema empotrado**")
     st.dataframe(
         pd.DataFrame(embedded_selection_report),
-        use_container_width=True,
+        width="stretch",
         hide_index=True,
     )
     _render_embedded_electronics_manifest()
@@ -2422,7 +2472,7 @@ def render_inverse_design_page() -> None:
                 "Estado": record.get("verification_status", "UNKNOWN"),
                 "Origen": record.get("component") or record.get("provenance", {}).get("source") or record.get("record_type") or "Sin referencia",
             })
-        st.dataframe(pd.DataFrame(rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
     else:
         st.info("No hay datos técnicos cargados. La síntesis no asumirá valores predeterminados.")
 
@@ -2453,7 +2503,7 @@ def render_inverse_design_page() -> None:
         )
         st.session_state["inverse_design_preview"] = preview_result
 
-    if st.button("Ejecutar propagación y auditoría de ingeniería", type="primary", use_container_width=True):
+    if st.button("Ejecutar propagación y auditoría de ingeniería", type="primary", width="stretch"):
         if conflicts:
             st.error("Ejecución bloqueada: primero resuelve los conflictos entre atributos.")
         else:
@@ -2495,15 +2545,15 @@ def render_inverse_design_page() -> None:
         )
         if result.get("design_constraints", {}).get("results"):
             with st.expander("Auditoría de límites HARD/SOFT", expanded=True):
-                st.dataframe(pd.DataFrame(report["results"]), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(report["results"]), width="stretch", hide_index=True)
         quantity_results = result.get("component_quantity_validation", {}).get("results", [])
         if quantity_results:
             st.markdown("**Conciliación MPN/cantidad comercial frente a serie-paralelo**")
-            st.dataframe(pd.DataFrame(quantity_results), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(quantity_results), width="stretch", hide_index=True)
         review_results = result.get("oem_topology_review", [])
         if review_results:
             with st.expander("Puertas de compatibilidad OEM pendientes", expanded=True):
-                st.dataframe(pd.DataFrame(review_results), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(review_results), width="stretch", hide_index=True)
         counts = {
             status: sum(item.get("status") == status for item in result["equations"])
             for status in ("PASS", "CANDIDATE", "FAIL", "HOLD")
@@ -2583,12 +2633,12 @@ def render_inverse_design_page() -> None:
             })
         if derived_rows:
             st.markdown("**Variables derivadas**")
-            st.dataframe(pd.DataFrame(derived_rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(derived_rows), width="stretch", hide_index=True)
 
         requirement_rows = build_component_requirements(result)
         if requirement_rows:
             st.markdown("**Especificaciones derivadas para seleccionar los siguientes componentes**")
-            st.dataframe(pd.DataFrame(requirement_rows), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(requirement_rows), width="stretch", hide_index=True)
 
         equation_rows = []
         for item in result["equations"]:
@@ -2605,7 +2655,7 @@ def render_inverse_design_page() -> None:
                 "Diagnóstico": item.get("reason", ""),
             })
         st.markdown("**Auditoría completa de ecuaciones**")
-        st.dataframe(pd.DataFrame(equation_rows), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(equation_rows), width="stretch", hide_index=True)
         st.download_button(
             "Exportar resultado de ingeniería inversa JSON",
             json.dumps(result, ensure_ascii=False, indent=2),
@@ -2613,14 +2663,19 @@ def render_inverse_design_page() -> None:
             "application/json",
         )
 
-    _render_supplier_search(result or preview_result)
+    if st.checkbox(
+        "Abrir búsqueda comercial avanzada y catálogos de proveedores",
+        key="inverse_supplier_panel_open",
+        help="Carga Mouser, Nexar y DigiKey solo cuando necesitas consultar alternativas comerciales.",
+    ):
+        _render_supplier_search(result or preview_result)
 
     with st.expander("Activos en HOLD y dispositivos externos pendientes"):
         held_assets = st.session_state.get("inverse_held_assets", [])
         external_queue = st.session_state.get("inverse_external_queue", [])
         if held_assets:
             st.markdown("**Activos excluidos / en HOLD**")
-            st.dataframe(pd.DataFrame(held_assets), use_container_width=True, hide_index=True)
+            st.dataframe(pd.DataFrame(held_assets), width="stretch", hide_index=True)
         if external_queue:
             st.markdown("**Cola de selección comercial**")
             st.dataframe(
@@ -2633,7 +2688,7 @@ def render_inverse_design_page() -> None:
                     }
                     for item in external_queue
                 ]),
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -2654,7 +2709,7 @@ def render_inverse_design_page() -> None:
             "Estado de implementación": formula.get("implementation_status"),
             "Despejes inversos": ", ".join(inverse_targets) if inverse_targets else "No habilitados",
         })
-    st.dataframe(pd.DataFrame(formula_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(formula_rows), width="stretch", hide_index=True)
     st.caption(f"Biblioteca de diseño: {len(formulas)} ecuaciones.")
 
     st.subheader("7. Catálogo completo de modelos físicos")
@@ -2670,7 +2725,7 @@ def render_inverse_design_page() -> None:
                 "Expresión": equation.get("equation"),
                 "Descripción": equation.get("description"),
             })
-    st.dataframe(pd.DataFrame(model_rows), use_container_width=True, hide_index=True)
+    st.dataframe(pd.DataFrame(model_rows), width="stretch", hide_index=True)
     st.caption(
         f"Catálogo físico: {len(domains)} dominios y {len(model_rows)} formulaciones. "
         "Los modelos parciales o virtuales no se atribuyen a equipos comerciales sin evidencia."
