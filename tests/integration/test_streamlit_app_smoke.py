@@ -9,7 +9,7 @@ def test_streamlit_app_opens_in_integrated_system_designer():
     app = AppTest.from_file(app_path, default_timeout=45).run()
 
     assert len(app.exception) == 0
-    assert app.title[0].value == "Solar Energy Systems Engine"
+    assert app.title[0].value == "Energy Systems Engine"
 
     workspace_navigation = next(
         radio for radio in app.radio
