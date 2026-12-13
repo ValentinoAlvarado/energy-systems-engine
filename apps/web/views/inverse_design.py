@@ -2681,6 +2681,30 @@ def render_inverse_design_page() -> None:
     selected_ids: dict[str, str | None] = {}
     st.subheader("Equipos principales")
     st.caption("Puedes comenzar por cualquier equipo; los filtros se actualizan con los datos disponibles.")
+
+    local_provider_status = provider_status(_supplier_credentials())
+    connected_catalogs = [
+        item["provider"] for item in local_provider_status
+        if item.get("configured") and item["provider"] in {"Mouser", "Nexar / Octopart", "DigiKey"}
+    ]
+    if components:
+        st.caption(
+            f"Inventario local: {len(components)} componentes registrados · "
+            f"Catálogos API: {', '.join(connected_catalogs) if connected_catalogs else 'sin credenciales conectadas'}"
+        )
+        if not connected_catalogs:
+            st.info(
+                "Los desplegables muestran únicamente los MPN ya registrados. "
+                "No hay API de Mouser, Nexar o DigiKey conectada para traer más opciones. "
+                "Configura sus credenciales en Streamlit → Manage app → Settings → Secrets, "
+                "o registra una ficha OEM/distribuidor desde la búsqueda comercial."
+            )
+        else:
+            st.caption(
+                "Los MPN externos no aparecen en los desplegables hasta ejecutar una búsqueda "
+                "y añadir el candidato al proyecto."
+            )
+
     if not components:
         st.info("Importa NG-DEMO-165 para cargar los seis equipos de prueba, o registra equipos propios en el catálogo.")
     else:
@@ -2739,7 +2763,7 @@ def render_inverse_design_page() -> None:
 
                     def _format_local_component(value: str | None) -> str:
                         if value is None:
-                            return "— Sin seleccionar —"
+                            return "— Quitar selección —"
                         status = candidate_evaluations.get(value, {}).get("status")
                         prefix = {
                             "CANDIDATE_PASS": "✓ Filtro preliminar",
@@ -2757,6 +2781,10 @@ def render_inverse_design_page() -> None:
                         key=f"inverse-anchor-{slot_id}",
                     )
                     selected_ids[slot_id] = selected
+                    st.caption(
+                        f"{len(visible_compatible)} modelo(s) en el inventario local de este rol. "
+                        "Las alternativas externas se añaden después de incorporarlas al proyecto."
+                    )
 
                     if selected:
                         selected_component = components[selected]
@@ -2829,19 +2857,19 @@ def render_inverse_design_page() -> None:
                         )
                         st.caption(f"{pass_count} filtros preliminares · {hold_count} en HOLD")
 
-                    with st.expander("Buscar alternativa comercial", expanded=False):
+                    with st.expander("Buscar otras marcas / MPN", expanded=False):
                         search_text = st.text_input(
-                            "Descripción / característica",
+                            "Buscar por descripción / característica",
                             placeholder="Modelo o parámetro",
                             key=f"inverse-slot-query-{slot_id}",
                         )
                         exact_mpn = st.text_input(
-                            "MPN exacto",
+                            "MPN exacto (opcional)",
                             placeholder="Código del fabricante",
                             key=f"inverse-slot-mpn-{slot_id}",
                         )
                         if st.button(
-                            "Consultar proveedores",
+                            "Consultar catálogos externos",
                             key=f"inverse-slot-search-{slot_id}",
                             width="stretch",
                         ):
