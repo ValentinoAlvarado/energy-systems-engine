@@ -3733,6 +3733,19 @@
         "Maximum operating voltage",
         "Operating voltage maximum"
       ]
+    },
+    {
+      "id": "maximum_direct_current_a",
+      "label": "Corriente máxima directa (Imax.)",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente máxima de carga directa admitida por un medidor de energía sin transformador externo de corriente, según ficha del fabricante.",
+      "aliases": [
+        "Maximum direct current",
+        "Imax",
+        "Maximum current direct connection"
+      ]
     }
   ]
 }
