@@ -38,8 +38,9 @@ def test_catalog_registers_solar_system_component_families():
         "pwm_charge_controller",
         "distribution_board",
         "current_transformer",
-        "pv_forecast_model",
+        "industrial_iot_gateway",
     }.issubset(ids)
+    assert "pv_forecast_model" not in ids
 
 
 def test_component_attribute_set_is_family_specific():
