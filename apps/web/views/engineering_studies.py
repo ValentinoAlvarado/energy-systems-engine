@@ -635,8 +635,7 @@ def render_engineering_studies_page() -> None:
             st.markdown("**Estado de preparación de datos**")
             st.json(readiness)
             st.markdown(
-                "**Jerarquía de identidad:** `tenant → project → site → system → asset → signal`  
-"
+                "**Jerarquía de identidad:** `tenant → project → site → system → asset → signal`  \n"
                 "**Capas:** RAW → VALIDATED → CURATED → FEATURE_VIEW"
             )
             st.caption(
