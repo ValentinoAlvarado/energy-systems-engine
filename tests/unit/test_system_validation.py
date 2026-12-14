@@ -390,8 +390,14 @@ def test_ipower_battery_fast_fuse_gate_requires_fast_acting_mpn_and_150mm_placem
         "inverter": {
             **_component("inverter", manufacturer="EPEVER", model="IP500-12-Plus"),
             "attributes": [
-                {"name": "battery_fuse_fast_acting_required", "value": True, "unit": "—", **source},
-                {"name": "battery_fuse_max_distance_mm", "value": 150, "unit": "mm", **source},
+                {
+                    "name": "battery_fuse_fast_acting_required", "value": True, "unit": "—",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
+                },
+                {
+                    "name": "battery_fuse_max_distance_mm", "value": 150, "unit": "mm",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
+                },
             ],
         },
         "battery_main_fuse": {
@@ -436,8 +442,14 @@ def test_ipower_battery_fuse_gate_fails_when_installation_exceeds_150mm():
         "inverter": {
             **_component("inverter", manufacturer="EPEVER", model="IP500-12-Plus"),
             "attributes": [
-                {"name": "battery_fuse_fast_acting_required", "value": True, "unit": "—", **source},
-                {"name": "battery_fuse_max_distance_mm", "value": 150, "unit": "mm", **source},
+                {
+                    "name": "battery_fuse_fast_acting_required", "value": True, "unit": "—",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
+                },
+                {
+                    "name": "battery_fuse_max_distance_mm", "value": 150, "unit": "mm",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
+                },
             ],
         },
         "battery_main_fuse": {
