@@ -2905,6 +2905,8 @@ def _component_illustration_svg(component_type: str, *, slot_id: str | None = No
         "pump": """<rect x="99" y="89" width="286" height="98" rx="34" fill="#5D869B" stroke="#3E667B" stroke-width="5"/><rect x="352" y="65" width="99" height="147" rx="16" fill="#D9E2E8" stroke="#788995" stroke-width="5"/><circle cx="316" cy="138" r="48" fill="#C4D1D8" stroke="#70828F" stroke-width="5"/><path d="M316 138c29-29 48-8 23 21s-49 10-23-21z" fill="#3C7E99"/><path d="M112 117H62 M445 87h66V54" stroke="#6E8C9A" stroke-width="11"/><text x="320" y="241" fill="#526578" font-size="13" text-anchor="middle">PUMP · FLOW / HEAD / η</text>""",
     })
     drawing_type = component_type
+    if component_type == "disconnect_switch" and slot_id == "battery_disconnect":
+        drawing = drawings[component_type].replace("DC ISOLATOR · POLES / VOLTAGE / CURRENT", "BATTERY ISOLATOR · POLES / VOLTAGE / CURRENT")
     if component_type == "cable" and slot_id == "ac_cabling":
         drawing_type = "ac_cabling"
     elif component_type == "circuit_breaker":
@@ -2936,8 +2938,13 @@ def _render_component_visual(
     """Full-width media frame with a local SVG fallback; failed URLs never show broken-image icons."""
     component = component or {}
     image_url = component.get("image_url")
+    image_status = str(component.get("image_status") or "").upper()
+    # Never overlay an unverified family/reference image over the role-specific drawing.
+    # Photos are shown only when the catalog explicitly identifies their provenance as
+    # exact-model OEM, user-uploaded, or verified listing media.
+    approved_image_statuses = {"OEM_EXACT_MPN", "OEM_PRODUCT_IMAGE_EXACT", "USER_UPLOADED", "VERIFIED_EXACT_MPN"}
     safe_image_url = ""
-    if isinstance(image_url, str) and image_url.startswith("https://"):
+    if image_status in approved_image_statuses and isinstance(image_url, str) and image_url.startswith("https://"):
         if not any(char in image_url for char in ('"', "'", "\\", "\r", "\n", "(", ")")):
             safe_image_url = html.escape(image_url, quote=True)
 
@@ -2955,7 +2962,7 @@ def _render_component_visual(
         unsafe_allow_html=True,
     )
 
-    status = str(component.get("image_status") or "")
+    status = image_status
     status_labels = {
         "OEM_PRODUCT_IMAGE": "Foto OEM externa · referencia MID por confirmar",
         "OEM_BOARD_FAMILY_IMAGE": "Foto OEM de familia · variante por confirmar",
@@ -3006,13 +3013,15 @@ def _component_parameter_summary(
             "discharge_current_max_a", "discharge_current_peak_max_a",
         ),
         "pv_cabling": (
-            "conductor_cross_section_mm2", "recommended_cable_specification", "rated_voltage_v",
-            "conductor_material", "operating_temperature_min_c", "operating_temperature_max_c",
+            "conductor_cross_section_mm2", "wire_gauge_awg", "recommended_cable_specification",
+            "rated_voltage_v", "conductor_material", "operating_temperature_min_c",
+            "operating_temperature_max_c", "cable_length_m", "cable_ampacity_a",
         ),
         "battery_dc_cabling": (
             "conductor_cross_section_mm2", "wire_gauge_awg", "recommended_cable_specification",
             "cable_ampacity_a", "rated_voltage_v", "conductor_material",
-            "operating_temperature_min_c", "operating_temperature_max_c",
+            "operating_temperature_min_c", "operating_temperature_max_c", "cable_length_m",
+            "insulation_material", "cable_installation_method",
         ),
         "battery_main_fuse": (
             "rated_current_a", "rated_voltage_v", "breaking_capacity_ka",
@@ -3026,7 +3035,8 @@ def _component_parameter_summary(
         ),
         "dc_busbar": ("rated_current_a", "rated_voltage_v", "terminal_count", "conductor_material"),
         "ac_distribution_board": ("module_count", "ingress_protection_ip", "ik_rating"),
-        "grounding_conductor": ("conductor_cross_section_mm2", "conductor_material", "recommended_cable_specification"),
+        "grounding_conductor": ("conductor_cross_section_mm2", "wire_gauge_awg", "conductor_material", "recommended_cable_specification", "cable_ampacity_a"),
+        "ac_cabling": ("conductor_cross_section_mm2", "wire_gauge_awg", "recommended_cable_specification", "rated_voltage_v", "conductor_material", "operating_temperature_max_c", "cable_length_m", "cable_ampacity_a"),
         "terminal_blocks": ("recommended_cable_specification", "wire_gauge_awg", "terminal_stud_diameter_mm"),
         "inverter_main": (
             "inverter_continuous_power_w", "inverter_surge_power_w",
@@ -3483,6 +3493,35 @@ def render_inverse_design_page() -> None:
                         if selected_component.get("product_code"):
                             st.caption(f"MPN / código: {selected_component['product_code']}")
                         st.caption(_component_connectivity_summary(selected_component))
+                        if slot_id in {"pv_cabling", "battery_dc_cabling", "ac_cabling", "grounding_conductor"}:
+                            cable_records = _component_attribute_records(selected_component)
+                            cable_definitions = {item.get("id"): item for item in get_attributes()}
+                            cable_ids = (
+                                "conductor_cross_section_mm2", "wire_gauge_awg", "conductor_material",
+                                "recommended_cable_specification", "rated_voltage_v",
+                                "operating_temperature_max_c", "cable_length_m", "cable_ampacity_a",
+                                "insulation_material", "cable_installation_method",
+                            )
+                            cable_rows = []
+                            for attribute_id in cable_ids:
+                                record = cable_records.get(attribute_id)
+                                if not record or record.get("value") is None:
+                                    continue
+                                definition = cable_definitions.get(attribute_id, {})
+                                cable_rows.append({
+                                    "Parámetro": definition.get("label") or attribute_id,
+                                    "Valor": record.get("value"),
+                                    "Unidad": record.get("unit") or definition.get("unit") or "—",
+                                    "Evidencia": record.get("verification_status") or "UNKNOWN",
+                                })
+                            if cable_rows:
+                                st.dataframe(pd.DataFrame(cable_rows), width="stretch", hide_index=True)
+                            required_cable_fields = ("conductor_cross_section_mm2", "conductor_material", "cable_length_m")
+                            missing_cable_fields = [field for field in required_cable_fields if not cable_records.get(field)]
+                            if missing_cable_fields:
+                                st.warning("Cable incompleto · HOLD. Falta: " + ", ".join(missing_cable_fields) + ". La sección nominal del MPN no sustituye ampacidad corregida, caída, cortocircuito y coordinación.")
+                            else:
+                                st.caption("La sección comercial está identificada; la liberación sigue condicionada a ampacidad corregida, caída, cortocircuito, método de instalación y protección.")
                         parameter_summary = _component_parameter_summary(
                             selected_component, slot_id
                         )
