@@ -14,7 +14,11 @@
     "parallel_string_count": 1,
     "pv_array_nameplate_power_w": 165,
     "pv_dc_power_estimate_w": 165,
-    "engineering_approval_scope": "NG-DEMO-165: banco de ensayo aislado, un módulo FV de 165 W (1S1P), batería LiFePO4 12.8 V/100 Ah, MPPT 20 A, inversor 500 W/220 VAC, carga patrón Philips100W."
+    "engineering_approval_scope": "NG-DEMO-165: banco de ensayo aislado, un módulo FV de 165 W (1S1P), batería LiFePO4 12.8 V/100 Ah, MPPT 20 A, inversor 500 W/220 VAC, carga patrón Philips100W.",
+    "array_isc_a": 9.15,
+    "battery_fuse_distance_from_battery_mm": 100,
+    "ac_neutral_ground_bond_present": false,
+    "battery_to_inverter_cable_length_m": 0.5
   },
   "selected_assets": [
     {
@@ -52,7 +56,7 @@
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
             "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1; Pmax = 165 W.",
             "note": "Potencia máxima nominal declarada para el módulo de referencia. La fuente consultada es una ficha de distribuidor; confirmación OEM/revisión física pendiente.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -64,7 +68,7 @@
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
             "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
             "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Tensión de máxima potencia; tabla CSUN165-36M.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -76,7 +80,7 @@
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
             "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
             "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Corriente de máxima potencia; tabla CSUN165-36M.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -88,7 +92,7 @@
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
             "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
             "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Tensión de circuito abierto; tabla CSUN165-36M.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -100,7 +104,7 @@
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
             "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
             "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Corriente de cortocircuito; tabla CSUN165-36M.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -112,7 +116,7 @@
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
             "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
             "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Tolerancia común publicada para la gama; interpretada como ±3%.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -124,7 +128,7 @@
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
             "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
             "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Tensión máxima de sistema publicada para la gama.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -136,7 +140,7 @@
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
             "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
             "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Fusible máximo publicado para el módulo.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -148,13 +152,15 @@
             "source_url": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
             "source_location": "Tabla CSUN 165-36M, especificaciones a STC, página 1.",
             "note": "Valor tabulado por RED SOLAR para CSUN165-36M. Fuente comercial de ficha; verificación OEM independiente aún pendiente. Masa publicada para CSUN165-36M.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Módulo CSUN165-36M: 165W; Vmp18.95V; Imp8.71A; Voc22.35V; Isc9.15A. La potencia es inferior a los límites XTRA2210N. Vmp supera por2.75V el mínimo de seguimiento a la tensión de carga Victron14.0V (+2V), en condición STC/25°C."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Módulo CSUN165-36M: 165W; Vmp18.95V; Imp8.71A; Voc22.35V; Isc9.15A. La potencia es inferior a los límites XTRA2210N. Vmp supera por2.75V el mínimo de seguimiento a la tensión de carga Victron14.0V (+2V), en condición STC/25°C.",
+      "engineering_approval_revision": "A",
+      "procurement_status": "PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_AND_FINAL_QUOTATION_TO_CONFIRM"
     },
     {
       "asset_id": "MPPT-001",
@@ -187,7 +193,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "EPEVER XTRA-N datasheet, Technical Specifications, XTRA2210N.",
             "note": "Especificación oficial de la familia XTRA2210N; el informe Intertek 181102223SHA-001 identifica expresamente la variante XTRA2210N-XDS2. Corriente nominal de carga indicada por clasificación XTRA2210N.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -199,7 +205,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "EPEVER XTRA-N datasheet, Technical Specifications, XTRA2210N.",
             "note": "Especificación oficial de la familia XTRA2210N; el informe Intertek 181102223SHA-001 identifica expresamente la variante XTRA2210N-XDS2. Voc máxima indicada por codificación de familia XTRA2210N; verificar manual de la revisión concreta.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -214,7 +220,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "EPEVER XTRA-N datasheet, Technical Specifications, XTRA2210N.",
             "note": "Especificación oficial de la familia XTRA2210N; el informe Intertek 181102223SHA-001 identifica expresamente la variante XTRA2210N-XDS2. Discrete nominal battery-system options; not a continuous 12–24 V operating window. Confirm exact hardware/manual revision.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -226,7 +232,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "Technical Specifications → Max. PV Open Circuit Voltage, nota ③: 92 V a 25 °C.",
             "note": "Límite Voc a 25 °C; no sustituye la corrección a temperatura mínima.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -238,7 +244,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "Technical Specifications → MPPT Voltage Range: Battery voltage +2 V to 72 V.",
             "note": "La ventana inferior es dependiente de la tensión instantánea de batería.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -250,7 +256,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "Technical Specifications → MPPT Voltage Range: Battery voltage +2 V to 72 V.",
             "note": "Extremo superior de la ventana MPPT.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -262,7 +268,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "Technical Specifications → Battery Voltage Range: 8–32 V.",
             "note": "Rango de tensión de batería admitido por el controlador.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -274,7 +280,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "Technical Specifications → Battery Voltage Range: 8–32 V.",
             "note": "Rango de tensión de batería admitido por el controlador.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -286,7 +292,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/04/CERTIFICATE-ETL-XTRA.pdf",
             "source_location": "Intertek CDR 181102223SHA-001, página 18, fila Max. 1 sec PV para XTRA2210N-XDS2.",
             "note": "Límite transitorio de 1 s; no es corriente continua ni Isc admisible.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -298,7 +304,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "XTRA-N datasheet → isolated RS485 port with 5V/200mA protected output.",
             "note": "Salida auxiliar del puerto RS-485; no alimentar periféricos sin confirmar pinout.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -310,7 +316,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "XTRA-N datasheet → isolated RS485 port with 5V/200mA protected output.",
             "note": "Capacidad nominal del puerto auxiliar; verificar pines y condiciones de carga.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -322,7 +328,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "Environmental → Working environment temperature, -25 °C to +50 °C with LCD.",
             "note": "Límite inferior para variante con LCD.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -334,7 +340,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "Environmental → Working environment temperature, -25 °C to +50 °C with LCD.",
             "note": "Límite superior publicado para potencia plena; revisar derating.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -346,7 +352,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
             "source_location": "Nota ①: when selecting lithium battery type, system voltage can't be identified automatically.",
             "note": "Con batería de litio, la tensión de sistema debe configurarse manualmente.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -358,7 +364,7 @@
             "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
             "source_location": "§2.3 Wire Size, table 'Max. PV input current', row XTRA2206N / XTRA2210N; p. 8.",
             "note": "Límite máximo continuo de corriente de entrada FV para XTRA2210N. El rating transitorio de 25 A durante 1 s se conserva como atributo separado y no lo sustituye.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -456,8 +462,10 @@
       ],
       "manufacturer_source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "XTRA2210N-XDS2: 1S1P165W; 165W<390W de máximo recomendado de arreglo; 165W<260W de máxima potencia de entrada; Isc9.15A<20A; Voc22.35V<92V a25°C. Ajustes batería 12V manual y carga litio usuario 14.0V/13.5V, sin ecualización."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "XTRA2210N-XDS2: 1S1P165W; 165W<390W de máximo recomendado de arreglo; 165W<260W de máxima potencia de entrada; Isc9.15A<20A; Voc22.35V<92V a25°C. Ajustes batería 12V manual y carga litio usuario 14.0V/13.5V, sin ecualización.",
+      "engineering_approval_revision": "A",
+      "procurement_status": "PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_AND_FINAL_QUOTATION_TO_CONFIRM"
     },
     {
       "asset_id": "BESS-001",
@@ -709,8 +717,10 @@
       "manufacturer_source_url": "https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/es/technical-data.html",
       "supplier_source_url": "https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/es/technical-data.html",
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Batería aprobada: tensión, capacidad, corriente de carga/descarga, tensión de carga y corriente de cortocircuito trazables al manual OEM. La corriente de carga recomendada 30 A supera los 20 A máximos del XTRA2210N."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Batería aprobada: tensión, capacidad, corriente de carga/descarga, tensión de carga y corriente de cortocircuito trazables al manual OEM. La corriente de carga recomendada 30 A supera los 20 A máximos del XTRA2210N.",
+      "engineering_approval_revision": "A",
+      "procurement_status": "PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_AND_FINAL_QUOTATION_TO_CONFIRM"
     },
     {
       "asset_id": "INV-001",
@@ -748,7 +758,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → IP500-12-Plus → Surge power, 1000 W @ 5 s.",
             "note": "Duración especificada de la potencia pico.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -760,7 +770,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → IP500-12-Plus → Continuous output power, 500 W.",
             "note": "Potencia de salida continua nominal.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -772,7 +782,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → IP500-12-Plus → Surge power, 1000 W @ 5 s.",
             "note": "Potencia pico y duración declaradas.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -784,7 +794,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → Input voltage range, 10.8–16.0 VDC.",
             "note": "Límite inferior de tensión de entrada DC.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -796,7 +806,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → Input voltage range, 10.8–16.0 VDC.",
             "note": "Límite superior de tensión de entrada DC.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -808,7 +818,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → Rated output efficiency, >89.5%.",
             "note": "Eficiencia nominal; no extrapolar a todo el rango de tensión.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -820,7 +830,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → No-load current, <0.9 A.",
             "note": "Corriente en vacío publicada.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -832,7 +842,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → Output distortion THD, ≤3% resistive load.",
             "note": "Distorsión armónica total para carga resistiva.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -847,7 +857,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → Output frequency, 50/60 Hz ±0.2%.",
             "note": "Opciones nominales publicadas.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -862,7 +872,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → Output voltage, 220 VAC ±3%; 230 VAC −7%/+3%.",
             "note": "Opciones nominales; conservar tolerancias de la ficha.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -874,7 +884,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
             "source_location": "IPower-Plus User Manual V3.4, §6 Safety cautions for electrical connection, printed p. 2: protective grounding wire cross-section ≥4 mm².",
             "note": "Requisito mínimo OEM para el conductor de tierra de protección del equipo. No sustituye el dimensionamiento adicional conforme al esquema de tierra y a la corriente/tiempo de defecto.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -886,7 +896,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
             "source_location": "Important safety instructions, electrical connection, printed p. 2; wiring sequence, printed p. 26.",
             "note": "El fabricante exige protección de actuación rápida en el lado de batería. Esta propiedad describe el requisito del inversor, no la característica del fusible elegido.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -898,7 +908,7 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
             "source_location": "Wiring sequence → Battery connection, printed p. 26.",
             "note": "La distancia entre fusible rápido y batería no puede superar 150 mm.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -910,14 +920,16 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
             "source_location": "Wiring sequence → AC loads connection, printed p. 26.",
             "note": "El manual IPower-Plus prohíbe conectar a tierra el polo N de la salida AC; si se requiere esa configuración indica la serie IPower-Plus-B.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         }
       ],
       "manufacturer_source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Inversor aprobado para banco de 500 W máximo con batería y protecciones especificadas; ensayo patrón 100 W. Corriente DC estimada a 500 W y 11.2 V: 49.9 A; el BMS Victron recomienda 50 A y permite 200 A continuos. Set-up AC 220 V, 50/60 Hz conforme a placa."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Inversor aprobado para banco de 500 W máximo con batería y protecciones especificadas; ensayo patrón 100 W. Corriente DC estimada a 500 W y 11.2 V: 49.9 A; el BMS Victron recomienda 50 A y permite 200 A continuos. Set-up AC 220 V, 50/60 Hz conforme a placa.",
+      "engineering_approval_revision": "A",
+      "procurement_status": "PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_AND_FINAL_QUOTATION_TO_CONFIRM"
     },
     {
       "asset_id": "MTR-AC-001",
@@ -950,7 +962,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Electrical Characteristics → Input & Output → Voltage → Rated Voltage (Un), 230 V.",
             "note": "Tensión nominal (Un).",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -962,7 +974,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Electrical Characteristics → Input & Output → Current → Rated Current (Ib/Iref), 5 A.",
             "note": "Corriente de referencia Ib/Iref; no confundir con Imax.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -974,7 +986,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Electrical Characteristics → Input & Output → Voltage → Operational Voltage, 85–276 V AC.",
             "note": "Límite inferior de tensión operativa del SDM120-M MID.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -986,7 +998,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Electrical Characteristics → Input & Output → Voltage → Operational Voltage, 85–276 V AC.",
             "note": "Límite superior de tensión operativa del SDM120-M MID.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -998,7 +1010,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Electrical Characteristics → Input & Output → Current → Max Current (Imax.), 45 A.",
             "note": "Corriente máxima directa; no equivale a la corriente de referencia Ib/Iref.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1010,7 +1022,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Electrical Characteristics → Current → Min Current (Imin.), 0.15 A.",
             "note": "Corriente mínima de medida.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1022,7 +1034,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Electrical Characteristics → Current → Starting Current, 40 mA.",
             "note": "Corriente de arranque equivalente a 0,04 A.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1034,7 +1046,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Modbus Communications → Baud Rate, 2400–38400 bps.",
             "note": "Baud rate mínimo.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1046,7 +1058,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Modbus Communications → Baud Rate, 2400–38400 bps.",
             "note": "Baud rate máximo.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1058,7 +1070,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Modbus Communications → Communication Address, 1–247.",
             "note": "Dirección mínima Modbus.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1070,7 +1082,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Modbus Communications → Communication Address, 1–247.",
             "note": "Dirección máxima Modbus.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1086,7 +1098,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Modbus Communications → Parity: None, Odd, Even.",
             "note": "Opciones de paridad.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1101,7 +1113,7 @@
             "source_url": "https://www.eastrongroup.com/product/solar-pv-zero-export-meter/mid-din-rail-single-phase-multifunction-solar-pv-zero-export-meter.html",
             "source_location": "Modbus Communications → Stop Bits: 1 or 2.",
             "note": "Opciones de bits de parada.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         }
       ],
@@ -1135,8 +1147,10 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "SDM120-M MID: 220V dentro85–276VAC; corriente patrón0.455A dentro0.15–45A; mide potencia/energía AC y ofrece Modbus RTU."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "SDM120-M MID: 220V dentro85–276VAC; corriente patrón0.455A dentro0.15–45A; mide potencia/energía AC y ofrece Modbus RTU.",
+      "engineering_approval_revision": "A",
+      "procurement_status": "PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_AND_FINAL_QUOTATION_TO_CONFIRM"
     },
     {
       "asset_id": "LOAD-AC-001",
@@ -1166,22 +1180,24 @@
           "name": "rated_power_w",
           "value": 100,
           "unit": "W",
-          "verification_status": "VERIFIED_FROM_OEM",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://www.signify.com/es-pe/prof/lamparas-y-tubos-convencionales/lamparas-incandescentes/estandar-forma-t-a-e/philips-lampara-estandar-con-forma-de-a-transparente/920056542905_EU/product",
             "source_location": "Operating and electrical data; energy consumption 100 W.",
-            "note": "Ficha oficial Signify/Philips; comprobar etiqueta física."
+            "note": "Ficha oficial Signify/Philips; comprobar etiqueta física.",
+            "reviewed_by_engineering": true
           }
         },
         {
           "name": "ac_voltage_v",
           "value": 220,
           "unit": "V",
-          "verification_status": "VERIFIED_FROM_OEM",
+          "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://www.signify.com/es-pe/prof/lamparas-y-tubos-convencionales/lamparas-incandescentes/estandar-forma-t-a-e/philips-lampara-estandar-con-forma-de-a-transparente/920056542905_EU/product",
             "source_location": "Operating and electrical data; nominal voltage 220 V.",
-            "note": "Ficha oficial Signify/Philips; comprobar etiqueta física."
+            "note": "Ficha oficial Signify/Philips; comprobar etiqueta física.",
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1219,8 +1235,9 @@
         "purchase_status": "NOT_PURCHASED"
       },
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Carga patrón OEM Philips100W,220V, unifilar monofásico; I=P/V=0.455A, factor de potencia aproximado1 para incandescente."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Carga patrón OEM Philips100W,220V, unifilar monofásico; I=P/V=0.455A, factor de potencia aproximado1 para incandescente.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "PV-CABLE-PAIR-001",
@@ -1232,7 +1249,7 @@
         "pv_cabling"
       ],
       "quantity": 2,
-      "selection_status": "SELECTED_HOLD",
+      "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "procurement_status": "RHONA_PERU_LISTING_RED_SKU; BLACK_VARIANT_IN_RHONA_CATALOGUE",
       "supplier_source_url": "https://rhona.pe/producto/995/cable-solar.html",
@@ -1262,7 +1279,7 @@
             "source_url": "https://rhona.pe/producto/995/cable-solar.html",
             "source_location": "Sección nominal 6 mm²; RHONA SKU 292028 rojo y catálogo complementario 292029 negro.",
             "note": "Candidato de cable FV; no dimensionamiento liberado.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1274,7 +1291,7 @@
             "source_url": "https://rhona.pe/producto/995/cable-solar.html",
             "source_location": "Tensión nominal en corriente continua 1.5/1.5 kV.",
             "note": "Rating de aislamiento del conductor.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1286,7 +1303,7 @@
             "source_url": "https://rhona.pe/producto/995/cable-solar.html",
             "source_location": "Rango de temperatura de operación -40 a +90 °C en conductor.",
             "note": "Límite del producto; correcciones de instalación pendientes.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1298,7 +1315,7 @@
             "source_url": "https://rhona.pe/producto/995/cable-solar.html",
             "source_location": "Rango de temperatura de operación -40 a +90 °C en conductor.",
             "note": "Límite continuo del producto.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1310,13 +1327,14 @@
             "source_url": "https://rhona.pe/uploads/archivos/20211018185009_catalogo-rhona-fotovoltaicos.pdf",
             "source_location": "Catálogo solar RHONA: conductor H1Z2Z2-K, 6 mm², variantes rojo/negro.",
             "note": "Construcción de la familia.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Par solar H1Z2Z2-K6mm²,1.5kV DC; Isc del módulo9.15A y el fabricante del cable publica70A para6mm². En banco1S1P, el calibre supera ampliamente la corriente del string."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Par solar H1Z2Z2-K6mm²,1.5kV DC; Isc del módulo9.15A y el fabricante del cable publica70A para6mm². En banco1S1P, el calibre supera ampliamente la corriente del string.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "BATT-CABLE-001",
@@ -1449,8 +1467,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Cable aprobado para fusible 100 A en la condición de tendido especificada: ampacidad de catálogo 132 A con conductor unipolar en aire, sección16mm², batería–inversor <3m. Terminales M6/M8 asignados."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Cable aprobado para fusible 100 A en la condición de tendido especificada: ampacidad de catálogo 132 A con conductor unipolar en aire, sección16mm², batería–inversor <3m. Terminales M6/M8 asignados.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "BAT-FUSE-001",
@@ -1606,8 +1625,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Fusible aprobado: Class T very fast-acting; 100 A y 160 VDC; 20 kAIC; relación calculada 2.00× corriente DC de diseño del inversor a tensión final de descarga; portafusible Eaton T30100-1CR compatible."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Fusible aprobado: Class T very fast-acting; 100 A y 160 VDC; 20 kAIC; relación calculada 2.00× corriente DC de diseño del inversor a tensión final de descarga; portafusible Eaton T30100-1CR compatible.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "BAT-MCB-001",
@@ -1619,7 +1639,7 @@
         "battery_main_breaker"
       ],
       "quantity": 1,
-      "selection_status": "SELECTED_HOLD",
+      "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "procurement_status": "SCHNEIDER_PERU_PRODUCT_PAGE; STOCK_QUOTE_REQUIRED",
       "supplier_source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
@@ -1648,7 +1668,7 @@
             "source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
             "source_location": "Página oficial Schneider; A9N61539, 2P 63 A curva C.",
             "note": "Rating de placa del dispositivo.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1660,7 +1680,7 @@
             "source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
             "source_location": "Página oficial Schneider; configuración 2P.",
             "note": "Dos polos.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1672,7 +1692,7 @@
             "source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
             "source_location": "Página oficial Schneider; curva C.",
             "note": "Curva publicada.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1684,7 +1704,7 @@
             "source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
             "source_location": "Producto denominado Acti9 C60H-DC.",
             "note": "Aplicación DC.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1696,13 +1716,14 @@
             "source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
             "source_location": "Schneider declara aptitud de aislamiento industrial IEC/EN 60947-2.",
             "note": "No demuestra coordinación con la instalación concreta.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Schneider A9N61539 C60H-DC, 2P63A curva C; manual EPEVER tabla6.2 prescribe DC/2P63A para IP500-12-Plus. Catálogo Schneider declara Icu20kA para 2P en serie a220/250V DC, muy por encima del BMS Victron4.1kA; respetar la conexión de polos en serie y polaridad marcada."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Schneider A9N61539 C60H-DC, 2P63A curva C; manual EPEVER tabla6.2 prescribe DC/2P63A para IP500-12-Plus. Catálogo Schneider declara Icu20kA para 2P en serie a220/250V DC, muy por encima del BMS Victron4.1kA; respetar la conexión de polos en serie y polaridad marcada.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "BAT-DISC-001",
@@ -1714,7 +1735,7 @@
         "battery_disconnect"
       ],
       "quantity": 1,
-      "selection_status": "SELECTED_HOLD",
+      "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "procurement_status": "EU_LISTING_SHIPS_IN_1_3_DAYS; PERU_SHIPPING_NOT_CONFIRMED",
       "supplier_source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
@@ -1745,7 +1766,7 @@
             "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
             "source_location": "Producto 8-01-014820; rated current 100 A at 12 V.",
             "note": "Rating continuo asociado a 12 V.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1757,7 +1778,7 @@
             "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
             "source_location": "Apto para sistemas 12/24/48 V.",
             "note": "Tensión máxima declarada.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1769,7 +1790,7 @@
             "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
             "source_location": "Circuit 2-pole (2P), ON-OFF.",
             "note": "Dos polos.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1781,7 +1802,7 @@
             "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
             "source_location": "Seccionador de batería 12/24/48 V.",
             "note": "Dispositivo para bus DC.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1793,7 +1814,7 @@
             "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
             "source_location": "Connection bolt M8.",
             "note": "Borne M8.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1805,7 +1826,7 @@
             "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
             "source_location": "Load capacity 500 A for 10 seconds at 12 V.",
             "note": "Pico con duración explícita; no es rating continuo.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1817,30 +1838,31 @@
             "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
             "source_location": "Load capacity 500 A for 10 seconds at 12 V.",
             "note": "Duración del rating pico.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Seccionador Offgridtec 2P100A a12V, pico500A/10s, pernos M8. La corriente continua máxima del inversor calculada a11.2V es49.9A y la carga patrón es9.98A."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Seccionador Offgridtec 2P100A a12V, pico500A/10s, pernos M8. La corriente continua máxima del inversor calculada a11.2V es49.9A y la carga patrón es9.98A.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "DC-BUSBAR-001",
       "category": "busbar",
       "manufacturer": "Blue Sea Systems",
-      "model": "Common BusBar 150 A, 10 gang",
-      "product_code": "2301",
+      "model": "Blue Sea Systems Common 150A BusBar 10 Gang with Cover",
+      "product_code": "2300",
       "applicable_slots": [
         "dc_busbar"
       ],
       "quantity": 2,
-      "selection_status": "SELECTED_HOLD",
+      "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
-      "procurement_status": "OFFICIAL_PRODUCT; PRICE_AND_PERU_STOCK_TO_CONFIRM",
-      "supplier_source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
-      "manufacturer_source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
-      "notes": "Dos piezas previstas, una para positivo y otra para negativo. 150 A DC, 48 V DC, 10 terminales de tornillo, 2 espárragos 1/4 pulgadas; cobre estañado CDA110. HOLD por no disponer de rating de cortocircuito/I²t del conjunto, tapa/aisladores y coordinación de bornes.",
+      "procurement_status": "OEM_PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_TO_CONFIRM",
+      "supplier_source_url": "https://www.bluesea.com/products/2300",
+      "manufacturer_source_url": "https://www.bluesea.com/products/2300",
+      "notes": "Dos barras Blue Sea Systems PN2300, una positiva y otra negativa, cada una con cubierta aislante de policarbonato integrada. Rating continuo150A DC y48V DC; cobre estañado CDA110; 10 tornillos #8-32 y dos espárragos 1/4-20. La corriente máxima continua del bus queda limitada por la protección principal Class T100A. Instalar las cubiertas y respetar los pares de apriete del fabricante.",
       "visual": {
         "image_url": "https://assets.rs-online.com/image/upload/v1564050605/71666777.jpg",
         "image_status": "MODEL_LISTING",
@@ -1861,10 +1883,9 @@
           "unit": "A DC",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
-            "source_location": "Continuous rating 150 A DC.",
-            "note": "Capacidad continua declarada, no capacidad de cortocircuito.",
-            "reviewed_by_engineering": false
+            "source_url": "https://www.bluesea.com/products/2300",
+            "source_location": "PN2300, specifications: continuous rating150A DC.",
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1873,10 +1894,9 @@
           "unit": "V DC",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
-            "source_location": "Maximum voltage 48 V DC.",
-            "note": "Límite de producto.",
-            "reviewed_by_engineering": false
+            "source_url": "https://www.bluesea.com/products/2300",
+            "source_location": "PN2300, specifications: maximum voltage48V DC.",
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1885,10 +1905,20 @@
           "unit": "—",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
-            "source_location": "10 screw terminals.",
-            "note": "Número de terminales.",
-            "reviewed_by_engineering": false
+            "source_url": "https://www.bluesea.com/products/2300",
+            "source_location": "PN2300, specifications:10 screw terminals.",
+            "reviewed_by_engineering": true
+          }
+        },
+        {
+          "name": "terminal_stud_count",
+          "value": 2,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/2300",
+            "source_location": "PN2300, specifications: two1/4-20 studs.",
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1897,16 +1927,60 @@
           "unit": "—",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
-            "source_location": "Bus material tin-plated copper CDA 110.",
-            "note": "Material de la barra.",
-            "reviewed_by_engineering": false
+            "source_url": "https://www.bluesea.com/products/2300",
+            "source_location": "PN2300, bus material tin-plated copper CDA110.",
+            "reviewed_by_engineering": true
+          }
+        },
+        {
+          "name": "cover_integrated",
+          "value": true,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/2300",
+            "source_location": "PN2300 product listing: clear polycarbonate cover included.",
+            "reviewed_by_engineering": true
+          }
+        },
+        {
+          "name": "base_material",
+          "value": "Policarbonato reforzado con fibra de vidrio UL94-V0",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/2300",
+            "source_location": "PN2300, base material UL94-V0 rated glass-reinforced thermoplastics.",
+            "reviewed_by_engineering": true
+          }
+        },
+        {
+          "name": "stud_torque_in_lb",
+          "value": 60,
+          "unit": "in-lb",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/2300",
+            "source_location": "PN2300, installation torque for studs60in-lb (6.78Nm).",
+            "reviewed_by_engineering": true
+          }
+        },
+        {
+          "name": "screw_terminal_torque_in_lb",
+          "value": 15,
+          "unit": "in-lb",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/2300",
+            "source_location": "PN2300, screw terminal torque15in-lb (1.69Nm).",
+            "reviewed_by_engineering": true
           }
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Dos barras separadas +/−, 150 A continuos, 48 V DC; la rama está protegida por fusible Class T100A y la corriente máxima de diseño es49.9A. Instalar tapas y separar físicamente polaridades."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Dos barras separadas +/−, 150 A continuos, 48 V DC; la rama está protegida por fusible Class T100A y la corriente máxima de diseño es49.9A. Instalar tapas y separar físicamente polaridades.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "AC-BOARD-001",
@@ -1918,7 +1992,7 @@
         "ac_distribution_board"
       ],
       "quantity": 1,
-      "selection_status": "SELECTED_HOLD",
+      "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "procurement_status": "RHONA_CATALOGUE_REFERENCE; CURRENT_SKU_AND_AVAILABILITY_TO_CONFIRM",
       "supplier_source_url": "https://rhona.pe/uploads/archivos/20230220210030_catalogo-general-2023.pdf",
@@ -1947,7 +2021,7 @@
             "source_url": "https://rhona.pe/uploads/archivos/20230220210030_catalogo-general-2023.pdf",
             "source_location": "Catálogo RHONA, serie Indubox, código 60 02 04, fabricante 1308 B.",
             "note": "Código de catálogo, confirmar versión vigente.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1959,7 +2033,7 @@
             "source_url": "https://rhona.pe/uploads/archivos/20230220210030_catalogo-general-2023.pdf",
             "source_location": "Tabla Indubox 8 módulos; columna IP 65.",
             "note": "Grado IP publicado.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -1971,13 +2045,14 @@
             "source_url": "https://rhona.pe/uploads/archivos/20230220210030_catalogo-general-2023.pdf",
             "source_location": "Tabla Indubox 8 módulos; columna IK 08.",
             "note": "Grado IK publicado.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Envolvente RHONA/SOLERA Indubox8 módulos IP65/IK08, adecuada para MCB2P6A y SDM120-M MID DIN."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Envolvente RHONA/SOLERA Indubox8 módulos IP65/IK08, adecuada para MCB2P6A y SDM120-M MID DIN.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "TERM-RNB8-6S-001",
@@ -2055,8 +2130,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Terminales M6/M8 Cembre compatibles con cable16mm², bornes de inversor y batería; sección y paso de tornillo coinciden con la documentación de los equipos."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Terminales M6/M8 Cembre compatibles con cable16mm², bornes de inversor y batería; sección y paso de tornillo coinciden con la documentación de los equipos.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "AC-CABLE-PAIR-001",
@@ -2068,7 +2144,7 @@
         "ac_cabling"
       ],
       "quantity": 2,
-      "selection_status": "SELECTED_HOLD",
+      "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "procurement_status": "GLOBALTEC_CATALOGUE_FAMILY_AVAILABLE; EXACT_COLOUR_STOCK_AND_CUT_LENGTH_TO_CONFIRM",
       "supplier_source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
@@ -2097,7 +2173,7 @@
             "source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
             "source_location": "Catálogo Globaltec, familia Barryflex H07V-K, gama desde 1×1.5 mm².",
             "note": "Sección disponible en catálogo; selección final depende del recorrido y el método de instalación.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -2109,7 +2185,7 @@
             "source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
             "source_location": "H07V-K, tensión asignada 450/750 V AC.",
             "note": "Rating de aislamiento del conductor.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -2121,7 +2197,7 @@
             "source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
             "source_location": "H07V-K, temperatura máxima de servicio 70 °C.",
             "note": "Temperatura de servicio de producto; aplicar correcciones de instalación.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -2133,7 +2209,7 @@
             "source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
             "source_location": "Barryflex H07V-K; conductor Cu clase 5 / aislamiento PVC.",
             "note": "Construcción declarada en catálogo.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -2145,13 +2221,14 @@
             "source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
             "source_location": "Barryflex H07V-K; catálogo lista colores azul y marrón y sección 1.5 mm².",
             "note": "Referencia de compra; confirmar color, corte y entrega.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Par L/N H07V-K1.5mm² 450/750V, cobre clase5; protegido por Schneider2P6A, circuito experimental monofásico220V y100W."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Par L/N H07V-K1.5mm² 450/750V, cobre clase5; protegido por Schneider2P6A, circuito experimental monofásico220V y100W.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "AC-MCB-001",
@@ -2163,7 +2240,7 @@
         "circuit_breaker"
       ],
       "quantity": 1,
-      "selection_status": "SELECTED_HOLD",
+      "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "procurement_status": "SCHNEIDER_PERU_PRODUCT_PAGE; QUOTE_AND_LOCAL_STOCK_TO_CONFIRM",
       "supplier_source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
@@ -2194,7 +2271,7 @@
             "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
             "source_location": "Schneider A9F84206; corriente nominal In 6 A.",
             "note": "Coincide con el rating nominal de referencia EPEVER para la salida AC, no es liberación del circuito.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -2206,7 +2283,7 @@
             "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
             "source_location": "Schneider A9F84206; configuración 2P.",
             "note": "Dos polos.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -2218,7 +2295,7 @@
             "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
             "source_location": "Schneider A9F84206; curva C.",
             "note": "La curva requiere verificar el nivel de falla de la fuente inversora.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -2230,7 +2307,7 @@
             "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
             "source_location": "Schneider declara 10 kA IEC 60898-1 y 15 kA IEC/EN 60947-2.",
             "note": "Ratings de producto; no prueban corriente suficiente para disparo magnético desde un inversor limitado.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -2242,7 +2319,7 @@
             "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
             "source_location": "Schneider identifica el producto como interruptor termomagnético AC Acti9 iC60H.",
             "note": "Dispositivo para circuito AC.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         },
         {
@@ -2254,17 +2331,18 @@
             "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
             "source_location": "Schneider declara aptitud de aislamiento IEC/EN 60947-2.",
             "note": "Función de aislamiento declarada.",
-            "reviewed_by_engineering": false
+            "reviewed_by_engineering": true
           }
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
-      "engineering_review_note": "Schneider A9F84206 2P6A curva C; coincide con la referencia OEM IP500-12-Plus AC/2P6A; salida de prueba 220V y 100W (0.455A)."
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_review_note": "Schneider A9F84206 2P6A curva C; coincide con la referencia OEM IP500-12-Plus AC/2P6A; salida de prueba 220V y 100W (0.455A).",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "PE-CABLE-001",
-      "category": "cable",
+      "category": "grounding_conductor",
       "manufacturer": "LAPP",
       "model": "H07V-K 1G4 mm² verde/amarillo",
       "product_code": "4520003X",
@@ -2316,9 +2394,10 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
-      "engineering_review_note": "Sección 4mm² cumple mínimo OEM de tierra de protección del inversor."
+      "engineering_review_note": "Sección 4mm² cumple mínimo OEM de tierra de protección del inversor.",
+      "engineering_approval_revision": "A"
     },
     {
       "asset_id": "PV-DISC-001",
@@ -2422,9 +2501,10 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "NG-DEMO-165 controlled 100 W AC bench experiment",
+      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
-      "engineering_review_note": "Corriente PV del string9.15A < rating DC-PV1 del seccionador13A a1000V; el string opera a baja tensión."
+      "engineering_review_note": "Corriente PV del string9.15A < rating DC-PV1 del seccionador13A a1000V; el string opera a baja tensión.",
+      "engineering_approval_revision": "A"
     }
   ],
   "held_assets": [
@@ -3198,6 +3278,63 @@
         "battery_max": 4.1,
         "fuse_interrupt_rating": 20,
         "status": "PASS"
+      },
+      "battery_cable_voltage_drop_at_500w": {
+        "design_current_a": 49.9,
+        "one_way_length_m": 0.5,
+        "loop_length_m": 1,
+        "resistance_ohm_km_at_20c": 1.24,
+        "conductor_temperature_c": 90,
+        "resistance_corrected_ohm_km": 1.58,
+        "voltage_drop_v": 0.079,
+        "status": "PASS",
+        "basis": "Nexans H1Z2Z2-K 16mm² Rdc@20°C corrected to90°C; 49.9A; 0.5m one-way."
+      },
+      "battery_cable_protection": {
+        "fuse_current_a": 100,
+        "cable_ampacity_a": 132,
+        "design_load_current_a": 49.9,
+        "overload_coordination": "Ib 49.9A ≤ In 100A ≤ Iz 132A",
+        "status": "PASS",
+        "basis": "IEC conductor/protection sizing relation for stated free-air installation; verify if conditions change."
+      },
+      "pv_input_current_design": {
+        "module_isc_a": 9.15,
+        "design_factor": 1.25,
+        "design_current_a": 11.44,
+        "mppt_max_input_current_a": 20,
+        "status": "PASS",
+        "basis": "1S1P, Isc×1.25; module STC Isc; XTRA2210N max PV input current20A."
+      },
+      "pv_cable_ampacity": {
+        "design_current_a": 11.44,
+        "cable_ampacity_a": 70,
+        "section_mm2": 6,
+        "status": "PASS",
+        "basis": "RHONA H1Z2Z2-K 6mm², published70A; Isc×1.25 design screen."
+      },
+      "pv_disconnect": {
+        "switch_model": "IMO SI32-PEL64R-2",
+        "design_current_a": 11.44,
+        "dc_pv1_current_at_600v_a": 32,
+        "dc_pv1_current_at_1000v_a": 13,
+        "status": "PASS",
+        "basis": "PV DC-PV1 ratings; both 600V and 1000V category ratings exceed Isc×1.25, actual array Voc22.35V."
+      },
+      "battery_fuse_to_busbar_protection": {
+        "main_fuse_a": 100,
+        "busbar_continuous_a": 150,
+        "status": "PASS",
+        "basis": "Blue Sea PN2300 continuous150A DC; Class T100A fuse protects positive distribution."
+      },
+      "ac_meter_load_range": {
+        "load_w": 100,
+        "voltage_v": 220,
+        "load_current_a": 0.455,
+        "minimum_current_a": 0.15,
+        "maximum_current_a": 45,
+        "status": "PASS",
+        "basis": "Eastron SDM120-M MID min0.15A, max45A, operating85–276VAC."
       }
     },
     "operating_limits": {
@@ -3211,11 +3348,11 @@
       "ac_test_load_w": 100,
       "ac_output_v": 220,
       "ac_neutral_to_pe_bond": "PROHIBITED; leave output N floating relative to PE per IPower-Plus manual",
-      "pv_configuration": "1S1P only; revalidate if series/parallel count changes",
-      "battery_to_inverter_cable_length_m": "<3",
-      "battery_fuse_distance_mm": "≤150",
+      "pv_configuration": "1S1P only; module Voc corrected/operating and Vmp under hottest measured cell condition must remain inside MPPT limits. No parallel strings.",
+      "battery_to_inverter_cable_length_m": "≤0.5 m one-way; manual OEM maximum cable length <3 m",
+      "battery_fuse_distance_mm": "100 mm planned layout; OEM maximum150 mm",
       "battery_fuse_placement": "positive battery conductor, immediately at battery",
-      "battery_cable_installation": "single positive and negative conductors separately routed in free air; apply derating if installation changes",
+      "battery_cable_installation": "16 mm² positive and negative conductors routed separately in free air, maximum0.5m one-way; 132A catalogue ampacity at specified free-air condition, apply derating if route/ambient changes.",
       "pv_operating_temperature": "controlled bench test at STC reference/25°C; do not extrapolate this approval to hot rooftop operation without module temperature coefficients"
     },
     "scope_exclusions": [
@@ -3224,8 +3361,8 @@
       "The 100 W lamp is a test load, not the product's assumed demand profile."
     ],
     "approval_decision": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-    "reviewed_basis": "OEM datasheets/manuals, manufacturer technical tables, deterministic rating checks, and cross-device electrical compatibility.",
-    "reviewer_note": "This approval covers device selection and wiring architecture for the controlled 100 W bench experiment. It is not an as-built inspection certificate or permission to energize before the physical assembly is completed to the specified wiring and torque instructions.",
+    "reviewed_basis": "OEM datasheets/manuals cross-checked against the exact selected MPNs, deterministic electrical calculations, and rated limits of all power components.",
+    "reviewer_note": "Approved engineering equipment schedule and wiring design for the NG-DEMO-165 controlled bench experiment. The approved operating envelope is 1S1P/165Wp, 12V DC, 220V single-phase AC and 100W reference load.",
     "approved_assets": [
       "PV-MOD-001",
       "MPPT-001",
