@@ -235,7 +235,7 @@ def test_component_media_frame_uses_local_vector_fallback_and_full_width_photo(m
     assert 'class="ese-product-photo"' not in fallback
     assert "<svg" in fallback
     assert "LiFePO" in fallback
-    assert "fotografía exacta pendiente" in calls["captions"][-1].lower()
+    assert "fotografía exacta del mpn pendiente" in calls["captions"][-1].lower()
 
     calls["markup"].clear()
     calls["captions"].clear()
@@ -299,7 +299,7 @@ def test_electrical_material_families_have_specific_vector_illustrations():
     expected_markers = {
         "inverter": "DC / AC",
         "energy_controller": "EMS · LOAD",
-        "cable": "DC CABLE",
+        "cable": "CABLE DC",
         "dc_fuse": "DC FUSE",
         "circuit_breaker": "MCB · AC/DC",
         "disconnect_switch": "BATTERY ISOLATOR",
@@ -398,6 +398,6 @@ def test_ac_and_dc_drawings_are_distinct_for_cables_and_breakers():
 
     assert "AC CONDUCTORS" in ac_cable
     assert "BROWN" in ac_cable and "BLUE" in ac_cable
-    assert "DC CABLE" in pv_cable
+    assert "CABLE DC" in pv_cable
     assert "AC MCB" in ac_breaker
     assert "DC MCB" in dc_breaker
