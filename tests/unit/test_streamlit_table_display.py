@@ -27,7 +27,8 @@ def test_mixed_engineering_values_are_rendered_as_arrow_safe_strings():
         "[50, 60]",
         "—",
     ]
-    assert pa.Table.from_pandas(frame, preserve_index=False).schema.field("Valor").type == pa.string()
+    value_type = pa.Table.from_pandas(frame, preserve_index=False).schema.field("Valor").type
+    assert pa.types.is_string(value_type) or pa.types.is_large_string(value_type)
 
 
 def test_other_dataframe_columns_keep_their_native_types():
