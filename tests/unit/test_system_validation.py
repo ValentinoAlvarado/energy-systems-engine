@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from energy_engine.selection.system_validation import evaluate_system_engineering_readiness
 
 
