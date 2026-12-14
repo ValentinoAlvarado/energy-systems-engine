@@ -93,7 +93,7 @@ El fusible Eaton TJN100 tiene 100 A, Clase T muy rápida, 160 VDC y 20 kAIC. Su 
 
 Para el tramo batería–inversor se selecciona H1Z2Z2-K de 16 mm², en dos conductores unipolares separados y en aire, con una longitud de ida máxima de 0.5 m para este banco. La ficha Nexans publica 132 A de ampacidad bajo su condición de catálogo y 1.24 Ω/km a 20 °C. Con (I_b=49.9\,A), (I_n=100\,A) e (I_z=132\,A), se cumple la coordinación de sobrecarga (I_b\leq I_n\leq I_z) en la instalación especificada. La caída de tensión estimada en el lazo de 1.0 m, corregida a 90 °C, es aproximadamente 0.079 V. Si cambia recorrido, método de tendido, temperatura o agrupamiento, debe recalcularse la ampacidad corregida y la caída.
 
-El manual Victron SuperPack NG español Rev.00 (02/2026), §3.5, página impresa 8, especifica **4 N·m** para los tornillos M8 de los terminales de batería. Los terminales de compresión del lado inversor son Cembre CCS16-M6; los del lado batería, Cembre CCS16-M8.
+El manual oficial Victron SuperPack NG español **Rev.04 (10/2026)**, §4.5, página impresa 14, especifica **14 N·m** para los tornillos M8 de los terminales de batería. La Rev.00 (02/2026) indicaba 4 N·m; se adopta la revisión vigente Rev.04. Los terminales de compresión del lado inversor son Cembre CCS16-M6; los del lado batería, Cembre CCS16-M8.
 
 ### 3.3 Distribución DC y PE
 
@@ -118,7 +118,7 @@ La salida N del inversor IPower-Plus debe permanecer sin unión a PE conforme a 
 - Campo FV: un solo módulo 1S1P, no ampliar serie ni strings en paralelo sin repetir verificaciones.
 - Batería–inversor: conductores positivo/negativo Nexans 16 mm² por separado, recorrido de ida ≤0.5 m en aire y sin agrupamiento adicional.
 - Fusible: Eaton TJN100 con bloque TM30100-1CR, en positivo y a ≤150 mm del terminal positivo.
-- Terminal de batería M8: torque 4 N·m según Victron SuperPack NG Rev.00 (02/2026).
+- Terminal de batería M8: torque 14 N·m según Victron SuperPack NG Rev.04 (10/2026), §4.5, página impresa14.
 - Terminales de barra Blue Sea PN2300: 60 in-lb en espárragos y 15 in-lb en tornillos.
 - Inversor: máximo 500 W continuo, 1000 W / 5 s de sobretensión, 12 VDC, salida 220 VAC.
 - MPPT: sistema 12 V manual, perfil LFP 14.0/13.5 V; ecualización deshabilitada.
@@ -143,7 +143,7 @@ Antes de energizar el banco montado, el responsable de laboratorio debe completa
 
 ## 7. Fuentes principales del fabricante
 
-- Victron Lithium SuperPack NG, manual español Rev.00 (02/2026): https://www.victronenergy.com/upload/documents/Lithium_SuperPack_NG/219778-Lithium_SuperPack_NG-pdf-es.pdf
+- Victron Lithium SuperPack NG, manual español Rev.04 (10/2026): https://www.victronenergy.com/upload/documents/Lithium_SuperPack_NG/219778-Lithium_SuperPack_NG-pdf-es.pdf
 - Victron Lithium SuperPack NG, datos técnicos: https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/es/technical-data.html
 - EPEVER XTRA-N, manual V1.3: https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf
 - EPEVER IPower-Plus, manual V3.4: https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf
@@ -156,3 +156,8 @@ Antes de energizar el banco montado, el responsable de laboratorio debe completa
 - Cembre CCS16-M6 / CCS16-M8: https://products.cembre.com/es/row/family/1879-ccs-m
 - LAPP H07V-K 4 mm², artículo 4520003: https://www.lapp.com/en_US/us/h07v-k-har/p/4520003
 - IMO Starline SI32-PEL64R-2: https://images-96-4.imostatic.net/pdf_catalogues/documents/starline0724.pdf
+
+
+### Control de revisión del manual Victron
+
+La Rev.00 (02/2026) indicaba 4 N·m para el terminal M8. La revisión oficial vigente consultada es Rev.04 (10/2026), que fija **14 N·m** (§4.5, página impresa14). La lista de materiales, el registro de aprobación y las instrucciones de montaje se actualizaron a 14 N·m; no utilizar el valor de la Rev.00.
