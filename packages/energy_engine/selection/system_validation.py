@@ -77,6 +77,101 @@ def _first_component(
     return None
 
 
+def _aggregate_ac_load_power(
+    selected_components: dict[str, dict[str, Any]],
+    values: dict[str, Any],
+) -> dict[str, Any]:
+    """Resolve coincident AC demand from an explicit scenario value or selected loads.
+
+    The engine never assumes a fixed 2 kW (or any other default). If no explicit
+    scenario demand is supplied, selected load ratings are summed conservatively,
+    multiplied by their physical quantities. This is a steady-state screen; motor
+    starting events are checked separately.
+    """
+    direct = _record(values.get("ac_load_power_w"))
+    if (
+        "ac_load_power_w" in values
+        and direct.get("value") is not None
+        and not direct.get("component_id")
+        and not direct.get("component")
+    ):
+        return {
+            "value": direct.get("value"),
+            "unit": direct.get("unit") or "W",
+            "verification_status": direct.get("verification_status") or "USER_DECLARED",
+            "source": "PROJECT_SCENARIO_INPUT",
+            "load_count": None,
+            "assumption": "Explicit coincident demand supplied for this operating scenario.",
+        }
+
+    loads: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    missing: list[str] = []
+    total = 0.0
+    for key, component in selected_components.items():
+        if component.get("component_type_id") not in {"electrical_load", "ac_motor", "pump"}:
+            continue
+        identity = str(component.get("component_id") or key)
+        if identity in seen:
+            continue
+        seen.add(identity)
+        raw_power = None
+        attribute_name = None
+        for candidate in ("rated_power_w", "continuous_ac_power_w", "motor_rated_power_w"):
+            record = _component_attribute(component, candidate)
+            if record.get("value") is not None:
+                raw_power = record
+                attribute_name = candidate
+                break
+        quantity = _number(component.get("quantity", 1))
+        power = _number(raw_power.get("value")) if raw_power else None
+        if power is None or power < 0 or quantity is None or not quantity.is_integer() or quantity < 1:
+            missing.append(str(component.get("model") or identity))
+            continue
+        contribution = power * int(quantity)
+        total += contribution
+        loads.append({
+            "component_id": identity,
+            "model": str(component.get("model") or identity),
+            "attribute": attribute_name,
+            "unit_power_w": power,
+            "quantity": int(quantity),
+            "coincident_power_w": contribution,
+            "verification_status": str(raw_power.get("verification_status") or "UNKNOWN"),
+            "provenance": raw_power.get("provenance") or {},
+        })
+
+    if missing:
+        return {
+            "value": None,
+            "unit": "W",
+            "verification_status": "INCOMPLETE_LOAD_SET",
+            "source": "SELECTED_LOAD_COMPONENTS",
+            "load_count": len(loads) + len(missing),
+            "missing": missing,
+            "loads": loads,
+            "assumption": "Cannot total the selected load set while one or more selected loads lack a valid rated power or quantity.",
+        }
+    if loads:
+        return {
+            "value": total,
+            "unit": "W",
+            "verification_status": "AGGREGATED_LOAD_RATINGS",
+            "source": "SELECTED_LOAD_COMPONENTS",
+            "load_count": len(loads),
+            "loads": loads,
+            "assumption": "Conservative coincident sum of selected steady-state load ratings; use an explicit scenario demand for a different operating profile. Starting events are evaluated separately.",
+        }
+    return {
+        "value": None,
+        "unit": "W",
+        "verification_status": "MISSING",
+        "source": "NONE",
+        "load_count": 0,
+        "missing": ["ac_load_power_w or at least one selected AC load with rated_power_w"],
+    }
+
+
 def _verified(record: dict[str, Any]) -> bool:
     status = str(record.get("verification_status") or "").upper()
     provenance = record.get("provenance") or {}
@@ -361,17 +456,69 @@ def evaluate_system_engineering_readiness(
             severity="CRITICAL",
         )
     else:
-        mppt_attrs = _component_attribute(mppt, "pv_short_circuit_current_max_a")
+        mppt_attrs = _component_attribute(mppt, "pv_input_current_max_a")
         if mppt_attrs.get("value") is None:
-            add(
-                "MPPT-ISC-LIMIT",
-                "Conversión FV–DC",
-                "Límite de corriente de cortocircuito FV del MPPT",
-                "HOLD",
-                "No se ha registrado el límite de Isc admisible en la entrada FV del controlador.",
-                severity="CRITICAL",
-                required_evidence="Isc máxima de entrada permitida por el MPPT exacto y su revisión.",
-            )
+            mppt_attrs = _component_attribute(mppt, "pv_short_circuit_current_max_a")
+        array_isc = _lookup("array_isc_a", values, selected_components, {"pv_module"})
+        if mppt_attrs.get("value") is None or array_isc.get("value") is None:
+            isc_status = "HOLD"
+            isc_message = "Falta la Isc del arreglo corregida por Np/temperatura o el límite de corriente de entrada FV del MPPT."
+        else:
+            isc_value = _number(array_isc.get("value"))
+            isc_limit = _number(mppt_attrs.get("value"))
+            if isc_value is None or isc_limit is None:
+                isc_status = "HOLD"
+                isc_message = "La Isc del arreglo o el límite de entrada FV no es numérico."
+            elif isc_value > isc_limit:
+                isc_status = "FAIL" if _verified(mppt_attrs) else "HOLD"
+                isc_message = "La Isc corregida del arreglo excede el límite de corriente de entrada FV del MPPT."
+            else:
+                isc_status = "PASS" if _verified(mppt_attrs) and _equation_status(equations, "EQ-PV-005") == "PASS" else "HOLD"
+                isc_message = "La Isc corregida del arreglo está dentro del límite declarado del MPPT." if isc_status == "PASS" else "La comparación numérica es admisible, pero la evidencia o la ecuación de Isc aún no están revisadas."
+        add(
+            "MPPT-ISC-LIMIT",
+            "Conversión FV–DC",
+            "Isc del arreglo frente a corriente máxima de entrada FV del MPPT",
+            isc_status,
+            isc_message,
+            severity="CRITICAL",
+            required_evidence="Isc OEM, coeficiente térmico, Np, temperatura de diseño y límite de corriente de entrada FV para la variante exacta. El límite transitorio de 1 s no sustituye el límite continuo/Isc.",
+        )
+
+        array_power = _lookup("pv_dc_power_estimate_w", values, selected_components, {"pv_module"})
+        battery_nominal = _lookup("battery_voltage_nominal_v", values, selected_components, {"battery", "battery_rack"})
+        battery_voltage = _number(battery_nominal.get("value"))
+        power_limit_id = (
+            "pv_array_power_max_at_24v_w" if battery_voltage is not None and battery_voltage >= 18.0
+            else "pv_array_power_max_at_12v_w" if battery_voltage is not None and battery_voltage > 0
+            else None
+        )
+        array_power_limit = _component_attribute(mppt, power_limit_id) if power_limit_id else {}
+        if array_power.get("value") is None or array_power_limit.get("value") is None:
+            array_power_status = "HOLD"
+            array_power_message = "Falta la potencia DC del arreglo calculada para el escenario o el límite de potencia de arreglo MPPT para la tensión nominal de batería."
+        else:
+            available = _number(array_power.get("value"))
+            maximum = _number(array_power_limit.get("value"))
+            if available is None or maximum is None:
+                array_power_status = "HOLD"
+                array_power_message = "La potencia del arreglo o el límite de MPPT no es numérico."
+            elif available > maximum:
+                array_power_status = "FAIL" if _verified(array_power_limit) else "HOLD"
+                array_power_message = "La potencia FV calculada supera la potencia máxima de arreglo declarada para esta tensión de batería."
+            else:
+                array_power_status = "PASS" if _verified(array_power_limit) else "HOLD"
+                array_power_message = "La potencia FV calculada está dentro del límite máximo de arreglo declarado." if array_power_status == "PASS" else "La comparación numérica está dentro del límite, pendiente de revisión de la evidencia OEM y del punto operativo."
+        add(
+            "MPPT-PV-ARRAY-POWER",
+            "Conversión FV–DC",
+            "Potencia FV del escenario frente a potencia máxima de arreglo del MPPT",
+            array_power_status,
+            array_power_message,
+            severity="CRITICAL",
+            required_evidence="Potencia DC del arreglo para el escenario, tensión nominal de batería y límite de potencia máxima de arreglo para 12 V o 24 V de la variante exacta. No confundir con potencia nominal de carga del controlador.",
+        )
+
         charge_status = _equation_status(equations, "EQ-MPPT-002")
         add(
             "MPPT-BATTERY-CHARGE-COORDINATION",
@@ -447,7 +594,7 @@ def evaluate_system_engineering_readiness(
     # 5. Inverter operating limits and AC load interface.
     if inverter is not None:
         continuous_rating = _lookup("inverter_continuous_power_w", values, selected_components, {"inverter", "hybrid_inverter"})
-        load_power = _lookup("ac_load_power_w", values, selected_components, {"electrical_load", "ac_motor", "pump"})
+        load_power = _aggregate_ac_load_power(selected_components, values)
         if continuous_rating.get("value") is None or load_power.get("value") is None:
             add(
                 "INV-CONTINUOUS-LOAD",
@@ -456,7 +603,7 @@ def evaluate_system_engineering_readiness(
                 "HOLD",
                 "Falta una potencia continua OEM o una demanda AC definida en la frontera del sistema.",
                 severity="CRITICAL",
-                required_evidence="Potencia activa/aparente de cargas, simultaneidad, PF, tensión, fases y rating continuo/derating del inversor.",
+                required_evidence="Potencia coincidente declarada para el escenario o suma de cargas seleccionadas × cantidades; perfil temporal/simultaneidad, PF, tensión, fases y rating continuo/derating del inversor.",
             )
         else:
             rating = _number(continuous_rating.get("value"))
@@ -469,10 +616,10 @@ def evaluate_system_engineering_readiness(
                 message = "La demanda declarada supera el rating continuo del inversor." if status == "FAIL" else "La demanda supera el rating publicado, pero la fuente no tiene revisión de ingeniería."
             elif _verified(continuous_rating):
                 status = "WARNING"
-                message = "La demanda declarada cabe en la potencia continua publicada; aún faltan simultaneidad, PF, temperatura, tensión DC y margen de diseño."
+                message = f"La demanda coincidente de {demand:g} W cabe en la potencia continua publicada ({rating:g} W); faltan perfil temporal/simultaneidad, PF, temperatura, tensión DC y margen de diseño."
             else:
                 status = "HOLD"
-                message = "La comparación numérica parece admisible, pero el rating OEM no está revisado por ingeniería."
+                message = f"La demanda coincidente calculada es {demand:g} W frente a {rating:g} W, pero el rating OEM no está revisado por ingeniería."
             add(
                 "INV-CONTINUOUS-LOAD",
                 "Conversión DC/AC",
@@ -480,7 +627,7 @@ def evaluate_system_engineering_readiness(
                 status,
                 message,
                 severity="CRITICAL",
-                required_evidence="Perfil de carga, PF, demanda simultánea, temperatura/derating y curva OEM de potencia continua.",
+                required_evidence="Perfil de carga de la aplicación (sin potencia fija predeterminada), demanda coincidente por paso temporal, PF, temperatura/derating y curva OEM de potencia continua.",
             )
 
         surge_power = _lookup("load_surge_power_required_w", values, selected_components)
@@ -819,6 +966,69 @@ def evaluate_system_engineering_readiness(
                 "No se ha registrado el rango ambiental y la curva de derating de la variante exacta.",
                 required_evidence="Temperatura de operación, altitud, ventilación, humedad, IP y curvas de derating OEM.",
             )
+
+    # OEM minimum protective-earth conductor cross-section.
+    pe_conductors = [
+        item for item in selected_components.values()
+        if item.get("component_type_id") == "grounding_conductor"
+    ]
+    pe_minimum = _lookup(
+        "protective_ground_min_section_mm2", values, selected_components,
+        {"inverter", "hybrid_inverter"},
+    )
+    if not pe_conductors:
+        add(
+            "PE-OEM-MINIMUM-SECTION",
+            "Puesta a tierra",
+            "Sección mínima OEM del conductor de protección",
+            "HOLD",
+            "No hay un conductor PE seleccionado para contrastar con el mínimo del inversor. El candidato RHONA H07V-K 1.5 mm² no debe liberarse como PE.",
+            severity="CRITICAL",
+            required_evidence="Seleccionar un conductor PE cuya sección y construcción cumplan el manual del inversor y la sección calculada por esquema de tierra, falla, tiempo y normativa.",
+            reference="EPEVER IPower-Plus User Manual V3.4, instrucciones de seguridad: sección del conductor de tierra de protección ≥4 mm².",
+        )
+    elif pe_minimum.get("value") is None:
+        add(
+            "PE-OEM-MINIMUM-SECTION",
+            "Puesta a tierra",
+            "Sección mínima OEM del conductor de protección",
+            "HOLD",
+            "Hay un conductor PE seleccionado, pero falta el mínimo OEM aplicable del inversor.",
+            severity="CRITICAL",
+            required_evidence="Mínimo de sección del conductor PE en el manual exacto del inversor y cálculo por la norma/esquema aplicables.",
+        )
+    else:
+        minimum_section = _number(pe_minimum.get("value"))
+        pe_statuses = []
+        pe_messages = []
+        for conductor in pe_conductors:
+            section_record = _component_attribute(conductor, "conductor_cross_section_mm2")
+            selected_section = _number(section_record.get("value"))
+            if selected_section is None or minimum_section is None:
+                pe_statuses.append("HOLD")
+                pe_messages.append(f"{conductor.get('model') or 'PE'}: falta sección numérica.")
+            elif selected_section < minimum_section:
+                pe_statuses.append("FAIL" if _verified(pe_minimum) and _verified(section_record) else "HOLD")
+                pe_messages.append(
+                    f"{conductor.get('model') or 'PE'}: {selected_section:g} mm² por debajo del mínimo OEM de {minimum_section:g} mm²."
+                )
+            else:
+                evidence_ok = _verified(pe_minimum) and _verified(section_record)
+                pe_statuses.append("PASS" if evidence_ok else "HOLD")
+                pe_messages.append(
+                    f"{conductor.get('model') or 'PE'}: {selected_section:g} mm² frente a mínimo OEM de {minimum_section:g} mm²."
+                )
+        pe_status = "FAIL" if "FAIL" in pe_statuses else "HOLD" if "HOLD" in pe_statuses else "PASS"
+        add(
+            "PE-OEM-MINIMUM-SECTION",
+            "Puesta a tierra",
+            "Sección PE frente al mínimo OEM del inversor",
+            pe_status,
+            " ".join(pe_messages),
+            severity="CRITICAL",
+            required_evidence="Sección PE seleccionada, exigencia mínima OEM revisada, y verificación independiente por esquema de tierra, corriente/tiempo de defecto y norma aplicable.",
+            reference="EPEVER IPower-Plus User Manual V3.4, sección de seguridad/puesta a tierra; mínimo 4 mm².",
+        )
 
     # 9. Standards, conformity and jurisdiction.
     if str(country or "").strip().casefold() in {"pe", "peru", "perú"}:
