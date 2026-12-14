@@ -4540,6 +4540,225 @@
       "value_type": "text",
       "description": "Código de referencia del bloque portafusible compatible indicado por el fabricante.",
       "formula_refs": []
+    },
+    {
+      "id": "adc_resolution_bits",
+      "label": "Resolución del ADC",
+      "unit": "bit",
+      "dimension": "dimensionless",
+      "value_type": "number",
+      "description": "Resolución nominal del convertidor analógico-digital.",
+      "formula_refs": [],
+      "aliases": [
+        "ADC resolution",
+        "ADC bit resolution",
+        "resolution bits"
+      ]
+    },
+    {
+      "id": "adc_channel_count",
+      "label": "Número de canales ADC",
+      "unit": "canales",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Número de canales analógicos disponibles en el ADC.",
+      "formula_refs": [],
+      "aliases": [
+        "ADC channels",
+        "number of ADC channels",
+        "analog input channels"
+      ]
+    },
+    {
+      "id": "adc_sampling_rate_sps",
+      "label": "Frecuencia máxima de muestreo ADC",
+      "unit": "SPS",
+      "dimension": "frequency",
+      "value_type": "number",
+      "description": "Máxima tasa de conversión del ADC en muestras por segundo.",
+      "formula_refs": [],
+      "aliases": [
+        "ADC sample rate",
+        "sampling rate",
+        "samples per second"
+      ]
+    },
+    {
+      "id": "digital_io_count",
+      "label": "Número de GPIO digitales",
+      "unit": "pines",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Cantidad de pines GPIO expuestos por la variante exacta de la placa.",
+      "formula_refs": [],
+      "aliases": [
+        "GPIO count",
+        "digital I/O count",
+        "number of GPIO pins"
+      ]
+    },
+    {
+      "id": "wifi_standard",
+      "label": "Estándar Wi-Fi",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "string",
+      "description": "Estándar IEEE 802.11 soportado por la variante exacta.",
+      "formula_refs": [],
+      "aliases": [
+        "Wi-Fi standard",
+        "wireless LAN standard"
+      ]
+    },
+    {
+      "id": "bluetooth_version",
+      "label": "Versión Bluetooth",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "string",
+      "description": "Versión y perfil Bluetooth soportado por la variante exacta.",
+      "formula_refs": [],
+      "aliases": [
+        "Bluetooth version",
+        "BLE version"
+      ]
+    },
+    {
+      "id": "gpio_voltage_max_v",
+      "label": "Tensión máxima admisible de GPIO",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite absoluto de tensión en GPIO, no tensión nominal de alimentación.",
+      "formula_refs": [],
+      "aliases": [
+        "GPIO maximum voltage",
+        "maximum GPIO input voltage",
+        "digital input absolute maximum"
+      ]
+    },
+    {
+      "id": "logic_supply_voltage_min_v",
+      "label": "Tensión mínima de alimentación lógica",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior del rail de alimentación del lado lógico de una interfaz.",
+      "formula_refs": [],
+      "aliases": [
+        "logic supply voltage minimum",
+        "VCC1 minimum",
+        "logic-side supply minimum"
+      ]
+    },
+    {
+      "id": "logic_supply_voltage_max_v",
+      "label": "Tensión máxima de alimentación lógica",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite superior del rail de alimentación del lado lógico de una interfaz.",
+      "formula_refs": [],
+      "aliases": [
+        "logic supply voltage maximum",
+        "VCC1 maximum",
+        "logic-side supply maximum"
+      ]
+    },
+    {
+      "id": "bus_supply_voltage_min_v",
+      "label": "Tensión mínima de alimentación del bus",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior del rail del lado aislado/bus de un transceptor.",
+      "formula_refs": [],
+      "aliases": [
+        "bus-side supply minimum",
+        "VCC2 minimum"
+      ]
+    },
+    {
+      "id": "bus_supply_voltage_max_v",
+      "label": "Tensión máxima de alimentación del bus",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite superior del rail del lado aislado/bus de un transceptor.",
+      "formula_refs": [],
+      "aliases": [
+        "bus-side supply maximum",
+        "VCC2 maximum"
+      ]
+    },
+    {
+      "id": "isolation_test_voltage_v",
+      "label": "Tensión de ensayo de aislamiento",
+      "unit": "Vrms",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión de ensayo de aislamiento según método, duración y norma declarados. No equivale a tensión de trabajo.",
+      "formula_refs": [],
+      "aliases": [
+        "isolation test voltage",
+        "withstand voltage",
+        "VISO",
+        "isolation withstand voltage"
+      ]
+    },
+    {
+      "id": "shunt_rated_current_a",
+      "label": "Corriente nominal del shunt",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente continua asignada del shunt bajo condiciones térmicas declaradas.",
+      "formula_refs": [],
+      "aliases": [
+        "shunt rated current",
+        "current shunt rating"
+      ]
+    },
+    {
+      "id": "shunt_voltage_max_mv",
+      "label": "Caída nominal del shunt",
+      "unit": "mV",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Caída de tensión del shunt a corriente nominal.",
+      "formula_refs": [],
+      "aliases": [
+        "shunt voltage drop",
+        "shunt millivolt rating",
+        "mV shunt"
+      ]
+    },
+    {
+      "id": "shunt_resistance_mohm",
+      "label": "Resistencia del shunt",
+      "unit": "mΩ",
+      "dimension": "resistance",
+      "value_type": "number",
+      "description": "Resistencia nominal del elemento shunt.",
+      "formula_refs": [],
+      "aliases": [
+        "shunt resistance",
+        "current shunt resistance"
+      ]
+    },
+    {
+      "id": "shunt_rated_power_w",
+      "label": "Potencia nominal del shunt",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia térmica continua asignada del shunt en las condiciones de montaje especificadas.",
+      "formula_refs": [],
+      "aliases": [
+        "shunt power rating",
+        "rated shunt power",
+        "continuous shunt power"
+      ]
     }
   ]
 }
