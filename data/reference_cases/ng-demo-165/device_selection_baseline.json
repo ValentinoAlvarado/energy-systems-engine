@@ -1717,7 +1717,7 @@
       "procurement_status": "RHONA_PERU_PRODUCT_ON_REQUEST",
       "supplier_source_url": "https://rhona.pe/producto/294/cable-h07v-k.html",
       "manufacturer_source_url": "https://rhona.pe/producto/294/cable-h07v-k.html",
-      "notes": "Candidato comercial de 1.5 mm²; NO compatible con el mínimo OEM de 4 mm² del EPEVER IPower-Plus Manual V3.4 para el conductor de tierra de protección. No usar en este caso como PE. Se requiere seleccionar otra sección y dimensionarla además por esquema de tierra, corriente/tiempo de defecto y norma aplicable.",
+      "notes": "Candidato comercial de 1.5 mm²; NO APTO para el mínimo OEM de 4 mm² del EPEVER IPower-Plus Manual V3.4 para el conductor de tierra de protección. No usar en este caso como PE. Se requiere seleccionar otra sección y dimensionarla además por esquema de tierra, corriente/tiempo de defecto y norma aplicable.",
       "visual": {
         "image_url": null,
         "image_status": "CATEGORY_VECTOR_EXACT_MATERIAL",
