@@ -16,6 +16,11 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
     assert existing == 0
     components = state["ese_components"]
     assert len(components) == 18
+    assert all(
+        component["record_status"] == "APPROVED_REFERENCE_BASELINE"
+        and component["engineering_approval_status"] == "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+        for component in components.values()
+    )
     assert "NG165:DAQ-001" not in components
     assert "inverse-anchor-embedded_devkit" not in state
 
@@ -412,3 +417,31 @@ def test_ac_and_dc_drawings_are_distinct_for_cables_and_breakers():
     assert "CABLE DC" in pv_cable
     assert "AC MCB" in ac_breaker
     assert "DC MCB" in dc_breaker
+
+
+
+def test_legacy_undersized_pe_candidate_is_retired_when_reference_bom_is_seeded(monkeypatch):
+    legacy = {
+        "component_id": "NG165:PE-CABLE-CAND-001",
+        "asset_id": "PE-CABLE-CAND-001",
+        "manufacturer": "RHONA",
+        "model": "H07V-K 1.5 mm²",
+        "component_type_id": "grounding_conductor",
+        "selection_status": "CANDIDATE_HOLD",
+        "record_status": "REGISTERED_UNVERIFIED",
+        "attributes": [{"name": "conductor_cross_section_mm2", "value": 1.5, "unit": "mm²"}],
+    }
+    state = {
+        "ese_components": {"NG165:PE-CABLE-CAND-001": legacy},
+        "ese_project": {},
+    }
+    monkeypatch.setattr(inverse_design, "st", SimpleNamespace(session_state=state))
+
+    inverse_design._seed_reference_case()
+
+    retired = state["ese_components"]["NG165:PE-CABLE-CAND-001"]
+    assert retired["selection_status"] == "REJECTED"
+    assert retired["record_status"] == "RETIRED_FROM_REFERENCE_BASELINE"
+    assert retired["engineering_approval_status"] == "REJECTED"
+    assert "4 mm²" in retired["description"]
+    assert state["inverse-anchor-grounding_conductor"] == "NG165:PE-CABLE-001"
