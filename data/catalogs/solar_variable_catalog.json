@@ -2954,6 +2954,39 @@
       "description": "Límite superior OEM del rango de tensión admitido por el sistema de batería/controlador.",
       "variable_class": "B",
       "class_label": "OEM / datasheet"
+    },
+    {
+      "id": "battery_fuse_distance_from_battery_mm",
+      "label": "Distancia medida entre batería y fusible",
+      "unit": "mm",
+      "source_role": "installation_measurement",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "dc_fuse"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_EXPLICIT_MEASUREMENT_AND_REVIEW",
+      "description": "Distancia física real desde el terminal positivo de batería hasta el dispositivo de protección instalado. Contrastar con el máximo OEM del inversor; registrar plano/foto/medición y revisión.",
+      "variable_class": "D",
+      "class_label": "Medición / instalación"
+    },
+    {
+      "id": "ac_neutral_ground_bond_present",
+      "label": "¿Existe unión del neutro de salida AC N con PE? (0 = no; 1 = sí)",
+      "unit": "—",
+      "source_role": "installation_condition",
+      "extract_from_datasheet": false,
+      "editable_by_user": true,
+      "component_types": [
+        "inverter",
+        "hybrid_inverter"
+      ],
+      "equation_refs": [],
+      "resolution_policy": "REQUIRES_WIRING_DIAGRAM_AND_INSPECTION",
+      "description": "Estado real del conductor neutro de salida AC respecto de PE. Registrar 0 si no existe unión N–PE y 1 si existe; no describe la conexión de chasis/borne PE. Para EPEVER IPower-Plus el manual prohíbe poner N a tierra.",
+      "variable_class": "D",
+      "class_label": "Medición / instalación"
     }
   ],
   "classification": {
