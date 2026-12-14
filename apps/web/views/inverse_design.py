@@ -818,7 +818,11 @@ def _seed_reference_case() -> tuple[int, int]:
                 "ports": [],
                 "connectivity_profiles": [],
                 "document_ids": [],
-                "record_status": "REGISTERED_UNVERIFIED",
+                "record_status": (
+                    "APPROVED_REFERENCE_BASELINE"
+                    if asset.get("engineering_approval_status") == "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+                    else "REGISTERED_UNVERIFIED"
+                ),
                 "selection_status": asset.get("selection_status", "SELECTED"),
                 "engineering_approval_status": asset.get("engineering_approval_status"),
                 "engineering_approval_scope": asset.get("engineering_approval_scope"),
@@ -856,6 +860,11 @@ def _seed_reference_case() -> tuple[int, int]:
                 "engineering_approval_status": asset.get("engineering_approval_status"),
                 "engineering_approval_scope": asset.get("engineering_approval_scope"),
                 "engineering_approval_revision": asset.get("engineering_approval_revision"),
+                "record_status": (
+                    "APPROVED_REFERENCE_BASELINE"
+                    if asset.get("engineering_approval_status") == "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+                    else component.get("record_status", "REGISTERED_UNVERIFIED")
+                ),
                 "baseline_reference_revision": baseline.get("engineering_approval_register", {}).get("revision"),
             })
             component.setdefault("quantity", int(asset.get("quantity", 1) or 1))
@@ -1053,6 +1062,8 @@ def _seed_reference_case() -> tuple[int, int]:
     if legacy_pe is not None:
         legacy_pe["selection_status"] = "REJECTED"
         legacy_pe["record_status"] = "RETIRED_FROM_REFERENCE_BASELINE"
+        legacy_pe["engineering_approval_status"] = "REJECTED"
+        legacy_pe["engineering_approval_revision"] = "B"
         legacy_pe["description"] = (
             "Retirado de la línea base: RHONA H07V-K 1.5 mm² no cumple el mínimo OEM de 4 mm². "
             "La referencia vigente es LAPP H07V-K 1×4 mm² GNYE, artículo 4520003."
