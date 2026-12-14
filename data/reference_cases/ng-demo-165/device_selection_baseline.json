@@ -543,7 +543,8 @@
         "Verificar configuración real de salida 220/230 V y 50/60 Hz",
         "Mantener 10.8–16.0 V en terminales bajo carga, considerando caída en conductores",
         "Coordinar 1000 W/5 s con la curva temporal del BMS LiTech de 320 A pico",
-        "Mantener funcionamiento independiente: no conectar múltiples unidades en serie ni paralelo"
+        "Mantener funcionamiento independiente: no conectar múltiples unidades en serie ni paralelo",
+        "Obtener la corriente nominal de entrada DC del MPN/revisión exactos para seleccionar el fusible rápido dentro del intervalo OEM de 2.0–2.5×; no inferirla de la corriente de pico de arranque."
       ],
       "notes": "The project ratings are recorded as previously selected design values; surge coordination remains pending against the battery BMS current-time curve.",
       "visual": {
@@ -685,8 +686,8 @@
           "unit": "mm²",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
-            "source_location": "IPower-Plus User Manual V3.4, Safety Instructions: protective grounding wire cross-section not less than 4 mm²; printed p. 2.",
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+            "source_location": "IPower-Plus User Manual V3.4, §6 Safety cautions for electrical connection, printed p. 2: protective grounding wire cross-section ≥4 mm².",
             "note": "Requisito mínimo OEM para el conductor de tierra de protección del equipo. No sustituye el dimensionamiento adicional conforme al esquema de tierra y a la corriente/tiempo de defecto.",
             "reviewed_by_engineering": false
           }
@@ -2672,7 +2673,7 @@
   "material_selection_notes": {
     "pv_branch": "RHONA H1Z2Z2-K 6 mm², 292028 rojo + 292029 negro, preselección documental. Cerrar longitud, condiciones de instalación, ampacidad corregida y caída de tensión antes de liberar.",
     "battery_branch": "EPEVER IP500-12-Plus manual §6.2: 10 mm² / 7 AWG, terminal RNB8-6S, DC/2P–63A como referencias de la tabla; el propio manual obliga a adaptar a la instalación. El cable Nexans 10 mm² y el Schneider A9N61539 son candidatos HOLD.",
-    "fast_acting_fuse": "EPEVER IPower-Plus V3.4: exige protección de actuación rápida junto a batería; el cableado indica ≤150 mm. La MRBF 5183 no queda aprobada por el mero hecho de ser un fusible de 100 A: falta demostrar su curva/clase de actuación rápida, confirmar su calibre respecto de la corriente nominal de entrada del inversor y coordinar curva/I²t/poder de corte con BMS, cable e Ik.",
+    "fast_acting_fuse": "EPEVER IPower-Plus V3.4 exige protección de actuación rápida junto a batería, ≤150 mm, y dimensiona su corriente como 2.0–2.5× la corriente nominal de entrada del inversor. La MRBF 5183 no está liberada: no se ha demostrado su clase/curva fast-acting ni documentado el valor OEM de corriente nominal de entrada para verificar si 100 A cae dentro del intervalo. Coordinar además I²t, capacidad de corte, BMS y conductor.",
     "bms": "LiTech LP12100GB001 integra BMS y la ficha enumera CANBus/Modbus RS-485/232/UART/Bluetooth. El rol de BMS externo queda como no requerido; el protocolo/pinout/mapa de registros de la unidad física sigue en HOLD.",
     "battery_disconnect": "Offgridtec 8-01-014820: 2P, 100 A a 12 V, 500 A/10 s a 12 V, M8. Es aislamiento, no sobrecorriente.",
     "busbars": "Blue Sea 2301: 150 A DC, 48 V, 10 terminales; cantidad dos para positivo/negativo. Rating de cortocircuito del conjunto no disponible.",
