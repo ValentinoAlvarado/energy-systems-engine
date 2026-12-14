@@ -4540,6 +4540,67 @@
       "value_type": "text",
       "description": "Código de referencia del bloque portafusible compatible indicado por el fabricante.",
       "formula_refs": []
+    },
+    {
+      "id": "pv_array_power_max_at_12v_w",
+      "label": "Potencia máxima de arreglo FV a sistema de 12 V",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Máxima potencia de arreglo FV especificada por el fabricante para configuración de batería nominal de 12 V. No confundir con potencia nominal de carga.",
+      "aliases": [
+        "max pv array power 12v",
+        "maximum pv array power at 12v"
+      ]
+    },
+    {
+      "id": "pv_array_power_max_at_24v_w",
+      "label": "Potencia máxima de arreglo FV a sistema de 24 V",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Máxima potencia de arreglo FV especificada por el fabricante para configuración de batería nominal de 24 V. No confundir con potencia nominal de carga.",
+      "aliases": [
+        "max pv array power 24v",
+        "maximum pv array power at 24v"
+      ]
+    },
+    {
+      "id": "pv_rated_charge_power_max_at_12v_w",
+      "label": "Potencia nominal de carga MPPT a 12 V",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia nominal máxima de carga del controlador con batería de 12 V. No equivale a potencia máxima de arreglo FV.",
+      "aliases": [
+        "rated charge power 12v",
+        "rated charging power at 12v"
+      ]
+    },
+    {
+      "id": "pv_rated_charge_power_max_at_24v_w",
+      "label": "Potencia nominal de carga MPPT a 24 V",
+      "unit": "W",
+      "dimension": "power",
+      "value_type": "number",
+      "description": "Potencia nominal máxima de carga del controlador con batería de 24 V. No equivale a potencia máxima de arreglo FV.",
+      "aliases": [
+        "rated charge power 24v",
+        "rated charging power at 24v"
+      ]
+    },
+    {
+      "id": "protective_ground_min_section_mm2",
+      "label": "Sección mínima OEM del conductor de protección",
+      "unit": "mm²",
+      "dimension": "area",
+      "value_type": "number",
+      "description": "Mínimo de sección del conductor de protección exigido por el manual del equipo. No sustituye el cálculo de sección PE por esquema, defecto, desconexión y norma.",
+      "aliases": [
+        "minimum protective earth conductor size",
+        "minimum protective ground wire cross section",
+        "minimum PE conductor section"
+      ]
     }
   ]
 }
