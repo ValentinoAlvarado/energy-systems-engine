@@ -287,31 +287,53 @@ def test_mppt_input_current_gate_uses_continuous_pv_input_current_not_one_second
 
 
 def test_xtra2210n_array_power_limit_is_separate_from_rated_charge_power():
+    reviewed = {
+        "verification_status": "VERIFIED_FROM_SOURCE",
+        "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_location": "XTRA-N manual, §2.2 and §6, XTRA2210N",
+            "reviewed_by_engineering": True,
+        },
+    }
     components = {
         "mppt": {
             **_component("mppt_controller", manufacturer="EPEVER", model="XTRA2210N-XDS2"),
+            "attributes": [
+                {"name": "pv_array_power_max_at_12v_w", "value": 390, "unit": "W", **reviewed},
+                {"name": "pv_input_power_max_at_12v_w", "value": 260, "unit": "W", **reviewed},
+                {"name": "pv_rated_charge_power_max_at_12v_w", "value": 260, "unit": "W", **reviewed},
+            ],
+        },
+        "battery": {
+            **_component("battery", manufacturer="Victron", model="BAT512110740"),
+            "attributes": [{"name": "battery_voltage_nominal_v", "value": 12.8, "unit": "V"}],
+        },
+        "pv": {
+            **_component("pv_module", manufacturer="CSUN", model="CSUN165-36M"),
             "attributes": [{
-                "name": "pv_array_power_max_at_12v_w",
-                "value": 780,
-                "unit": "W",
+                "name": "maximum_power_w", "value": 165, "unit": "W",
                 "verification_status": "VERIFIED_FROM_SOURCE",
                 "provenance": {
-                    "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
-                    "source_location": "§2.2, maximum PV array power, XTRA2210N, printed p. 6",
+                    "source_url": "https://example.com/csun165-datasheet.pdf",
+                    "source_location": "CSUN165-36M, STC Pmax, page 1",
                     "reviewed_by_engineering": True,
                 },
             }],
         },
-        "battery": {
-            **_component("battery", manufacturer="LiTech", model="LP12100GB001"),
-            "attributes": [{"name": "battery_voltage_nominal_v", "value": 12.8, "unit": "V"}],
-        },
     }
     report = evaluate_system_engineering_readiness(
         selected_components=components,
-        values={"pv_dc_power_estimate_w": {"value": 165, "unit": "W"}},
+        values={
+            "series_module_count": {"value": 1, "unit": "—"},
+            "parallel_string_count": {"value": 1, "unit": "—"},
+            "pv_dc_power_estimate_w": {"value": 165, "unit": "W"},
+        },
     )
     assert _check(report, "MPPT-PV-ARRAY-POWER")["status"] == "PASS"
+    assert _check(report, "MPPT-PV-INPUT-POWER")["status"] == "PASS"
+    assert _check(report, "MPPT-RATED-CHARGE-POWER")["status"] == "PASS"
+
+
 
 
 def test_ipower_plus_protective_earth_minimum_rejects_undersized_pe_candidate():
@@ -357,7 +379,7 @@ def test_mppt_array_above_rated_charge_power_is_warning_not_array_power_failure(
         "verification_status": "VERIFIED_FROM_SOURCE",
         "provenance": {
             "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
-            "source_location": "XTRA-N manual, §2.2, printed p. 6",
+            "source_location": "XTRA-N manual, §2.2 and §6, XTRA2210N",
             "reviewed_by_engineering": True,
         },
     }
@@ -365,21 +387,83 @@ def test_mppt_array_above_rated_charge_power_is_warning_not_array_power_failure(
         "mppt": {
             **_component("mppt_controller", manufacturer="EPEVER", model="XTRA2210N-XDS2"),
             "attributes": [
-                {"name": "pv_array_power_max_at_12v_w", "value": 780, "unit": "W", **reviewed},
+                {"name": "pv_array_power_max_at_12v_w", "value": 390, "unit": "W", **reviewed},
+                {"name": "pv_input_power_max_at_12v_w", "value": 260, "unit": "W", **reviewed},
                 {"name": "pv_rated_charge_power_max_at_12v_w", "value": 260, "unit": "W", **reviewed},
             ],
         },
         "battery": {
-            **_component("battery", manufacturer="LiTech", model="LP12100GB001"),
+            **_component("battery", manufacturer="Victron", model="BAT512110740"),
             "attributes": [{"name": "battery_voltage_nominal_v", "value": 12.8, "unit": "V"}],
+        },
+        "pv": {
+            **_component("pv_module", manufacturer="CSUN", model="CSUN165-36M"),
+            "attributes": [{
+                "name": "maximum_power_w", "value": 300, "unit": "W",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source_url": "https://example.com/pv-300w-datasheet.pdf",
+                    "source_location": "PV module Pmax, page 1",
+                    "reviewed_by_engineering": True,
+                },
+            }],
         },
     }
     report = evaluate_system_engineering_readiness(
         selected_components=components,
-        values={"pv_dc_power_estimate_w": {"value": 300, "unit": "W"}},
+        values={
+            "series_module_count": {"value": 1, "unit": "—"},
+            "parallel_string_count": {"value": 1, "unit": "—"},
+            "pv_dc_power_estimate_w": {"value": 300, "unit": "W"},
+        },
     )
     assert _check(report, "MPPT-PV-ARRAY-POWER")["status"] == "PASS"
+    assert _check(report, "MPPT-PV-INPUT-POWER")["status"] == "WARNING"
     assert _check(report, "MPPT-RATED-CHARGE-POWER")["status"] == "WARNING"
+
+
+def test_mppt_array_nameplate_above_1_5x_recommended_xtra2210n_limit_fails():
+    reviewed = {
+        "verification_status": "VERIFIED_FROM_SOURCE",
+        "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_location": "XTRA-N manual, §2.2, XTRA2210N",
+            "reviewed_by_engineering": True,
+        },
+    }
+    components = {
+        "mppt": {
+            **_component("mppt_controller", manufacturer="EPEVER", model="XTRA2210N-XDS2"),
+            "attributes": [{"name": "pv_array_power_max_at_12v_w", "value": 390, "unit": "W", **reviewed}],
+        },
+        "battery": {
+            **_component("battery", manufacturer="Victron", model="BAT512110740"),
+            "attributes": [{"name": "battery_voltage_nominal_v", "value": 12.8, "unit": "V"}],
+        },
+        "pv": {
+            **_component("pv_module", manufacturer="CSUN", model="PV-410W"),
+            "attributes": [{
+                "name": "maximum_power_w", "value": 410, "unit": "W",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source_url": "https://example.com/pv-410w-datasheet.pdf",
+                    "source_location": "PV module Pmax, page 1",
+                    "reviewed_by_engineering": True,
+                },
+            }],
+        },
+    }
+    report = evaluate_system_engineering_readiness(
+        selected_components=components,
+        values={
+            "series_module_count": {"value": 1, "unit": "—"},
+            "parallel_string_count": {"value": 1, "unit": "—"},
+            "pv_dc_power_estimate_w": {"value": 410, "unit": "W"},
+        },
+    )
+    assert _check(report, "MPPT-PV-ARRAY-POWER")["status"] == "FAIL"
+
+
 
 
 def test_ipower_battery_fast_fuse_gate_requires_fast_acting_mpn_and_150mm_placement():
