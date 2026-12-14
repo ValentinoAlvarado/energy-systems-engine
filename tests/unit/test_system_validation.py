@@ -200,3 +200,146 @@ def test_parallel_permission_rejects_non_integer_or_invalid_maximum_units():
     )
     assert _check(report, "INV-PARALLEL-OEM-PERMISSION")["status"] == "HOLD"
 
+
+
+
+def test_ac_load_demand_is_aggregated_from_all_selected_loads_and_quantities():
+    from energy_engine.selection.system_validation import _aggregate_ac_load_power
+
+    components = {
+        "heater": {
+            **_component("electrical_load", model="HEATER-200W", quantity=2),
+            "attributes": [{"name": "rated_power_w", "value": 200, "unit": "W", "verification_status": "VERIFIED_FROM_OEM"}],
+        },
+        "pump": {
+            **_component("pump", model="PUMP-150W", quantity=1),
+            "attributes": [{"name": "rated_power_w", "value": 150, "unit": "W", "verification_status": "VERIFIED_FROM_OEM"}],
+        },
+    }
+    result = _aggregate_ac_load_power(components, {})
+    assert result["value"] == 550
+    assert result["load_count"] == 2
+    assert {item["coincident_power_w"] for item in result["loads"]} == {400, 150}
+
+
+def test_explicit_scenario_demand_overrides_catalogue_sum_without_fixed_power_default():
+    from energy_engine.selection.system_validation import _aggregate_ac_load_power
+
+    components = {
+        "lamp": {
+            **_component("electrical_load", model="TEST-LAMP-100W"),
+            "attributes": [{"name": "rated_power_w", "value": 100, "unit": "W"}],
+        }
+    }
+    result = _aggregate_ac_load_power(
+        components,
+        {"ac_load_power_w": {"value": 137.5, "unit": "W", "verification_status": "USER_DECLARED"}},
+    )
+    assert result["value"] == 137.5
+    assert result["source"] == "PROJECT_SCENARIO_INPUT"
+
+
+def test_ac_load_aggregation_holds_when_any_selected_load_has_no_power_rating():
+    from energy_engine.selection.system_validation import _aggregate_ac_load_power
+
+    components = {
+        "known": {
+            **_component("electrical_load", model="KNOWN-100W"),
+            "attributes": [{"name": "rated_power_w", "value": 100, "unit": "W"}],
+        },
+        "unknown": _component("electrical_load", model="UNRATED-LOAD"),
+    }
+    result = _aggregate_ac_load_power(components, {})
+    assert result["value"] is None
+    assert result["verification_status"] == "INCOMPLETE_LOAD_SET"
+    assert "UNRATED-LOAD" in result["missing"]
+
+
+def test_mppt_input_current_gate_uses_continuous_pv_input_current_not_one_second_peak():
+    components = {
+        "mppt": {
+            **_component("mppt_controller", manufacturer="EPEVER", model="XTRA2210N-XDS2"),
+            "attributes": [{
+                "name": "pv_input_current_max_a",
+                "value": 20,
+                "unit": "A",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+                    "source_location": "§2.3, Max. PV input current, XTRA2210N, p. 8",
+                    "reviewed_by_engineering": True,
+                },
+            }],
+        }
+    }
+    report = evaluate_system_engineering_readiness(
+        selected_components=components,
+        values={"array_isc_a": {"value": 9.15, "unit": "A", "verification_status": "CALCULATED"}},
+        equations=[{"equation_id": "EQ-PV-005", "status": "PASS"}],
+    )
+    assert _check(report, "MPPT-ISC-LIMIT")["status"] == "PASS"
+
+
+def test_xtra2210n_array_power_limit_is_separate_from_rated_charge_power():
+    components = {
+        "mppt": {
+            **_component("mppt_controller", manufacturer="EPEVER", model="XTRA2210N-XDS2"),
+            "attributes": [{
+                "name": "pv_array_power_max_at_12v_w",
+                "value": 390,
+                "unit": "W",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+                    "source_location": "§2.2, recommended maximum PV array power, XTRA2210N, p. 5",
+                    "reviewed_by_engineering": True,
+                },
+            }],
+        },
+        "battery": {
+            **_component("battery", manufacturer="LiTech", model="LP12100GB001"),
+            "attributes": [{"name": "battery_voltage_nominal_v", "value": 12.8, "unit": "V"}],
+        },
+    }
+    report = evaluate_system_engineering_readiness(
+        selected_components=components,
+        values={"pv_dc_power_estimate_w": {"value": 165, "unit": "W"}},
+    )
+    assert _check(report, "MPPT-PV-ARRAY-POWER")["status"] == "PASS"
+
+
+def test_ipower_plus_protective_earth_minimum_rejects_undersized_pe_candidate():
+    components = {
+        "inverter": {
+            **_component("inverter", manufacturer="EPEVER", model="IP500-12-Plus"),
+            "attributes": [{
+                "name": "protective_ground_min_section_mm2",
+                "value": 4,
+                "unit": "mm²",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+                    "source_location": "Safety instructions, protective grounding wire ≥4 mm², p. 2",
+                    "reviewed_by_engineering": True,
+                },
+            }],
+        },
+        "pe": {
+            **_component("grounding_conductor", manufacturer="RHONA", model="H07V-K 1.5 mm²"),
+            "attributes": [{
+                "name": "conductor_cross_section_mm2",
+                "value": 1.5,
+                "unit": "mm²",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source_url": "https://rhona.pe/producto/294/cable-h07v-k.html",
+                    "source_location": "RHONA SKU 290905, sección nominal 1.5 mm²",
+                    "reviewed_by_engineering": True,
+                },
+            }],
+        },
+    }
+    report = evaluate_system_engineering_readiness(selected_components=components, values={})
+    check = _check(report, "PE-OEM-MINIMUM-SECTION")
+    assert check["status"] == "FAIL"
+    assert "1.5 mm² por debajo" in check["message"]
