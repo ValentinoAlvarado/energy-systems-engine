@@ -725,13 +725,13 @@
         },
         {
           "name": "battery_terminal_torque_nm",
-          "value": 4,
+          "value": 14,
           "unit": "N·m",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://www.victronenergy.com/upload/documents/Lithium_SuperPack_NG/219778-Lithium_SuperPack_NG-pdf-es.pdf",
-            "source_location": "Manual Lithium SuperPack NG 12.8V/100Ah, Rev.00 (02/2026), §3.5 Instalación eléctrica, página impresa8.",
-            "note": "El manual español vigente especifica 4 N·m para los tornillos de terminal M8. Sustituye cualquier referencia previa a 14 N·m.",
+            "source_location": "Manual de Lithium SuperPack NG, Rev.04 (10/2026), §4.5 Instalación eléctrica, página impresa14.",
+            "note": "El manual oficial vigente Rev.04 fija 14 N·m para los tornillos de terminal M8. Rev.00 (02/2026) indicaba 4 N·m; la revisión vigente Rev.04 la sustituye.",
             "reviewed_by_engineering": true
           }
         },
@@ -3143,7 +3143,7 @@
   },
   "material_selection_notes": {
     "pv_branch": "RHONA H1Z2Z2-K 6 mm², 292028 rojo + 292029 negro, preselección documental. Cerrar longitud, condiciones de instalación, ampacidad corregida y caída de tensión antes de liberar.",
-    "battery_branch": "Nexans H1Z2Z2-K16mm², ampacity catalogue132A and Rdc1.24Ω/km@20°C; Cembre CCS16-M6 at inverter and CCS16-M8 at battery. Positive/negative separately routed, 0.5m one-way maximum for this bench; Eaton TJN100/TM30100-1CR, Schneider C60H-DC2P63A and 100A battery disconnect. Victron battery M8 terminal torque4N·m per Spanish SuperPack NG manual Rev.00 (02/2026), §3.5, p.8.",
+    "battery_branch": "Nexans H1Z2Z2-K16mm², ampacity catalogue132A and Rdc1.24Ω/km@20°C; Cembre CCS16-M6 at inverter and CCS16-M8 at battery. Positive/negative separately routed, 0.5m one-way maximum for this bench; Eaton TJN100/TM30100-1CR, Schneider C60H-DC2P63A and 100A battery disconnect. Victron battery M8 terminal torque14N·m per Spanish SuperPack NG manual Rev.04 (10/2026), §4.5, p.14.",
     "fast_acting_fuse": "Eaton TJN100 Class T very-fast-acting,100A,160VDC,20kAIC + current catalogue holder TM30100-1CR,Class T,61–100A,300VAC/160VDC. The old T30100-1CR is obsolete. Design DC current at inverter full output and battery end voltage=49.9A; fuse ratio=2.00×. OEM asks fast-acting,2–2.5× and ≤150mm from battery. Install in positive battery line.",
     "bms": "Victron Lithium SuperPack NG BAT512110740 integrates BMS: charge30A recommended/100A max; discharge50A recommended/200A max; 4.1kA max short-circuit;14.0V charge/13.5V float;11.2V end-of-discharge. XTRA2210N 20A charge output is below recommended30A. EFS is M12 external status/control signal up to250mA, not CAN or Modbus; reserve for future external interlock/diagnostics.",
     "battery_disconnect": "Offgridtec 8-01-014820: 2P, 100 A a 12 V, 500 A/10 s a 12 V, M8. Es aislamiento, no sobrecorriente.",
@@ -3313,9 +3313,9 @@
         "basis": "Eastron SDM120-M MID min0.15A, max45A, operating85–276VAC."
       },
       "battery_m8_terminal_torque_nm": {
-        "selected": 4,
+        "selected": 14,
         "status": "PASS",
-        "basis": "Victron Lithium SuperPack NG ES manual Rev.00 (02/2026), §3.5, printed p.8."
+        "basis": "Victron Lithium SuperPack NG manual oficial ES Rev.04 (10/2026), §4.5, página impresa14."
       },
       "busbar_continuous_rating": {
         "selected_a": 150,
@@ -3358,7 +3358,7 @@
       "pv_operating_temperature": "controlled bench test at STC reference/25°C; do not extrapolate this approval to hot rooftop operation without module temperature coefficients",
       "mppt_temperature_compensation": "0 mV/°C for LiFePO4",
       "battery_efs": "M12 EFS reserved; no CAN/Modbus interface exists on BAT512110740. External ECS/EDS logic is outside this power-only BOM.",
-      "battery_terminal_torque_nm": 4,
+      "battery_terminal_torque_nm": 14,
       "busbar_stud_torque_in_lb": 60,
       "busbar_screw_torque_in_lb": 15,
       "busbar_short_circuit_rating": "Not declared by manufacturer in the public PN2300 datasheet; do not infer from 150 A continuous rating."
@@ -3370,7 +3370,7 @@
     ],
     "approval_decision": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
     "reviewed_basis": "Exact MPN manufacturer datasheets/manuals, revision B source review, rating comparison, and deterministic electrical calculations for the stated 1S1P/100W bench envelope.",
-    "reviewer_note": "Approved for controlled bench assembly to the stated ratings and installation limits. Commissioning still requires actual product labels/revision match, torque, polarity, fuse position, PE continuity, insulation, N/PE separation and functional measurements. This is not an as-built field inspection certificate.",
+    "reviewer_note": "Approved for the stated controlled bench configuration. As-built torque must follow the current Victron Lithium SuperPack NG manual Rev.04: M8 battery terminal screws14N·m. Also verify EPEVER, Cembre, Eaton and Blue Sea terminal torques; PE continuity, polarity, fuse placement, N/PE separation and functional measurements before energizing.",
     "approved_assets": [
       "PV-MOD-001",
       "MPPT-001",
