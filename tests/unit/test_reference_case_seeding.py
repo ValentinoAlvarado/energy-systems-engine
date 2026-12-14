@@ -302,7 +302,7 @@ def test_material_assets_are_scoped_to_their_actual_circuits_and_preserve_gauges
     assert battery_attrs["conductor_cross_section_mm2"]["value"] == 16
     assert battery_attrs["wire_gauge_awg"]["value"] == "7 AWG"
     assert battery_attrs["cable_ampacity_a"]["value"] == 132
-    assert "condición de catálogo" in battery_attrs["cable_ampacity_a"]["provenance"]["note"].lower()
+    assert "instalación en aire libre" in battery_attrs["cable_ampacity_a"]["provenance"]["note"].lower()
 
 
 def test_electrical_material_families_have_specific_vector_illustrations():
