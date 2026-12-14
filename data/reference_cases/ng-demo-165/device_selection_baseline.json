@@ -479,17 +479,19 @@
       "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "required_oem_evidence": [
-        "Manual BAT512110740 y firmware/BMS de la unidad física",
-        "Configuración de carga LFP: 14.0 V recomendada, flotación 13.5 V, sin perfil plomo",
-        "EFS: dejar documentado si se conecta ECS/EDS o se reserva sin integración externa",
-        "Montaje mecánico, ventilación ≥10 mm, polaridad y torque M8 de 14 Nm",
-        "Inspección de fusibles en todas las conexiones de batería"
+        "Confirmar etiqueta física BAT512110740 y firmware de la unidad",
+        "Setpoints del cargador: 14.0 V recomendado, flotación 13.5 V, no superar rango13.5–14.2 V",
+        "Comprobar firmware/ajustes de autocalentamiento y límites térmicos de carga",
+        "Asegurar la batería con soportes, ventilación mínima10 mm y ubicación seca/protegida",
+        "Aplicar torque terminal M8 de4 N·m según manual SuperPack NG Rev.00",
+        "Fusible T o MRBF principal con IR≥10 kA; todas las conexiones de batería fusibles",
+        "Si EFS se implementa posteriormente: conductor≥0.75 mm² y fusible rápido315 mA DC≥32 V"
       ],
       "notes": "Victron Lithium SuperPack NG BAT512110740: 12.8 V/100 Ah, 1.28 kWh; carga recomendada 30 A y máxima continua 100 A; descarga recomendada 50 A y máxima continua 200 A; fin de descarga 11.2 V; corriente máxima de cortocircuito 4.1 kA. El MPPT XTRA2210N entrega hasta 20 A, por debajo de 0.3C recomendado. La batería incorpora interruptor electrónico negativo y EFS M12 de señal hasta 250 mA; EFS es una señal de diagnóstico/interfaz externa, no un puerto CAN/RS-485. La configuración de este banco reserva EFS para integración de supervisión posterior, sin atribuirle comunicaciones inexistentes.",
       "visual": {
         "image_url": null,
         "image_status": "EXACT_IMAGE_PENDING",
-        "image_caption": "Imagen exacta de Victron Lithium SuperPack NG BAT512110740 pendiente; no reutilizar la imagen del modelo LiTech sustituido.",
+        "image_caption": "Fotografía exacta del Victron Lithium SuperPack NG BAT512110740 pendiente; no reutilizar imágenes del modelo LiTech sustituido.",
         "image_source_url": "https://www.victronenergy.com/batteries/lithium-battery-12-8v"
       },
       "reference_attributes": [
@@ -711,13 +713,13 @@
         },
         {
           "name": "battery_terminal_torque_nm",
-          "value": 14,
+          "value": 4,
           "unit": "N·m",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/es/installation.html",
-            "source_location": "§4.5 Instalación eléctrica, conexión M8; torque de terminal 14 N·m.",
-            "note": "Par de apriete OEM de terminal M8.",
+            "source_url": "https://www.victronenergy.com/upload/documents/Lithium_SuperPack_NG/219778-Lithium_SuperPack_NG-pdf-es.pdf",
+            "source_location": "Manual Lithium SuperPack NG 12.8V/100Ah, Rev.00 (02/2026), §3.5 Instalación eléctrica, página impresa8.",
+            "note": "El manual español vigente especifica 4 N·m para los tornillos de terminal M8. Sustituye cualquier referencia previa a 14 N·m.",
             "reviewed_by_engineering": true
           }
         },
@@ -1907,7 +1909,7 @@
       "procurement_status": "OEM_PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_TO_CONFIRM",
       "supplier_source_url": "https://www.bluesea.com/products/2300",
       "manufacturer_source_url": "https://www.bluesea.com/products/2300",
-      "notes": "Dos barras Blue Sea Systems PN2300, una positiva y otra negativa, cada una con cubierta aislante de policarbonato integrada. Rating continuo150A DC y48V DC; cobre estañado CDA110; 10 tornillos #8-32 y dos espárragos 1/4-20. La corriente máxima continua del bus queda limitada por la protección principal Class T100A. Instalar las cubiertas y respetar los pares de apriete del fabricante.",
+      "notes": "Dos barras Blue Sea Systems PN2300, una positiva y otra negativa, cada una con cubierta de policarbonato integrada. Rating continuo150A DC y48V DC; cobre estañado CDA110; 10 terminales #8-32 y dos espárragos 1/4-20. El fabricante no publica en la ficha consultada un rating de cortocircuito/I²t del conjunto: la aprobación cubre corriente continua, tapa y dimensiones, y la coordinación de falla debe limitarse a la protección y trazado aprobados. Instalar las cubiertas; torque espárragos60in-lb y tornillos15in-lb.",
       "visual": {
         "image_url": "https://assets.rs-online.com/image/upload/v1564050605/71666777.jpg",
         "image_status": "MODEL_LISTING",
@@ -3128,11 +3130,11 @@
   },
   "material_selection_notes": {
     "pv_branch": "RHONA H1Z2Z2-K 6 mm², 292028 rojo + 292029 negro, preselección documental. Cerrar longitud, condiciones de instalación, ampacidad corregida y caída de tensión antes de liberar.",
-    "battery_branch": "Nexans H1Z2Z2-K16mm²,ampacity132A and Rdc1.24Ω/km at20°C; Cembre CCS16-M6 at inverter and CCS16-M8 at battery. Positive/negative separately routed,0.5m one-way maximum for this bench; Eaton TJN100/TM30100-1CR,Schneider C60H-DC2P63A and 100A battery disconnect. Battery M8 torque14Nm.",
+    "battery_branch": "Nexans H1Z2Z2-K16mm²,ampacity132A and Rdc1.24Ω/km at20°C; Cembre CCS16-M6 at inverter and CCS16-M8 at battery. Positive/negative separately routed,0.5m one-way maximum for this bench; Eaton TJN100/TM30100-1CR,Schneider C60H-DC2P63A and 100A battery disconnect. Battery M8 terminal torque4Nm per Victron SuperPack NG Rev.00 (02/2026).",
     "fast_acting_fuse": "Eaton TJN100 Class T very-fast-acting,100A,160VDC,20kAIC + current catalogue holder TM30100-1CR,Class T,61–100A,300VAC/160VDC. The old T30100-1CR is obsolete. Design DC current at inverter full output and battery end voltage=49.9A; fuse ratio=2.00×. OEM asks fast-acting,2–2.5× and ≤150mm from battery. Install in positive battery line.",
     "bms": "Victron Lithium SuperPack NG BAT512110740 integrates BMS: charge30A recommended/100A max; discharge50A recommended/200A max; 4.1kA max short-circuit;14.0V charge/13.5V float;11.2V end-of-discharge. XTRA2210N 20A charge output is below recommended30A. EFS is M12 external status/control signal up to250mA, not CAN or Modbus; reserve for future external interlock/diagnostics.",
     "battery_disconnect": "Offgridtec 8-01-014820: 2P, 100 A a 12 V, 500 A/10 s a 12 V, M8. Es aislamiento, no sobrecorriente.",
-    "busbars": "Two Blue Sea PN2300,150A DC,48V,10 terminals,2×1/4-inch studs, supplied clear polycarbonate cover; positive and negative separately covered. Torque studs60in-lb and screw terminals15in-lb.",
+    "busbars": "Dos Blue Sea PN2300,150A DC,48V,10 terminales,2×1/4-inch studs, cubierta transparente de policarbonato incluida; positivo y negativo separados. Torque fabricante: espárragos60in-lb y terminales15in-lb. La ficha pública consultada no declara un rating de cortocircuito/I²t del conjunto.",
     "earth": "LAPP H07V-K 1×4mm² GNYE, article4520003; meets EPEVER protective-earth minimum4mm². Connect inverter chassis PE to bench protective-earth point; keep AC neutral floating relative to PE.",
     "terminal": "EPEVER recomienda RNB8-6S para el tramo batería; obtener ficha dimensional y confirmar diámetro de borne y matriz de crimpado.",
     "ac_branch": "EPEVER IP500-12-Plus table: AC cable 1 mm²/18 AWG and AC/2P-6 A. Candidate purchasable product family: Miguelez H07V-K 1.5 mm² (blue/brown) and Schneider A9F84206 C6 2P. The 1.5 mm² conductor is a catalogue alternative, not the OEM table size; MCB is HOLD until current-limited inverter fault behavior and trip times are verified.",
@@ -3294,6 +3296,11 @@
         "maximum_current_a": 45,
         "status": "PASS",
         "basis": "Eastron SDM120-M MID min0.15A, max45A, operating85–276VAC."
+      },
+      "battery_m8_terminal_torque_nm": {
+        "selected": 4,
+        "status": "PASS",
+        "basis": "Victron Lithium SuperPack NG manual ES Rev.00 (02/2026), §3.5, p.8; torque de los tornillos M8."
       }
     },
     "operating_limits": {
@@ -3323,7 +3330,7 @@
     ],
     "approval_decision": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
     "reviewed_basis": "Exact MPN manufacturer's datasheets/manuals, current catalogue status, rating comparison and deterministic DC/AC checks. Asset approval covers equipment selection and controlled-bench design envelope.",
-    "reviewer_note": "Approved for the stated controlled bench configuration. As-built torque, protective-earth continuity, polarity, cable routing, fuse placement and functional test are commissioning controls; this approval is not an as-built inspection certificate.",
+    "reviewer_note": "Aprobación de selección y diseño del banco controlado. Antes de energizar, ejecutar checklist de montaje: polaridad, continuidad PE, aislamiento, torque de bornes (Victron M8=4N·m; terminales Eaton/Blue Sea según sus fichas), ubicación del fusible≤150mm, cubiertas, protección de conductores y ensayo funcional instrumentado. No es certificado de inspección as-built.",
     "approved_assets": [
       "PV-MOD-001",
       "MPPT-001",
