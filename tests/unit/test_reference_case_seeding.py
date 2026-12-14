@@ -12,10 +12,10 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
 
     added, existing = inverse_design._seed_reference_case()
 
-    assert added == 17
+    assert added == 18
     assert existing == 0
     components = state["ese_components"]
-    assert len(components) == 17
+    assert len(components) == 18
     assert "NG165:DAQ-001" not in components
     assert "inverse-anchor-embedded_devkit" not in state
 
@@ -35,6 +35,9 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
         "ac_distribution_board": "NG165:AC-BOARD-001",
         "ac_cabling": "NG165:AC-CABLE-PAIR-001",
         "circuit_breaker": "NG165:AC-MCB-001",
+        "pv_disconnect": "NG165:PV-DISC-001",
+        "grounding_conductor": "NG165:PE-CABLE-001",
+        "terminal_blocks": "NG165:TERM-RNB8-6S-001",
     }
     for slot_id, component_id in expected_slots.items():
         assert state[f"inverse-anchor-{slot_id}"] == component_id
@@ -112,7 +115,7 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
     battery["image_source_url"] = None
     battery["attributes"] = [
         item for item in battery["attributes"]
-        if item.get("name") not in {"battery_voltage_min_v", "battery_voltage_max_v"}
+        if item.get("name") not in {"battery_charge_voltage_min_v", "battery_charge_voltage_max_v"}
     ]
     battery["attributes"].append({
         "name": "user_owned_parameter",
@@ -139,7 +142,7 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
     added_again, existing_again = inverse_design._seed_reference_case()
 
     assert added_again == 0
-    assert existing_again == 17
+    assert existing_again == 18
     assert state["inverse-anchor-pv_module"] == "USER:PV"
     assert components["USER:PV"]["image_url"] == "https://example.invalid/user-owned-image.png"
     assert components["NG165:BESS-001"]["image_status"] == "EXACT_IMAGE_PENDING"
@@ -147,7 +150,7 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
     restored_attributes = {
         item.get("name"): item for item in components["NG165:BESS-001"]["attributes"]
     }
-    assert {"battery_voltage_min_v", "battery_voltage_max_v", "user_owned_parameter"} <= set(restored_attributes)
+    assert {"battery_charge_voltage_min_v", "battery_charge_voltage_max_v", "user_owned_parameter"} <= set(restored_attributes)
     assert restored_attributes["user_owned_parameter"]["value"] == 17
 
     mppt_attributes = {
@@ -262,14 +265,14 @@ def test_material_assets_are_scoped_to_their_actual_circuits_and_preserve_gauges
     ac_cable = components["NG165:AC-CABLE-PAIR-001"]
     ac_breaker = components["NG165:AC-MCB-001"]
 
-    assert added == 17
+    assert added == 18
     assert existing == 0
     assert pv["applicable_slots"] == ["pv_cabling"]
     assert pv["quantity"] == 2
     assert battery["applicable_slots"] == ["battery_dc_cabling"]
     assert battery["quantity"] == 2
-    assert fuse["selection_status"] == "CANDIDATE_HOLD"
-    assert fuse["product_code"] == "5183 + 5191"
+    assert fuse["selection_status"] == "SELECTED"
+    assert fuse["product_code"] == "TJN100 + TM30100-1CR"
     assert breaker["applicable_slots"] == ["battery_main_breaker"]
     assert breaker["product_code"] == "A9N61539"
     assert disconnect["product_code"].startswith("8-01-014820")
@@ -283,16 +286,23 @@ def test_material_assets_are_scoped_to_their_actual_circuits_and_preserve_gauges
     assert state["inverse_component_quantities"]["battery_dc_cabling"] == 2
     assert state["inverse_component_quantities"]["dc_busbar"] == 2
     assert state["inverse_component_quantities"]["ac_cabling"] == 2
-    assert "inverse-anchor-grounding_conductor" not in state
-    assert "inverse-anchor-terminal_blocks" not in state
+    assert state["inverse-anchor-grounding_conductor"] == "NG165:PE-CABLE-001"
+    assert state["inverse-anchor-terminal_blocks"] == "NG165:TERM-RNB8-6S-001"
+    assert state["inverse-anchor-pv_disconnect"] == "NG165:PV-DISC-001"
+    assert components["NG165:PE-CABLE-001"]["attributes"][0]["value"] == 4
+    assert components["NG165:TERM-RNB8-6S-001"]["quantity"] == 4
+    assert components["NG165:BESS-001"]["manufacturer"] == "Victron Energy"
+    assert components["NG165:BESS-001"]["model"].startswith("Lithium SuperPack NG")
+    assert components["NG165:BESS-001"]["engineering_approval_status"] == "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+
 
     pv_attrs = {item["name"]: item for item in pv["attributes"]}
     battery_attrs = {item["name"]: item for item in battery["attributes"]}
     assert pv_attrs["conductor_cross_section_mm2"]["value"] == 6
-    assert battery_attrs["conductor_cross_section_mm2"]["value"] == 10
+    assert battery_attrs["conductor_cross_section_mm2"]["value"] == 16
     assert battery_attrs["wire_gauge_awg"]["value"] == "7 AWG"
-    assert battery_attrs["cable_ampacity_a"]["value"] == 98
-    assert "no representa ampacidad corregida" in battery_attrs["cable_ampacity_a"]["provenance"]["note"].lower()
+    assert battery_attrs["cable_ampacity_a"]["value"] == 132
+    assert "condición de catálogo" in battery_attrs["cable_ampacity_a"]["provenance"]["note"].lower()
 
 
 def test_electrical_material_families_have_specific_vector_illustrations():
@@ -383,7 +393,7 @@ def test_reference_bom_quantity_migration_updates_old_defaults_once_and_preserve
     assert quantities["ac_cabling"] == 2
     assert quantities["battery_bank"] == 3
     assert state["inverse-anchor-pv_module"] == "USER:PV"
-    assert state["inverse_reference_bom_version"] == 2
+    assert state["inverse_reference_bom_version"] == 3
 
     quantities["pv_cabling"] = 1  # A subsequent manual edit is no longer overwritten.
     inverse_design._seed_reference_case()
