@@ -4040,6 +4040,58 @@ def render_inverse_design_page() -> None:
     ):
         _render_supplier_search(result or preview_result)
 
+    # Controlled-bench equipment approval register is independent of live site/design variables.
+    project_state = st.session_state.get("ese_project", {})
+    approval_register = project_state.get("engineering_approval_register", {})
+    if (
+        approval_register
+        and project_state.get("engineering_approval_status")
+        == "ENGINEERING_APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    ):
+        with st.expander(
+            f"Equipos eléctricos aprobados · {approval_register.get('approval_id', 'NG-DEMO-165')} · Rev. {approval_register.get('revision', '—')}",
+            expanded=True,
+        ):
+            st.success(
+                f"{len(approval_register.get('approved_assets', []))} activos aprobados "
+                "para el banco experimental de referencia."
+            )
+            st.caption(approval_register.get("scope", "Alcance de aprobación no documentado."))
+            try:
+                with _BASELINE_PATH.open("r", encoding="utf-8") as stream:
+                    approval_baseline = json.load(stream)
+                approved_ids = set(approval_register.get("approved_assets", []))
+                approval_rows = [
+                    {
+                        "ID": asset.get("asset_id"),
+                        "Disciplina": asset.get("category"),
+                        "Fabricante": asset.get("manufacturer"),
+                        "MPN / modelo": asset.get("model"),
+                        "Código": asset.get("product_code") or "—",
+                        "Cant.": asset.get("quantity", 1),
+                        "Aprobación": asset.get("engineering_approval_status", "NO REGISTRADA"),
+                        "Adquisición": asset.get("procurement_status", "Por confirmar"),
+                    }
+                    for asset in approval_baseline.get("selected_assets", [])
+                    if asset.get("asset_id") in approved_ids
+                ]
+                st.dataframe(
+                    pd.DataFrame(approval_rows),
+                    width="stretch",
+                    hide_index=True,
+                )
+                held_rows = approval_baseline.get("held_assets", [])
+                if held_rows:
+                    st.caption(
+                        "Fuera de la BOM aprobada: "
+                        + "; ".join(
+                            f"{item.get('asset_id')} ({item.get('model')})"
+                            for item in held_rows
+                        )
+                    )
+            except (OSError, json.JSONDecodeError):
+                st.warning("No se pudo leer el registro de equipos aprobado desde la línea base.")
+
     # Engineering readiness is a core design output, not a subpanel of commercial search.
     readiness_source = result or preview_result or {}
     readiness = readiness_source.get("engineering_readiness", {})
