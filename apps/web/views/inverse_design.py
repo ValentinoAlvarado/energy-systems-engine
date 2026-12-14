@@ -149,18 +149,18 @@ _ROLE_STAGE_BY_SLOT = {
     "terminal_blocks": "accessories",
 }
 _ROLE_EMPTY_CONTEXT = {
-    "battery_main_fuse": ("warning", "EPEVER IPower-Plus exige un fusible rápido en el lado de batería, a ≤150 mm, con calibre 2.0–2.5× la corriente nominal de entrada OEM. El MPN, la curva y la corriente nominal exacta siguen pendientes; el Blue Sea MRBF 100 A no está liberado."),
-    "external_bms": ("info", "No requiere BMS externo: la LiTech LP12100GB001 integra BMS. LiTech declara CANBus/Modbus RS-485/232/UART/Bluetooth; el puerto, pinout y mapa de registros de la unidad física deben verificarse."),
-    "pv_string_fuse": ("info", "Condicional con un solo string. Reevaluar por corriente inversa, Np, fusible serie máximo del módulo y norma si se agregan strings paralelos."),
-    "pv_combiner": ("info", "No requerida para el único string actual; se incorpora al crecer Np y definirse su protección."),
-    "surge_protection_dc": ("info", "SPD FV DC pendiente de evaluación de riesgo, Ucpv, Up efectivo, corriente de cortocircuito y coordinación de aislamiento."),
-    "surge_protection_ac": ("info", "SPD AC depende de topología N/PE, evaluación de riesgo y coordinación con la salida del inversor."),
-    "residual_current_protection": ("info", "No seleccionar diferencial hasta validar topología de salida, esquema de tierra, corriente de falla y manual OEM."),
-    "earth_electrode": ("info", "El electrodo depende del esquema TT/TN/IT, resistividad y medición de RA; la geometría de catálogo no demuestra la resistencia de tierra."),
-    "pv_disconnect": ("warning", "MPN del seccionador FV pendiente; seleccionar por Voc fría, corriente de diseño, categoría DC/PV, polos y capacidad de aislamiento."),
-    "power_connectors": ("warning", "Conectores FV pendientes: confirmar el tipo del conector del módulo y la pareja compatible; no mezclar conectores visualmente parecidos."),
-    "grounding_conductor": ("warning", "El H07V-K 1.5 mm² RHONA no cumple el mínimo OEM de 4 mm² del IPower-Plus; no usar como PE en este caso. Seleccionar una sección ≥4 mm² y verificar además el cálculo por esquema, falla, protección y norma."),
-    "terminal_blocks": ("warning", "EPEVER recomienda RNB8-6S para 10 mm²/7 AWG; verificar borne y rango de crimpado antes de comprar/instalar."),
+    "battery_main_fuse": ("info", "Equipo seleccionado: Eaton TJN100 Class T very-fast-acting 100 A + bloque TM30100-1CR vigente. Relación de dimensionamiento 2.00× respecto de la corriente DC calculada del IP500-12-Plus; ubicación ≤150 mm desde el borne positivo."),
+    "external_bms": ("info", "No requiere BMS externo: la Victron Lithium SuperPack NG BAT512110740 integra protecciones. Su puerto EFS M12 es una señal externa de hasta 250 mA, no CAN/Modbus; se reserva para integración de supervisión/interbloqueo fuera de este BOM de potencia."),
+    "pv_string_fuse": ("info", "No se instala fusible gPV de string en la configuración 1S1P: no hay strings paralelos que aporten corriente inversa. Revaluar si aumenta Np y contrastar con el fusible serie máximo del módulo."),
+    "pv_combiner": ("info", "No se requiere caja combinadora para el único string 1S1P actual."),
+    "surge_protection_dc": ("info", "SPD FV DC no se incorpora al banco interior 1S1P; su necesidad depende de longitud expuesta, riesgo de rayo, esquema de tierra y norma de la instalación final."),
+    "surge_protection_ac": ("info", "SPD AC no se incorpora al banco aislado; evaluar para instalación de campo según sobretensiones, tierra y coordinación."),
+    "residual_current_protection": ("info", "No se fuerza un RCD genérico sobre la salida flotante del IPower-Plus. Determinar medida de protección compatible con la topología IT/salida aislada antes de conectar cargas externas."),
+    "earth_electrode": ("info", "Banco interior: usar el PE de la instalación de laboratorio comprobado. Un electrodo independiente solo se diseña tras definir TT/TN/IT, resistividad y medición de RA."),
+    "pv_disconnect": ("info", "Equipo seleccionado: IMO SI32-PEL64R-2, seccionador fotovoltaico DC-PV1 2P, IP66/67 y bloqueable; rating DC-PV1 mínimo 13 A a 1000 V, frente a Isc×1.25=11.44 A del string."),
+    "power_connectors": ("warning", "Falta confirmar en la etiqueta del CSUN165-36M el fabricante/tipo exacto del conector de salida y comprar la pareja compatible; no mezclar conectores visualmente parecidos."),
+    "grounding_conductor": ("info", "Equipo seleccionado: LAPP H07V-K 1×4 mm² verde/amarillo, artículo 4520003. Cumple el mínimo OEM de 4 mm² del IPower-Plus; conectar chasis a PE del banco y mantener N sin unión a PE."),
+    "terminal_blocks": ("info", "Equipo seleccionado: Cembre CCS16-M6 para borne del inversor y CCS16-M8 para borne M8 de batería, cable de 16 mm². Usar matriz de crimpado Cembre correspondiente."),
 }
 _ROLE_STAGE_LABELS = {
     "pv_generation": ("01 · Generación fotovoltaica", "Definir Ns/Np y la envolvente eléctrica del generador."),
@@ -216,6 +216,7 @@ _ENF_PUBLIC_DIRECTORY_BY_COMPONENT = {
 # Roles visible in the first pass; all other BOM roles remain available on demand.
 _CORE_ROLE_SLOT_IDS = frozenset({
     "pv_module",
+    "pv_disconnect",
     "mppt_controller",
     "battery_bank",
     "inverter_main",
@@ -228,6 +229,8 @@ _CORE_ROLE_SLOT_IDS = frozenset({
     "battery_disconnect",
     "dc_busbar",
     "ac_distribution_board",
+    "grounding_conductor",
+    "terminal_blocks",
     "ac_cabling",
     "circuit_breaker",
 })
@@ -826,22 +829,56 @@ def _seed_reference_case() -> tuple[int, int]:
             added += 1
         else:
             existing += 1
-            # Preserve user edits; only fill missing identity metadata.
-            component.setdefault("component_id", component_id)
-            component.setdefault("asset_id", asset_id)
-            component.setdefault("category", asset.get("category", "Componente externo"))
-            component.setdefault("component_type_id", component_type)
-            component.setdefault("applicable_slots", list(asset.get("applicable_slots") or []))
-            component.setdefault("manufacturer", asset.get("manufacturer"))
-            component.setdefault("model", asset.get("model"))
-            component.setdefault("product_code", asset.get("product_code"))
-            component.setdefault("technology", declared_ratings.get("chemistry"))
+            # NG165:* records are baseline-owned reference objects. Update their
+            # identity/approval metadata when the controlled MPN changes, while
+            # retaining user measurements, user-declared values, ports and notes.
+            previous_model = component.get("model")
+            model_changed = bool(previous_model and previous_model != asset.get("model"))
+            component.update({
+                "component_id": component_id,
+                "asset_id": asset_id,
+                "category": asset.get("category", "Componente externo"),
+                "component_type_id": component_type,
+                "applicable_slots": list(asset.get("applicable_slots") or []),
+                "manufacturer": asset.get("manufacturer"),
+                "model": asset.get("model"),
+                "product_code": asset.get("product_code"),
+                "technology": declared_ratings.get("chemistry"),
+                "description": asset.get("notes", ""),
+                "selection_status": asset.get("selection_status", "SELECTED"),
+                "oem_verification_status": asset.get("oem_verification_status"),
+                "procurement_status": asset.get("procurement_status"),
+                "supplier_source_url": asset.get("supplier_source_url"),
+                "manufacturer_source_url": asset.get("manufacturer_source_url"),
+                "engineering_approval_status": asset.get("engineering_approval_status"),
+                "engineering_approval_scope": asset.get("engineering_approval_scope"),
+                "engineering_approval_revision": asset.get("engineering_approval_revision"),
+                "baseline_reference_revision": baseline.get("engineering_approval_register", {}).get("revision"),
+            })
             component.setdefault("quantity", int(asset.get("quantity", 1) or 1))
-            component.setdefault("description", asset.get("notes", ""))
-            component.setdefault("oem_verification_status", asset.get("oem_verification_status"))
-            component.setdefault("procurement_status", asset.get("procurement_status"))
-            component.setdefault("supplier_source_url", asset.get("supplier_source_url"))
-            component.setdefault("manufacturer_source_url", asset.get("manufacturer_source_url"))
+            if model_changed:
+                raw_existing = component.get("attributes") or []
+                if isinstance(raw_existing, list):
+                    component["attributes"] = [
+                        row for row in raw_existing
+                        if not (
+                            isinstance(row, dict)
+                            and str(row.get("verification_status") or "").upper()
+                            in {"VERIFIED_FROM_SOURCE", "VERIFIED_FROM_OEM", "UNVERIFIED_CANDIDATE", "UNKNOWN"}
+                            and isinstance(row.get("provenance"), dict)
+                            and (
+                                row["provenance"].get("source_url")
+                                or row["provenance"].get("url")
+                                or row["provenance"].get("source")
+                            )
+                        )
+                    ]
+                component["connectivity_profiles"] = []
+                if component.get("image_status") != "USER_UPLOADED":
+                    component["image_url"] = visual.get("image_url")
+                    component["image_status"] = visual.get("image_status")
+                    component["image_caption"] = visual.get("image_caption")
+                    component["image_source_url"] = visual.get("image_source_url")
 
         raw_attributes = component.get("attributes")
         if raw_attributes is None:
@@ -962,10 +999,10 @@ def _seed_reference_case() -> tuple[int, int]:
                 if visual.get(key) is not None and not component.get(key):
                     component[key] = visual[key]
 
-    # Preselect baseline power/measurement devices, experimental load and documented material candidates; never
-    # replace an equipment choice the user has already made in this session.
+    # Preselect the complete approved power BOM; retain any explicit user replacement.
     reference_slots = {
         "PV-MOD-001": "pv_module",
+        "PV-DISC-001": "pv_disconnect",
         "MPPT-001": "mppt_controller",
         "BESS-001": "battery_bank",
         "INV-001": "inverter_main",
@@ -980,6 +1017,8 @@ def _seed_reference_case() -> tuple[int, int]:
         "AC-BOARD-001": "ac_distribution_board",
         "AC-CABLE-PAIR-001": "ac_cabling",
         "AC-MCB-001": "circuit_breaker",
+        "PE-CABLE-001": "grounding_conductor",
+        "TERM-RNB8-6S-001": "terminal_blocks",
     }
     quantity_by_slot = st.session_state.setdefault("inverse_component_quantities", {})
     bom_seed_version = int(st.session_state.get("inverse_reference_bom_version", 0) or 0)
@@ -1004,14 +1043,24 @@ def _seed_reference_case() -> tuple[int, int]:
         else:
             quantity_by_slot.setdefault(slot_id, baseline_quantity)
 
-    st.session_state["inverse_reference_bom_version"] = 2
+    st.session_state["inverse_reference_bom_version"] = 3
     st.session_state["inverse_held_assets"] = baseline.get("held_assets", [])
     st.session_state["inverse_external_queue"] = baseline.get("external_device_selection_queue", [])
+    legacy_pe = components.get("NG165:PE-CABLE-CAND-001")
+    if legacy_pe is not None:
+        legacy_pe["selection_status"] = "REJECTED"
+        legacy_pe["record_status"] = "RETIRED_FROM_REFERENCE_BASELINE"
+        legacy_pe["description"] = (
+            "Retirado de la línea base: RHONA H07V-K 1.5 mm² no cumple el mínimo OEM de 4 mm². "
+            "La referencia vigente es LAPP H07V-K 1×4 mm² GNYE, artículo 4520003."
+        )
     project = st.session_state.setdefault("ese_project", {})
     project.update({
         "name": "NG-DEMO-165",
         "country": project.get("country") or "Perú",
         "topology": project.get("topology") or "off_grid",
+    project["engineering_approval_register"] = baseline.get("engineering_approval_register", {})
+    project["engineering_approval_status"] = baseline.get("baseline_status")
     })
     return added, existing
 
