@@ -1209,7 +1209,7 @@
         "ac_voltage_v": 220
       },
       "selection_status": "SELECTED",
-      "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
+      "oem_verification_status": "VERIFIED_FROM_OEM",
       "required_oem_evidence": [
         "Confirmar marca/modelo en el embalaje de la unidad adquirida",
         "Verificar potencia 100 W y tensión nominal 220 V impresas en el producto",
@@ -1227,7 +1227,7 @@
           "name": "rated_power_w",
           "value": 100,
           "unit": "W",
-          "verification_status": "VERIFIED_FROM_SOURCE",
+          "verification_status": "VERIFIED_FROM_OEM",
           "provenance": {
             "source_url": "https://www.signify.com/es-pe/prof/lamparas-y-tubos-convencionales/lamparas-incandescentes/estandar-forma-t-a-e/philips-lampara-estandar-con-forma-de-a-transparente/920056542905_EU/product",
             "source_location": "Operating and electrical data; energy consumption 100 W.",
@@ -1239,7 +1239,7 @@
           "name": "ac_voltage_v",
           "value": 220,
           "unit": "V",
-          "verification_status": "VERIFIED_FROM_SOURCE",
+          "verification_status": "VERIFIED_FROM_OEM",
           "provenance": {
             "source_url": "https://www.signify.com/es-pe/prof/lamparas-y-tubos-convencionales/lamparas-incandescentes/estandar-forma-t-a-e/philips-lampara-estandar-con-forma-de-a-transparente/920056542905_EU/product",
             "source_location": "Operating and electrical data; nominal voltage 220 V.",
