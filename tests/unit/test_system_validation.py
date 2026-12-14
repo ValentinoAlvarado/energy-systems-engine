@@ -245,9 +245,13 @@ def test_ac_load_aggregation_holds_when_any_selected_load_has_no_power_rating():
     components = {
         "known": {
             **_component("electrical_load", model="KNOWN-100W"),
+            "component_id": "LOAD-KNOWN-001",
             "attributes": [{"name": "rated_power_w", "value": 100, "unit": "W"}],
         },
-        "unknown": _component("electrical_load", model="UNRATED-LOAD"),
+        "unknown": {
+            **_component("electrical_load", model="UNRATED-LOAD"),
+            "component_id": "LOAD-UNKNOWN-001",
+        },
     }
     result = _aggregate_ac_load_power(components, {})
     assert result["value"] is None
