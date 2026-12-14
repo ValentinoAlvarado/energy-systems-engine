@@ -3496,21 +3496,27 @@
     },
     {
       "id": "pv_input_power_max_at_12v_w",
-      "label": "Potencia FV máxima a 12 V",
+      "label": "Potencia nominal de carga MPPT a 12 V (alias legado)",
       "unit": "W",
       "dimension": "power",
       "value_type": "number",
-      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
-      "aliases": []
+      "description": "Alias legado del catálogo. Para XTRA2210N corresponde a potencia nominal de carga (260 W), no a la potencia máxima del arreglo (780 W). Usar pv_rated_charge_power_max_at_12v_w para carga nominal y pv_array_power_max_at_12v_w para máximo del arreglo.",
+      "aliases": [
+        "rated charge power 12v",
+        "potencia nominal de carga 12v"
+      ]
     },
     {
       "id": "pv_input_power_max_at_24v_w",
-      "label": "Potencia FV máxima a 24 V",
+      "label": "Potencia nominal de carga MPPT a 24 V (alias legado)",
       "unit": "W",
       "dimension": "power",
       "value_type": "number",
-      "description": "Atributo documentado para validación técnica del caso NG-DEMO-165.",
-      "aliases": []
+      "description": "Alias legado del catálogo. Para XTRA2210N corresponde a potencia nominal de carga (520 W), no a la potencia máxima del arreglo (1560 W). Usar pv_rated_charge_power_max_at_24v_w para carga nominal y pv_array_power_max_at_24v_w para máximo del arreglo.",
+      "aliases": [
+        "rated charge power 24v",
+        "potencia nominal de carga 24v"
+      ]
     },
     {
       "id": "pv_input_current_max_1s_a",
@@ -4600,6 +4606,54 @@
         "minimum protective earth conductor size",
         "minimum protective ground wire cross section",
         "minimum PE conductor section"
+      ]
+    },
+    {
+      "id": "battery_fuse_fast_acting_required",
+      "label": "El inversor exige fusible rápido en batería",
+      "unit": "—",
+      "dimension": "boolean",
+      "value_type": "boolean",
+      "description": "Requisito OEM para protección en el lado de batería; no prueba que el MPN de fusible elegido sea fast-acting.",
+      "aliases": [
+        "fast acting fuse required",
+        "battery side fast fuse required"
+      ]
+    },
+    {
+      "id": "battery_fuse_max_distance_mm",
+      "label": "Distancia máxima OEM batería–fusible",
+      "unit": "mm",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Distancia máxima permitida por el manual entre batería y el dispositivo fusible en el conductor positivo.",
+      "aliases": [
+        "maximum fuse distance from battery",
+        "battery fuse max distance"
+      ]
+    },
+    {
+      "id": "ac_output_neutral_ground_bond_allowed",
+      "label": "El OEM permite unir el neutro AC de salida a PE",
+      "unit": "—",
+      "dimension": "boolean",
+      "value_type": "boolean",
+      "description": "Permiso/prohibición de unión del neutro de salida AC con PE según manual de la variante exacta. No confundir con conexión de chasis/PE.",
+      "aliases": [
+        "neutral earth bond allowed",
+        "neutral to ground bonding permitted"
+      ]
+    },
+    {
+      "id": "fuse_fast_acting",
+      "label": "Característica de fusible de actuación rápida",
+      "unit": "—",
+      "dimension": "boolean",
+      "value_type": "boolean",
+      "description": "Debe estar respaldada por la clase/curva tiempo-corriente del MPN exacto. El valor nominal en amperios no demuestra que sea fast-acting.",
+      "aliases": [
+        "fast acting fuse",
+        "fast-blow fuse"
       ]
     }
   ]
