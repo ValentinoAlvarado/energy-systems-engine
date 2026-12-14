@@ -101,6 +101,10 @@ def test_ng_demo_165_reference_ratings_and_mppt_limits_are_numerically_coherent(
     assert battery["battery_discharge_current_recommended_a"] == 50
     assert battery["discharge_current_max_a"] == 200
     assert battery["battery_voltage_end_of_discharge_v"] == pytest.approx(11.2)
+    battery_asset = next(row for row in assets["BESS-001"]["reference_attributes"] if row["name"] == "battery_terminal_torque_nm")
+    assert battery_asset["value"] == 14
+    assert "Rev.04 (10/2026)" in battery_asset["provenance"]["source_location"]
+    assert battery_asset["provenance"]["reviewed_by_engineering"] is True
     assert mppt["pv_input_current_max_a"] == 20
     assert mppt["pv_array_power_max_at_12v_w"] == 390
     assert mppt["pv_array_power_max_at_24v_w"] == 780
