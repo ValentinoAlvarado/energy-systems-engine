@@ -158,7 +158,7 @@ _ROLE_EMPTY_CONTEXT = {
     "earth_electrode": ("info", "El electrodo depende del esquema TT/TN/IT, resistividad y medición de RA; la geometría de catálogo no demuestra la resistencia de tierra."),
     "pv_disconnect": ("warning", "MPN del seccionador FV pendiente; seleccionar por Voc fría, corriente de diseño, categoría DC/PV, polos y capacidad de aislamiento."),
     "power_connectors": ("warning", "Conectores FV pendientes: confirmar el tipo del conector del módulo y la pareja compatible; no mezclar conectores visualmente parecidos."),
-    "grounding_conductor": ("warning", "RHONA H07V-K 1.5 mm² es candidato de catálogo, no sección PE final. Dimensionar por esquema, falla, protección y normativa."),
+    "grounding_conductor": ("warning", "El H07V-K 1.5 mm² RHONA no cumple el mínimo OEM de 4 mm² del IPower-Plus; no usar como PE en este caso. Seleccionar una sección ≥4 mm² y verificar además el cálculo por esquema, falla, protección y norma."),
     "terminal_blocks": ("warning", "EPEVER recomienda RNB8-6S para 10 mm²/7 AWG; verificar borne y rango de crimpado antes de comprar/instalar."),
 }
 _ROLE_STAGE_LABELS = {
