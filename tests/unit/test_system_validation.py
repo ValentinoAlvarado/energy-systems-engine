@@ -290,12 +290,12 @@ def test_xtra2210n_array_power_limit_is_separate_from_rated_charge_power():
             **_component("mppt_controller", manufacturer="EPEVER", model="XTRA2210N-XDS2"),
             "attributes": [{
                 "name": "pv_array_power_max_at_12v_w",
-                "value": 390,
+                "value": 780,
                 "unit": "W",
                 "verification_status": "VERIFIED_FROM_SOURCE",
                 "provenance": {
                     "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
-                    "source_location": "§2.2, recommended maximum PV array power, XTRA2210N, p. 5",
+                    "source_location": "§2.2, maximum PV array power, XTRA2210N, printed p. 6",
                     "reviewed_by_engineering": True,
                 },
             }],
