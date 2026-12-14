@@ -379,25 +379,25 @@
         },
         {
           "name": "pv_array_power_max_at_12v_w",
-          "value": 390,
-          "unit": "W",
-          "verification_status": "VERIFIED_FROM_SOURCE",
-          "provenance": {
-            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
-            "source_location": "§2.2 PV Array Requirements, table 'Recommended maximum power of PV array', row XTRA2210N: 390 W/12 V; p. 5.",
-            "note": "Máxima potencia recomendada del arreglo FV para sistema nominal de 12 V; no confundir con potencia nominal de carga.",
-            "reviewed_by_engineering": false
-          }
-        },
-        {
-          "name": "pv_array_power_max_at_24v_w",
           "value": 780,
           "unit": "W",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
-            "source_location": "§2.2 PV Array Requirements, table 'Recommended maximum power of PV array', row XTRA2210N: 780 W/24 V; p. 5.",
-            "note": "Máxima potencia recomendada del arreglo FV para sistema nominal de 24 V; no confundir con potencia nominal de carga.",
+            "source_location": "§2.2 PV Array Requirements, table 'Max. PV Array Power', row XTRA2210N: 780 W/12 V; printed p. 6.",
+            "note": "Potencia máxima de arreglo FV para XTRA2210N a sistema nominal de 12 V. Es 3× la potencia nominal de carga (260 W).",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pv_array_power_max_at_24v_w",
+          "value": 1560,
+          "unit": "W",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_location": "§2.2 PV Array Requirements, table 'Max. PV Array Power', row XTRA2210N: 1560 W/24 V; printed p. 6.",
+            "note": "Potencia máxima de arreglo FV para XTRA2210N a sistema nominal de 24 V. Es 3× la potencia nominal de carga (520 W).",
             "reviewed_by_engineering": false
           }
         },
@@ -408,8 +408,8 @@
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
-            "source_location": "§2.2 PV Array Requirements, table 'Recommended maximum power of PV array', row XTRA2210N: rated charge power 260 W/12 V; p. 5.",
-            "note": "Potencia nominal de carga del controlador a 12 V. La potencia máxima recomendada del arreglo es 390 W.",
+            "source_location": "§2.2 PV Array Requirements, table 'Rated Charge Power', row XTRA2210N: 260 W/12 V; printed p. 6.",
+            "note": "Potencia nominal máxima de carga del controlador a 12 V. El máximo de arreglo FV del mismo modelo es 780 W.",
             "reviewed_by_engineering": false
           }
         },
@@ -420,8 +420,8 @@
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
-            "source_location": "§2.2 PV Array Requirements, table 'Recommended maximum power of PV array', row XTRA2210N: rated charge power 520 W/24 V; p. 5.",
-            "note": "Potencia nominal de carga del controlador a 24 V. La potencia máxima recomendada del arreglo es 780 W.",
+            "source_location": "§2.2 PV Array Requirements, table 'Rated Charge Power', row XTRA2210N: 520 W/24 V; printed p. 6.",
+            "note": "Potencia nominal máxima de carga del controlador a 24 V. El máximo de arreglo FV del mismo modelo es 1560 W.",
             "reviewed_by_engineering": false
           }
         }
@@ -2667,6 +2667,6 @@
     "earth": "El H07V-K 1.5 mm² RHONA (SKU 290905) es un candidato comercial y no se debe usar como PE para el EPEVER IP500-12-Plus: el manual V3.4 requiere sección mínima 4 mm² para el conductor de protección. Seleccionar una sección ≥4 mm² y verificar además el cálculo PE por esquema, corriente/tiempo de falla, terminales y norma aplicable.",
     "terminal": "EPEVER recomienda RNB8-6S para el tramo batería; obtener ficha dimensional y confirmar diámetro de borne y matriz de crimpado.",
     "ac_branch": "EPEVER IP500-12-Plus table: AC cable 1 mm²/18 AWG and AC/2P-6 A. Candidate purchasable product family: Miguelez H07V-K 1.5 mm² (blue/brown) and Schneider A9F84206 C6 2P. The 1.5 mm² conductor is a catalogue alternative, not the OEM table size; MCB is HOLD until current-limited inverter fault behavior and trip times are verified.",
-    "mppt": "EPEVER XTRA-N manual V1.3: XTRA2210N admite 20 A de corriente máxima de entrada FV; potencia nominal de carga 260 W/12 V o 520 W/24 V; potencia máxima recomendada del arreglo 390 W/12 V o 780 W/24 V. La ficha del modelo mantiene la verificación de la revisión física XDS2 pendiente; no confundir la corriente transitoria 25 A/1 s con Isc admisible."
+    "mppt": "EPEVER XTRA-N User Manual (model XTRA2210N; XDS2 is the display-unit designation): rated charge power 260 W/12 V and 520 W/24 V; maximum PV array power 780 W/12 V and 1560 W/24 V; maximum PV input current 20 A; maximum Voc 92 V at 25 °C and 100 V at minimum operating ambient condition. Do not confuse rated charge power with maximum PV array power. Verify physical XDS2 revision and temperature/site inputs before releasing the PV configuration."
   }
 }
