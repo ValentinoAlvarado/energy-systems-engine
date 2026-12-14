@@ -1197,41 +1197,68 @@ def evaluate_system_engineering_readiness(
 
         fuse_rated_current = _component_attribute(battery_fuse or {}, "rated_current_a")
         inverter_rated_input_current = _component_attribute(inverter, "inverter_rated_input_current_a")
-        if fuse_rated_current.get("value") is None or inverter_rated_input_current.get("value") is None:
+        input_current_basis_verified = False
+        input_current_basis = ""
+        input_a = _number(inverter_rated_input_current.get("value"))
+        if input_a is not None:
+            input_current_basis_verified = _verified(inverter_rated_input_current)
+            input_current_basis = "corriente nominal DC declarada por OEM"
+        else:
+            # Derive the conservative DC input current at rated AC output, minimum
+            # battery end-of-discharge voltage and minimum rated efficiency. Do not
+            # invent an OEM input-current nameplate value when the manual omits it.
+            rated_output = _component_attribute(inverter, "inverter_continuous_power_w")
+            efficiency = _component_attribute(inverter, "inverter_rated_efficiency_min_pct")
+            battery_for_fuse = _first_component(selected_components, "battery", "battery_rack")
+            end_voltage = _component_attribute(battery_for_fuse or {}, "battery_voltage_end_of_discharge_v")
+            output_w = _number(rated_output.get("value"))
+            efficiency_pct = _number(efficiency.get("value"))
+            end_voltage_v = _number(end_voltage.get("value"))
+            if (
+                output_w is not None and output_w > 0
+                and efficiency_pct is not None and 0 < efficiency_pct <= 100
+                and end_voltage_v is not None and end_voltage_v > 0
+            ):
+                input_a = output_w / (end_voltage_v * efficiency_pct / 100.0)
+                input_current_basis_verified = (
+                    _verified(rated_output)
+                    and _verified(efficiency)
+                    and _verified(end_voltage)
+                )
+                input_current_basis = (
+                    f"I_DC=P_AC/(V_bat,min·η_min)={output_w:g}/"
+                    f"({end_voltage_v:g}·{efficiency_pct:g}%)"
+                )
+            else:
+                input_current_basis = "No se pudo derivar I_DC: faltan potencia continua, eficiencia mínima OEM o tensión final de descarga."
+        fuse_a = _number(fuse_rated_current.get("value"))
+        if fuse_a is None or input_a is None or fuse_a <= 0 or input_a <= 0:
             fuse_states.append("HOLD")
             fuse_messages.append(
-                "Falta el calibre del fusible o la corriente nominal de entrada del inversor exacto para comprobar el múltiplo OEM 2.0–2.5×."
+                "Falta el calibre del fusible o una base trazable de corriente DC del inversor para comprobar el múltiplo OEM 2.0–2.5×. "
+                + input_current_basis
             )
         else:
-            fuse_a = _number(fuse_rated_current.get("value"))
-            input_a = _number(inverter_rated_input_current.get("value"))
-            if fuse_a is None or input_a is None or fuse_a <= 0 or input_a <= 0:
-                fuse_states.append("HOLD")
-                fuse_messages.append("El calibre del fusible o la corriente nominal de entrada no es un valor positivo y finito.")
+            lower_a, upper_a = 2.0 * input_a, 2.5 * input_a
+            if fuse_a < lower_a or fuse_a > upper_a:
+                state = "FAIL" if _verified(fuse_rated_current) and input_current_basis_verified else "HOLD"
+                fuse_states.append(state)
+                fuse_messages.append(
+                    f"Fusible {fuse_a:g} A fuera del intervalo OEM 2.0–2.5× de I_DC={input_a:.2f} A "
+                    f"({lower_a:.2f}–{upper_a:.2f} A). Base: {input_current_basis}."
+                )
+            elif _verified(fuse_rated_current) and input_current_basis_verified:
+                fuse_states.append("PASS")
+                fuse_messages.append(
+                    f"Fusible {fuse_a:g} A dentro del intervalo OEM 2.0–2.5× de I_DC={input_a:.2f} A "
+                    f"({lower_a:.2f}–{upper_a:.2f} A). Base: {input_current_basis}."
+                )
             else:
-                lower_a, upper_a = 2.0 * input_a, 2.5 * input_a
-                if fuse_a < lower_a or fuse_a > upper_a:
-                    state = (
-                        "FAIL"
-                        if _verified(fuse_rated_current) and _verified(inverter_rated_input_current)
-                        else "HOLD"
-                    )
-                    fuse_states.append(state)
-                    fuse_messages.append(
-                        f"Fusible {fuse_a:g} A fuera del intervalo OEM 2.0–2.5× de {input_a:g} A "
-                        f"({lower_a:g}–{upper_a:g} A)."
-                    )
-                elif _verified(fuse_rated_current) and _verified(inverter_rated_input_current):
-                    fuse_states.append("PASS")
-                    fuse_messages.append(
-                        f"Fusible {fuse_a:g} A dentro del intervalo OEM 2.0–2.5× "
-                        f"de la corriente nominal de entrada {input_a:g} A."
-                    )
-                else:
-                    fuse_states.append("HOLD")
-                    fuse_messages.append(
-                        "El calibre está dentro del intervalo numérico, pero falta revisión de evidencia OEM."
-                    )
+                fuse_states.append("HOLD")
+                fuse_messages.append(
+                    "El calibre está dentro del intervalo numérico, pero falta revisión de las fuentes de la corriente DC de diseño. "
+                    + input_current_basis
+                )
 
         if fuse_max_distance.get("value") is None:
             fuse_states.append("HOLD")
