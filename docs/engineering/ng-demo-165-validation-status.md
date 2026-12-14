@@ -18,7 +18,7 @@ NG-DEMO-165 es un caso de experimentación de una startup, no el tamaño obligat
 |---|---|---|
 | Módulo CSUN165-36M | 165 W; Vmp 18.95 V; Imp 8.71 A; Voc 22.35 V; Isc 9.15 A | Vmp × Imp = 165.0545 W, coherente con 165 W a STC. Es consistencia matemática de ficha, no validación del string en temperatura extrema. |
 | Controlador EPEVER XTRA2210N-XDS2 | 20 A de corriente máxima de entrada FV; Voc máx. 100 V a temperatura ambiente mínima; 92 V a 25 °C; ventana MPPT batería +2 V a 72 V | Límite de Isc ahora está registrado por separado del límite transitorio de 25 A/1 s. La Isc caliente y Voc fría calculadas continúan en HOLD hasta completar coeficientes y temperaturas de diseño. |
-| MPPT a sistema 12 V | 260 W de potencia nominal de carga; 390 W de potencia máxima recomendada del arreglo | No confundir las dos magnitudes. El arreglo de 165 W a STC está por debajo de ambos números, pero la potencia del escenario se debe calcular con irradiancia, temperatura y pérdidas, y la variante exacta XDS2 todavía requiere cotejo de etiqueta/revisión. |
+| MPPT a sistema 12 V | 260 W de potencia nominal de carga; 780 W de potencia máxima del arreglo | No confundir las dos magnitudes. El arreglo de 165 W a STC está por debajo de ambos números, pero la potencia del escenario se debe calcular con irradiancia, temperatura y pérdidas, y la variante exacta XDS2 todavía requiere cotejo de etiqueta/revisión. |
 | Batería LiTech LP12100GB001 | 12.8 V; 100 Ah; BMS integrado | 12.8 × 100 = 1.28 kWh nominales. Energía utilizable requiere DoD/SOH; corriente de carga máxima y curva temporal del BMS siguen pendientes. |
 | Inversor EPEVER IP500-12-Plus | 500 W continuo; 1000 W durante 5 s; entrada DC 10.8–16.0 V | El rating es el límite del caso de referencia, no de toda la aplicación. La demanda de cada escenario se compara contra este rating y su derating; la coordinación de surge requiere eficiencia/curva temporal e I_BMS(t). |
 | Carga Philips experimental | 100 W, 220 V, monofásica asumida | Carga patrón de prueba; no constituye perfil final ni tamaño obligatorio de la aplicación. |
@@ -59,3 +59,8 @@ No se debe forzar PASS completando campos con valores ilustrativos. Para aprobar
 ## Qué no se considera parte de esta liberación
 
 Este expediente valida únicamente la instalación eléctrica de potencia del caso de experimentación. El hardware embebido, MCU, PCB, firmware y arquitectura electrónica de adquisición/control son un proyecto separado y no forman parte del BOM de potencia aquí evaluado.
+
+
+### Corrección de rating XTRA2210N
+
+La tabla del manual XTRA-N para el modelo XTRA2210N separa la potencia nominal de carga (260 W/12 V; 520 W/24 V) de la potencia máxima del arreglo FV (780 W/12 V; 1560 W/24 V). Los valores 390 W/12 V y 780 W/24 V corresponden al XTRA1210N y no deben asociarse al XTRA2210N. La Isc del arreglo no debe superar los 20 A máximos de entrada FV indicados para XTRA2210N. Fuente: XTRA-N Series User Manual, §2.2 y §2.3, páginas impresas 6–7: https://www.2soler.no/users/2soler_mystore_no/Image/Datablader/Regulator/XTRA-NSeriesManual-2.pdf.
