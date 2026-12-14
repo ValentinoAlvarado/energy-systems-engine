@@ -347,3 +347,159 @@ def test_ipower_plus_protective_earth_minimum_rejects_undersized_pe_candidate():
     check = _check(report, "PE-OEM-MINIMUM-SECTION")
     assert check["status"] == "FAIL"
     assert "1.5 mm² por debajo" in check["message"]
+
+
+
+def test_mppt_array_above_rated_charge_power_is_warning_not_array_power_failure():
+    reviewed = {
+        "verification_status": "VERIFIED_FROM_SOURCE",
+        "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_location": "XTRA-N manual, §2.2, printed p. 6",
+            "reviewed_by_engineering": True,
+        },
+    }
+    components = {
+        "mppt": {
+            **_component("mppt_controller", manufacturer="EPEVER", model="XTRA2210N-XDS2"),
+            "attributes": [
+                {"name": "pv_array_power_max_at_12v_w", "value": 780, "unit": "W", **reviewed},
+                {"name": "pv_rated_charge_power_max_at_12v_w", "value": 260, "unit": "W", **reviewed},
+            ],
+        },
+        "battery": {
+            **_component("battery", manufacturer="LiTech", model="LP12100GB001"),
+            "attributes": [{"name": "battery_voltage_nominal_v", "value": 12.8, "unit": "V"}],
+        },
+    }
+    report = evaluate_system_engineering_readiness(
+        selected_components=components,
+        values={"pv_dc_power_estimate_w": {"value": 300, "unit": "W"}},
+    )
+    assert _check(report, "MPPT-PV-ARRAY-POWER")["status"] == "PASS"
+    assert _check(report, "MPPT-RATED-CHARGE-POWER")["status"] == "WARNING"
+
+
+def test_ipower_battery_fast_fuse_gate_requires_fast_acting_mpn_and_150mm_placement():
+    source = {
+        "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+        "source_location": "Wiring sequence, printed p. 26",
+        "reviewed_by_engineering": True,
+    }
+    components = {
+        "inverter": {
+            **_component("inverter", manufacturer="EPEVER", model="IP500-12-Plus"),
+            "attributes": [
+                {"name": "battery_fuse_fast_acting_required", "value": True, "unit": "—", **source},
+                {"name": "battery_fuse_max_distance_mm", "value": 150, "unit": "mm", **source},
+            ],
+        },
+        "battery_main_fuse": {
+            **_component("dc_fuse", manufacturer="Example", model="FastFuse-100A"),
+            "attributes": [{
+                "name": "fuse_fast_acting",
+                "value": True,
+                "unit": "—",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source_url": "https://example.com/fuse-datasheet.pdf",
+                    "source_location": "Time-current curve, page 2",
+                    "reviewed_by_engineering": True,
+                },
+            }],
+        },
+    }
+    distance = {
+        "value": 120,
+        "unit": "mm",
+        "verification_status": "VERIFIED_FROM_SOURCE",
+        "provenance": {
+            "source_url": "https://example.com/installation-inspection.pdf",
+            "source_location": "Photo and measured fuse-to-battery distance, page 1",
+            "reviewed_by_engineering": True,
+        },
+    }
+    report = evaluate_system_engineering_readiness(
+        selected_components=components,
+        values={"battery_fuse_distance_from_battery_mm": distance},
+    )
+    assert _check(report, "PROT-BATTERY-FAST-FUSE")["status"] == "PASS"
+
+
+def test_ipower_battery_fuse_gate_fails_when_installation_exceeds_150mm():
+    source = {
+        "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+        "source_location": "Wiring sequence, printed p. 26",
+        "reviewed_by_engineering": True,
+    }
+    components = {
+        "inverter": {
+            **_component("inverter", manufacturer="EPEVER", model="IP500-12-Plus"),
+            "attributes": [
+                {"name": "battery_fuse_fast_acting_required", "value": True, "unit": "—", **source},
+                {"name": "battery_fuse_max_distance_mm", "value": 150, "unit": "mm", **source},
+            ],
+        },
+        "battery_main_fuse": {
+            **_component("dc_fuse", model="FastFuse-100A"),
+            "attributes": [{
+                "name": "fuse_fast_acting", "value": True, "unit": "—",
+                "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source_url": "https://example.com/fuse-datasheet.pdf",
+                    "source_location": "Time-current curve, page 2",
+                    "reviewed_by_engineering": True,
+                },
+            }],
+        },
+    }
+    distance = {
+        "value": 175, "unit": "mm", "verification_status": "VERIFIED_FROM_SOURCE",
+        "provenance": {
+            "source_url": "https://example.com/installation-inspection.pdf",
+            "source_location": "Photo and measured fuse-to-battery distance, page 1",
+            "reviewed_by_engineering": True,
+        },
+    }
+    report = evaluate_system_engineering_readiness(
+        selected_components=components,
+        values={"battery_fuse_distance_from_battery_mm": distance},
+    )
+    assert _check(report, "PROT-BATTERY-FAST-FUSE")["status"] == "FAIL"
+
+
+def test_ipower_neutral_to_pe_bond_is_prohibited_and_checked():
+    manual = {
+        "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+        "source_location": "Wiring sequence, AC loads connection, printed p. 26",
+        "reviewed_by_engineering": True,
+    }
+    inverter = {
+        **_component("inverter", manufacturer="EPEVER", model="IP500-12-Plus"),
+        "attributes": [{
+            "name": "ac_output_neutral_ground_bond_allowed",
+            "value": False,
+            "unit": "—",
+            "verification_status": "VERIFIED_FROM_SOURCE",
+            "provenance": manual,
+        }],
+    }
+    verified_installation = {
+        "verification_status": "VERIFIED_FROM_SOURCE",
+        "provenance": {
+            "source_url": "https://example.com/ac-wiring-inspection.pdf",
+            "source_location": "AC output wiring inspection, page 1",
+            "reviewed_by_engineering": True,
+        },
+        "unit": "—",
+    }
+    no_bond = evaluate_system_engineering_readiness(
+        selected_components={"inverter": inverter},
+        values={"ac_neutral_ground_bond_present": {"value": 0, **verified_installation}},
+    )
+    bonded = evaluate_system_engineering_readiness(
+        selected_components={"inverter": inverter},
+        values={"ac_neutral_ground_bond_present": {"value": 1, **verified_installation}},
+    )
+    assert _check(no_bond, "INV-AC-NEUTRAL-GROUND-BOND")["status"] == "PASS"
+    assert _check(bonded, "INV-AC-NEUTRAL-GROUND-BOND")["status"] == "FAIL"
