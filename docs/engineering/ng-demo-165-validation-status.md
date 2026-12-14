@@ -18,18 +18,22 @@ NG-DEMO-165 es un caso de experimentación de una startup, no el tamaño obligat
 |---|---|---|
 | Módulo CSUN165-36M | 165 W; Vmp 18.95 V; Imp 8.71 A; Voc 22.35 V; Isc 9.15 A | Vmp × Imp = 165.0545 W, coherente con 165 W a STC. Es consistencia matemática de ficha, no validación del string en temperatura extrema. |
 | Controlador EPEVER XTRA2210N-XDS2 | 20 A de corriente máxima de entrada FV; Voc máx. 100 V a temperatura ambiente mínima; 92 V a 25 °C; ventana MPPT batería +2 V a 72 V | Límite de Isc ahora está registrado por separado del límite transitorio de 25 A/1 s. La Isc caliente y Voc fría calculadas continúan en HOLD hasta completar coeficientes y temperaturas de diseño. |
-| MPPT a sistema 12 V | 260 W de potencia nominal de carga; 780 W de potencia máxima del arreglo | No confundir las dos magnitudes. El arreglo de 165 W a STC está por debajo de ambos números, pero la potencia del escenario se debe calcular con irradiancia, temperatura y pérdidas, y la variante exacta XDS2 todavía requiere cotejo de etiqueta/revisión. |
+| MPPT XTRA2210N a 12/24 V | 260/520 W de potencia nominal de carga; 780/1560 W de potencia máxima del arreglo | Son magnitudes distintas. El arreglo patrón de 165 W a STC está por debajo de ambos límites; la potencia del escenario debe calcularse con irradiancia, temperatura y pérdidas. La revisión física XDS2 aún requiere cotejo de etiqueta. |
 | Batería LiTech LP12100GB001 | 12.8 V; 100 Ah; BMS integrado | 12.8 × 100 = 1.28 kWh nominales. Energía utilizable requiere DoD/SOH; corriente de carga máxima y curva temporal del BMS siguen pendientes. |
 | Inversor EPEVER IP500-12-Plus | 500 W continuo; 1000 W durante 5 s; entrada DC 10.8–16.0 V | El rating es el límite del caso de referencia, no de toda la aplicación. La demanda de cada escenario se compara contra este rating y su derating; la coordinación de surge requiere eficiencia/curva temporal e I_BMS(t). |
 | Carga Philips experimental | 100 W, 220 V, monofásica asumida | Carga patrón de prueba; no constituye perfil final ni tamaño obligatorio de la aplicación. |
 | Cable batería | Nexans H1Z2Z2-K, 10 mm² / 7 AWG | Coincide con la recomendación de sección de EPEVER para IP500-12-Plus. La longitud, ruta, instalación, ampacidad corregida, caída y coordinación de falla aún no están evaluadas. |
-| Fusible batería | Blue Sea MRBF 100 A + portafusible 5191 | La corriente está dentro del orden de la referencia OEM, pero falta demostrar curva/actuación rápida, I²t y coordinación con BMS, conductor e Ik. HOLD. |
+| Fusible batería | Blue Sea MRBF 100 A + portafusible 5191 | HOLD: no está demostrada la característica fast-acting, falta medir distancia ≤150 mm, contrastar calibre con corriente nominal de entrada del inversor y coordinar curva/I²t/Ik con BMS y conductor. |
 | Conductor PE candidato | RHONA H07V-K 1.5 mm² | No apto para este inversor: el manual EPEVER IPower-Plus V3.4 indica una sección de conductor de protección no inferior a 4 mm². El cálculo PE de la instalación puede exigir una sección mayor. |
 
 Fuentes OEM registradas en la línea base:
 - EPEVER XTRA-N User Manual V1.3: https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf
 - EPEVER IPower-Plus User Manual V3.4: https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf
 - LiTech LP12100GB001: https://litechpower.com/es/producto/litech-power-lifepo4-12v-12-8v-100ah-golf-cart-battery-lp12100gb001/
+
+## Restricciones OEM específicas del inversor
+
+El manual EPEVER IPower-Plus V3.4 exige protección de actuación rápida en el lado de batería y limita a 150 mm la distancia entre fusible y batería. El estado del MPN Blue Sea MRBF 5183 sigue en HOLD hasta verificar curva tiempo-corriente, calibre, I²t y coordinación con BMS/cable/Ik. El mismo manual prohíbe conectar a tierra el polo N de la salida AC en la serie IPower-Plus; se debe documentar e inspeccionar la condición N–PE. Si la aplicación requiere ese enlace, la documentación OEM indica usar IPower-Plus-B, no asumir que IP500-12-Plus lo admite.
 
 ## Cierre de los estudios por circuito
 
