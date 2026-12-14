@@ -605,3 +605,31 @@ def test_ipower_battery_fuse_rating_must_be_between_2_and_2_5_times_oem_input_cu
         },
     )
     assert _check(report, "PROT-BATTERY-FAST-FUSE")["status"] == "FAIL"
+
+
+
+@pytest.mark.parametrize("status", ["CONFLICT", "FAILED_VALIDATION"])
+def test_conflicted_explicit_ac_demand_is_not_hidden_by_selected_load_sum(status):
+    from energy_engine.selection.system_validation import _aggregate_ac_load_power
+
+    components = {
+        "lamp": {
+            **_component("electrical_load", model="LAMP-100W"),
+            "component_id": "LOAD-001",
+            "attributes": [{"name": "rated_power_w", "value": 100, "unit": "W"}],
+        }
+    }
+    report = _aggregate_ac_load_power(
+        components,
+        {
+            "ac_load_power_w": {
+                "value": None,
+                "unit": "W",
+                "verification_status": status,
+                "provenance": {"conflict": "Two declared scenario demands differ."},
+            }
+        },
+    )
+    assert report["value"] is None
+    assert report["verification_status"] == status
+    assert report["source"] == "PROJECT_SCENARIO_INPUT"
