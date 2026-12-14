@@ -519,6 +519,46 @@ def evaluate_system_engineering_readiness(
             required_evidence="Potencia DC del arreglo para el escenario, tensión nominal de batería y límite de potencia máxima de arreglo para 12 V o 24 V de la variante exacta. No confundir con potencia nominal de carga del controlador.",
         )
 
+        rated_charge_power_id = (
+            "pv_rated_charge_power_max_at_24v_w" if battery_voltage is not None and battery_voltage >= 18.0
+            else "pv_rated_charge_power_max_at_12v_w" if battery_voltage is not None and battery_voltage > 0
+            else None
+        )
+        rated_charge_power = _component_attribute(mppt, rated_charge_power_id) if rated_charge_power_id else {}
+        if array_power.get("value") is None or rated_charge_power.get("value") is None:
+            rated_charge_status = "HOLD"
+            rated_charge_message = "Falta la potencia DC del arreglo del escenario o la potencia nominal de carga MPPT para la tensión de batería."
+        else:
+            available = _number(array_power.get("value"))
+            rated = _number(rated_charge_power.get("value"))
+            if available is None or rated is None:
+                rated_charge_status = "HOLD"
+                rated_charge_message = "La potencia del arreglo o la potencia nominal de carga MPPT no es numérica."
+            elif available > rated:
+                rated_charge_status = "WARNING" if _verified(rated_charge_power) else "HOLD"
+                rated_charge_message = (
+                    f"El arreglo entrega {available:g} W frente a {rated:g} W de potencia nominal de carga; "
+                    "el MPPT limitará la carga a su potencia nominal. No es por sí solo un FAIL de potencia de arreglo."
+                    if rated_charge_status == "WARNING" else
+                    "La potencia estimada supera el rating nominal de carga, pero falta revisión de la fuente OEM."
+                )
+            else:
+                rated_charge_status = "PASS" if _verified(rated_charge_power) else "HOLD"
+                rated_charge_message = (
+                    "La potencia estimada del arreglo no supera la potencia nominal de carga MPPT."
+                    if rated_charge_status == "PASS" else
+                    "La comparación está por debajo del rating nominal, pero la evidencia OEM no ha sido revisada."
+                )
+        add(
+            "MPPT-RATED-CHARGE-POWER",
+            "Conversión FV–DC",
+            "Potencia del arreglo frente a potencia nominal de carga MPPT",
+            rated_charge_status,
+            rated_charge_message,
+            severity="MAJOR",
+            required_evidence="Potencia DC del arreglo en el escenario, tensión nominal de batería y potencia nominal de carga del MPPT exacto. Cuando el arreglo supera el rating de carga, cuantificar limitación/clipping y energía no capturada.",
+        )
+
         charge_status = _equation_status(equations, "EQ-MPPT-002")
         add(
             "MPPT-BATTERY-CHARGE-COORDINATION",
@@ -1028,6 +1068,123 @@ def evaluate_system_engineering_readiness(
             severity="CRITICAL",
             required_evidence="Sección PE seleccionada, exigencia mínima OEM revisada, y verificación independiente por esquema de tierra, corriente/tiempo de defecto y norma aplicable.",
             reference="EPEVER IPower-Plus User Manual V3.4, sección de seguridad/puesta a tierra; mínimo 4 mm².",
+        )
+
+    # OEM-specific battery fuse placement and AC neutral/PE constraints.
+    if inverter is not None:
+        battery_fuse = selected_components.get("battery_main_fuse")
+        if battery_fuse is None:
+            battery_fuse = next(
+                (
+                    item for slot, item in selected_components.items()
+                    if slot == "battery_main_fuse"
+                    or "battery_main_fuse" in (item.get("applicable_slots") or [])
+                ),
+                None,
+            )
+        fuse_required = _component_attribute(inverter, "battery_fuse_fast_acting_required")
+        fuse_max_distance = _component_attribute(inverter, "battery_fuse_max_distance_mm")
+        fuse_fast_acting = _component_attribute(battery_fuse or {}, "fuse_fast_acting")
+        fuse_distance = _lookup("battery_fuse_distance_from_battery_mm", values, selected_components)
+
+        fuse_states: list[str] = []
+        fuse_messages: list[str] = []
+        if battery_fuse is None:
+            fuse_states.append("HOLD")
+            fuse_messages.append("No hay fusible principal de batería seleccionado.")
+        if fuse_required.get("value") is not True:
+            fuse_states.append("HOLD")
+            fuse_messages.append("Falta el requisito OEM revisado de fusible de actuación rápida.")
+        elif fuse_fast_acting.get("value") is None:
+            fuse_states.append("HOLD")
+            fuse_messages.append("El MPN seleccionado no tiene clasificada/verificada su característica de actuación rápida.")
+        elif fuse_fast_acting.get("value") is not True:
+            state = "FAIL" if _verified(fuse_required) and _verified(fuse_fast_acting) else "HOLD"
+            fuse_states.append(state)
+            fuse_messages.append("El dispositivo seleccionado no satisface el requisito OEM de actuación rápida.")
+        elif not (_verified(fuse_required) and _verified(fuse_fast_acting)):
+            fuse_states.append("HOLD")
+            fuse_messages.append("La característica rápida está declarada, pero falta revisión documental/OEM.")
+        else:
+            fuse_states.append("PASS")
+            fuse_messages.append("La característica de actuación rápida está documentada y revisada.")
+
+        if fuse_max_distance.get("value") is None:
+            fuse_states.append("HOLD")
+            fuse_messages.append("Falta la distancia máxima entre batería y fusible exigida por el manual.")
+        elif fuse_distance.get("value") is None:
+            fuse_states.append("HOLD")
+            fuse_messages.append("Falta registrar la distancia física real entre el borne de batería y el fusible.")
+        else:
+            max_mm = _number(fuse_max_distance.get("value"))
+            actual_mm = _number(fuse_distance.get("value"))
+            if max_mm is None or actual_mm is None or actual_mm < 0:
+                fuse_states.append("HOLD")
+                fuse_messages.append("La distancia del fusible o el límite OEM no es numérico/válido.")
+            elif actual_mm > max_mm:
+                state = "FAIL" if _verified(fuse_max_distance) and _verified(fuse_distance) else "HOLD"
+                fuse_states.append(state)
+                fuse_messages.append(
+                    f"El fusible está a {actual_mm:g} mm de la batería; el máximo OEM es {max_mm:g} mm."
+                )
+            elif _verified(fuse_max_distance) and _verified(fuse_distance):
+                fuse_states.append("PASS")
+                fuse_messages.append(
+                    f"Distancia de instalación {actual_mm:g} mm dentro del máximo OEM de {max_mm:g} mm."
+                )
+            else:
+                fuse_states.append("HOLD")
+                fuse_messages.append("La distancia está dentro del límite numérico, pero falta revisión de la medición o de la fuente OEM.")
+        fuse_gate_status = (
+            "FAIL" if "FAIL" in fuse_states
+            else "HOLD" if "HOLD" in fuse_states or not fuse_states
+            else "PASS"
+        )
+        add(
+            "PROT-BATTERY-FAST-FUSE",
+            "Protecciones y seguridad DC",
+            "Fusible rápido en el lado de batería y ubicación",
+            fuse_gate_status,
+            " ".join(fuse_messages),
+            severity="CRITICAL",
+            required_evidence="MPN y curva tiempo-corriente que prueben actuación rápida; distancia física medida batería–fusible ≤150 mm; rating de tensión/corriente frente al inversor y curva de falla; coordinación con BMS, conductor y poder de corte.",
+            reference="EPEVER IPower-Plus User Manual V3.4, instrucciones eléctricas (p. 2 impresa) y secuencia de cableado (p. 26 impresa): fusible rápido en batería y distancia máxima 150 mm.",
+        )
+
+        neutral_allowed = _component_attribute(inverter, "ac_output_neutral_ground_bond_allowed")
+        neutral_bond = _lookup("ac_neutral_ground_bond_present", values, selected_components)
+        neutral_value = _number(neutral_bond.get("value"))
+        neutral_status = "HOLD"
+        neutral_message = "Falta documentar el esquema de salida AC y si existe unión entre neutro N y PE."
+        allowed_value = neutral_allowed.get("value")
+        if allowed_value not in (True, False):
+            neutral_status = "HOLD"
+            neutral_message = "Falta una declaración OEM revisada sobre si el inversor permite unir N con PE."
+        elif neutral_value not in (0.0, 1.0):
+            neutral_status = "HOLD"
+            neutral_message = "Registrar la condición real de salida: 0 = N sin unión a PE; 1 = N unido a PE, respaldado por plano/inspección."
+        elif allowed_value is False and neutral_value == 1.0:
+            neutral_status = "FAIL" if _verified(neutral_allowed) and _verified(neutral_bond) else "HOLD"
+            neutral_message = "Se declara una unión N–PE prohibida por el fabricante para esta serie IPower-Plus."
+        elif _verified(neutral_allowed) and _verified(neutral_bond):
+            neutral_status = "PASS"
+            neutral_message = (
+                "La condición de unión N–PE está documentada y coincide con el permiso OEM."
+                if allowed_value else
+                "Se documenta que la salida N no está unida a PE, conforme a la prohibición OEM de IPower-Plus."
+            )
+        else:
+            neutral_status = "HOLD"
+            neutral_message = "La condición declarada aún no cuenta con evidencia de instalación y revisión OEM suficiente."
+        add(
+            "INV-AC-NEUTRAL-GROUND-BOND",
+            "Interfaz AC y puesta a tierra",
+            "Unión del neutro de salida AC con PE",
+            neutral_status,
+            neutral_message,
+            severity="CRITICAL",
+            required_evidence="Diagrama de salida AC, esquema de tierra, inspección/continuidad N–PE y documentación exacta de la variante IPower-Plus.",
+            reference="EPEVER IPower-Plus User Manual V3.4, §6.3, conexión de cargas (p. 26 impresa): la salida N no se debe conectar a tierra; si se requiere ese esquema, el manual indica la serie IPower-Plus-B.",
         )
 
     # 9. Standards, conformity and jurisdiction.
