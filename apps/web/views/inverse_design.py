@@ -40,6 +40,8 @@ from energy_engine.selection.inverse_design import (
     merge_design_inputs,
     run_inverse_design,
 )
+from apps.web.components.streamlit_tables import build_streamlit_dataframe
+
 from energy_engine.sourcing.supplier_search import (
     SupplierCredentials,
     build_parametric_search_query,
@@ -3589,7 +3591,7 @@ def render_inverse_design_page() -> None:
                                     "Evidencia": record.get("verification_status") or "UNKNOWN",
                                 })
                             if cable_rows:
-                                st.dataframe(pd.DataFrame(cable_rows), width="stretch", hide_index=True)
+                                st.dataframe(build_streamlit_dataframe(cable_rows), width="stretch", hide_index=True)
                             required_cable_fields = ("conductor_cross_section_mm2", "conductor_material", "cable_length_m")
                             missing_cable_fields = [field for field in required_cable_fields if not cable_records.get(field)]
                             if missing_cable_fields:
@@ -3611,7 +3613,7 @@ def render_inverse_design_page() -> None:
                             if len(parameter_summary) > 3:
                                 with st.expander("Más parámetros de ficha", expanded=False):
                                     st.dataframe(
-                                        pd.DataFrame([
+                                        build_streamlit_dataframe([
                                             {
                                                 "Parámetro": name,
                                                 "Valor": value,
