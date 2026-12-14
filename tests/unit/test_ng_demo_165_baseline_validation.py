@@ -97,7 +97,10 @@ def test_ng_demo_165_release_report_uses_test_load_and_holds_missing_design_evid
 
     assert _check(report, "MPPT-ISC-LIMIT")["status"] == "HOLD"
     assert _check(report, "MPPT-PV-ARRAY-POWER")["status"] == "HOLD"
+    assert _check(report, "MPPT-RATED-CHARGE-POWER")["status"] == "HOLD"
     assert _check(report, "PE-OEM-MINIMUM-SECTION")["status"] == "HOLD"
+    assert _check(report, "PROT-BATTERY-FAST-FUSE")["status"] == "HOLD"
+    assert _check(report, "INV-AC-NEUTRAL-GROUND-BOND")["status"] == "HOLD"
     assert report["release_allowed"] is False
 
 
