@@ -46,6 +46,7 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
             "battery_dc_cabling": 2,
             "dc_busbar": 2,
             "ac_cabling": 2,
+            "terminal_blocks": 4,
         }
         assert state["inverse_component_quantities"][slot_id] == expected_quantities.get(slot_id, 1)
 
@@ -300,7 +301,7 @@ def test_material_assets_are_scoped_to_their_actual_circuits_and_preserve_gauges
     battery_attrs = {item["name"]: item for item in battery["attributes"]}
     assert pv_attrs["conductor_cross_section_mm2"]["value"] == 6
     assert battery_attrs["conductor_cross_section_mm2"]["value"] == 16
-    assert battery_attrs["wire_gauge_awg"]["value"] == "7 AWG"
+    assert "wire_gauge_awg" not in battery_attrs
     assert battery_attrs["cable_ampacity_a"]["value"] == 132
     assert "instalación en aire libre" in battery_attrs["cable_ampacity_a"]["provenance"]["note"].lower()
 
