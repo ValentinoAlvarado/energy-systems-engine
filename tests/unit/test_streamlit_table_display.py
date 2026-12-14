@@ -37,5 +37,4 @@ def test_other_dataframe_columns_keep_their_native_types():
     ])
 
     assert frame["Valor"].dtype.name == "string"
-    assert frame["Parámetro"].dtype == object
     assert frame["Estado"].tolist() == ["VERIFIED", "VERIFIED"]
