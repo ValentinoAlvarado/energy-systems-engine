@@ -3986,56 +3986,58 @@ def render_inverse_design_page() -> None:
     ):
         _render_supplier_search(result or preview_result)
 
-        readiness = result.get("engineering_readiness", {})
-        if readiness:
-            review = readiness.get("checks", [])
-            summary = readiness.get("counts", {})
-            with st.expander(
-                f"Revisión multidisciplinaria de ingeniería · {summary.get('TOTAL', len(review))} verificaciones",
-                expanded=True,
-            ):
-                st.markdown(f"**Liberación del diseño: {readiness.get('overall_status', 'HOLD')}**")
-                st.caption(readiness.get("policy", "Las comprobaciones pendientes no constituyen autorización de construcción."))
-                status_cols = st.columns(4)
-                for column, status in zip(status_cols, ("PASS", "WARNING", "HOLD", "FAIL")):
-                    column.metric(status, summary.get(status, 0))
-                if readiness.get("domain_summary"):
-                    st.markdown("**Estado por disciplina**")
-                    st.dataframe(
-                        pd.DataFrame(readiness["domain_summary"]),
-                        width="stretch",
-                        hide_index=True,
-                    )
-                if review:
-                    st.markdown("**Registro de verificaciones y acciones de cierre**")
-                    review_rows = [
-                        {
-                            "ID": item.get("check_id"),
-                            "Disciplina": item.get("domain"),
-                            "Verificación": item.get("title"),
-                            "Estado": item.get("status"),
-                            "Severidad": item.get("severity"),
-                            "Diagnóstico": item.get("message"),
-                            "Evidencia / acción requerida": item.get("required_evidence"),
-                            "Referencia": item.get("reference"),
-                        }
-                        for item in review
-                    ]
-                    st.dataframe(
-                        pd.DataFrame(review_rows),
-                        width="stretch",
-                        hide_index=True,
-                    )
-                if not readiness.get("release_allowed", False):
-                    st.error(
-                        "No liberar para construcción, compra definitiva ni puesta en servicio: "
-                        "existen FAIL/HOLD y/o advertencias de ingeniería por resolver."
-                    )
-                else:
-                    st.success(
-                        "Las verificaciones registradas están cerradas; todavía se requieren revisión profesional, "
-                        "inspección y aceptación del proyecto."
-                    )
+    # Engineering readiness is a core design output, not a subpanel of commercial search.
+    readiness_source = result or preview_result or {}
+    readiness = readiness_source.get("engineering_readiness", {})
+    if readiness:
+        review = readiness.get("checks", [])
+        summary = readiness.get("counts", {})
+        with st.expander(
+            f"Revisión multidisciplinaria de ingeniería · {summary.get('TOTAL', len(review))} verificaciones",
+            expanded=True,
+        ):
+            st.markdown(f"**Liberación del diseño: {readiness.get('overall_status', 'HOLD')}**")
+            st.caption(readiness.get("policy", "Las comprobaciones pendientes no constituyen autorización de construcción."))
+            status_cols = st.columns(4)
+            for column, status in zip(status_cols, ("PASS", "WARNING", "HOLD", "FAIL")):
+                column.metric(status, summary.get(status, 0))
+            if readiness.get("domain_summary"):
+                st.markdown("**Estado por disciplina**")
+                st.dataframe(
+                    pd.DataFrame(readiness["domain_summary"]),
+                    width="stretch",
+                    hide_index=True,
+                )
+            if review:
+                st.markdown("**Registro de verificaciones y acciones de cierre**")
+                review_rows = [
+                    {
+                        "ID": item.get("check_id"),
+                        "Disciplina": item.get("domain"),
+                        "Verificación": item.get("title"),
+                        "Estado": item.get("status"),
+                        "Severidad": item.get("severity"),
+                        "Diagnóstico": item.get("message"),
+                        "Evidencia / acción requerida": item.get("required_evidence"),
+                        "Referencia": item.get("reference"),
+                    }
+                    for item in review
+                ]
+                st.dataframe(
+                    pd.DataFrame(review_rows),
+                    width="stretch",
+                    hide_index=True,
+                )
+            if not readiness.get("release_allowed", False):
+                st.error(
+                    "No liberar para construcción, compra definitiva ni puesta en servicio: "
+                    "existen FAIL/HOLD y/o advertencias de ingeniería por resolver."
+                )
+            else:
+                st.success(
+                    "Las verificaciones registradas están cerradas; todavía se requieren revisión profesional, "
+                    "inspección y aceptación del proyecto."
+                )
 
     with st.expander("Elementos pendientes / HOLD"):
         held_assets = st.session_state.get("inverse_held_assets", [])
