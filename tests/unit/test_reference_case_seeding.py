@@ -12,10 +12,10 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
 
     added, existing = inverse_design._seed_reference_case()
 
-    assert added == 6
+    assert added == 17
     assert existing == 0
     components = state["ese_components"]
-    assert len(components) == 6
+    assert len(components) == 17
     assert "NG165:DAQ-001" not in components
     assert "inverse-anchor-embedded_devkit" not in state
 
@@ -26,15 +26,32 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
         "inverter_main": "NG165:INV-001",
         "ac_meter": "NG165:MTR-AC-001",
         "electrical_load": "NG165:LOAD-AC-001",
+        "pv_cabling": "NG165:PV-CABLE-PAIR-001",
+        "battery_dc_cabling": "NG165:BATT-CABLE-001",
+        "battery_main_fuse": "NG165:BAT-FUSE-001",
+        "battery_main_breaker": "NG165:BAT-MCB-001",
+        "battery_disconnect": "NG165:BAT-DISC-001",
+        "dc_busbar": "NG165:DC-BUSBAR-001",
+        "ac_distribution_board": "NG165:AC-BOARD-001",
+        "ac_cabling": "NG165:AC-CABLE-PAIR-001",
+        "circuit_breaker": "NG165:AC-MCB-001",
     }
     for slot_id, component_id in expected_slots.items():
         assert state[f"inverse-anchor-{slot_id}"] == component_id
-        assert state["inverse_component_quantities"][slot_id] == 1
+        expected_quantities = {
+            "pv_cabling": 2,
+            "battery_dc_cabling": 2,
+            "dc_busbar": 2,
+            "ac_cabling": 2,
+        }
+        assert state["inverse_component_quantities"][slot_id] == expected_quantities.get(slot_id, 1)
 
-    assert components["NG165:PV-MOD-001"]["image_url"]
+    assert components["NG165:PV-MOD-001"].get("image_url") is None
+    assert components["NG165:PV-MOD-001"]["image_status"] == "CATEGORY_VECTOR_EXACT_MODEL_PHOTO_PENDING"
     assert components["NG165:MPPT-001"]["image_url"]
     assert components["NG165:BESS-001"]["image_status"] == "EXACT_IMAGE_PENDING"
-    assert components["NG165:INV-001"]["image_status"] == "FAMILY_VARIANT_REFERENCE"
+    assert components["NG165:INV-001"].get("image_url") is None
+    assert components["NG165:INV-001"]["image_status"] == "CATEGORY_VECTOR_EXACT_MODEL_PHOTO_PENDING"
     assert components["NG165:MPPT-001"]["connectivity_profiles"][0]["verification_status"] == "UNVERIFIED"
     assert components["NG165:MTR-AC-001"]["connectivity_profiles"][0]["protocol"] == "Modbus RTU"
 
@@ -122,7 +139,7 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
     added_again, existing_again = inverse_design._seed_reference_case()
 
     assert added_again == 0
-    assert existing_again == 6
+    assert existing_again == 17
     assert state["inverse-anchor-pv_module"] == "USER:PV"
     assert components["USER:PV"]["image_url"] == "https://example.invalid/user-owned-image.png"
     assert components["NG165:BESS-001"]["image_status"] == "EXACT_IMAGE_PENDING"
@@ -160,9 +177,8 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
         "https://www.exasoft.cz/epever-ipower-ip500-12-plus-t-menic-12v-230v-0-5kw-cista-sinus_ie16512987.jpg"
     )
     inverse_design._seed_reference_case()
-    assert components["NG165:INV-001"]["image_url"].startswith(
-        "https://www.jabloshop.cz/image/cache/"
-    )
+    assert components["NG165:INV-001"]["image_url"] is None
+    assert components["NG165:INV-001"]["image_status"] == "CATEGORY_VECTOR_EXACT_MODEL_PHOTO_PENDING"
     refreshed_inverter_attributes = {
         item.get("name"): item
         for item in components["NG165:INV-001"]["attributes"]
@@ -227,3 +243,161 @@ def test_component_media_frame_uses_local_vector_fallback_and_full_width_photo(m
     assert "<svg" in calls["markup"][-1]
     assert "RS-485" in calls["markup"][-1]
     assert "selecciona un MPN" in calls["captions"][-1]
+
+
+
+def test_material_assets_are_scoped_to_their_actual_circuits_and_preserve_gauges(monkeypatch):
+    state = {"ese_components": {}, "ese_project": {}}
+    monkeypatch.setattr(inverse_design, "st", SimpleNamespace(session_state=state))
+
+    added, existing = inverse_design._seed_reference_case()
+    components = state["ese_components"]
+    pv = components["NG165:PV-CABLE-PAIR-001"]
+    battery = components["NG165:BATT-CABLE-001"]
+    fuse = components["NG165:BAT-FUSE-001"]
+    breaker = components["NG165:BAT-MCB-001"]
+    disconnect = components["NG165:BAT-DISC-001"]
+    busbars = components["NG165:DC-BUSBAR-001"]
+    board = components["NG165:AC-BOARD-001"]
+    ac_cable = components["NG165:AC-CABLE-PAIR-001"]
+    ac_breaker = components["NG165:AC-MCB-001"]
+
+    assert added == 17
+    assert existing == 0
+    assert pv["applicable_slots"] == ["pv_cabling"]
+    assert pv["quantity"] == 2
+    assert battery["applicable_slots"] == ["battery_dc_cabling"]
+    assert battery["quantity"] == 2
+    assert fuse["selection_status"] == "CANDIDATE_HOLD"
+    assert fuse["product_code"] == "5183 + 5191"
+    assert breaker["applicable_slots"] == ["battery_main_breaker"]
+    assert breaker["product_code"] == "A9N61539"
+    assert disconnect["product_code"].startswith("8-01-014820")
+    assert busbars["quantity"] == 2
+    assert board["product_code"] == "1308 B / RHONA 60 02 04"
+    assert ac_cable["applicable_slots"] == ["ac_cabling"]
+    assert ac_cable["quantity"] == 2
+    assert ac_breaker["applicable_slots"] == ["circuit_breaker"]
+    assert ac_breaker["product_code"] == "A9F84206"
+    assert state["inverse_component_quantities"]["pv_cabling"] == 2
+    assert state["inverse_component_quantities"]["battery_dc_cabling"] == 2
+    assert state["inverse_component_quantities"]["dc_busbar"] == 2
+    assert state["inverse_component_quantities"]["ac_cabling"] == 2
+    assert "inverse-anchor-grounding_conductor" not in state
+    assert "inverse-anchor-terminal_blocks" not in state
+
+    pv_attrs = {item["name"]: item for item in pv["attributes"]}
+    battery_attrs = {item["name"]: item for item in battery["attributes"]}
+    assert pv_attrs["conductor_cross_section_mm2"]["value"] == 6
+    assert battery_attrs["conductor_cross_section_mm2"]["value"] == 10
+    assert battery_attrs["wire_gauge_awg"]["value"] == "7 AWG"
+    assert battery_attrs["cable_ampacity_a"]["value"] == 98
+    assert "no representa ampacidad corregida" in battery_attrs["cable_ampacity_a"]["provenance"]["note"].lower()
+
+
+def test_electrical_material_families_have_specific_vector_illustrations():
+    expected_markers = {
+        "inverter": "DC / AC",
+        "energy_controller": "EMS · LOAD",
+        "cable": "DC CABLE",
+        "dc_fuse": "DC FUSE",
+        "circuit_breaker": "MCB · AC/DC",
+        "disconnect_switch": "BATTERY ISOLATOR",
+        "busbar": "DC BUSBAR",
+        "distribution_board": "DIN ENCLOSURE",
+        "bms": "BMS",
+        "combiner_box": "PV STRING COMBINER",
+        "spd": "SPD",
+        "rcd": "RCD",
+        "connector": "PV CONNECTOR",
+        "terminal_block": "RING LUG",
+        "protective_earth_bar": "PE BAR",
+        "grounding_conductor": "PROTECTIVE EARTH",
+        "protective_bonding_kit": "EQUIPOTENTIAL BONDING",
+        "earth_electrode": "EARTH ELECTRODE",
+        "electrical_load": "AC LOAD",
+        "dc_meter": "DC V / A / W",
+        "irradiance_sensor": "POA IRRADIANCE",
+        "temperature_sensor": "TEMPERATURE PROBE",
+        "current_transformer": "CT",
+        "transformer": "AC TRANSFORMER",
+        "ac_motor": "AC MOTOR",
+        "pump": "PUMP",
+    }
+    for component_type, marker in expected_markers.items():
+        drawing = inverse_design._component_illustration_svg(component_type)
+        assert "<svg" in drawing
+        assert "</svg>" in drawing
+        assert marker in drawing
+        assert "COMPONENTE ELÉCTRICO" not in drawing
+
+
+
+def test_component_candidates_cannot_cross_wire_circuit_roles():
+    pv_cable = {"component_type_id": "cable", "applicable_slots": ["pv_cabling"]}
+    battery_cable = {"component_type_id": "cable", "applicable_slots": ["battery_dc_cabling"]}
+    unscoped_cable = {"component_type_id": "cable"}
+    breaker = {"component_type_id": "circuit_breaker", "applicable_slots": ["battery_main_breaker"]}
+
+    assert inverse_design._component_matches_role(pv_cable, component_type="cable", slot_id="pv_cabling")
+    assert not inverse_design._component_matches_role(pv_cable, component_type="cable", slot_id="battery_dc_cabling")
+    assert inverse_design._component_matches_role(battery_cable, component_type="cable", slot_id="battery_dc_cabling")
+    assert not inverse_design._component_matches_role(unscoped_cable, component_type="cable", slot_id="ac_cabling")
+    assert inverse_design._component_matches_role(breaker, component_type="circuit_breaker", slot_id="battery_main_breaker")
+    assert not inverse_design._component_matches_role(breaker, component_type="circuit_breaker", slot_id="circuit_breaker")
+
+
+
+def test_reference_bom_quantity_migration_updates_old_defaults_once_and_preserves_custom_choices(monkeypatch):
+    state = {"ese_components": {}, "ese_project": {}}
+    monkeypatch.setattr(inverse_design, "st", SimpleNamespace(session_state=state))
+    inverse_design._seed_reference_case()
+
+    # Simulate a prior deployed session with old default quantities and a user-owned
+    # component/quantity on another slot.
+    state["inverse_component_quantities"].update({
+        "pv_cabling": 1,
+        "battery_dc_cabling": 1,
+        "dc_busbar": 1,
+        "ac_cabling": 1,
+        "battery_bank": 3,
+    })
+    state["ese_components"]["USER:PV"] = {
+        "component_id": "USER:PV",
+        "component_type_id": "pv_module",
+        "category": "pv_module",
+        "manufacturer": "User",
+        "model": "Custom PV",
+        "quantity": 1,
+        "attributes": [],
+    }
+    state["inverse-anchor-pv_module"] = "USER:PV"
+    state.pop("inverse_reference_bom_version", None)
+
+    inverse_design._seed_reference_case()
+
+    quantities = state["inverse_component_quantities"]
+    assert quantities["pv_cabling"] == 2
+    assert quantities["battery_dc_cabling"] == 2
+    assert quantities["dc_busbar"] == 2
+    assert quantities["ac_cabling"] == 2
+    assert quantities["battery_bank"] == 3
+    assert state["inverse-anchor-pv_module"] == "USER:PV"
+    assert state["inverse_reference_bom_version"] == 2
+
+    quantities["pv_cabling"] = 1  # A subsequent manual edit is no longer overwritten.
+    inverse_design._seed_reference_case()
+    assert quantities["pv_cabling"] == 1
+
+
+def test_ac_and_dc_drawings_are_distinct_for_cables_and_breakers():
+    ac_cable = inverse_design._component_illustration_svg("cable", slot_id="ac_cabling")
+    pv_cable = inverse_design._component_illustration_svg("cable", slot_id="pv_cabling")
+    ac_breaker = inverse_design._component_illustration_svg("circuit_breaker", slot_id="circuit_breaker")
+    dc_breaker = inverse_design._component_illustration_svg("circuit_breaker", slot_id="battery_main_breaker")
+
+    assert "AC CONDUCTORS" in ac_cable
+    assert "BROWN" in ac_cable and "BLUE" in ac_cable
+    assert "DC CABLE" in pv_cable
+    assert "AC MCB" in ac_breaker
+    assert "DC MCB" in dc_breaker

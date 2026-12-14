@@ -31,9 +31,9 @@
       ],
       "notes": "The 165 W project rating is recorded as the selected module rating. Electrical limits and temperature coefficients are not certified by this baseline.",
       "visual": {
-        "image_url": "https://bsg-i.nbxc.com/product/7d/ca/96/11ac0b7e0847f5fb76746a0c43.jpg%4095Q.webp",
-        "image_status": "REFERENCE_ONLY",
-        "image_caption": "Imagen referencial de módulo FV de 165 W; no identifica el MPN CSUN165-36M.",
+        "image_url": null,
+        "image_status": "CATEGORY_VECTOR_EXACT_MODEL_PHOTO_PENDING",
+        "image_caption": "Ilustración vectorial de módulo FV; foto exacta del MPN CSUN165-36M pendiente.",
         "image_source_url": "https://www.pvsolarchina.com/wp-content/uploads/2011/10/Monocrystalline-Solar-Panel-SSA165W-36M.pdf"
       },
       "reference_attributes": [
@@ -394,7 +394,8 @@
       "declared_project_rating": {
         "nominal_voltage_v": 12.8,
         "nominal_capacity_ah": 100,
-        "chemistry": "LiFePO4"
+        "chemistry": "LiFePO4",
+        "bms_integrated": true
       },
       "selection_status": "SELECTED",
       "oem_verification_status": "PENDING",
@@ -474,6 +475,18 @@
             "note": "La fuente no indica duración de pico; coordinación con el surge del inversor permanece HOLD.",
             "reviewed_by_engineering": false
           }
+        },
+        {
+          "name": "bms_integrated",
+          "value": true,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://litechpower.com/es/producto/litech-power-lifepo4-12v-12-8v-100ah-golf-cart-battery-lp12100gb001/",
+            "source_location": "LiTech declara BMS integrado en LP12100GB001.",
+            "note": "El BMS existe; la disponibilidad del puerto/protocolo y mapa de registros en la unidad física aún se debe validar.",
+            "reviewed_by_engineering": false
+          }
         }
       ]
     },
@@ -497,10 +510,10 @@
       ],
       "notes": "The project ratings are recorded as previously selected design values; surge coordination remains pending against the battery BMS current-time curve.",
       "visual": {
-        "image_url": "https://www.jabloshop.cz/image/cache/catalog/products/0/0316e679bc32b0cc60724ee73efa97c3-800x640.jpg",
-        "image_status": "FAMILY_VARIANT_REFERENCE",
-        "image_caption": "Imagen comercial de la variante IP500-12-Plus-E; se usa solo como referencia visual de la familia y no confirma la variante exacta seleccionada.",
-        "image_source_url": "https://www.jabloshop.cz/14025-epever-ipower-ip500-12-plus-e-menic-napeti-500w-12v-cista-sinusovka-spwm"
+        "image_url": null,
+        "image_status": "CATEGORY_VECTOR_EXACT_MODEL_PHOTO_PENDING",
+        "image_caption": "Ilustración vectorial EPEVER IPower-Plus; foto exacta del IP500-12-Plus pendiente.",
+        "image_source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf"
       },
       "reference_attributes": [
         {
@@ -927,6 +940,986 @@
         "availability": "Ficha consultada muestra stock disponible; reconfirmar al comprar.",
         "purchase_status": "NOT_PURCHASED"
       }
+    },
+    {
+      "asset_id": "PV-CABLE-PAIR-001",
+      "category": "cable",
+      "manufacturer": "RHONA",
+      "model": "H1Z2Z2-K 6 mm² rojo + negro",
+      "product_code": "292028 (rojo) + 292029 (negro)",
+      "applicable_slots": [
+        "pv_cabling"
+      ],
+      "quantity": 2,
+      "selection_status": "SELECTED_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_SOURCE",
+      "procurement_status": "RHONA_PERU_LISTING_RED_SKU; BLACK_VARIANT_IN_RHONA_CATALOGUE",
+      "supplier_source_url": "https://rhona.pe/producto/995/cable-solar.html",
+      "manufacturer_source_url": "https://rhona.pe/uploads/archivos/20211018185009_catalogo-rhona-fotovoltaicos.pdf",
+      "notes": "Par positivo/negativo para el string FV existente. RHONA Perú publica SKU 292028 rojo 6 mm²; el catálogo RHONA identifica 292029 negro 6 mm². La sección está preseleccionada como material candidato, no liberada: medir ida/retorno, instalación, agrupamiento, temperatura y verificar caída/ampacidad con el diseño real.",
+      "visual": {
+        "image_url": null,
+        "image_status": "CATEGORY_VECTOR_EXACT_MATERIAL",
+        "image_caption": "Par de cable solar H1Z2Z2-K rojo (+) y negro (−), sección candidata 6 mm².",
+        "image_source_url": "https://rhona.pe/producto/995/cable-solar.html"
+      },
+      "declared_project_rating": {
+        "conductor_cross_section_mm2": 6,
+        "rated_voltage_v": 1500,
+        "operating_temperature_min_c": -40,
+        "operating_temperature_max_c": 90,
+        "conductor_material": "Cobre flexible, clase 5; H1Z2Z2-K",
+        "recommended_cable_specification": "RHONA H1Z2Z2-K 1×6 mm²; SKU 292028 rojo + 292029 negro"
+      },
+      "reference_attributes": [
+        {
+          "name": "conductor_cross_section_mm2",
+          "value": 6,
+          "unit": "mm²",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://rhona.pe/producto/995/cable-solar.html",
+            "source_location": "Sección nominal 6 mm²; RHONA SKU 292028 rojo y catálogo complementario 292029 negro.",
+            "note": "Candidato de cable FV; no dimensionamiento liberado.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "rated_voltage_v",
+          "value": 1500,
+          "unit": "V DC",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://rhona.pe/producto/995/cable-solar.html",
+            "source_location": "Tensión nominal en corriente continua 1.5/1.5 kV.",
+            "note": "Rating de aislamiento del conductor.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "operating_temperature_min_c",
+          "value": -40,
+          "unit": "°C",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://rhona.pe/producto/995/cable-solar.html",
+            "source_location": "Rango de temperatura de operación -40 a +90 °C en conductor.",
+            "note": "Límite del producto; correcciones de instalación pendientes.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "operating_temperature_max_c",
+          "value": 90,
+          "unit": "°C",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://rhona.pe/producto/995/cable-solar.html",
+            "source_location": "Rango de temperatura de operación -40 a +90 °C en conductor.",
+            "note": "Límite continuo del producto.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "conductor_material",
+          "value": "Cobre flexible, clase 5; H1Z2Z2-K",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://rhona.pe/uploads/archivos/20211018185009_catalogo-rhona-fotovoltaicos.pdf",
+            "source_location": "Catálogo solar RHONA: conductor H1Z2Z2-K, 6 mm², variantes rojo/negro.",
+            "note": "Construcción de la familia.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
+    },
+    {
+      "asset_id": "BATT-CABLE-001",
+      "category": "cable",
+      "manufacturer": "Nexans",
+      "model": "C.10 mm² H1Z2Z2-K",
+      "product_code": "C.10 mm2 H1Z2Z2-K",
+      "applicable_slots": [
+        "battery_dc_cabling"
+      ],
+      "quantity": 2,
+      "selection_status": "SELECTED_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_SOURCE",
+      "procurement_status": "NEXANS_PERU_FAMILY_LISTED; CUT_LENGTH_AND_COLOR_VARIANT_TO_CONFIRM",
+      "supplier_source_url": "https://www.nexans.pe/es/products/Sistemas-Solares/Granjas-Solares/Cable-solar-premium-H1Z2Z2-K/H1Z2Z2-K.html",
+      "manufacturer_source_url": "https://www.nexans.pe/es/products/Sistemas-Solares/Granjas-Solares/Cable-solar-premium-H1Z2Z2-K/H1Z2Z2-K.html",
+      "notes": "EPEVER IP500-12-Plus recomienda 10 mm²/7 AWG y terminal RNB8-6S en su tabla 6.2. Nexans Perú lista 10 mm² H1Z2Z2-K con 98 A de ficha y resistencia 1.95 Ω/km a 20 °C. El rating de ficha no es ampacidad corregida del tendido. Verificar longitud, caída, instalación, temperatura, terminal exacto y variante del inversor antes de liberar.",
+      "visual": {
+        "image_url": "https://www.nexans.pe/.rest/eservice/dam/v1/image/262493?scaleType=FILL&variant=856x856",
+        "image_status": "OEM_FAMILY_IMAGE",
+        "image_caption": "Cable Nexans Solar H1Z2Z2-K; la sección 10 mm² se identifica en la ficha de producto.",
+        "image_source_url": "https://www.nexans.pe/es/products/Sistemas-Solares/Granjas-Solares/Cable-solar-premium-H1Z2Z2-K/H1Z2Z2-K.html"
+      },
+      "declared_project_rating": {
+        "conductor_cross_section_mm2": 10,
+        "wire_gauge_awg": "7 AWG (tabla EPEVER IP500-12-Plus)",
+        "cable_ampacity_a": 98,
+        "rated_voltage_v": 1500,
+        "operating_temperature_min_c": -40,
+        "operating_temperature_max_c": 90,
+        "conductor_material": "Cobre estañado flexible clase 5",
+        "recommended_cable_specification": "10 mm² / 7 AWG según EPEVER; Nexans H1Z2Z2-K 10 mm²"
+      },
+      "reference_attributes": [
+        {
+          "name": "conductor_cross_section_mm2",
+          "value": 10,
+          "unit": "mm²",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+            "source_location": "Manual IPower-Plus V3.4, §6.2, IP500-12-Plus: 10 mm²/7 AWG.",
+            "note": "Recomendación de fabricante; el propio manual indica adaptar cable y breaker a la instalación.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "wire_gauge_awg",
+          "value": "7 AWG",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+            "source_location": "Manual IPower-Plus V3.4, §6.2, fila IP500-12-Plus.",
+            "note": "Calibre de tabla OEM; confirmar variante de etiqueta.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "recommended_cable_specification",
+          "value": "10 mm² / 7 AWG; borne RNB8-6S",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+            "source_location": "Manual IPower-Plus V3.4, §6.2, fila IP500-12-Plus.",
+            "note": "Recomendación OEM de cable y terminal; confirmar crimpado y borne físico.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "cable_ampacity_a",
+          "value": 98,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.nexans.pe/es/products/Sistemas-Solares/Granjas-Solares/Cable-solar-premium-H1Z2Z2-K/H1Z2Z2-K.html",
+            "source_location": "C.10 mm² H1Z2Z2-K; intensidad admisible publicada 98.0 A.",
+            "note": "Dato de ficha de cable; no representa ampacidad corregida en este montaje.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "rated_voltage_v",
+          "value": 1500,
+          "unit": "V DC",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.nexans.pe/es/products/Sistemas-Solares/Granjas-Solares/Cable-solar-premium-H1Z2Z2-K/H1Z2Z2-K.html",
+            "source_location": "H1Z2Z2-K, tensión nominal DC 1.5/1.5 kV.",
+            "note": "Tensión asignada del cable.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "operating_temperature_min_c",
+          "value": -40,
+          "unit": "°C",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.nexans.pe/es/products/Sistemas-Solares/Granjas-Solares/Cable-solar-premium-H1Z2Z2-K/H1Z2Z2-K.html",
+            "source_location": "Ficha H1Z2Z2-K; temperatura de operación -40 °C a +90 °C.",
+            "note": "Límite de producto.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "operating_temperature_max_c",
+          "value": 90,
+          "unit": "°C",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.nexans.pe/es/products/Sistemas-Solares/Granjas-Solares/Cable-solar-premium-H1Z2Z2-K/H1Z2Z2-K.html",
+            "source_location": "Ficha H1Z2Z2-K; temperatura de operación -40 °C a +90 °C.",
+            "note": "Límite continuo de producto.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "conductor_material",
+          "value": "Cobre estañado flexible clase 5",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.nexans.pe/es/products/Sistemas-Solares/Granjas-Solares/Cable-solar-premium-H1Z2Z2-K/H1Z2Z2-K.html",
+            "source_location": "Características de construcción: cobre estañado, flexibilidad clase 5.",
+            "note": "Material de conductor.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
+    },
+    {
+      "asset_id": "BAT-FUSE-001",
+      "category": "dc_fuse",
+      "manufacturer": "Blue Sea Systems",
+      "model": "MRBF 100 A + portafusible 5191",
+      "product_code": "5183 + 5191",
+      "applicable_slots": [
+        "battery_main_fuse"
+      ],
+      "quantity": 1,
+      "selection_status": "CANDIDATE_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_SOURCE",
+      "procurement_status": "INTERNATIONAL_PRODUCT_CANDIDATE; PERU_STOCK_AND_FAST_ACTING_CURVE_NOT_CONFIRMED",
+      "supplier_source_url": "https://www.bluesea.com/products/5183",
+      "manufacturer_source_url": "https://www.bluesea.com/products/5183",
+      "notes": "Candidato de fusible terminal 100 A/58 V DC, con poder de interrupción publicado 10 kA a 14 V DC. Requiere portafusible 5191 o 2151; no montarlo directamente sobre el borne. HOLD crítico: EPEVER exige fusible rápido junto a batería y máximo 150 mm, pero no se ha demostrado que esta curva MRBF cumpla esa característica ni que 100 A coordine con BMS/cable/Ik. No liberar ni comprar como sustitución automática.",
+      "visual": {
+        "image_url": null,
+        "image_status": "CATEGORY_VECTOR_EXACT_FUNCTION",
+        "image_caption": "Fusible MRBF de batería con portafusible dedicado; curva de actuación pendiente de coordinación.",
+        "image_source_url": "https://www.bluesea.com/products/5183"
+      },
+      "declared_project_rating": {
+        "rated_current_a": 100,
+        "rated_voltage_v": 58,
+        "breaking_capacity_ka": 10,
+        "device_current_type": "DC",
+        "fuse_holder_required": true,
+        "fuse_holder_model": "Blue Sea 5191",
+        "fuse_fast_acting": null
+      },
+      "reference_attributes": [
+        {
+          "name": "rated_current_a",
+          "value": 100,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/5183",
+            "source_location": "MRBF Terminal Fuse 5183; corriente asignada 100 A.",
+            "note": "Candidato; no selección liberada.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "rated_voltage_v",
+          "value": 58,
+          "unit": "V DC",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/5183",
+            "source_location": "MRBF 5183; tensión máxima 58 V DC.",
+            "note": "Rating máximo.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "breaking_capacity_ka",
+          "value": 10,
+          "unit": "kA @ 14 V DC",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/5183",
+            "source_location": "Interrupt capacity 10,000 A a 14 V DC; también 5,000 A a 32 V y 2,000 A a 58 V.",
+            "note": "La capacidad debe comprobarse a la tensión real y frente a la corriente prospectiva.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "device_current_type",
+          "value": "DC",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/5183",
+            "source_location": "MRBF marine-rated battery fuse.",
+            "note": "Protección para corriente continua.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "fuse_holder_required",
+          "value": true,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/5183",
+            "source_location": "El fabricante exige portafusibles PN 5191 o PN 2151; no instalar directamente al borne.",
+            "note": "El bloque portafusible es una pieza adicional.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "fuse_holder_model",
+          "value": "Blue Sea Systems 5191 o 2151",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/5191/MRBF_Terminal_Fuse_Block",
+            "source_location": "Listado de portafusibles compatibles con MRBF.",
+            "note": "Comprar el bloque compatible por separado.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
+    },
+    {
+      "asset_id": "BAT-MCB-001",
+      "category": "circuit_breaker",
+      "manufacturer": "Schneider Electric",
+      "model": "Acti9 C60H-DC 2P 63 A curva C",
+      "product_code": "A9N61539",
+      "applicable_slots": [
+        "battery_main_breaker"
+      ],
+      "quantity": 1,
+      "selection_status": "SELECTED_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_OEM",
+      "procurement_status": "SCHNEIDER_PERU_PRODUCT_PAGE; STOCK_QUOTE_REQUIRED",
+      "supplier_source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
+      "manufacturer_source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
+      "notes": "Coincide con el tipo/tamaño de referencia EPEVER DC/2P–63 A para IP500-12-Plus. Schneider identifica A9N61539 como interruptor DC 2P 63 A curva C, con aptitud de aislamiento IEC/EN 60947-2. HOLD hasta verificar Icu/Ics a la tensión efectiva, corriente de falla prospectiva de la batería, curva, conexión/polaridad y coordinación con el fusible rápido.",
+      "visual": {
+        "image_url": "https://thietbidienschneider.net.vn/pic/Product/A9N61539-_637962613322155292_HasThumb.jpg",
+        "image_status": "MODEL_LISTING",
+        "image_caption": "Fotografía de referencia exacta A9N61539; especificación comercial verificada en página oficial Schneider.",
+        "image_source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/"
+      },
+      "declared_project_rating": {
+        "rated_current_a": 63,
+        "pole_count": 2,
+        "trip_curve": "C",
+        "device_current_type": "DC",
+        "suitable_for_isolation": true
+      },
+      "reference_attributes": [
+        {
+          "name": "rated_current_a",
+          "value": 63,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
+            "source_location": "Página oficial Schneider; A9N61539, 2P 63 A curva C.",
+            "note": "Rating de placa del dispositivo.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pole_count",
+          "value": 2,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
+            "source_location": "Página oficial Schneider; configuración 2P.",
+            "note": "Dos polos.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "trip_curve",
+          "value": "C",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
+            "source_location": "Página oficial Schneider; curva C.",
+            "note": "Curva publicada.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "device_current_type",
+          "value": "DC",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
+            "source_location": "Producto denominado Acti9 C60H-DC.",
+            "note": "Aplicación DC.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "suitable_for_isolation",
+          "value": true,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9N61539/interruptor-termomagn%C3%A9tico-dc-acti9-c60h-2p-63-a-curva-c/",
+            "source_location": "Schneider declara aptitud de aislamiento industrial IEC/EN 60947-2.",
+            "note": "No demuestra coordinación con la instalación concreta.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
+    },
+    {
+      "asset_id": "BAT-DISC-001",
+      "category": "disconnect_switch",
+      "manufacturer": "Offgridtec",
+      "model": "Battery Disconnect Switch 12/24/48 V, 100 A, M8",
+      "product_code": "8-01-014820 / 014820",
+      "applicable_slots": [
+        "battery_disconnect"
+      ],
+      "quantity": 1,
+      "selection_status": "SELECTED_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_SOURCE",
+      "procurement_status": "EU_LISTING_SHIPS_IN_1_3_DAYS; PERU_SHIPPING_NOT_CONFIRMED",
+      "supplier_source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
+      "manufacturer_source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
+      "notes": "Seccionador manual ON/OFF de 2 polos; 100 A a 12 V, pico de 500 A durante 10 s a 12 V; pernos M8. No es protección contra sobrecorriente y no reemplaza el fusible rápido ni el MCB. HOLD hasta comprobar régimen de maniobra DC, conexión efectiva de dos polos, bornes y compatibilidad física.",
+      "visual": {
+        "image_url": "https://www.offgridtec.com/media/b5/7c/63/1662550770/8-01-014820-4.jpg?ts=1662550770",
+        "image_status": "OEM_PRODUCT_IMAGE",
+        "image_caption": "Offgridtec 8-01-014820; foto del modelo de catálogo.",
+        "image_source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html"
+      },
+      "declared_project_rating": {
+        "rated_current_a": 100,
+        "rated_voltage_v": 48,
+        "pole_count": 2,
+        "device_current_type": "DC",
+        "terminal_stud_diameter_mm": 8,
+        "peak_current_a": 500,
+        "peak_duration_s": 10
+      },
+      "reference_attributes": [
+        {
+          "name": "rated_current_a",
+          "value": 100,
+          "unit": "A @ 12 V DC",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
+            "source_location": "Producto 8-01-014820; rated current 100 A at 12 V.",
+            "note": "Rating continuo asociado a 12 V.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "rated_voltage_v",
+          "value": 48,
+          "unit": "V DC máx. publicado",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
+            "source_location": "Apto para sistemas 12/24/48 V.",
+            "note": "Tensión máxima declarada.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pole_count",
+          "value": 2,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
+            "source_location": "Circuit 2-pole (2P), ON-OFF.",
+            "note": "Dos polos.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "device_current_type",
+          "value": "DC",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
+            "source_location": "Seccionador de batería 12/24/48 V.",
+            "note": "Dispositivo para bus DC.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "terminal_stud_diameter_mm",
+          "value": 8,
+          "unit": "mm",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
+            "source_location": "Connection bolt M8.",
+            "note": "Borne M8.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "peak_current_a",
+          "value": 500,
+          "unit": "A @ 12 V DC",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
+            "source_location": "Load capacity 500 A for 10 seconds at 12 V.",
+            "note": "Pico con duración explícita; no es rating continuo.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "peak_duration_s",
+          "value": 10,
+          "unit": "s",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.offgridtec.com/en/offgridtec-battery-disconnect-switch-12v-24v-48v-100a-m8.html",
+            "source_location": "Load capacity 500 A for 10 seconds at 12 V.",
+            "note": "Duración del rating pico.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
+    },
+    {
+      "asset_id": "DC-BUSBAR-001",
+      "category": "busbar",
+      "manufacturer": "Blue Sea Systems",
+      "model": "Common BusBar 150 A, 10 gang",
+      "product_code": "2301",
+      "applicable_slots": [
+        "dc_busbar"
+      ],
+      "quantity": 2,
+      "selection_status": "SELECTED_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_OEM",
+      "procurement_status": "OFFICIAL_PRODUCT; PRICE_AND_PERU_STOCK_TO_CONFIRM",
+      "supplier_source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
+      "manufacturer_source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
+      "notes": "Dos piezas previstas, una para positivo y otra para negativo. 150 A DC, 48 V DC, 10 terminales de tornillo, 2 espárragos 1/4 pulgadas; cobre estañado CDA110. HOLD por no disponer de rating de cortocircuito/I²t del conjunto, tapa/aisladores y coordinación de bornes.",
+      "visual": {
+        "image_url": "https://assets.rs-online.com/image/upload/v1564050605/71666777.jpg",
+        "image_status": "MODEL_LISTING",
+        "image_caption": "Fotografía del Blue Sea 2301 de diez terminales; dos unidades en la BOM (+ y −).",
+        "image_source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang"
+      },
+      "declared_project_rating": {
+        "rated_current_a": 150,
+        "rated_voltage_v": 48,
+        "terminal_count": 10,
+        "conductor_material": "Cobre estañado CDA110",
+        "main_stud_size_in": "1/4"
+      },
+      "reference_attributes": [
+        {
+          "name": "rated_current_a",
+          "value": 150,
+          "unit": "A DC",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
+            "source_location": "Continuous rating 150 A DC.",
+            "note": "Capacidad continua declarada, no capacidad de cortocircuito.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "rated_voltage_v",
+          "value": 48,
+          "unit": "V DC",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
+            "source_location": "Maximum voltage 48 V DC.",
+            "note": "Límite de producto.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "terminal_count",
+          "value": 10,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
+            "source_location": "10 screw terminals.",
+            "note": "Número de terminales.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "conductor_material",
+          "value": "Cobre estañado CDA110",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang",
+            "source_location": "Bus material tin-plated copper CDA 110.",
+            "note": "Material de la barra.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
+    },
+    {
+      "asset_id": "AC-BOARD-001",
+      "category": "distribution_board",
+      "manufacturer": "SOLERA / RHONA",
+      "model": "Tablero Indubox 8 módulos sobrepuesto, IP65/IK08",
+      "product_code": "1308 B / RHONA 60 02 04",
+      "applicable_slots": [
+        "ac_distribution_board"
+      ],
+      "quantity": 1,
+      "selection_status": "SELECTED_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_SOURCE",
+      "procurement_status": "RHONA_CATALOGUE_REFERENCE; CURRENT_SKU_AND_AVAILABILITY_TO_CONFIRM",
+      "supplier_source_url": "https://rhona.pe/uploads/archivos/20230220210030_catalogo-general-2023.pdf",
+      "manufacturer_source_url": "https://rhona.pe/uploads/archivos/20230220210030_catalogo-general-2023.pdf",
+      "notes": "Envolvente de 8 módulos, poliestireno de alto impacto, IP65/IK08, código RHONA 60 02 04 / SOLERA 1308 B. Confirmar SKU y suministro vigente antes de compra. La selección de envolvente no define el MCB/RCBO ni los calibres de circuitos.",
+      "visual": {
+        "image_url": "https://rhona.cl/uploads/2016/03/20160311170036-producto-tablero-sobrepuesto-8-modulos_1-800x515.jpg",
+        "image_status": "OEM_FAMILY_IMAGE",
+        "image_caption": "Fotografía de familia Indubox 8 módulos; comprobar que el SKU ofertado corresponda a 1308 B.",
+        "image_source_url": "https://rhona.pe/uploads/archivos/20230220210030_catalogo-general-2023.pdf"
+      },
+      "declared_project_rating": {
+        "module_count": 8,
+        "ingress_protection_ip": "IP65",
+        "ik_rating": "IK08",
+        "mounting_type": "Sobrepuesto",
+        "enclosure_material": "Poliestireno de alto impacto"
+      },
+      "reference_attributes": [
+        {
+          "name": "module_count",
+          "value": 8,
+          "unit": "módulos DIN",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://rhona.pe/uploads/archivos/20230220210030_catalogo-general-2023.pdf",
+            "source_location": "Catálogo RHONA, serie Indubox, código 60 02 04, fabricante 1308 B.",
+            "note": "Código de catálogo, confirmar versión vigente.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "ingress_protection_ip",
+          "value": "IP65",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://rhona.pe/uploads/archivos/20230220210030_catalogo-general-2023.pdf",
+            "source_location": "Tabla Indubox 8 módulos; columna IP 65.",
+            "note": "Grado IP publicado.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "ik_rating",
+          "value": "IK08",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://rhona.pe/uploads/archivos/20230220210030_catalogo-general-2023.pdf",
+            "source_location": "Tabla Indubox 8 módulos; columna IK 08.",
+            "note": "Grado IK publicado.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
+    },
+    {
+      "asset_id": "PE-CABLE-CAND-001",
+      "category": "grounding_conductor",
+      "manufacturer": "TFKABLE / RHONA",
+      "model": "H07V-K verde/amarillo 1.5 mm²",
+      "product_code": "RHONA 290905",
+      "applicable_slots": [
+        "grounding_conductor"
+      ],
+      "quantity": 1,
+      "selection_status": "CANDIDATE_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_SOURCE",
+      "procurement_status": "RHONA_PERU_PRODUCT_ON_REQUEST",
+      "supplier_source_url": "https://rhona.pe/producto/294/cable-h07v-k.html",
+      "manufacturer_source_url": "https://rhona.pe/producto/294/cable-h07v-k.html",
+      "notes": "Candidato comercial verde/amarillo H07V-K 1.5 mm²; NO preseleccionado como sección PE definitiva. La sección PE se debe obtener del esquema de tierra, corriente/tiempo de defecto, protección y norma aplicable. La ficha RHONA señala producto a pedido.",
+      "visual": {
+        "image_url": null,
+        "image_status": "CATEGORY_VECTOR_EXACT_MATERIAL",
+        "image_caption": "Conductor flexible verde/amarillo H07V-K; 1.5 mm² solo como referencia de catálogo, no como PE dimensionado.",
+        "image_source_url": "https://rhona.pe/producto/294/cable-h07v-k.html"
+      },
+      "declared_project_rating": {
+        "conductor_cross_section_mm2": 1.5,
+        "conductor_material": "Cobre flexible clase 5",
+        "recommended_cable_specification": "H07V-K verde/amarillo 1.5 mm²; CANDIDATO, no selección final"
+      },
+      "reference_attributes": [
+        {
+          "name": "conductor_cross_section_mm2",
+          "value": 1.5,
+          "unit": "mm²",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://rhona.pe/producto/294/cable-h07v-k.html",
+            "source_location": "SKU 290905; H07V-K verde 1.5 mm².",
+            "note": "Candidato comercial, no sección PE liberada.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "conductor_material",
+          "value": "Cobre recocido flexible clase 5",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://rhona.pe/producto/294/cable-h07v-k.html",
+            "source_location": "Especificación de conductor H07V-K.",
+            "note": "Construcción del conductor.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
+    },
+    {
+      "asset_id": "TERM-RNB8-6S-001",
+      "category": "terminal_block",
+      "manufacturer": "EPEVER (recomendación OEM)",
+      "model": "Terminal de anillo RNB8-6S",
+      "product_code": "RNB8-6S",
+      "applicable_slots": [
+        "terminal_blocks"
+      ],
+      "quantity": 2,
+      "selection_status": "CANDIDATE_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_OEM",
+      "procurement_status": "OEM_RECOMMENDED; SUPPLIER_FIT_AND_LOCAL_STOCK_NOT_CONFIRMED",
+      "supplier_source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+      "manufacturer_source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+      "notes": "EPEVER especifica terminal RNB8-6S junto a cable de batería 10 mm²/7 AWG en la tabla del IP500-12-Plus. Falta confirmar hoja dimensional, diámetro del espárrago del equipo y rango de crimpado del proveedor antes de comprar/crimpar.",
+      "visual": {
+        "image_url": null,
+        "image_status": "CATEGORY_VECTOR_EXACT_MATERIAL",
+        "image_caption": "Terminal de anillo de potencia RNB8-6S; geometría y crimpado sujetos a confirmación de ficha.",
+        "image_source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf"
+      },
+      "declared_project_rating": {
+        "recommended_cable_specification": "RNB8-6S recomendado por EPEVER para 10 mm² / 7 AWG"
+      },
+      "reference_attributes": [
+        {
+          "name": "recommended_cable_specification",
+          "value": "RNB8-6S; terminal de anillo para cable 10 mm² / 7 AWG",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+            "source_location": "Manual IPower-Plus V3.4, §6.2, fila IP500-12-Plus.",
+            "note": "Referencia OEM; confirmar compatibilidad dimensional antes de compra.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
+    },
+    {
+      "asset_id": "AC-CABLE-PAIR-001",
+      "category": "cable",
+      "manufacturer": "Miguelez",
+      "model": "Barryflex H07V-K 1.5 mm² azul + marrón",
+      "product_code": "82000101-50 (seleccionar color azul/marrón)",
+      "applicable_slots": [
+        "ac_cabling"
+      ],
+      "quantity": 2,
+      "selection_status": "SELECTED_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_SOURCE",
+      "procurement_status": "GLOBALTEC_CATALOGUE_FAMILY_AVAILABLE; EXACT_COLOUR_STOCK_AND_CUT_LENGTH_TO_CONFIRM",
+      "supplier_source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
+      "manufacturer_source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
+      "notes": "Par de conductores de salida AC (L/N) para la rama monofásica experimental. Globaltec distribuye la familia Barryflex H07V-K, Cu clase 5, 450/750 V, 1.5 mm² y opciones azul/marrón. La tabla EPEVER para IP500-12-Plus indica 1 mm²/18 AWG como referencia; 1.5 mm² es una alternativa de catálogo mayor, no un nuevo cálculo. Confirmar la variante física del inversor, longitud, método de instalación, temperatura, protección, caída y conductor PE separado.",
+      "visual": {
+        "image_url": null,
+        "image_status": "CATEGORY_VECTOR_EXACT_MATERIAL",
+        "image_caption": "Par de conductores flexibles H07V-K azul (N) y marrón (L), sección candidata 1.5 mm².",
+        "image_source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29"
+      },
+      "declared_project_rating": {
+        "conductor_cross_section_mm2": 1.5,
+        "rated_voltage_v": 750,
+        "operating_temperature_max_c": 70,
+        "conductor_material": "Cobre clase 5, aislamiento PVC",
+        "recommended_cable_specification": "Miguelez Barryflex H07V-K 1×1.5 mm², colores azul + marrón"
+      },
+      "reference_attributes": [
+        {
+          "name": "conductor_cross_section_mm2",
+          "value": 1.5,
+          "unit": "mm²",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
+            "source_location": "Catálogo Globaltec, familia Barryflex H07V-K, gama desde 1×1.5 mm².",
+            "note": "Sección disponible en catálogo; selección final depende del recorrido y el método de instalación.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "rated_voltage_v",
+          "value": 750,
+          "unit": "V AC",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
+            "source_location": "H07V-K, tensión asignada 450/750 V AC.",
+            "note": "Rating de aislamiento del conductor.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "operating_temperature_max_c",
+          "value": 70,
+          "unit": "°C",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
+            "source_location": "H07V-K, temperatura máxima de servicio 70 °C.",
+            "note": "Temperatura de servicio de producto; aplicar correcciones de instalación.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "conductor_material",
+          "value": "Cobre clase 5, aislamiento PVC",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
+            "source_location": "Barryflex H07V-K; conductor Cu clase 5 / aislamiento PVC.",
+            "note": "Construcción declarada en catálogo.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "recommended_cable_specification",
+          "value": "H07V-K 1.5 mm² azul + marrón",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://globaltec.com.pe/descargas/catalogos/Catalogo-Globaltec2022.pdf#page=29",
+            "source_location": "Barryflex H07V-K; catálogo lista colores azul y marrón y sección 1.5 mm².",
+            "note": "Referencia de compra; confirmar color, corte y entrega.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
+    },
+    {
+      "asset_id": "AC-MCB-001",
+      "category": "circuit_breaker",
+      "manufacturer": "Schneider Electric",
+      "model": "Acti9 iC60H 2P 6 A curva C",
+      "product_code": "A9F84206",
+      "applicable_slots": [
+        "circuit_breaker"
+      ],
+      "quantity": 1,
+      "selection_status": "SELECTED_HOLD",
+      "oem_verification_status": "VERIFIED_FROM_OEM",
+      "procurement_status": "SCHNEIDER_PERU_PRODUCT_PAGE; QUOTE_AND_LOCAL_STOCK_TO_CONFIRM",
+      "supplier_source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
+      "manufacturer_source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
+      "notes": "EPEVER IP500-12-Plus indica AC/2P–6 A como referencia de salida. A9F84206 coincide en 2P, 6 A y curva C; Schneider publica 10 kA según IEC 60898-1 y 15 kA según IEC/EN 60947-2. HOLD: comprobar la corriente de cortocircuito limitada del inversor y que la curva C garantice desconexión en el tiempo requerido; el poder de corte nominal no demuestra por sí solo que el disparo ocurra con una fuente limitada.",
+      "visual": {
+        "image_url": "https://gomagcdn.ro/domains2/sonitech.ro/files/product/original/siguranta-automata-2-poli-6a-a9f84206-schneider-electric-186831.jpg",
+        "image_status": "MODEL_LISTING",
+        "image_caption": "Fotografía comercial del MPN Schneider A9F84206; fuente técnica de especificación: ficha oficial Schneider Perú.",
+        "image_source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/"
+      },
+      "declared_project_rating": {
+        "rated_current_a": 6,
+        "rated_voltage_v": 400,
+        "pole_count": 2,
+        "trip_curve": "C",
+        "breaking_capacity_ka": 10,
+        "device_current_type": "AC",
+        "suitable_for_isolation": true
+      },
+      "reference_attributes": [
+        {
+          "name": "rated_current_a",
+          "value": 6,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
+            "source_location": "Schneider A9F84206; corriente nominal In 6 A.",
+            "note": "Coincide con el rating nominal de referencia EPEVER para la salida AC, no es liberación del circuito.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pole_count",
+          "value": 2,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
+            "source_location": "Schneider A9F84206; configuración 2P.",
+            "note": "Dos polos.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "trip_curve",
+          "value": "C",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
+            "source_location": "Schneider A9F84206; curva C.",
+            "note": "La curva requiere verificar el nivel de falla de la fuente inversora.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "breaking_capacity_ka",
+          "value": 10,
+          "unit": "kA @ 400 V AC (IEC 60898-1)",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
+            "source_location": "Schneider declara 10 kA IEC 60898-1 y 15 kA IEC/EN 60947-2.",
+            "note": "Ratings de producto; no prueban corriente suficiente para disparo magnético desde un inversor limitado.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "device_current_type",
+          "value": "AC",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
+            "source_location": "Schneider identifica el producto como interruptor termomagnético AC Acti9 iC60H.",
+            "note": "Dispositivo para circuito AC.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "suitable_for_isolation",
+          "value": true,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.se.com/pe/es/product/A9F84206/interruptor-termomagn%C3%A9tico-riel-acti-9-ic60h-2p-6-a-curva-c-10-ka-iec-608981-15-ka-iec-609472/",
+            "source_location": "Schneider declara aptitud de aislamiento IEC/EN 60947-2.",
+            "note": "Función de aislamiento declarada.",
+            "reviewed_by_engineering": false
+          }
+        }
+      ]
     }
   ],
   "held_assets": [
@@ -959,7 +1952,7 @@
     {
       "selection_id": "EXT-BAT-PROT-001",
       "category": "battery_main_fuse_disconnect",
-      "status": "NOT_SELECTED",
+      "status": "CANDIDATE_SELECTED_HOLD",
       "required_for": [
         "Battery bus to inverter branch"
       ],
@@ -970,12 +1963,12 @@
         "Coordination with conductor ampacity, terminal ratings and BMS protection",
         "Manufacturer-approved installation location and cable arrangement"
       ],
-      "notes": "Do not select an ANL/Mega fuse by nominal inverter watts alone. Battery fault-current and time-current evidence are required."
+      "notes": "Se incorporan candidatos diferenciados: fusible Blue Sea MRBF 5183 + bloque 5191 y breaker Schneider A9N61539 DC/2P–63A. El fusible rápido requerido por EPEVER no se libera hasta verificar curva, Ik, BMS, conductor y montaje ≤150 mm."
     },
     {
       "selection_id": "EXT-DC-DIST-001",
       "category": "dc_bus_distribution_and_cabling",
-      "status": "NOT_SELECTED",
+      "status": "PARTIALLY_SELECTED_HOLD",
       "required_for": [
         "Battery distribution",
         "Inverter DC branch",
@@ -988,7 +1981,7 @@
         "Terminal, lug, busbar and enclosure temperature ratings",
         "Short-circuit withstand and protective-device coordination"
       ],
-      "notes": "Conductor cross-section and busbar ratings remain design outputs, not guessed catalogue defaults."
+      "notes": "Preselección documental: RHONA FV 6 mm²; Nexans batería 10 mm²/7 AWG; dos barras Blue Sea 2301. Longitudes, ampacidad corregida, caída, terminales y capacidad de cortocircuito siguen HOLD."
     },
     {
       "selection_id": "EXT-AC-PROT-001",
@@ -1024,7 +2017,7 @@
     {
       "selection_id": "EXT-PE-001",
       "category": "protective_earth_bonding",
-      "status": "NOT_SELECTED",
+      "status": "CANDIDATE_ONLY_HOLD",
       "required_for": [
         "Cabinet protective-earth and bonding architecture"
       ],
@@ -1033,12 +2026,12 @@
         "PE bar and bonding kit compatible with enclosure",
         "Keep PE distinct from DC negative and signal reference"
       ],
-      "notes": "Selección condicionada a topología, especificaciones OEM y coordinación eléctrica; no asignar un MPN por defecto."
+      "notes": "RHONA H07V-K 1.5 mm² se registra como producto candidato, sin preselección de sección PE. La sección PE se deriva por esquema, falla, tiempo y normativa."
     },
     {
       "selection_id": "EXT-BAT-DISC-001",
       "category": "battery_dc_isolator",
-      "status": "NOT_SELECTED",
+      "status": "CANDIDATE_SELECTED_HOLD",
       "required_for": [
         "Battery branch between BESS and DC bus/inverter"
       ],
@@ -1049,7 +2042,7 @@
         "Pole arrangement follows the verified battery negative/common-ground architecture",
         "A combined fuse-switch assembly is accepted only if certified for both functions"
       ],
-      "notes": "The battery isolator and main fuse have different functions. No fixed 100 A selection is inferred from nominal inverter watts."
+      "notes": "Offgridtec 8-01-014820, 2P, 100 A a 12 V, 500 A/10 s, M8. Verificar maniobra DC y montaje."
     },
     {
       "selection_id": "EXT-PV-CABLE-CONN-001",
@@ -1070,7 +2063,7 @@
     {
       "selection_id": "EXT-AC-DIST-001",
       "category": "ac_distribution_and_branch_materials",
-      "status": "NOT_SELECTED",
+      "status": "PARTIALLY_SELECTED_HOLD",
       "required_for": [
         "Inverter output to individual AC load branches"
       ],
@@ -1081,7 +2074,7 @@
         "Protection curves, minimum/maximum fault current and breaking capacity coordinated",
         "RCD/IMD/SPD applicability follows source topology and installation rules"
       ],
-      "notes": "The IPower-Plus N-pole restriction prohibits an N-PE bond at the inverter output as stated by OEM. It does not by itself establish the complete site earthing scheme; verify output isolation, PE bonding and fault measures."
+      "notes": "Se incorporan tablero RHONA/SOLERA 8 módulos, cable Miguelez H07V-K 1.5 mm² azul/marrón y breaker Schneider A9F84206 2P-6 A curva C como preselecciones. EPEVER IP500-12-Plus da como referencia AC/2P-6 A y cable 1 mm²/18 AWG; falta comprobar sufijo del inversor, longitud/instalación, caída y sobre todo desconexión por falla con la corriente limitada del inversor."
     },
     {
       "selection_id": "EXT-EARTH-001",
@@ -1115,6 +2108,7 @@
       "HOLD": "A critical attribute, exact variant, standard source, installation decision or implementation is missing."
     },
     "next_order": [
+      "Verificar etiqueta y revisión exacta del inversor IP500-12-Plus; confirmar la tabla OEM 10 mm²/7 AWG, RNB8-6S y DC/2P–63 A. El manual especifica además fusible rápido junto a batería y a ≤150 mm.",
       "Definir inventario de cargas AC/DC y perfil horario; incluir tensión, frecuencia, fases, FP y eventos de arranque.",
       "Verificar MPN/variante/revisión OEM de módulo, MPPT, batería/BMS, inversor y medidor.",
       "Cerrar Ns/Np y envolvente FV: Voc fría, Vmp caliente, Isc, fusible máximo módulo y límites MPPT.",
@@ -1192,6 +2186,7 @@
         "battery_bank",
         "external_bms",
         "battery_main_fuse",
+        "battery_main_breaker",
         "battery_disconnect",
         "dc_busbar",
         "battery_dc_cabling"
@@ -1588,5 +2583,16 @@
     ],
     "generalization_policy": "Reservar sistemas/sitios completos y bloques temporales; no dividir aleatoriamente filas adyacentes de una serie temporal.",
     "platform_scope_status": "CORE_DEMONSTRATOR_CONTRACTS_DEFINED; tenancy de producción, persistencia, conectores y pipeline ML siguen pendientes."
+  },
+  "material_selection_notes": {
+    "pv_branch": "RHONA H1Z2Z2-K 6 mm², 292028 rojo + 292029 negro, preselección documental. Cerrar longitud, condiciones de instalación, ampacidad corregida y caída de tensión antes de liberar.",
+    "battery_branch": "EPEVER IP500-12-Plus manual §6.2: 10 mm² / 7 AWG, terminal RNB8-6S, DC/2P–63A como referencias de la tabla; el propio manual obliga a adaptar a la instalación. El cable Nexans 10 mm² y el Schneider A9N61539 son candidatos HOLD.",
+    "fast_acting_fuse": "EPEVER V3.4 exige un fusible rápido junto a batería, con separación máxima 150 mm. Blue Sea MRBF 5183 + bloque 5191 se registra solo como candidato; la curva de actuación no está demostrada como fast-acting ni coordinada con Ik/BMS/cable.",
+    "bms": "LiTech LP12100GB001 integra BMS y la ficha enumera CANBus/Modbus RS-485/232/UART/Bluetooth. El rol de BMS externo queda como no requerido; el protocolo/pinout/mapa de registros de la unidad física sigue en HOLD.",
+    "battery_disconnect": "Offgridtec 8-01-014820: 2P, 100 A a 12 V, 500 A/10 s a 12 V, M8. Es aislamiento, no sobrecorriente.",
+    "busbars": "Blue Sea 2301: 150 A DC, 48 V, 10 terminales; cantidad dos para positivo/negativo. Rating de cortocircuito del conjunto no disponible.",
+    "earth": "H07V-K 1.5 mm² es solo candidato de catálogo y no se preselecciona como PE final. La sección requiere cálculo del sistema de protección.",
+    "terminal": "EPEVER recomienda RNB8-6S para el tramo batería; obtener ficha dimensional y confirmar diámetro de borne y matriz de crimpado.",
+    "ac_branch": "EPEVER IP500-12-Plus table: AC cable 1 mm²/18 AWG and AC/2P-6 A. Candidate purchasable product family: Miguelez H07V-K 1.5 mm² (blue/brown) and Schneider A9F84206 C6 2P. The 1.5 mm² conductor is a catalogue alternative, not the OEM table size; MCB is HOLD until current-limited inverter fault behavior and trip times are verified."
   }
 }

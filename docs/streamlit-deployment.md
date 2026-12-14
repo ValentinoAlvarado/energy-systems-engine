@@ -60,16 +60,35 @@ If no API is configured, the local selector still works but no live supplier alt
 
 ## NG-DEMO-165 reference case
 
-Use **Cargar / restaurar** to add and preselect the five baseline power-system devices. Repeating restore enriches missing datasheet attributes and reference images while preserving user-edited component values, images and alternative selections.
+Use **Cargar / restaurar** to create the reference BOM and preselect circuit-specific roles. The baseline contains **17 asset records**: five base power/measurement devices, one 100 W AC test load and eleven material/installation records. Fifteen roles are preselected; the PE-conductor and RNB8-6S lug remain candidate records and are not automatically selected as final installation parts.
 
-Image layout uses a full-width 10.2 rem HTML media frame. External product photos render as contained background images over a local inline SVG category illustration; unavailable or blocked external URLs therefore fall back to a clean technical illustration instead of a broken-image icon.  The source status is shown as a compact caption. The current visual evidence statuses are:
-- **CSUN165-36M:** illustrative 165 W PV panel image, not an exact MPN photograph.
-- **EPEVER XTRA2210N-XDS2:** product-listing image for the specific XDS2 listing; verify the exact delivered hardware revision against the label/manual. Battery system choices are discrete 12 V and 24 V; do not interpret them as a continuous 12–24 V operating range.
-- **LiTech LP12100GB001:** exact product image remains pending; no visually similar 12 V / 100 Ah battery is substituted.
-- **EPEVER IP500-12-Plus:** family image from the adjacent IP500-12-Plus-E variant; it is explicitly labelled as a variant reference.
-- **Eastron SDM120-M MID:** official manufacturer product image. Manufacturer-published operating voltage is 85–276 V AC, rated current Ib/Iref is 5 A, and maximum direct current Imax is 45 A. These are distinct ratings.
+### Materiales y MPN del caso
 
-The attribute catalogue includes the parameters displayed in the reference case. A source-backed datum is not by itself a full system-level compatibility approval.
+| Circuito / función | Fabricante / MPN | Cantidad | Estado |
+|---|---|---:|---|
+| String FV +/− | RHONA H1Z2Z2-K 6 mm², 292028 rojo + 292029 negro | 2 conductores | SELECTED_HOLD |
+| Batería → bus DC/inversor | Nexans H1Z2Z2-K 10 mm² / 7 AWG | 2 conductores | SELECTED_HOLD |
+| Fusible rápido en batería | Blue Sea MRBF 5183 100 A + bloque 5191 | 1 + portafusible | CANDIDATE_HOLD |
+| Breaker principal batería | Schneider A9N61539, DC 2P–63 A, curva C | 1 | SELECTED_HOLD |
+| Seccionamiento BESS | Offgridtec 8-01-014820, 2P, 100 A a 12 V, M8 | 1 | SELECTED_HOLD |
+| Barras DC +/− | Blue Sea Systems 2301, 150 A, 10 terminales | 2 | SELECTED_HOLD |
+| Tablero de distribución | SOLERA/RHONA Indubox, 8 módulos, IP65/IK08 | 1 | SELECTED_HOLD |
+| Salida AC L/N | Miguelez Barryflex H07V-K 1.5 mm² azul/marrón | 2 conductores | SELECTED_HOLD |
+| Breaker de salida AC | Schneider A9F84206, 2P–6 A, curva C | 1 | SELECTED_HOLD |
+| Conductor PE | RHONA H07V-K 1.5 mm² verde/amarillo | candidato | CANDIDATE_HOLD |
+| Terminal BESS | EPEVER RNB8-6S | candidato | CANDIDATE_HOLD |
+
+Las secciones 6 mm² FV y 10 mm²/7 AWG batería tienen fuentes de catálogo/OEM, pero no constituyen una sección de instalación liberada. El manual EPEVER da 10 mm²/7 AWG, RNB8-6S y DC/2P–63 A como referencias para IP500-12-Plus, y exige además un **fusible rápido en el lado de batería a una distancia máxima de 150 mm**. El MRBF 5183 se conserva como candidato: no se ha demostrado que su característica de tiempo sea la requerida ni que 100 A coordine con la corriente de falla del BESS. El breaker y el seccionador cumplen funciones diferentes.
+
+Para la salida AC el manual indica cable 1 mm²/18 AWG y breaker AC/2P–6 A como referencia. El cable H07V-K de 1.5 mm² es una alternativa de catálogo local, no una nueva determinación normativa. El breaker A9F84206 permanece en HOLD hasta demostrar desconexión dentro del tiempo exigido con la corriente de falla limitada del inversor.
+
+### Imágenes e identificación de producto
+
+Cada familia de material utiliza una ilustración SVG funcional propia cuando no hay fotografía exacta del MPN. Se diferencian, entre otros, cable FV DC rojo/negro, conductor AC L/N marrón/azul, fusible, breaker AC, breaker DC, seccionador, busbar, tablero, PE, borneras, diferencial y SPD. Las imágenes de panel e inversor que correspondían a otros modelos/variantes se han retirado: CSUN165-36M e IP500-12-Plus muestran el diagrama vectorial del tipo de equipo hasta obtener fotos exactas. El código MPN/producto se muestra en la tarjeta.
+
+La lista local filtra cada cable por \`applicable_slots\`; el cable FV no aparece como alternativa de batería o AC. El BMS externo muestra que no se requiere porque la batería LiTech elegida incorpora BMS; el puerto, el protocolo y el mapa de registros de la unidad física siguen pendientes.
+
+La restauración actualiza una sola vez las cantidades de referencia antiguas (dos conductores FV, dos conductores BESS, dos barras y dos conductores AC), sin sobrescribir componentes que el usuario haya seleccionado ni cantidades que haya editado manualmente.
 
 ## Runtime and validation
 

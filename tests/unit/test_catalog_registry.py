@@ -107,3 +107,22 @@ def test_pv_parser_aliases_resolve_to_universal_attribute_definitions():
     assert pmax is not None and pmax["id"] == "maximum_power_w"
     assert voc is not None and voc["id"] == "voc_v"
     assert tolerance is not None and tolerance["id"] == "power_tolerance_pct"
+
+
+
+def test_material_families_expose_engineering_attributes():
+    assert {"wire_gauge_awg", "recommended_cable_specification", "operating_temperature_min_c"} <= {
+        item["id"] for item in get_component_attributes("cable")
+    }
+    assert "bms_integrated" in {item["id"] for item in get_component_attributes("battery")}
+    assert {"fuse_holder_required", "fuse_holder_model"} <= {
+        item["id"] for item in get_component_attributes("dc_fuse")
+    }
+    assert {"terminal_stud_diameter_mm", "peak_current_a", "peak_duration_s"} <= {
+        item["id"] for item in get_component_attributes("disconnect_switch")
+    }
+    assert "device_current_type" in {item["id"] for item in get_component_attributes("circuit_breaker")}
+    assert "terminal_count" in {item["id"] for item in get_component_attributes("busbar")}
+    assert {"module_count", "ik_rating"} <= {
+        item["id"] for item in get_component_attributes("distribution_board")
+    }

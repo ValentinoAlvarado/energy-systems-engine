@@ -62,3 +62,15 @@ def test_material_sequence_study_references_resolve():
         for study_id in material.get("study_ids", ())
     }
     assert referenced <= study_ids
+
+
+
+def test_battery_fast_fuse_and_dc_breaker_are_separate_mandatory_functions():
+    bess = next(stage for stage in ELECTRICAL_MATERIAL_STAGES if stage["stage_id"] == "BESS_DC")
+    items = {item["slot_id"]: item for item in bess["materials"]}
+    assert items["battery_main_fuse"]["requirement"] == "REQUIRED"
+    assert "fusible rápido" in items["battery_main_fuse"]["applicability"].lower()
+    assert items["battery_main_breaker"]["requirement"] == "REQUIRED"
+    assert items["battery_main_breaker"]["component_type_id"] == "circuit_breaker"
+    assert items["battery_disconnect"]["component_type_id"] == "disconnect_switch"
+    assert len({items["battery_main_fuse"]["component_type_id"], items["battery_main_breaker"]["component_type_id"], items["battery_disconnect"]["component_type_id"]}) == 3

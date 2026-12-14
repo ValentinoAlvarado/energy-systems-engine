@@ -70,3 +70,20 @@ La evaluación futura reservará sistemas/sitios completos y bloques temporales.
 Esto prepara un núcleo de producto extensible, no certifica una plataforma SaaS de producción. Autenticación/aislamiento real de tenants, persistencia escalable de series, conectores, colas de ingesta, observabilidad operativa, control de acceso multi-organización y pipeline ML requieren desarrollo posterior.
 
 La fase actual se concentra en cerrar el sistema eléctrico y obtener datos medidos de calidad. El algoritmo probabilístico se mantiene diferido.
+
+
+## BOM visible y referencias comerciales del piloto
+
+El caso NG-DEMO-165 preselecciona por circuito: par solar RHONA H1Z2Z2-K 6 mm² rojo/negro; cable Nexans 10 mm²/7 AWG para la rama de batería (referencia OEM, no sección liberada); fusible Blue Sea MRBF 5183 con bloque 5191 como candidato sujeto a confirmar curva rápida y coordinación; Schneider A9N61539 DC 2P–63 A; Offgridtec 8-01-014820 2P; dos barras Blue Sea 2301; tablero Indubox 8 módulos. El PE 1.5 mm² y terminal RNB8-6S permanecen candidatos HOLD. Las fichas y códigos de cada material están en `device_selection_baseline.json`.
+
+Las imágenes genéricas se reemplazan por SVG vectoriales específicos de cada familia mientras no exista fotografía exacta del MPN. Las fotografías que correspondían a otra variante del módulo o inversor se retiran para no inducir a confusión. El selector de cable está delimitado por `applicable_slots` y no permite reutilizar un SKU de batería en la rama FV o viceversa.
+
+
+La BOM incluye también la salida AC: cable Miguelez Barryflex H07V-K 1.5 mm² azul/marrón y breaker Schneider Acti9 iC60H C6 2P, MPN A9F84206, como preselecciones HOLD. El manual EPEVER IP500-12-Plus usa 1 mm²/18 AWG y AC/2P–6 A como referencia de salida; la alternativa de 1.5 mm² proviene de catálogo local. No liberar el breaker hasta demostrar disparo con la corriente de falla limitada del inversor.
+
+
+## Materiales de instalación ahora visibles en el diseñador
+
+El BOM de 17 registros incluye cable RHONA FV 6 mm², Nexans batería 10 mm²/7 AWG, fusible MRBF 5183 + portafusible 5191 como candidato, Schneider DC A9N61539 2P–63 A, seccionador Offgridtec 8-01-014820, dos barras Blue Sea 2301, tablero SOLERA/RHONA 8 módulos, Miguelez H07V-K 1.5 mm² azul/marrón, breaker AC Schneider A9F84206 C6 2P, más PE 1.5 mm² y terminal RNB8-6S como candidatos. La condición de cada material y la evidencia están registradas en el baseline.
+
+Los conductores AC y DC usan diagramas diferenciados: AC L/N marrón/azul; DC FV rojo/negro. Los breakers AC y DC tienen variantes vectoriales separadas. La fotografía de un modelo o variante distinta no se usa como si correspondiera al MPN seleccionado.

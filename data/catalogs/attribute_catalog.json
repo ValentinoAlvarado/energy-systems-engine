@@ -4450,6 +4450,96 @@
       "value_type": "text",
       "description": "Estado global del estudio PE/tierra; requiere esquema, cálculos, mediciones y evidencia normativa aplicable.",
       "formula_refs": []
+    },
+    {
+      "id": "bms_integrated",
+      "label": "BMS integrado en batería",
+      "unit": "—",
+      "dimension": "boolean",
+      "value_type": "boolean",
+      "description": "Indica que el paquete integra un BMS; no acredita que la telemetría esté disponible sin validar conector, protocolo y mapa de registros.",
+      "formula_refs": []
+    },
+    {
+      "id": "terminal_stud_diameter_mm",
+      "label": "Diámetro de espárrago del terminal",
+      "unit": "mm",
+      "dimension": "length",
+      "value_type": "number",
+      "description": "Diámetro del espárrago del borne al que se fija el terminal de anillo.",
+      "formula_refs": []
+    },
+    {
+      "id": "peak_current_a",
+      "label": "Corriente de pico",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente pico admisible asociada a una duración y tensión definidas por el fabricante.",
+      "formula_refs": []
+    },
+    {
+      "id": "peak_duration_s",
+      "label": "Duración de corriente de pico",
+      "unit": "s",
+      "dimension": "time",
+      "value_type": "number",
+      "description": "Duración del régimen de corriente pico declarada por el fabricante.",
+      "formula_refs": []
+    },
+    {
+      "id": "terminal_count",
+      "label": "Número de terminales de distribución",
+      "unit": "—",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Cantidad de salidas roscadas de una barra distribuidora.",
+      "formula_refs": []
+    },
+    {
+      "id": "module_count",
+      "label": "Capacidad de módulos DIN",
+      "unit": "módulos",
+      "dimension": "count",
+      "value_type": "integer",
+      "description": "Número de módulos DIN que admite la envolvente.",
+      "formula_refs": []
+    },
+    {
+      "id": "ik_rating",
+      "label": "Grado de resistencia al impacto",
+      "unit": "—",
+      "dimension": "classification",
+      "value_type": "text",
+      "description": "Clasificación IK de resistencia al impacto mecánico.",
+      "formula_refs": []
+    },
+    {
+      "id": "suitable_for_isolation",
+      "label": "Apto para aislamiento",
+      "unit": "—",
+      "dimension": "boolean",
+      "value_type": "boolean",
+      "description": "Aptitud de aislamiento declarada para el dispositivo según la norma de producto.",
+      "formula_refs": []
+    },
+    {
+      "id": "fuse_holder_required",
+      "label": "Requiere portafusible específico",
+      "unit": "—",
+      "dimension": "boolean",
+      "value_type": "boolean",
+      "description": "Indica si el fusible requiere un bloque portafusible específico y separado.",
+      "formula_refs": []
+    },
+    {
+      "id": "fuse_holder_model",
+      "label": "MPN del portafusible",
+      "unit": "—",
+      "dimension": "identifier",
+      "value_type": "text",
+      "description": "Código de referencia del bloque portafusible compatible indicado por el fabricante.",
+      "formula_refs": []
     }
   ]
 }

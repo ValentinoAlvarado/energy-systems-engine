@@ -62,6 +62,14 @@ _COMPONENT_TYPE_BY_ASSET = {
     "inverter_dc_ac": "inverter",
     "ac_energy_meter": "ac_meter",
     "electrical_load": "electrical_load",
+    "cable": "cable",
+    "dc_fuse": "dc_fuse",
+    "circuit_breaker": "circuit_breaker",
+    "disconnect_switch": "disconnect_switch",
+    "busbar": "busbar",
+    "distribution_board": "distribution_board",
+    "grounding_conductor": "grounding_conductor",
+    "terminal_block": "terminal_block",
 }
 _ATTRIBUTE_MAP = {
     "maximum_power_w": ("maximum_power_w", "W"),
@@ -86,7 +94,8 @@ _ROLE_SLOTS = (
     # 03 · Almacenamiento y distribución DC.
     ("Banco de baterías / BESS", "battery", "battery_bank"),
     ("BMS externo (solo si no está integrado)", "bms", "external_bms"),
-    ("Fusible principal DC de batería", "dc_fuse", "battery_main_fuse"),
+    ("Fusible rápido principal DC (lado de batería)", "dc_fuse", "battery_main_fuse"),
+    ("Interruptor automático DC principal 2P", "circuit_breaker", "battery_main_breaker"),
     ("Seccionador de batería DC", "disconnect_switch", "battery_disconnect"),
     ("Barra colectora DC", "busbar", "dc_busbar"),
     ("Cable batería–barra/inversor DC", "cable", "battery_dc_cabling"),
@@ -124,7 +133,7 @@ _ROLE_STAGE_BY_SLOT = {
     "pv_disconnect": "pv_dc", "surge_protection_dc": "pv_dc",
     "mppt_controller": "pv_dc",
     "battery_bank": "bess_dc", "external_bms": "bess_dc",
-    "battery_main_fuse": "bess_dc", "battery_disconnect": "bess_dc",
+    "battery_main_fuse": "bess_dc", "battery_main_breaker": "bess_dc", "battery_disconnect": "bess_dc",
     "dc_busbar": "bess_dc", "battery_dc_cabling": "bess_dc",
     "inverter_main": "ac_distribution", "ac_distribution_board": "ac_distribution",
     "circuit_breaker": "ac_distribution", "residual_current_protection": "ac_distribution",
@@ -138,6 +147,19 @@ _ROLE_STAGE_BY_SLOT = {
     "protective_earth_bar": "protective_earth", "grounding_conductor": "protective_earth",
     "protective_bonding_kit": "protective_earth", "earth_electrode": "protective_earth",
     "terminal_blocks": "accessories",
+}
+_ROLE_EMPTY_CONTEXT = {
+    "external_bms": ("info", "No requiere BMS externo: la LiTech LP12100GB001 integra BMS. LiTech declara CANBus/Modbus RS-485/232/UART/Bluetooth; el puerto, pinout y mapa de registros de la unidad física deben verificarse."),
+    "pv_string_fuse": ("info", "Condicional con un solo string. Reevaluar por corriente inversa, Np, fusible serie máximo del módulo y norma si se agregan strings paralelos."),
+    "pv_combiner": ("info", "No requerida para el único string actual; se incorpora al crecer Np y definirse su protección."),
+    "surge_protection_dc": ("info", "SPD FV DC pendiente de evaluación de riesgo, Ucpv, Up efectivo, corriente de cortocircuito y coordinación de aislamiento."),
+    "surge_protection_ac": ("info", "SPD AC depende de topología N/PE, evaluación de riesgo y coordinación con la salida del inversor."),
+    "residual_current_protection": ("info", "No seleccionar diferencial hasta validar topología de salida, esquema de tierra, corriente de falla y manual OEM."),
+    "earth_electrode": ("info", "El electrodo depende del esquema TT/TN/IT, resistividad y medición de RA; la geometría de catálogo no demuestra la resistencia de tierra."),
+    "pv_disconnect": ("warning", "MPN del seccionador FV pendiente; seleccionar por Voc fría, corriente de diseño, categoría DC/PV, polos y capacidad de aislamiento."),
+    "power_connectors": ("warning", "Conectores FV pendientes: confirmar el tipo del conector del módulo y la pareja compatible; no mezclar conectores visualmente parecidos."),
+    "grounding_conductor": ("warning", "RHONA H07V-K 1.5 mm² es candidato de catálogo, no sección PE final. Dimensionar por esquema, falla, protección y normativa."),
+    "terminal_blocks": ("warning", "EPEVER recomienda RNB8-6S para 10 mm²/7 AWG; verificar borne y rango de crimpado antes de comprar/instalar."),
 }
 _ROLE_STAGE_LABELS = {
     "pv_generation": ("01 · Generación fotovoltaica", "Definir Ns/Np y la envolvente eléctrica del generador."),
@@ -198,6 +220,15 @@ _CORE_ROLE_SLOT_IDS = frozenset({
     "inverter_main",
     "electrical_load",
     "ac_meter",
+    "pv_cabling",
+    "battery_dc_cabling",
+    "battery_main_fuse",
+    "battery_main_breaker",
+    "battery_disconnect",
+    "dc_busbar",
+    "ac_distribution_board",
+    "ac_cabling",
+    "circuit_breaker",
 })
 
 _SLOT_SUPPLIER_FAMILY = {
@@ -227,6 +258,7 @@ _SLOT_SUPPLIER_FAMILY = {
     "aux_branch_fuse": "Fusible DC rama auxiliar",
     "pv_string_fuse": "Fusible de string FV",
     "battery_main_fuse": "Fusible DC de batería",
+    "battery_main_breaker": "Interruptor automático DC batería",
     "rs485_isolated_power": "Convertidor DC/DC aislado RS-485",
     "rs485_esd_mppt": "Protección ESD RS-485",
     "rs485_esd_ac_meter": "Protección ESD RS-485",
@@ -292,6 +324,7 @@ SUPPLIER_FAMILY_COMPONENT_TYPES = {
     "Fusible DC rama auxiliar": "dc_fuse",
     "Fusible de string FV": "dc_fuse",
     "Fusible DC de batería": "dc_fuse",
+    "Interruptor automático DC batería": "circuit_breaker",
     "Convertidor DC/DC aislado RS-485": "isolated_dc_dc_converter",
     "Protección ESD RS-485": "rs485_esd_protection",
     "Seccionador FV DC": "disconnect_switch",
@@ -340,6 +373,7 @@ FAMILY_REQUIREMENT_VARIABLES = {
     "Protección de entrada DC auxiliar": {"battery_voltage_range_max_v"},
     "Filtro EMI DC": set(),
     "Fusible DC de batería": {"inverter_dc_current_continuous_a", "inverter_dc_current_surge_a"},
+    "Interruptor automático DC batería": {"battery_voltage_range_max_v", "inverter_dc_current_continuous_a"},
     "Seccionador de batería DC": {"battery_voltage_range_max_v", "inverter_dc_current_continuous_a", "mppt_battery_charge_current_a"},
     "Electrodo de puesta a tierra": set(),
     "Seccionador FV DC": {"string_voc_cold_v", "pv_design_current_a"},
@@ -511,6 +545,9 @@ FAMILY_REQUIRED_VARIABLES = {
         "battery_voltage_range_max_v", "inverter_dc_current_continuous_a",
         "mppt_battery_charge_current_a",
     ],
+    "Interruptor automático DC batería": [
+        "battery_voltage_range_max_v", "inverter_dc_current_continuous_a",
+    ],
     # RA is a measured installation outcome, not an OEM catalogue field.
     "Electrodo de puesta a tierra": [],
     # These are material attributes, not derived project variables; keep them in the component attribute catalog.
@@ -549,6 +586,20 @@ def _flatten_product_fields(value: Any, prefix: str = "") -> list[tuple[str, str
             rendered = json.dumps(value, ensure_ascii=False, default=str)
         rows.append((prefix or "value", rendered))
     return rows
+
+
+def _component_matches_role(
+    component: dict[str, Any],
+    *,
+    component_type: str,
+    slot_id: str,
+) -> bool:
+    """Only offer parts that are declared applicable to this physical circuit role."""
+    scoped_slots = component.get("applicable_slots") or []
+    if component_type == "cable":
+        # An unscoped cable must not silently be reused in PV, battery or AC circuits.
+        return slot_id in scoped_slots
+    return not scoped_slots or slot_id in scoped_slots
 
 
 def _component_label(component: dict[str, Any]) -> str:
@@ -751,8 +802,13 @@ def _seed_reference_case() -> tuple[int, int]:
                 "manufacturer": asset.get("manufacturer"),
                 "model": asset.get("model"),
                 "product_code": asset.get("product_code"),
+                "applicable_slots": list(asset.get("applicable_slots") or []),
+                "image_url": visual.get("image_url"),
+                "image_status": visual.get("image_status"),
+                "image_caption": visual.get("image_caption"),
+                "image_source_url": visual.get("image_source_url"),
                 "technology": declared_ratings.get("chemistry"),
-                "quantity": 1,
+                "quantity": int(asset.get("quantity", 1) or 1),
                 "description": asset.get("notes", ""),
                 "attributes": [],
                 "ports": [],
@@ -774,11 +830,12 @@ def _seed_reference_case() -> tuple[int, int]:
             component.setdefault("asset_id", asset_id)
             component.setdefault("category", asset.get("category", "Componente externo"))
             component.setdefault("component_type_id", component_type)
+            component.setdefault("applicable_slots", list(asset.get("applicable_slots") or []))
             component.setdefault("manufacturer", asset.get("manufacturer"))
             component.setdefault("model", asset.get("model"))
             component.setdefault("product_code", asset.get("product_code"))
             component.setdefault("technology", declared_ratings.get("chemistry"))
-            component.setdefault("quantity", 1)
+            component.setdefault("quantity", int(asset.get("quantity", 1) or 1))
             component.setdefault("description", asset.get("notes", ""))
             component.setdefault("oem_verification_status", asset.get("oem_verification_status"))
             component.setdefault("procurement_status", asset.get("procurement_status"))
@@ -878,21 +935,33 @@ def _seed_reference_case() -> tuple[int, int]:
                 },
             })
 
-        # Replace the one known broken catalogue URL from the previous release;
-        # preserve any image uploaded or chosen by the user.
-        legacy_broken_image = (
-            asset_id == "INV-001"
-            and component.get("image_url")
-            == "https://www.exasoft.cz/epever-ipower-ip500-12-plus-t-menic-12v-230v-0-5kw-cista-sinus_ie16512987.jpg"
+        # Drop only known catalogue images that depict a different model/variant.
+        # User-uploaded or otherwise user-selected photos are preserved.
+        mismatched_reference_images = {
+            "PV-MOD-001": {
+                "https://bsg-i.nbxc.com/product/7d/ca/96/11ac0b7e0847f5fb76746a0c43.jpg%4095Q.webp",
+            },
+            "INV-001": {
+                "https://www.exasoft.cz/epever-ipower-ip500-12-plus-t-menic-12v-230v-0-5kw-cista-sinus_ie16512987.jpg",
+                "https://www.jabloshop.cz/image/cache/catalog/products/0/0316e679bc32b0cc60724ee73efa97c3-800x640.jpg",
+            },
+        }
+        stale_model_photo = (
+            asset_id in mismatched_reference_images
+            and component.get("image_url") in mismatched_reference_images[asset_id]
+            and component.get("image_status") != "USER_UPLOADED"
         )
-        if legacy_broken_image or not component.get("image_url"):
+        if stale_model_photo:
+            component["image_url"] = None
+            component["image_status"] = visual.get("image_status")
+            component["image_caption"] = visual.get("image_caption")
+            component["image_source_url"] = visual.get("image_source_url")
+        elif not component.get("image_url"):
             for key in ("image_url", "image_status", "image_caption", "image_source_url"):
-                if visual.get(key) is not None and (
-                    legacy_broken_image or not component.get(key)
-                ):
+                if visual.get(key) is not None and not component.get(key):
                     component[key] = visual[key]
 
-    # Preselect five baseline power/measurement devices plus the temporary AC test load, but never
+    # Preselect baseline power/measurement devices, experimental load and documented material candidates; never
     # replace an equipment choice the user has already made in this session.
     reference_slots = {
         "PV-MOD-001": "pv_module",
@@ -901,8 +970,18 @@ def _seed_reference_case() -> tuple[int, int]:
         "INV-001": "inverter_main",
         "MTR-AC-001": "ac_meter",
         "LOAD-AC-001": "electrical_load",
+        "PV-CABLE-PAIR-001": "pv_cabling",
+        "BATT-CABLE-001": "battery_dc_cabling",
+        "BAT-FUSE-001": "battery_main_fuse",
+        "BAT-MCB-001": "battery_main_breaker",
+        "BAT-DISC-001": "battery_disconnect",
+        "DC-BUSBAR-001": "dc_busbar",
+        "AC-BOARD-001": "ac_distribution_board",
+        "AC-CABLE-PAIR-001": "ac_cabling",
+        "AC-MCB-001": "circuit_breaker",
     }
     quantity_by_slot = st.session_state.setdefault("inverse_component_quantities", {})
+    bom_seed_version = int(st.session_state.get("inverse_reference_bom_version", 0) or 0)
     for asset_id, slot_id in reference_slots.items():
         component_id = f"NG165:{asset_id}"
         if component_id not in components:
@@ -911,11 +990,20 @@ def _seed_reference_case() -> tuple[int, int]:
         current_choice = st.session_state.get(widget_key)
         if current_choice not in components:
             st.session_state[widget_key] = component_id
-        quantity_by_slot.setdefault(
-            slot_id,
-            components[component_id].get("quantity", 1),
-        )
+        baseline_quantity = int(components[component_id].get("quantity", 1) or 1)
+        if (
+            bom_seed_version < 2
+            and st.session_state.get(widget_key) == component_id
+            and quantity_by_slot.get(slot_id) == 1
+            and baseline_quantity > 1
+        ):
+            # Migrate only the old default quantity for a still-selected reference asset.
+            # A different selected component or a non-default user quantity is preserved.
+            quantity_by_slot[slot_id] = baseline_quantity
+        else:
+            quantity_by_slot.setdefault(slot_id, baseline_quantity)
 
+    st.session_state["inverse_reference_bom_version"] = 2
     st.session_state["inverse_held_assets"] = baseline.get("held_assets", [])
     st.session_state["inverse_external_queue"] = baseline.get("external_device_selection_queue", [])
     project = st.session_state.setdefault("ese_project", {})
@@ -2680,7 +2768,7 @@ def _component_attribute_records(component: dict[str, Any]) -> dict[str, dict[st
     return records
 
 
-def _component_illustration_svg(component_type: str) -> str:
+def _component_illustration_svg(component_type: str, *, slot_id: str | None = None) -> str:
     """Local category illustration used when an external MPN photo is absent/unreachable."""
     drawings = {
         "pv_module": """
@@ -2724,6 +2812,30 @@ def _component_illustration_svg(component_type: str) -> str:
           <circle cx="140" cy="202" r="8" fill="#B52B2B"/><circle cx="170" cy="202" r="8" fill="#262B31"/>
           <text x="320" y="224" text-anchor="middle" font-size="11" fill="#637487">DC / AC · 500 W</text>
         """,
+        "inverter": """
+          <rect x="100" y="62" width="440" height="132" rx="22" fill="#D8DEE5" stroke="#768493" stroke-width="5"/>
+          <rect x="115" y="80" width="72" height="94" rx="10" fill="#B8C2CC"/>
+          <path d="M132 93h38 M132 103h38 M132 113h38 M132 123h38 M132 133h38 M132 143h38" stroke="#7B8794" stroke-width="3"/>
+          <rect x="245" y="82" width="160" height="76" rx="12" fill="#F5F7F9" stroke="#97A4B1" stroke-width="3"/>
+          <rect x="267" y="96" width="73" height="34" rx="4" fill="#135C91"/>
+          <path d="M276 113h13l7-8 9 16 9-8h17" stroke="#C1E5F4" stroke-width="2.6" fill="none"/>
+          <circle cx="370" cy="113" r="10" fill="#667788"/>
+          <rect x="433" y="90" width="83" height="64" rx="8" fill="#B7C1CA"/>
+          <path d="M449 101h50 M449 113h50 M449 125h50 M449 137h50" stroke="#64748B" stroke-width="3"/>
+          <circle cx="140" cy="202" r="8" fill="#B52B2B"/><circle cx="170" cy="202" r="8" fill="#262B31"/>
+          <text x="320" y="224" text-anchor="middle" font-size="11" fill="#637487">DC / AC · 500 W</text>
+        """,
+        "energy_controller": """
+          <rect x="113" y="53" width="414" height="150" rx="15" fill="#DDE6EB" stroke="#738594" stroke-width="5"/>
+          <rect x="145" y="78" width="105" height="94" rx="8" fill="#263F52"/>
+          <text x="197" y="119" fill="#E8F0F4" font-size="21" font-weight="700" text-anchor="middle">EMS</text>
+          <text x="197" y="143" fill="#C6D8E2" font-size="10" text-anchor="middle">ENERGY CONTROL</text>
+          <g fill="#3F7D68"><circle cx="292" cy="92" r="9"/><circle cx="292" cy="126" r="9"/><circle cx="292" cy="160" r="9"/></g>
+          <path d="M250 92h31 M250 126h31 M250 160h31" stroke="#6B8391" stroke-width="4"/>
+          <rect x="328" y="78" width="168" height="94" rx="8" fill="#F4F7F9" stroke="#9AABB6" stroke-width="3"/>
+          <path d="M345 145l28-34 26 14 32-34 48 19" stroke="#3382A0" stroke-width="4" fill="none"/>
+          <text x="320" y="233" fill="#526578" font-size="12" font-weight="700" text-anchor="middle">EMS · LOAD / SOC / PV DISPATCH</text>
+        """,
         "industrial_iot_gateway": """
           <rect x="115" y="62" width="410" height="132" rx="14" fill="#DCE4EA" stroke="#738495" stroke-width="5"/>
           <rect x="145" y="82" width="105" height="88" rx="6" fill="#243B4B"/>
@@ -2762,10 +2874,48 @@ def _component_illustration_svg(component_type: str) -> str:
           <text x="320" y="211" text-anchor="middle" fill="#637487" font-size="11">TRANSCEPTOR AISLADO · ILUSTRACIÓN</text>
         """,
     }
-    drawing = drawings.get(component_type, """
-      <rect x="165" y="42" width="310" height="155" rx="16" fill="#E4E9EE" stroke="#8997A5" stroke-width="5"/>
-      <path d="M205 85h230 M205 115h230 M205 145h230" stroke="#A4AFBA" stroke-width="8" stroke-linecap="round"/>
-      <text x="320" y="226" text-anchor="middle" fill="#637487" font-size="12">COMPONENTE ELÉCTRICO</text>
+
+    drawings.update({
+        "cable": """<path d="M70 78C150 20 230 20 310 78S470 136 570 78" stroke="#C53636" stroke-width="28" stroke-linecap="round" fill="none"/><path d="M70 165C150 107 230 107 310 165S470 223 570 165" stroke="#27313A" stroke-width="28" stroke-linecap="round" fill="none"/><text x="320" y="238" fill="#526578" font-size="13" font-weight="700" text-anchor="middle">CABLE DC · mm² / AWG · + / −</text>""",
+        "dc_fuse": """<path d="M75 125h110 M455 125h110" stroke="#83919D" stroke-width="15" stroke-linecap="round"/><rect x="185" y="80" width="270" height="90" rx="42" fill="#E8ECEF" stroke="#8795A1" stroke-width="5"/><path d="M220 125h48l22-25 30 50 28-50 28 50 23-25h21" stroke="#BA7E39" stroke-width="5" fill="none"/><text x="320" y="220" fill="#526578" font-size="13" text-anchor="middle">DC FUSE · I²t / AIC</text>""",
+        "dc_circuit_breaker": """<rect x="202" y="28" width="236" height="188" rx="13" fill="#E7EBEF" stroke="#7B8997" stroke-width="5"/><rect x="222" y="48" width="88" height="145" rx="7" fill="#CCD4DB" stroke="#7C8C99" stroke-width="3"/><rect x="330" y="48" width="88" height="145" rx="7" fill="#CCD4DB" stroke="#7C8C99" stroke-width="3"/><rect x="241" y="91" width="50" height="64" rx="8" fill="#273B4B"/><rect x="349" y="91" width="50" height="64" rx="8" fill="#273B4B"/><path d="M266 101v44 M374 101v44" stroke="#E4EAF0" stroke-width="8"/><text x="320" y="237" fill="#526578" font-size="13" text-anchor="middle">DC MCB · 2P · CURVE / Icu</text>""",
+        "circuit_breaker": """<rect x="201" y="28" width="238" height="190" rx="13" fill="#E7EBEF" stroke="#7B8997" stroke-width="5"/><g fill="#CCD4DB" stroke="#7C8C99" stroke-width="3"><rect x="222" y="48" width="88" height="145" rx="7"/><rect x="330" y="48" width="88" height="145" rx="7"/></g><g fill="#273B4B"><rect x="241" y="91" width="50" height="64" rx="8"/><rect x="349" y="91" width="50" height="64" rx="8"/></g><path d="M266 101v44 M374 101v44" stroke="#E4EAF0" stroke-width="8"/><text x="320" y="237" fill="#526578" font-size="13" text-anchor="middle">MCB · AC/DC · POLOS / CURVA</text>""",
+        "ac_circuit_breaker": """<rect x="200" y="28" width="240" height="190" rx="13" fill="#E8EDF1" stroke="#7A8996" stroke-width="5"/><rect x="219" y="48" width="89" height="145" rx="7" fill="#D9E1E7" stroke="#8997A3" stroke-width="3"/><rect x="332" y="48" width="89" height="145" rx="7" fill="#D9E1E7" stroke="#8997A3" stroke-width="3"/><rect x="240" y="91" width="47" height="64" rx="8" fill="#30495B"/><rect x="353" y="91" width="47" height="64" rx="8" fill="#30495B"/><path d="M263 101v44 M376 101v44" stroke="#F0F3F5" stroke-width="8" stroke-linecap="round"/><path d="M229 67h68 M343 67h68" stroke="#599A78" stroke-width="5"/><text x="320" y="237" fill="#526578" font-size="13" text-anchor="middle">AC MCB · 2P · C6 A</text>""",
+        "ac_cabling": """<path d="M74 80C150 22 230 22 310 80S470 138 566 80" fill="none" stroke="#8F603E" stroke-width="28" stroke-linecap="round"/><path d="M74 168C150 110 230 110 310 168S470 226 566 168" fill="none" stroke="#356D9C" stroke-width="28" stroke-linecap="round"/><path d="M74 80C150 22 230 22 310 80S470 138 566 80" fill="none" stroke="#D9A784" stroke-width="3"/><path d="M74 168C150 110 230 110 310 168S470 226 566 168" fill="none" stroke="#90B9DB" stroke-width="3"/><text x="320" y="239" fill="#526578" font-size="13" font-weight="700" text-anchor="middle">AC CONDUCTORS · L (BROWN) / N (BLUE)</text>""",
+        "disconnect_switch": """<rect x="178" y="26" width="284" height="192" rx="23" fill="#263342" stroke="#758493" stroke-width="5"/><circle cx="320" cy="119" r="76" fill="#D8E0E7" stroke="#7B8A98" stroke-width="6"/><circle cx="320" cy="119" r="52" fill="#304A5E"/><path d="M320 119L368 75" stroke="#D8E0E7" stroke-width="17" stroke-linecap="round"/><circle cx="320" cy="119" r="12" fill="#8EA0AE"/><text x="320" y="243" fill="#526578" font-size="13" text-anchor="middle">DC ISOLATOR · POLES / VOLTAGE / CURRENT</text>""",
+        "busbar": """<rect x="74" y="91" width="492" height="82" rx="13" fill="#252F39" stroke="#72818E" stroke-width="5"/><rect x="100" y="111" width="440" height="37" rx="7" fill="#B69B6A" stroke="#8D754B" stroke-width="3"/><g fill="#E5E9EC" stroke="#71808C" stroke-width="3"><circle cx="132" cy="129" r="10"/><circle cx="181" cy="129" r="10"/><circle cx="230" cy="129" r="10"/><circle cx="279" cy="129" r="10"/><circle cx="328" cy="129" r="10"/><circle cx="377" cy="129" r="10"/><circle cx="426" cy="129" r="10"/><circle cx="475" cy="129" r="10"/></g><text x="320" y="224" fill="#526578" font-size="13" text-anchor="middle">DC BUSBAR · + / − · 150 A</text>""",
+        "distribution_board": """<rect x="178" y="17" width="284" height="202" rx="15" fill="#E7ECEF" stroke="#82909C" stroke-width="5"/><rect x="202" y="42" width="236" height="143" rx="9" fill="#F8FAFB" stroke="#A1ADB7" stroke-width="3"/><g fill="#D6DEE4" stroke="#8795A0" stroke-width="2"><rect x="219" y="62" width="42" height="91"/><rect x="273" y="62" width="42" height="91"/><rect x="327" y="62" width="42" height="91"/><rect x="381" y="62" width="42" height="91"/></g><g fill="#354D60"><rect x="232" y="82" width="16" height="34"/><rect x="286" y="82" width="16" height="34"/><rect x="340" y="82" width="16" height="34"/><rect x="394" y="82" width="16" height="34"/></g><text x="320" y="240" fill="#526578" font-size="13" text-anchor="middle">DIN ENCLOSURE · 8 MODULES · IP65</text>""",
+        "bms": """<rect x="111" y="52" width="418" height="150" rx="15" fill="#203F37" stroke="#6A9184" stroke-width="5"/><rect x="139" y="78" width="104" height="92" rx="8" fill="#D9C48D" stroke="#927B4D" stroke-width="3"/><g fill="#927B4D"><circle cx="162" cy="100" r="6"/><circle cx="190" cy="100" r="6"/><circle cx="218" cy="100" r="6"/><circle cx="162" cy="135" r="6"/><circle cx="190" cy="135" r="6"/><circle cx="218" cy="135" r="6"/></g><rect x="276" y="77" width="210" height="95" rx="9" fill="#273542" stroke="#8D9BA5" stroke-width="3"/><text x="381" y="119" text-anchor="middle" fill="#DDE8E2" font-size="23" font-weight="700">BMS</text><text x="381" y="145" text-anchor="middle" fill="#B8D0C6" font-size="12">CELL CONTROL</text><text x="320" y="230" fill="#526578" font-size="12" text-anchor="middle">BMS INTEGRADO · EXTERNO NO REQUERIDO</text>""",
+        "combiner_box": """<rect x="127" y="27" width="386" height="188" rx="16" fill="#E7ECEF" stroke="#7D8C98" stroke-width="5"/><rect x="155" y="53" width="330" height="133" rx="9" fill="#F8FAFB" stroke="#A1ADB7" stroke-width="3"/><g fill="#DAE2E7" stroke="#7E8E9A" stroke-width="3"><rect x="178" y="83" width="55" height="72"/><rect x="260" y="83" width="55" height="72"/><rect x="342" y="83" width="55" height="72"/><rect x="424" y="83" width="40" height="72"/></g><text x="320" y="239" fill="#526578" font-size="13" text-anchor="middle">PV STRING COMBINER · Np &gt; 1</text>""",
+        "spd": """<rect x="224" y="20" width="192" height="196" rx="14" fill="#E8ECEF" stroke="#86949F" stroke-width="5"/><rect x="248" y="45" width="144" height="38" rx="6" fill="#CFDCE3"/><circle cx="320" cy="64" r="11" fill="#25946E"/><rect x="260" y="99" width="120" height="79" rx="9" fill="#334A5D"/><text x="320" y="132" fill="#F2F5F6" text-anchor="middle" font-size="22">SPD</text><text x="320" y="240" fill="#526578" font-size="12" text-anchor="middle">SURGE PROTECTION · Uc / Up</text>""",
+        "rcd": """<rect x="202" y="21" width="236" height="196" rx="14" fill="#E9EDF0" stroke="#81909C" stroke-width="5"/><g fill="#D7E0E5" stroke="#8D9BA5" stroke-width="3"><rect x="222" y="42" width="86" height="148" rx="7"/><rect x="332" y="42" width="86" height="148" rx="7"/></g><g fill="#304659"><rect x="244" y="95" width="42" height="49" rx="6"/><rect x="354" y="95" width="42" height="49" rx="6"/></g><circle cx="265" cy="65" r="10" fill="#CF5E55"/><circle cx="375" cy="65" r="10" fill="#CF5E55"/><text x="320" y="241" fill="#526578" font-size="12" text-anchor="middle">RCD · EARTHING-DEPENDENT</text>""",
+        "connector": """<rect x="72" y="77" width="188" height="96" rx="38" fill="#2E7BA4" stroke="#225975" stroke-width="5"/><rect x="380" y="77" width="188" height="96" rx="38" fill="#202E3A" stroke="#677987" stroke-width="5"/><path d="M72 104H42v42h30 M568 104h30v42h-30" fill="#E4E9ED" stroke="#8796A1" stroke-width="5"/><circle cx="250" cy="125" r="20" fill="#DCE5EA" stroke="#677C89" stroke-width="4"/><circle cx="390" cy="125" r="20" fill="#DCE5EA" stroke="#677C89" stroke-width="4"/><path d="M270 125h100" stroke="#B7A06D" stroke-width="7"/><text x="320" y="231" fill="#526578" font-size="13" text-anchor="middle">PV CONNECTOR PAIR · OEM MATCH</text>""",
+        "terminal_block": """<rect x="91" y="74" width="458" height="108" rx="12" fill="#D6DEE4" stroke="#778894" stroke-width="5"/><g fill="#B9C4CC" stroke="#667A88" stroke-width="3"><rect x="118" y="55" width="78" height="145" rx="7"/><rect x="226" y="55" width="78" height="145" rx="7"/><rect x="334" y="55" width="78" height="145" rx="7"/><rect x="442" y="55" width="78" height="145" rx="7"/></g><g fill="#D0AA5E"><circle cx="157" cy="112" r="17"/><circle cx="265" cy="112" r="17"/><circle cx="373" cy="112" r="17"/><circle cx="481" cy="112" r="17"/></g><text x="320" y="233" fill="#526578" font-size="13" text-anchor="middle">RING LUG / TERMINAL · CRIMP CHECK</text>""",
+        "protective_earth_bar": """<rect x="88" y="94" width="464" height="78" rx="13" fill="#244B3D" stroke="#6D9480" stroke-width="5"/><rect x="115" y="111" width="410" height="40" rx="8" fill="#BEA16C" stroke="#8B744E" stroke-width="3"/><g fill="#E5E9EC" stroke="#6E7D88" stroke-width="3"><circle cx="150" cy="131" r="10"/><circle cx="205" cy="131" r="10"/><circle cx="260" cy="131" r="10"/><circle cx="315" cy="131" r="10"/><circle cx="370" cy="131" r="10"/><circle cx="425" cy="131" r="10"/><circle cx="480" cy="131" r="10"/></g><text x="320" y="228" fill="#526578" font-size="13" text-anchor="middle">PE BAR · EQUIPOTENTIAL BONDING</text>""",
+        "grounding_conductor": """<path d="M75 110C150 45 230 45 310 110S475 175 565 110" stroke="#E7C84F" stroke-width="30" fill="none" stroke-linecap="round"/><path d="M75 110C150 45 230 45 310 110S475 175 565 110" stroke="#25865F" stroke-width="13" fill="none" stroke-linecap="round" stroke-dasharray="20 14"/><text x="320" y="230" fill="#526578" font-size="13" text-anchor="middle">PROTECTIVE EARTH · SECTION HOLD</text>""",
+        "protective_bonding_kit": """<path d="M110 99C180 42 238 42 310 99S450 155 530 99" stroke="#B99F6E" stroke-width="20" fill="none" stroke-linecap="round"/><path d="M110 110C180 53 238 53 310 110S450 166 530 110" stroke="#E2C991" stroke-width="5" fill="none" stroke-linecap="round"/><rect x="79" y="67" width="64" height="78" rx="8" fill="#CCD4DA" stroke="#758591" stroke-width="4"/><rect x="497" y="67" width="64" height="78" rx="8" fill="#CCD4DA" stroke="#758591" stroke-width="4"/><text x="320" y="229" fill="#526578" font-size="13" text-anchor="middle">EQUIPOTENTIAL BONDING</text>""",
+        "earth_electrode": """<rect x="68" y="127" width="504" height="86" rx="8" fill="#C19B73"/><path d="M68 151h504 M68 180h504" stroke="#9D7652" stroke-width="4" stroke-dasharray="10 9"/><path d="M320 18v181" stroke="#AF7A40" stroke-width="17" stroke-linecap="round"/><path d="M320 18v181" stroke="#D3A05B" stroke-width="6" stroke-linecap="round"/><text x="320" y="239" fill="#526578" font-size="13" text-anchor="middle">EARTH ELECTRODE · RA MEASURED ON SITE</text>""",
+        "electrical_load": """<path d="M320 20v35 M320 194v27" stroke="#566A78" stroke-width="7" stroke-linecap="round"/><path d="M278 106C278 71 296 54 320 54s42 17 42 52c0 21-12 30-19 48h-46c-7-18-19-27-19-48z" fill="#F4E8B8" stroke="#A18A55" stroke-width="5"/><path d="M294 150h52 M300 162h40 M306 174h28" stroke="#7B8790" stroke-width="5" stroke-linecap="round"/><text x="320" y="241" fill="#526578" font-size="13" text-anchor="middle">AC LOAD · CONTROLLED TEST</text>""",
+        "dc_meter": """<rect x="205" y="20" width="230" height="204" rx="15" fill="#E8EDF0" stroke="#7E8D98" stroke-width="5"/><rect x="232" y="46" width="176" height="77" rx="7" fill="#263E4E"/><rect x="246" y="60" width="148" height="48" rx="4" fill="#D2E9C7"/><text x="320" y="91" fill="#315B3C" text-anchor="middle" font-size="24">12.80</text><text x="320" y="151" fill="#516777" text-anchor="middle" font-size="14">DC V / A / W / Wh</text><text x="320" y="243" fill="#526578" font-size="12" text-anchor="middle">DC ENERGY METER</text>""",
+        "irradiance_sensor": """<circle cx="320" cy="82" r="52" fill="#E6B64E" stroke="#B58B38" stroke-width="4"/><g stroke="#D8AA47" stroke-width="6"><path d="M320 17V0 M320 147v17 M255 82h-20 M405 82h20 M274 36l-14-14 M366 36l14-14"/></g><rect x="209" y="111" width="222" height="53" rx="11" fill="#D8E1E8" stroke="#7D8C98" stroke-width="5"/><path d="M320 164v46 M282 210h76" stroke="#738491" stroke-width="7"/><text x="320" y="240" fill="#526578" font-size="12" text-anchor="middle">POA IRRADIANCE · W/m²</text>""",
+        "temperature_sensor": """<rect x="298" y="23" width="44" height="147" rx="22" fill="#E8EDF0" stroke="#7D8D99" stroke-width="5"/><circle cx="320" cy="184" r="32" fill="#D85B4B" stroke="#91524C" stroke-width="5"/><rect x="311" y="57" width="18" height="123" rx="9" fill="#D85B4B"/><g stroke="#85939E" stroke-width="4"><path d="M346 58h20 M346 85h15 M346 112h20 M346 139h15"/></g><text x="320" y="241" fill="#526578" font-size="12" text-anchor="middle">TEMPERATURE PROBE · °C</text>""",
+        "current_transformer": """<circle cx="320" cy="114" r="84" fill="#354B5C" stroke="#8596A2" stroke-width="10"/><circle cx="320" cy="114" r="46" fill="#F1F4F6" stroke="#9CAAB4" stroke-width="5"/><path d="M320 20v-12 M320 208v12 M226 114h-18 M414 114h18" stroke="#B9C4CB" stroke-width="9"/><text x="320" y="238" fill="#526578" font-size="13" text-anchor="middle">CT · RATIO / BURDEN / CLASS</text>""",
+        "transformer": """<rect x="119" y="49" width="402" height="150" rx="12" fill="#D9E0E5" stroke="#7C8B97" stroke-width="5"/><g fill="none" stroke="#B47A39" stroke-width="9"><path d="M210 76c-30 0-30 93 0 93s30-93 0-93 M250 76c-30 0-30 93 0 93s30-93 0-93 M385 76c-30 0-30 93 0 93s30-93 0-93 M425 76c-30 0-30 93 0 93s30-93 0-93"/></g><rect x="290" y="77" width="60" height="91" rx="6" fill="#87949E"/><text x="320" y="231" fill="#526578" font-size="13" text-anchor="middle">AC TRANSFORMER · kVA / VECTOR GROUP</text>""",
+        "ac_motor": """<circle cx="320" cy="120" r="91" fill="#DBE2E7" stroke="#778794" stroke-width="6"/><circle cx="320" cy="120" r="62" fill="#AAB8C2" stroke="#6F808D" stroke-width="4"/><circle cx="320" cy="120" r="24" fill="#334B5D"/><path d="M320 29V5 M320 211v27 M229 120h-24 M411 120h24" stroke="#6E7F8B" stroke-width="8"/><path d="M276 76l88 88 M364 76l-88 88" stroke="#8796A0" stroke-width="5"/><text x="320" y="242" fill="#526578" font-size="13" text-anchor="middle">AC MOTOR · STARTING CURRENT</text>""",
+        "pump": """<rect x="99" y="89" width="286" height="98" rx="34" fill="#5D869B" stroke="#3E667B" stroke-width="5"/><rect x="352" y="65" width="99" height="147" rx="16" fill="#D9E2E8" stroke="#788995" stroke-width="5"/><circle cx="316" cy="138" r="48" fill="#C4D1D8" stroke="#70828F" stroke-width="5"/><path d="M316 138c29-29 48-8 23 21s-49 10-23-21z" fill="#3C7E99"/><path d="M112 117H62 M445 87h66V54" stroke="#6E8C9A" stroke-width="11"/><text x="320" y="241" fill="#526578" font-size="13" text-anchor="middle">PUMP · FLOW / HEAD / η</text>""",
+    })
+    drawing_type = component_type
+    if component_type == "cable" and slot_id == "ac_cabling":
+        drawing_type = "ac_cabling"
+    elif component_type == "circuit_breaker":
+        if slot_id == "circuit_breaker":
+            drawing_type = "ac_circuit_breaker"
+        elif slot_id == "battery_main_breaker":
+            drawing_type = "dc_circuit_breaker"
+    drawing = drawings.get(drawing_type, f"""
+      <rect x="140" y="42" width="360" height="160" rx="14" fill="#E6EBEF" stroke="#6E8291" stroke-width="5"/>
+      <path d="M175 82h290 M175 112h290 M175 142h290" stroke="#8295A2" stroke-width="7" stroke-linecap="round"/>
+      <text x="320" y="230" text-anchor="middle" fill="#526578" font-size="13" font-weight="700">{html.escape(drawing_type.replace('_', ' ').upper())}</text>
     """)
     return (
         '<svg viewBox="0 0 640 250" width="100%" height="100%" '
@@ -2781,6 +2931,7 @@ def _render_component_visual(
     component: dict[str, Any] | None,
     *,
     component_type: str,
+    slot_id: str | None = None,
 ) -> None:
     """Full-width media frame with a local SVG fallback; failed URLs never show broken-image icons."""
     component = component or {}
@@ -2790,7 +2941,7 @@ def _render_component_visual(
         if not any(char in image_url for char in ('"', "'", "\\", "\r", "\n", "(", ")")):
             safe_image_url = html.escape(image_url, quote=True)
 
-    svg = _component_illustration_svg(component_type)
+    svg = _component_illustration_svg(component_type, slot_id=slot_id)
     photo_layer = (
         '<div class="ese-product-photo" '
         f'style="background-image:url(&quot;{safe_image_url}&quot;)"></div>'
@@ -2811,7 +2962,10 @@ def _render_component_visual(
         "MODEL_LISTING": "Foto de catálogo comercial · revisión por confirmar",
         "FAMILY_VARIANT_REFERENCE": "Foto de variante de familia · no es el MPN exacto",
         "REFERENCE_ONLY": "Imagen ilustrativa · no identifica el MPN",
-        "EXACT_IMAGE_PENDING": "Ilustración técnica · fotografía exacta pendiente",
+        "EXACT_IMAGE_PENDING": "Ilustración vectorial específica · fotografía exacta del MPN pendiente",
+        "CATEGORY_VECTOR_EXACT_MODEL_PHOTO_PENDING": "Ilustración vectorial del modelo · foto exacta del MPN pendiente",
+        "CATEGORY_VECTOR_EXACT_MATERIAL": "Ilustración técnica del material · fotografía exacta pendiente",
+        "OEM_FAMILY_IMAGE": "Fotografía OEM de familia · sección/variante identificada en ficha",
         "USER_UPLOADED": "Imagen aportada al proyecto",
     }
     if safe_image_url:
@@ -2851,6 +3005,29 @@ def _component_parameter_summary(
             "battery_voltage_max_v", "capacity_ah", "nominal_energy_kwh",
             "discharge_current_max_a", "discharge_current_peak_max_a",
         ),
+        "pv_cabling": (
+            "conductor_cross_section_mm2", "recommended_cable_specification", "rated_voltage_v",
+            "conductor_material", "operating_temperature_min_c", "operating_temperature_max_c",
+        ),
+        "battery_dc_cabling": (
+            "conductor_cross_section_mm2", "wire_gauge_awg", "recommended_cable_specification",
+            "cable_ampacity_a", "rated_voltage_v", "conductor_material",
+            "operating_temperature_min_c", "operating_temperature_max_c",
+        ),
+        "battery_main_fuse": (
+            "rated_current_a", "rated_voltage_v", "breaking_capacity_ka",
+            "fuse_holder_required", "fuse_holder_model",
+        ),
+        "battery_main_breaker": (
+            "rated_current_a", "pole_count", "trip_curve", "device_current_type", "suitable_for_isolation",
+        ),
+        "battery_disconnect": (
+            "rated_current_a", "pole_count", "peak_current_a", "peak_duration_s", "terminal_stud_diameter_mm",
+        ),
+        "dc_busbar": ("rated_current_a", "rated_voltage_v", "terminal_count", "conductor_material"),
+        "ac_distribution_board": ("module_count", "ingress_protection_ip", "ik_rating"),
+        "grounding_conductor": ("conductor_cross_section_mm2", "conductor_material", "recommended_cable_specification"),
+        "terminal_blocks": ("recommended_cable_specification", "wire_gauge_awg", "terminal_stud_diameter_mm"),
         "inverter_main": (
             "inverter_continuous_power_w", "inverter_surge_power_w",
             "inverter_surge_duration_s", "dc_input_voltage_min_v",
@@ -3227,11 +3404,13 @@ def render_inverse_design_page() -> None:
             compatible = [
                 key for key, item in components.items()
                 if item.get("component_type_id") == component_type
+                and _component_matches_role(item, component_type=component_type, slot_id=slot_id)
             ]
             if not compatible:
                 compatible = [
                     key for key, item in components.items()
                     if str(item.get("category", "")).casefold() == component_type.casefold()
+                    and _component_matches_role(item, component_type=component_type, slot_id=slot_id)
                 ]
 
             family_label = _SLOT_SUPPLIER_FAMILY.get(slot_id, "")
@@ -3261,6 +3440,7 @@ def render_inverse_design_page() -> None:
                     _render_component_visual(
                         components.get(current_component),
                         component_type=component_type,
+                        slot_id=slot_id,
                     )
                     st.markdown(f"**{label}**")
 
@@ -3268,11 +3448,16 @@ def render_inverse_design_page() -> None:
                         if value is None:
                             return "— Quitar selección —"
                         status = candidate_evaluations.get(value, {}).get("status")
+                        selection_status = str(components[value].get("selection_status") or "")
                         prefix = {
                             "CANDIDATE_PASS": "✓ Filtro preliminar",
                             "HOLD": "◷ Datos pendientes",
                             "CANDIDATE_FAIL": "✕ Incompatible",
                         }.get(status, "")
+                        if not prefix and selection_status in {"SELECTED_HOLD", "CANDIDATE_HOLD"}:
+                            prefix = "◷ Preselección documental · HOLD"
+                        elif not prefix and selection_status == "CANDIDATE":
+                            prefix = "◇ Candidato por verificar"
                         name = _component_label(components[value])
                         return f"{prefix} · {name}" if prefix else name
 
@@ -3295,6 +3480,8 @@ def render_inverse_design_page() -> None:
                             f"{selected_component.get('manufacturer') or 'Fabricante pendiente'}"
                             f" · {selected_component.get('model') or 'MPN pendiente'}"
                         )
+                        if selected_component.get("product_code"):
+                            st.caption(f"MPN / código: {selected_component['product_code']}")
                         st.caption(_component_connectivity_summary(selected_component))
                         parameter_summary = _component_parameter_summary(
                             selected_component, slot_id
@@ -3349,6 +3536,13 @@ def render_inverse_design_page() -> None:
                             st.caption("HOLD · falta evidencia para afirmar compatibilidad.")
                     else:
                         st.caption("Selecciona un modelo registrado o busca uno comercial.")
+                        empty_context = _ROLE_EMPTY_CONTEXT.get(slot_id)
+                        if empty_context:
+                            level, message = empty_context
+                            if level == "warning":
+                                st.warning(message)
+                            else:
+                                st.info(message)
 
                     if live_constraints:
                         pass_count = sum(

@@ -246,7 +246,8 @@
         "round_trip_efficiency_pct",
         "cycle_life_cycles",
         "weight_kg",
-        "battery_charge_current_max_a"
+        "battery_charge_current_max_a",
+        "bms_integrated"
       ],
       "ports": [
         "DC+/-",
@@ -331,7 +332,10 @@
         "resistance_per_km_ohm",
         "cable_ampacity_a",
         "rated_voltage_v",
-        "operating_temperature_max_c"
+        "operating_temperature_max_c",
+        "wire_gauge_awg",
+        "recommended_cable_specification",
+        "operating_temperature_min_c"
       ],
       "ports": [
         "conductor extremo A",
@@ -393,7 +397,9 @@
         "device_current_type",
         "fuse_category",
         "fuse_pre_arcing_i2t_a2s",
-        "fuse_total_clearing_i2t_a2s"
+        "fuse_total_clearing_i2t_a2s",
+        "fuse_holder_required",
+        "fuse_holder_model"
       ],
       "ports": [
         "línea",
@@ -412,7 +418,9 @@
         "pole_count",
         "trip_curve",
         "operating_temperature_min_c",
-        "operating_temperature_max_c"
+        "operating_temperature_max_c",
+        "device_current_type",
+        "suitable_for_isolation"
       ],
       "ports": [
         "polos línea",
@@ -432,7 +440,10 @@
         "operating_temperature_max_c",
         "ingress_protection_ip",
         "device_current_type",
-        "utilization_category"
+        "utilization_category",
+        "terminal_stud_diameter_mm",
+        "peak_current_a",
+        "peak_duration_s"
       ],
       "ports": [
         "línea",
@@ -656,7 +667,8 @@
         "rated_current_a",
         "conductor_material",
         "conductor_cross_section_mm2",
-        "operating_temperature_max_c"
+        "operating_temperature_max_c",
+        "terminal_count"
       ],
       "ports": [
         "entrada",
@@ -741,7 +753,9 @@
         "pole_count",
         "ingress_protection_ip",
         "operating_temperature_min_c",
-        "operating_temperature_max_c"
+        "operating_temperature_max_c",
+        "module_count",
+        "ik_rating"
       ],
       "ports": [
         "alimentación",
@@ -842,7 +856,9 @@
         "conductor_cross_section_mm2",
         "wire_gauge_awg",
         "terminal_pitch_mm",
-        "ingress_protection_ip"
+        "ingress_protection_ip",
+        "terminal_stud_diameter_mm",
+        "recommended_cable_specification"
       ],
       "ports": [
         "polo(s) de entrada/salida",

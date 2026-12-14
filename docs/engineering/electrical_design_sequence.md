@@ -78,3 +78,17 @@ Fuente primaria: [IEC 60364-7-712:2025, ficha oficial IEC](https://webstore.iec.
 ## Condición de cierre
 
 Cada material debe incluir MPN, parámetros eléctricos/mecánicos, fuente y revisión exactas, curvas/ratings cuando procedan, ecuaciones vinculadas y evidencia de instalación. Estados de selección y estados de cálculo/liberación permanecen separados: NOT_SELECTED, SELECTED_HOLD y SELECTED_OEM_VERIFIED no son equivalentes a PASS de ingeniería. Los datos normativos/OEM no verificados permanecen HOLD.
+
+
+## Materiales comerciales añadidos a la BOM NG-DEMO-165
+
+El caso de referencia registra ahora, por función y circuito:
+- FV: RHONA H1Z2Z2-K 6 mm² rojo/negro, SKU 292028/292029.
+- BESS: Nexans H1Z2Z2-K 10 mm²/7 AWG, referencia de tabla EPEVER; Blue Sea MRBF 5183 y portafusible 5191 como candidato HOLD; breaker Schneider A9N61539 DC 2P–63 A; seccionador Offgridtec 8-01-014820; dos busbars Blue Sea 2301.
+- AC: Miguelez Barryflex H07V-K 1.5 mm² azul/marrón y Schneider A9F84206 2P–6 A curva C.
+- Distribución: tablero SOLERA/RHONA Indubox 8 módulos IP65/IK08.
+- PE y terminación: RHONA H07V-K 1.5 mm² y EPEVER RNB8-6S solo como candidatos.
+
+La referencia EPEVER para IP500-12-Plus es 10 mm²/7 AWG, RNB8-6S y DC/2P–63 A para la rama de batería; también exige fusible rápido dentro de 150 mm de la batería. Para la salida AC indica 1 mm²/18 AWG y AC/2P–6 A como referencia. Los conductores seleccionados de catálogo y breakers no se consideran liberados hasta cerrar longitud/instalación, caída, ampacidad corregida, corriente de falla y tiempo de desconexión. La curva rápida del fusible MRBF tampoco está demostrada.
+
+No se muestra fotografía de otro modelo como si fuera el MPN elegido: cuando la fotografía exacta falta, las tarjetas usan diagramas vectoriales específicos de familia y muestran el MPN en el texto.
