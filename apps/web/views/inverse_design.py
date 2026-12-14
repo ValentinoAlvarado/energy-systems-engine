@@ -2906,8 +2906,11 @@ def _component_illustration_svg(component_type: str, *, slot_id: str | None = No
     })
     drawing_type = component_type
     if component_type == "disconnect_switch" and slot_id == "battery_disconnect":
-        drawing = drawings[component_type].replace("DC ISOLATOR · POLES / VOLTAGE / CURRENT", "BATTERY ISOLATOR · POLES / VOLTAGE / CURRENT")
-    if component_type == "cable" and slot_id == "ac_cabling":
+        drawing_type = "battery_disconnect"
+        drawings["battery_disconnect"] = drawings["disconnect_switch"].replace(
+            "DC ISOLATOR · POLES / VOLTAGE / CURRENT", "BATTERY ISOLATOR · POLES / VOLTAGE / CURRENT"
+        )
+    elif component_type == "cable" and slot_id == "ac_cabling":
         drawing_type = "ac_cabling"
     elif component_type == "circuit_breaker":
         if slot_id == "circuit_breaker":
