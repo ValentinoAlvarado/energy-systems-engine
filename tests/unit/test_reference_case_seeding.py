@@ -88,8 +88,8 @@ def test_ng_demo_seed_preselects_five_base_roles_and_temporary_ac_load(monkeypat
     assert mppt_attributes["charge_current_max_a"]["value"] == 20
     assert mppt_attributes["pv_input_voltage_max_v"]["value"] == 100
     assert mppt_attributes["pv_open_circuit_voltage_max_at_25c_v"]["value"] == 92
-    assert mppt_attributes["pv_input_power_max_at_12v_w"]["value"] == 260
-    assert mppt_attributes["pv_input_power_max_at_24v_w"]["value"] == 520
+    assert mppt_attributes["pv_rated_charge_power_max_at_12v_w"]["value"] == 260
+    assert mppt_attributes["pv_rated_charge_power_max_at_24v_w"]["value"] == 520
     assert mppt_attributes["mppt_voltage_min_offset_from_battery_v"]["value"] == 2
     assert mppt_attributes["mppt_voltage_max_v"]["value"] == 72
     assert mppt_attributes["lithium_system_voltage_auto_detect_supported"]["value"] is False
