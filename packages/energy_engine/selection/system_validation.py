@@ -89,6 +89,17 @@ def _aggregate_ac_load_power(
     starting events are checked separately.
     """
     direct = _record(values.get("ac_load_power_w"))
+    direct_status = str(direct.get("verification_status") or "").upper()
+    if "ac_load_power_w" in values and direct_status in {"CONFLICT", "FAILED_VALIDATION"}:
+        return {
+            "value": None,
+            "unit": direct.get("unit") or "W",
+            "verification_status": direct_status,
+            "source": "PROJECT_SCENARIO_INPUT",
+            "load_count": None,
+            "missing": ["Resolve the conflicted or failed explicit AC demand before aggregation."],
+            "provenance": direct.get("provenance") or {},
+        }
     if (
         "ac_load_power_w" in values
         and direct.get("value") is not None
