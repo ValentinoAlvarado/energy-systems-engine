@@ -398,21 +398,36 @@ def test_ipower_battery_fast_fuse_gate_requires_fast_acting_mpn_and_150mm_placem
                     "name": "battery_fuse_max_distance_mm", "value": 150, "unit": "mm",
                     "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
                 },
+                {
+                    "name": "inverter_rated_input_current_a", "value": 40, "unit": "A",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
+                },
             ],
         },
         "battery_main_fuse": {
             **_component("dc_fuse", manufacturer="Example", model="FastFuse-100A"),
-            "attributes": [{
-                "name": "fuse_fast_acting",
-                "value": True,
-                "unit": "—",
-                "verification_status": "VERIFIED_FROM_SOURCE",
-                "provenance": {
-                    "source_url": "https://example.com/fuse-datasheet.pdf",
-                    "source_location": "Time-current curve, page 2",
-                    "reviewed_by_engineering": True,
+            "attributes": [
+                {
+                    "name": "rated_current_a", "value": 100, "unit": "A",
+                    "verification_status": "VERIFIED_FROM_SOURCE",
+                    "provenance": {
+                        "source_url": "https://example.com/fuse-datasheet.pdf",
+                        "source_location": "Rated current, table 1",
+                        "reviewed_by_engineering": True,
+                    },
                 },
-            }],
+                {
+                    "name": "fuse_fast_acting",
+                    "value": True,
+                    "unit": "—",
+                    "verification_status": "VERIFIED_FROM_SOURCE",
+                    "provenance": {
+                        "source_url": "https://example.com/fuse-datasheet.pdf",
+                        "source_location": "Time-current curve, page 2",
+                        "reviewed_by_engineering": True,
+                    },
+                },
+            ],
         },
     }
     distance = {
@@ -450,19 +465,34 @@ def test_ipower_battery_fuse_gate_fails_when_installation_exceeds_150mm():
                     "name": "battery_fuse_max_distance_mm", "value": 150, "unit": "mm",
                     "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
                 },
+                {
+                    "name": "inverter_rated_input_current_a", "value": 40, "unit": "A",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
+                },
             ],
         },
         "battery_main_fuse": {
             **_component("dc_fuse", model="FastFuse-100A"),
-            "attributes": [{
-                "name": "fuse_fast_acting", "value": True, "unit": "—",
-                "verification_status": "VERIFIED_FROM_SOURCE",
-                "provenance": {
-                    "source_url": "https://example.com/fuse-datasheet.pdf",
-                    "source_location": "Time-current curve, page 2",
-                    "reviewed_by_engineering": True,
+            "attributes": [
+                {
+                    "name": "rated_current_a", "value": 100, "unit": "A",
+                    "verification_status": "VERIFIED_FROM_SOURCE",
+                    "provenance": {
+                        "source_url": "https://example.com/fuse-datasheet.pdf",
+                        "source_location": "Rated current, table 1",
+                        "reviewed_by_engineering": True,
+                    },
                 },
-            }],
+                {
+                    "name": "fuse_fast_acting", "value": True, "unit": "—",
+                    "verification_status": "VERIFIED_FROM_SOURCE",
+                    "provenance": {
+                        "source_url": "https://example.com/fuse-datasheet.pdf",
+                        "source_location": "Time-current curve, page 2",
+                        "reviewed_by_engineering": True,
+                    },
+                },
+            ],
         },
     }
     distance = {
@@ -515,3 +545,63 @@ def test_ipower_neutral_to_pe_bond_is_prohibited_and_checked():
     )
     assert _check(no_bond, "INV-AC-NEUTRAL-GROUND-BOND")["status"] == "PASS"
     assert _check(bonded, "INV-AC-NEUTRAL-GROUND-BOND")["status"] == "FAIL"
+
+
+
+def test_ipower_battery_fuse_rating_must_be_between_2_and_2_5_times_oem_input_current():
+    source = {
+        "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+        "source_location": "Wiring sequence, battery connection, printed p. 26",
+        "reviewed_by_engineering": True,
+    }
+    fuse_source = {
+        "source_url": "https://example.com/fuse-datasheet.pdf",
+        "source_location": "Rated current and time-current curve, page 2",
+        "reviewed_by_engineering": True,
+    }
+    components = {
+        "inverter": {
+            **_component("inverter", manufacturer="EPEVER", model="IP500-12-Plus"),
+            "attributes": [
+                {
+                    "name": "battery_fuse_fast_acting_required", "value": True, "unit": "—",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
+                },
+                {
+                    "name": "battery_fuse_max_distance_mm", "value": 150, "unit": "mm",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
+                },
+                {
+                    "name": "inverter_rated_input_current_a", "value": 60, "unit": "A",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": source,
+                },
+            ],
+        },
+        "battery_main_fuse": {
+            **_component("dc_fuse", model="FastFuse-100A"),
+            "attributes": [
+                {
+                    "name": "rated_current_a", "value": 100, "unit": "A",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": fuse_source,
+                },
+                {
+                    "name": "fuse_fast_acting", "value": True, "unit": "—",
+                    "verification_status": "VERIFIED_FROM_SOURCE", "provenance": fuse_source,
+                },
+            ],
+        },
+    }
+    report = evaluate_system_engineering_readiness(
+        selected_components=components,
+        values={
+            "battery_fuse_distance_from_battery_mm": {
+                "value": 120, "unit": "mm", "verification_status": "VERIFIED_FROM_SOURCE",
+                "provenance": {
+                    "source_url": "https://example.com/installation-inspection.pdf",
+                    "source_location": "Measured distance, page 1",
+                    "reviewed_by_engineering": True,
+                },
+            }
+        },
+    )
+    assert _check(report, "PROT-BATTERY-FAST-FUSE")["status"] == "FAIL"
