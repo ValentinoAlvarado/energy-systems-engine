@@ -3496,11 +3496,11 @@
     },
     {
       "id": "pv_input_power_max_at_12v_w",
-      "label": "Potencia nominal de carga MPPT a 12 V (alias legado)",
+      "label": "Potencia máxima de entrada FV del MPPT a 12 V",
       "unit": "W",
       "dimension": "power",
       "value_type": "number",
-      "description": "Alias legado del catálogo. Para XTRA2210N corresponde a potencia nominal de carga (260 W), no a la potencia máxima del arreglo (780 W). Usar pv_rated_charge_power_max_at_12v_w para carga nominal y pv_array_power_max_at_12v_w para máximo del arreglo.",
+      "description": "Límite de potencia máxima de entrada FV especificado por el OEM para sistema nominal de batería de 12 V. No es la potencia máxima de placa recomendada del arreglo; conservar ambos límites.",
       "aliases": [
         "rated charge power 12v",
         "potencia nominal de carga 12v"
@@ -3508,11 +3508,11 @@
     },
     {
       "id": "pv_input_power_max_at_24v_w",
-      "label": "Potencia nominal de carga MPPT a 24 V (alias legado)",
+      "label": "Potencia máxima de entrada FV del MPPT a 24 V",
       "unit": "W",
       "dimension": "power",
       "value_type": "number",
-      "description": "Alias legado del catálogo. Para XTRA2210N corresponde a potencia nominal de carga (520 W), no a la potencia máxima del arreglo (1560 W). Usar pv_rated_charge_power_max_at_24v_w para carga nominal y pv_array_power_max_at_24v_w para máximo del arreglo.",
+      "description": "Límite de potencia máxima de entrada FV especificado por el OEM para sistema nominal de batería de 24 V. No es la potencia máxima de placa recomendada del arreglo; conservar ambos límites.",
       "aliases": [
         "rated charge power 24v",
         "potencia nominal de carga 24v"
@@ -4666,6 +4666,223 @@
       "aliases": [
         "rated inverter input current",
         "rated DC input current"
+      ]
+    },
+    {
+      "id": "battery_capacity_ah",
+      "label": "Capacidad nominal de batería",
+      "unit": "Ah",
+      "dimension": "electric_charge",
+      "value_type": "number",
+      "description": "Capacidad nominal de la batería a la condición OEM especificada.",
+      "aliases": [
+        "rated battery capacity",
+        "nominal capacity Ah"
+      ]
+    },
+    {
+      "id": "battery_charge_current_recommended_a",
+      "label": "Corriente de carga recomendada de batería",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de carga recomendada por el fabricante para vida útil y operación normal; debe distinguirse de la máxima continua.",
+      "aliases": [
+        "recommended charge current",
+        "recommended charging current"
+      ]
+    },
+    {
+      "id": "battery_discharge_current_recommended_a",
+      "label": "Corriente de descarga recomendada de batería",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente de descarga recomendada por el fabricante para operación normal; no es el límite máximo continuo.",
+      "aliases": [
+        "recommended discharge current",
+        "recommended discharging current"
+      ]
+    },
+    {
+      "id": "battery_voltage_end_of_discharge_v",
+      "label": "Tensión de fin de descarga de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión de batería indicada por el OEM al final del rango de descarga permitido.",
+      "aliases": [
+        "end of discharge voltage",
+        "discharge cutoff voltage"
+      ]
+    },
+    {
+      "id": "battery_charge_voltage_recommended_v",
+      "label": "Tensión de carga recomendada de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Setpoint recomendado de tensión de absorción/carga indicado por OEM.",
+      "aliases": [
+        "recommended charge voltage",
+        "absorption voltage"
+      ]
+    },
+    {
+      "id": "battery_float_voltage_v",
+      "label": "Tensión de flotación de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión de flotación indicada por el fabricante para el pack específico.",
+      "aliases": [
+        "float voltage",
+        "float charge voltage"
+      ]
+    },
+    {
+      "id": "battery_charge_voltage_min_v",
+      "label": "Tensión mínima del rango de carga de batería",
+      "unit": "V",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Límite inferior OEM del rango permitido de tensión de carga.",
+      "aliases": [
+        "minimum charge voltage"
+      ]
+    },
+    {
+      "id": "battery_short_circuit_current_max_a",
+      "label": "Corriente máxima de cortocircuito de batería",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente prospectiva de cortocircuito declarada por el fabricante para el pack. Usar en coordinación del poder de interrupción de fusibles y barras.",
+      "aliases": [
+        "maximum short circuit current battery",
+        "battery short circuit current"
+      ]
+    },
+    {
+      "id": "dc_resistance_ohm_km_at_20c",
+      "label": "Resistencia máxima DC del conductor a 20 °C",
+      "unit": "Ω/km",
+      "dimension": "resistance",
+      "value_type": "number",
+      "description": "Resistencia eléctrica máxima del conductor por unidad de longitud a 20 °C, según ficha del fabricante.",
+      "aliases": [
+        "maximum DC resistance at 20C",
+        "conductor resistance ohm km"
+      ]
+    },
+    {
+      "id": "terminal_m6_model",
+      "label": "Terminal de anillo para borne M6",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "string",
+      "description": "MPN del terminal de anillo compatible con la sección de conductor y borne M6.",
+      "aliases": [
+        "M6 ring terminal model"
+      ]
+    },
+    {
+      "id": "terminal_m8_model",
+      "label": "Terminal de anillo para borne M8",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "string",
+      "description": "MPN del terminal de anillo compatible con la sección de conductor y borne M8.",
+      "aliases": [
+        "M8 ring terminal model"
+      ]
+    },
+    {
+      "id": "terminal_material",
+      "label": "Material del terminal de compresión",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "string",
+      "description": "Material y tratamiento superficial del terminal de compresión.",
+      "aliases": [
+        "ring terminal material"
+      ]
+    },
+    {
+      "id": "dc_pv1_current_at_600v_a",
+      "label": "Corriente de empleo DC-PV1 a 600 V",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente asignada de empleo para la categoría DC-PV1 a 600 V en el número de polos en serie definido por el fabricante.",
+      "aliases": [
+        "DC-PV1 current at 600V"
+      ]
+    },
+    {
+      "id": "dc_pv1_current_at_800v_a",
+      "label": "Corriente de empleo DC-PV1 a 800 V",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente asignada de empleo para la categoría DC-PV1 a 800 V en el número de polos en serie definido por el fabricante.",
+      "aliases": [
+        "DC-PV1 current at 800V"
+      ]
+    },
+    {
+      "id": "dc_pv1_current_at_1000v_a",
+      "label": "Corriente de empleo DC-PV1 a 1000 V",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente asignada de empleo para la categoría DC-PV1 a 1000 V en el número de polos en serie definido por el fabricante.",
+      "aliases": [
+        "DC-PV1 current at 1000V"
+      ]
+    },
+    {
+      "id": "lockable",
+      "label": "Dispositivo bloqueable",
+      "unit": "—",
+      "dimension": "boolean",
+      "value_type": "boolean",
+      "description": "Indica si el dispositivo puede bloquearse en estado OFF para aislamiento y consignación.",
+      "aliases": [
+        "lockable isolator"
+      ]
+    },
+    {
+      "id": "fuse_class",
+      "label": "Clase del fusible",
+      "unit": "—",
+      "dimension": "categorical",
+      "value_type": "string",
+      "description": "Clase normalizada del fusible conforme al estándar del fabricante.",
+      "aliases": [
+        "fuse class"
+      ]
+    },
+    {
+      "id": "fuse_holder_voltage_max_v",
+      "label": "Tensión nominal máxima del portafusible",
+      "unit": "V AC/DC",
+      "dimension": "voltage",
+      "value_type": "number",
+      "description": "Tensión asignada del portafusible exacto; verificar el rating DC o AC/DC según hoja del fabricante.",
+      "aliases": [
+        "fuse holder voltage rating"
+      ]
+    },
+    {
+      "id": "fuse_holder_current_max_a",
+      "label": "Corriente nominal máxima del portafusible",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Máxima corriente asignada del portafusible en el rango de la ficha del fabricante.",
+      "aliases": [
+        "fuse holder current rating"
       ]
     }
   ]
