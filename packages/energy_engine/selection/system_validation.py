@@ -1109,6 +1109,44 @@ def evaluate_system_engineering_readiness(
             fuse_states.append("PASS")
             fuse_messages.append("La característica de actuación rápida está documentada y revisada.")
 
+        fuse_rated_current = _component_attribute(battery_fuse or {}, "rated_current_a")
+        inverter_rated_input_current = _component_attribute(inverter, "inverter_rated_input_current_a")
+        if fuse_rated_current.get("value") is None or inverter_rated_input_current.get("value") is None:
+            fuse_states.append("HOLD")
+            fuse_messages.append(
+                "Falta el calibre del fusible o la corriente nominal de entrada del inversor exacto para comprobar el múltiplo OEM 2.0–2.5×."
+            )
+        else:
+            fuse_a = _number(fuse_rated_current.get("value"))
+            input_a = _number(inverter_rated_input_current.get("value"))
+            if fuse_a is None or input_a is None or fuse_a <= 0 or input_a <= 0:
+                fuse_states.append("HOLD")
+                fuse_messages.append("El calibre del fusible o la corriente nominal de entrada no es un valor positivo y finito.")
+            else:
+                lower_a, upper_a = 2.0 * input_a, 2.5 * input_a
+                if fuse_a < lower_a or fuse_a > upper_a:
+                    state = (
+                        "FAIL"
+                        if _verified(fuse_rated_current) and _verified(inverter_rated_input_current)
+                        else "HOLD"
+                    )
+                    fuse_states.append(state)
+                    fuse_messages.append(
+                        f"Fusible {fuse_a:g} A fuera del intervalo OEM 2.0–2.5× de {input_a:g} A "
+                        f"({lower_a:g}–{upper_a:g} A)."
+                    )
+                elif _verified(fuse_rated_current) and _verified(inverter_rated_input_current):
+                    fuse_states.append("PASS")
+                    fuse_messages.append(
+                        f"Fusible {fuse_a:g} A dentro del intervalo OEM 2.0–2.5× "
+                        f"de la corriente nominal de entrada {input_a:g} A."
+                    )
+                else:
+                    fuse_states.append("HOLD")
+                    fuse_messages.append(
+                        "El calibre está dentro del intervalo numérico, pero falta revisión de evidencia OEM."
+                    )
+
         if fuse_max_distance.get("value") is None:
             fuse_states.append("HOLD")
             fuse_messages.append("Falta la distancia máxima entre batería y fusible exigida por el manual.")
@@ -1147,7 +1185,7 @@ def evaluate_system_engineering_readiness(
             fuse_gate_status,
             " ".join(fuse_messages),
             severity="CRITICAL",
-            required_evidence="MPN y curva tiempo-corriente que prueben actuación rápida; distancia física medida batería–fusible ≤150 mm; rating de tensión/corriente frente al inversor y curva de falla; coordinación con BMS, conductor y poder de corte.",
+            required_evidence="MPN y curva tiempo-corriente que prueben actuación rápida; corriente nominal de entrada del inversor exacto y calibre del fusible dentro del intervalo OEM 2.0–2.5×; distancia física medida batería–fusible ≤150 mm; coordinación con BMS, conductor, corriente de falla e I²t.",
             reference="EPEVER IPower-Plus User Manual V3.4, instrucciones eléctricas (p. 2 impresa) y secuencia de cableado (p. 26 impresa): fusible rápido en batería y distancia máxima 150 mm.",
         )
 
