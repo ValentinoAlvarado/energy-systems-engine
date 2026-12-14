@@ -246,30 +246,6 @@
           }
         },
         {
-          "name": "pv_input_power_max_at_12v_w",
-          "value": 260,
-          "unit": "W",
-          "verification_status": "VERIFIED_FROM_SOURCE",
-          "provenance": {
-            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
-            "source_location": "Technical Specifications → Max. PV Input Power, XTRA2210N: 260 W / 12 V.",
-            "note": "Límite de potencia de entrada FV para sistema de 12 V.",
-            "reviewed_by_engineering": false
-          }
-        },
-        {
-          "name": "pv_input_power_max_at_24v_w",
-          "value": 520,
-          "unit": "W",
-          "verification_status": "VERIFIED_FROM_SOURCE",
-          "provenance": {
-            "source_url": "https://www.epever.com/upload/file/1811/EPEVER-Datasheet-XTRA.pdf",
-            "source_location": "Technical Specifications → Max. PV Input Power, XTRA2210N: 520 W / 24 V.",
-            "note": "Límite de potencia de entrada FV para sistema de 24 V.",
-            "reviewed_by_engineering": false
-          }
-        },
-        {
           "name": "battery_voltage_range_min_v",
           "value": 8,
           "unit": "V",
@@ -712,6 +688,42 @@
             "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
             "source_location": "IPower-Plus User Manual V3.4, Safety Instructions: protective grounding wire cross-section not less than 4 mm²; printed p. 2.",
             "note": "Requisito mínimo OEM para el conductor de tierra de protección del equipo. No sustituye el dimensionamiento adicional conforme al esquema de tierra y a la corriente/tiempo de defecto.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "battery_fuse_fast_acting_required",
+          "value": true,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+            "source_location": "Important safety instructions, electrical connection, printed p. 2; wiring sequence, printed p. 26.",
+            "note": "El fabricante exige protección de actuación rápida en el lado de batería. Esta propiedad describe el requisito del inversor, no la característica del fusible elegido.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "battery_fuse_max_distance_mm",
+          "value": 150,
+          "unit": "mm",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+            "source_location": "Wiring sequence → Battery connection, printed p. 26.",
+            "note": "La distancia entre fusible rápido y batería no puede superar 150 mm.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "ac_output_neutral_ground_bond_allowed",
+          "value": false,
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/09/IPower-Plus-Manual-EN-V3.4.pdf",
+            "source_location": "Wiring sequence → AC loads connection, printed p. 26.",
+            "note": "El manual IPower-Plus prohíbe conectar a tierra el polo N de la salida AC; si se requiere esa configuración indica la serie IPower-Plus-B.",
             "reviewed_by_engineering": false
           }
         }
@@ -1253,7 +1265,7 @@
       "procurement_status": "INTERNATIONAL_PRODUCT_CANDIDATE; PERU_STOCK_AND_FAST_ACTING_CURVE_NOT_CONFIRMED",
       "supplier_source_url": "https://www.bluesea.com/products/5183",
       "manufacturer_source_url": "https://www.bluesea.com/products/5183",
-      "notes": "Candidato de fusible terminal 100 A/58 V DC, con poder de interrupción publicado 10 kA a 14 V DC. Requiere portafusible 5191 o 2151; no montarlo directamente sobre el borne. HOLD crítico: EPEVER exige fusible rápido junto a batería y máximo 150 mm, pero no se ha demostrado que esta curva MRBF cumpla esa característica ni que 100 A coordine con BMS/cable/Ik. No liberar ni comprar como sustitución automática.",
+      "notes": "Candidato de fusible terminal 100 A/58 V DC; requiere bloque 5191 o 2151 y no debe montarse directamente al borne. El fabricante del inversor exige actuación rápida y distancia ≤150 mm; la característica fast-acting del MPN MRBF no está acreditada todavía. También faltan la comparación del calibre con la corriente nominal de entrada, curva tiempo-corriente, I²t y coordinación con BMS, cable e Ik. HOLD; no liberar ni comprar como sustitución automática.",
       "visual": {
         "image_url": null,
         "image_status": "CATEGORY_VECTOR_EXACT_FUNCTION",
@@ -2660,13 +2672,14 @@
   "material_selection_notes": {
     "pv_branch": "RHONA H1Z2Z2-K 6 mm², 292028 rojo + 292029 negro, preselección documental. Cerrar longitud, condiciones de instalación, ampacidad corregida y caída de tensión antes de liberar.",
     "battery_branch": "EPEVER IP500-12-Plus manual §6.2: 10 mm² / 7 AWG, terminal RNB8-6S, DC/2P–63A como referencias de la tabla; el propio manual obliga a adaptar a la instalación. El cable Nexans 10 mm² y el Schneider A9N61539 son candidatos HOLD.",
-    "fast_acting_fuse": "EPEVER V3.4 exige un fusible rápido junto a batería, con separación máxima 150 mm. Blue Sea MRBF 5183 + bloque 5191 se registra solo como candidato; la curva de actuación no está demostrada como fast-acting ni coordinada con Ik/BMS/cable.",
+    "fast_acting_fuse": "EPEVER IPower-Plus V3.4: exige protección de actuación rápida junto a batería; el cableado indica ≤150 mm. La MRBF 5183 no queda aprobada por el mero hecho de ser un fusible de 100 A: falta demostrar su curva/clase de actuación rápida, confirmar su calibre respecto de la corriente nominal de entrada del inversor y coordinar curva/I²t/poder de corte con BMS, cable e Ik.",
     "bms": "LiTech LP12100GB001 integra BMS y la ficha enumera CANBus/Modbus RS-485/232/UART/Bluetooth. El rol de BMS externo queda como no requerido; el protocolo/pinout/mapa de registros de la unidad física sigue en HOLD.",
     "battery_disconnect": "Offgridtec 8-01-014820: 2P, 100 A a 12 V, 500 A/10 s a 12 V, M8. Es aislamiento, no sobrecorriente.",
     "busbars": "Blue Sea 2301: 150 A DC, 48 V, 10 terminales; cantidad dos para positivo/negativo. Rating de cortocircuito del conjunto no disponible.",
     "earth": "El H07V-K 1.5 mm² RHONA (SKU 290905) es un candidato comercial y no se debe usar como PE para el EPEVER IP500-12-Plus: el manual V3.4 requiere sección mínima 4 mm² para el conductor de protección. Seleccionar una sección ≥4 mm² y verificar además el cálculo PE por esquema, corriente/tiempo de falla, terminales y norma aplicable.",
     "terminal": "EPEVER recomienda RNB8-6S para el tramo batería; obtener ficha dimensional y confirmar diámetro de borne y matriz de crimpado.",
     "ac_branch": "EPEVER IP500-12-Plus table: AC cable 1 mm²/18 AWG and AC/2P-6 A. Candidate purchasable product family: Miguelez H07V-K 1.5 mm² (blue/brown) and Schneider A9F84206 C6 2P. The 1.5 mm² conductor is a catalogue alternative, not the OEM table size; MCB is HOLD until current-limited inverter fault behavior and trip times are verified.",
-    "mppt": "EPEVER XTRA-N User Manual (model XTRA2210N; XDS2 is the display-unit designation): rated charge power 260 W/12 V and 520 W/24 V; maximum PV array power 780 W/12 V and 1560 W/24 V; maximum PV input current 20 A; maximum Voc 92 V at 25 °C and 100 V at minimum operating ambient condition. Do not confuse rated charge power with maximum PV array power. Verify physical XDS2 revision and temperature/site inputs before releasing the PV configuration."
+    "mppt": "EPEVER XTRA-N User Manual (model XTRA2210N; XDS2 is the display-unit designation): rated charge power 260 W/12 V and 520 W/24 V; maximum PV array power 780 W/12 V and 1560 W/24 V; maximum PV input current 20 A; maximum Voc 92 V at 25 °C and 100 V at minimum operating ambient condition. Do not confuse rated charge power with maximum PV array power. Verify physical XDS2 revision and temperature/site inputs before releasing the PV configuration.",
+    "ac_output": "EPEVER IPower-Plus V3.4 prohíbe unir el polo N de la salida AC con tierra/PE. Documentar salida AC y comprobar N–PE; si la aplicación requiere neutro puesto a tierra, el manual remite a la familia IPower-Plus-B, por lo que IP500-12-Plus no debe configurarse suponiendo un enlace N–PE."
   }
 }
