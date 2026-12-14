@@ -4655,6 +4655,18 @@
         "fast acting fuse",
         "fast-blow fuse"
       ]
+    },
+    {
+      "id": "inverter_rated_input_current_a",
+      "label": "Corriente nominal de entrada DC del inversor",
+      "unit": "A",
+      "dimension": "current",
+      "value_type": "number",
+      "description": "Corriente nominal de entrada indicada por el fabricante para el MPN/revisión exactos. Debe distinguirse de la corriente pico de arranque y de la corriente continua calculada en el peor caso.",
+      "aliases": [
+        "rated inverter input current",
+        "rated DC input current"
+      ]
     }
   ]
 }
