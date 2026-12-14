@@ -149,6 +149,7 @@ _ROLE_STAGE_BY_SLOT = {
     "terminal_blocks": "accessories",
 }
 _ROLE_EMPTY_CONTEXT = {
+    "battery_main_fuse": ("warning", "EPEVER IPower-Plus exige un fusible rápido en el lado de batería, a ≤150 mm, con calibre 2.0–2.5× la corriente nominal de entrada OEM. El MPN, la curva y la corriente nominal exacta siguen pendientes; el Blue Sea MRBF 100 A no está liberado."),
     "external_bms": ("info", "No requiere BMS externo: la LiTech LP12100GB001 integra BMS. LiTech declara CANBus/Modbus RS-485/232/UART/Bluetooth; el puerto, pinout y mapa de registros de la unidad física deben verificarse."),
     "pv_string_fuse": ("info", "Condicional con un solo string. Reevaluar por corriente inversa, Np, fusible serie máximo del módulo y norma si se agregan strings paralelos."),
     "pv_combiner": ("info", "No requerida para el único string actual; se incorpora al crecer Np y definirse su protección."),
