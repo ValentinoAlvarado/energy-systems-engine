@@ -18,7 +18,18 @@
     "array_isc_a": 9.15,
     "battery_fuse_distance_from_battery_mm": 100,
     "ac_neutral_ground_bond_present": false,
-    "battery_to_inverter_cable_length_m": 0.5
+    "battery_to_inverter_cable_length_m": 0.5,
+    "bench_reference_conditions": {
+      "case_type": "CONTROLLED_STC_REFERENCE_CASE",
+      "series_module_count": 1,
+      "parallel_string_count": 1,
+      "irradiance_w_m2": 1000,
+      "cell_temperature_c": 25,
+      "maximum_cell_temperature_c": 25,
+      "pv_loss_factor": 1,
+      "note": "Reference calculation at STC (1000 W/m², 25 °C), one 165 Wp module in 1S1P and no modeled balance-of-system loss. This is a mathematical nameplate reference for the indoor bench, not field yield or a default for other projects."
+    },
+    "approval_scope": "Electrical power equipment selection and reference 1S1P/100W controlled bench design. Does not approve utility interconnection, rooftop operation, external building wiring or an as-built installation."
   },
   "selected_assets": [
     {
@@ -157,9 +168,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Módulo CSUN165-36M: 165W; Vmp18.95V; Imp8.71A; Voc22.35V; Isc9.15A. La potencia es inferior a los límites XTRA2210N. Vmp supera por2.75V el mínimo de seguimiento a la tensión de carga Victron14.0V (+2V), en condición STC/25°C.",
-      "engineering_approval_revision": "A",
+      "engineering_approval_revision": "B",
       "procurement_status": "PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_AND_FINAL_QUOTATION_TO_CONFIRM"
     },
     {
@@ -461,9 +472,9 @@
       ],
       "manufacturer_source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "XTRA2210N-XDS2: 1S1P165W; 165W<390W de máximo recomendado de arreglo; 165W<260W de máxima potencia de entrada; Isc9.15A<20A; Voc22.35V<92V a25°C. Ajustes batería 12V manual y carga litio usuario 14.0V/13.5V, sin ecualización.",
-      "engineering_approval_revision": "A",
+      "engineering_approval_revision": "B",
       "procurement_status": "PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_AND_FINAL_QUOTATION_TO_CONFIRM"
     },
     {
@@ -474,7 +485,8 @@
       "declared_project_rating": {
         "nominal_voltage_v": 12.8,
         "nominal_capacity_ah": 100,
-        "nominal_energy_kwh": 1.28
+        "nominal_energy_kwh": 1.28,
+        "chemistry": "LiFePO4"
       },
       "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
@@ -752,9 +764,9 @@
       "manufacturer_source_url": "https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/es/technical-data.html",
       "supplier_source_url": "https://www.victronenergy.com/batteries/lithium-battery-12-8v",
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Batería aprobada: tensión, capacidad, corriente de carga/descarga, tensión de carga y corriente de cortocircuito trazables al manual OEM. La corriente de carga recomendada 30 A supera los 20 A máximos del XTRA2210N.",
-      "engineering_approval_revision": "A",
+      "engineering_approval_revision": "B",
       "procurement_status": "PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_AND_FINAL_QUOTATION_TO_CONFIRM"
     },
     {
@@ -961,9 +973,9 @@
       ],
       "manufacturer_source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Inversor aprobado para banco de 500 W máximo con batería y protecciones especificadas; ensayo patrón 100 W. Corriente DC estimada a 500 W y 11.2 V: 49.9 A; el BMS Victron recomienda 50 A y permite 200 A continuos. Set-up AC 220 V, 50/60 Hz conforme a placa.",
-      "engineering_approval_revision": "A",
+      "engineering_approval_revision": "B",
       "procurement_status": "PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_AND_FINAL_QUOTATION_TO_CONFIRM"
     },
     {
@@ -1182,9 +1194,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "SDM120-M MID: 220V dentro85–276VAC; corriente patrón0.455A dentro0.15–45A; mide potencia/energía AC y ofrece Modbus RTU.",
-      "engineering_approval_revision": "A",
+      "engineering_approval_revision": "B",
       "procurement_status": "PRODUCT_SPECIFICATION_VERIFIED; LOCAL_STOCK_AND_FINAL_QUOTATION_TO_CONFIRM"
     },
     {
@@ -1270,9 +1282,9 @@
         "purchase_status": "NOT_PURCHASED"
       },
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Carga patrón OEM Philips100W,220V, unifilar monofásico; I=P/V=0.455A, factor de potencia aproximado1 para incandescente.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "PV-CABLE-PAIR-001",
@@ -1367,9 +1379,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Par solar H1Z2Z2-K6mm²,1.5kV DC; Isc del módulo9.15A y el fabricante del cable publica70A para6mm². En banco1S1P, el calibre supera ampliamente la corriente del string.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "BATT-CABLE-001",
@@ -1502,9 +1514,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Cable aprobado para fusible 100 A en la condición de tendido especificada: ampacidad de catálogo 132 A con conductor unipolar en aire, sección16mm², batería–inversor <3m. Terminales M6/M8 asignados.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "BAT-FUSE-001",
@@ -1524,18 +1536,19 @@
       "notes": "Eaton Bussmann TJN100: fusible Clase T very-fast-acting,100A,160VDC,20kAIC; portafusible vigente TM30100-1CR: Clase T,1 polo,61–100A,300VAC/160VDC. Corriente DC de diseño del IP500-12-Plus a500W,11.2V y89.5%=49.9A; 100A/49.9A=2.00×. Cumple el criterio OEM del manual:2–2.5× corriente de entrada/diseño. Montar en el conductor positivo, a≤150mm del borne de batería, con cubierta/encapsulado adecuado y terminales según sección.",
       "visual": {
         "image_url": null,
-        "image_status": "CATEGORY_VECTOR_EXACT_FUNCTION",
-        "image_caption": "Fusible MRBF de batería con portafusible dedicado; curva de actuación pendiente de coordinación.",
-        "image_source_url": "https://www.bluesea.com/products/5183"
+        "image_status": "EXACT_IMAGE_PENDING",
+        "image_caption": "Imagen exacta del fusible Eaton Bussmann TJN100 y bloque TM30100-1CR pendiente.",
+        "image_source_url": "https://www.eaton.com/us/en-us/skuPage.TJN100.html"
       },
       "declared_project_rating": {
         "rated_current_a": 100,
-        "rated_voltage_v": 58,
-        "breaking_capacity_ka": 10,
+        "rated_voltage_v": 160,
+        "breaking_capacity_ka": 20,
         "device_current_type": "DC",
         "fuse_holder_required": true,
-        "fuse_holder_model": "Blue Sea 5191",
-        "fuse_fast_acting": null
+        "fuse_holder_model": "TM30100-1CR",
+        "fuse_fast_acting": true,
+        "fuse_class": "Class T"
       },
       "reference_attributes": [
         {
@@ -1672,9 +1685,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Fusible y bloque de montaje sustituidos por referencias de catálogo vigentes. Class T very-fast-acting y corriente 100A; relación calculada 2.00×. Instalación ≤150mm.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "BAT-MCB-001",
@@ -1768,9 +1781,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Schneider A9N61539 C60H-DC, 2P63A curva C; manual EPEVER tabla6.2 prescribe DC/2P63A para IP500-12-Plus. Catálogo Schneider declara Icu20kA para 2P en serie a220/250V DC, muy por encima del BMS Victron4.1kA; respetar la conexión de polos en serie y polaridad marcada.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "BAT-DISC-001",
@@ -1890,9 +1903,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Seccionador Offgridtec 2P100A a12V, pico500A/10s, pernos M8. La corriente continua máxima del inversor calculada a11.2V es49.9A y la carga patrón es9.98A.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "DC-BUSBAR-001",
@@ -1911,10 +1924,10 @@
       "manufacturer_source_url": "https://www.bluesea.com/products/2300",
       "notes": "Dos barras Blue Sea Systems PN2300, una positiva y otra negativa, cada una con cubierta de policarbonato integrada. Rating continuo150A DC y48V DC; cobre estañado CDA110; 10 terminales #8-32 y dos espárragos 1/4-20. El fabricante no publica en la ficha consultada un rating de cortocircuito/I²t del conjunto: la aprobación cubre corriente continua, tapa y dimensiones, y la coordinación de falla debe limitarse a la protección y trazado aprobados. Instalar las cubiertas; torque espárragos60in-lb y tornillos15in-lb.",
       "visual": {
-        "image_url": "https://assets.rs-online.com/image/upload/v1564050605/71666777.jpg",
-        "image_status": "MODEL_LISTING",
-        "image_caption": "Fotografía del Blue Sea 2301 de diez terminales; dos unidades en la BOM (+ y −).",
-        "image_source_url": "https://www.bluesea.com/products/2301/Common_150A_BusBar_-_10_Gang"
+        "image_url": null,
+        "image_status": "EXACT_IMAGE_PENDING",
+        "image_caption": "Fotografía exacta del Blue Sea Systems PN2300 con cubierta pendiente; no reutilizar la imagen del PN2301 sin cubierta.",
+        "image_source_url": "https://www.bluesea.com/products/2300"
       },
       "declared_project_rating": {
         "rated_current_a": 150,
@@ -2026,9 +2039,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Dos barras separadas +/−, 150 A continuos, 48 V DC; la rama está protegida por fusible Class T100A y la corriente máxima de diseño es49.9A. Instalar tapas y separar físicamente polaridades.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "AC-BOARD-001",
@@ -2098,9 +2111,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Envolvente RHONA/SOLERA Indubox8 módulos IP65/IK08, adecuada para MCB2P6A y SDM120-M MID DIN.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "TERM-RNB8-6S-001",
@@ -2178,9 +2191,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Terminales M6/M8 Cembre compatibles con cable16mm², bornes de inversor y batería; sección y paso de tornillo coinciden con la documentación de los equipos.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "AC-CABLE-PAIR-001",
@@ -2274,9 +2287,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Par L/N H07V-K1.5mm² 450/750V, cobre clase5; protegido por Schneider2P6A, circuito experimental monofásico220V y100W.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "AC-MCB-001",
@@ -2384,9 +2397,9 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "engineering_review_note": "Schneider A9F84206 2P6A curva C; coincide con la referencia OEM IP500-12-Plus AC/2P6A; salida de prueba 220V y 100W (0.455A).",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "PE-CABLE-001",
@@ -2442,10 +2455,10 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "engineering_review_note": "Sección 4mm² cumple mínimo OEM de tierra de protección del inversor.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     },
     {
       "asset_id": "PV-DISC-001",
@@ -2549,10 +2562,10 @@
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-      "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+      "engineering_approval_scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "engineering_review_note": "Corriente PV del string9.15A < rating DC-PV1 del seccionador13A a1000V; el string opera a baja tensión.",
-      "engineering_approval_revision": "A"
+      "engineering_approval_revision": "B"
     }
   ],
   "held_assets": [
@@ -3130,18 +3143,20 @@
   },
   "material_selection_notes": {
     "pv_branch": "RHONA H1Z2Z2-K 6 mm², 292028 rojo + 292029 negro, preselección documental. Cerrar longitud, condiciones de instalación, ampacidad corregida y caída de tensión antes de liberar.",
-    "battery_branch": "Nexans H1Z2Z2-K16mm²,ampacity132A and Rdc1.24Ω/km at20°C; Cembre CCS16-M6 at inverter and CCS16-M8 at battery. Positive/negative separately routed,0.5m one-way maximum for this bench; Eaton TJN100/TM30100-1CR,Schneider C60H-DC2P63A and 100A battery disconnect. Battery M8 terminal torque4Nm per Victron SuperPack NG Rev.00 (02/2026).",
+    "battery_branch": "Nexans H1Z2Z2-K16mm², ampacity catalogue132A and Rdc1.24Ω/km@20°C; Cembre CCS16-M6 at inverter and CCS16-M8 at battery. Positive/negative separately routed, 0.5m one-way maximum for this bench; Eaton TJN100/TM30100-1CR, Schneider C60H-DC2P63A and 100A battery disconnect. Victron battery M8 terminal torque4N·m per Spanish SuperPack NG manual Rev.00 (02/2026), §3.5, p.8.",
     "fast_acting_fuse": "Eaton TJN100 Class T very-fast-acting,100A,160VDC,20kAIC + current catalogue holder TM30100-1CR,Class T,61–100A,300VAC/160VDC. The old T30100-1CR is obsolete. Design DC current at inverter full output and battery end voltage=49.9A; fuse ratio=2.00×. OEM asks fast-acting,2–2.5× and ≤150mm from battery. Install in positive battery line.",
     "bms": "Victron Lithium SuperPack NG BAT512110740 integrates BMS: charge30A recommended/100A max; discharge50A recommended/200A max; 4.1kA max short-circuit;14.0V charge/13.5V float;11.2V end-of-discharge. XTRA2210N 20A charge output is below recommended30A. EFS is M12 external status/control signal up to250mA, not CAN or Modbus; reserve for future external interlock/diagnostics.",
     "battery_disconnect": "Offgridtec 8-01-014820: 2P, 100 A a 12 V, 500 A/10 s a 12 V, M8. Es aislamiento, no sobrecorriente.",
-    "busbars": "Dos Blue Sea PN2300,150A DC,48V,10 terminales,2×1/4-inch studs, cubierta transparente de policarbonato incluida; positivo y negativo separados. Torque fabricante: espárragos60in-lb y terminales15in-lb. La ficha pública consultada no declara un rating de cortocircuito/I²t del conjunto.",
+    "busbars": "Dos Blue Sea PN2300, 150A DC, 48V, 10 terminales, 2×1/4-inch studs, cubierta transparente de policarbonato. Torque fabricante: espárragos60in-lb y terminales15in-lb. La ficha consultada no declara I²t o resistencia al cortocircuito del conjunto; no inferirlos del rating continuo.",
     "earth": "LAPP H07V-K 1×4mm² GNYE, article4520003; meets EPEVER protective-earth minimum4mm². Connect inverter chassis PE to bench protective-earth point; keep AC neutral floating relative to PE.",
     "terminal": "EPEVER recomienda RNB8-6S para el tramo batería; obtener ficha dimensional y confirmar diámetro de borne y matriz de crimpado.",
     "ac_branch": "EPEVER IP500-12-Plus table: AC cable 1 mm²/18 AWG and AC/2P-6 A. Candidate purchasable product family: Miguelez H07V-K 1.5 mm² (blue/brown) and Schneider A9F84206 C6 2P. The 1.5 mm² conductor is a catalogue alternative, not the OEM table size; MCB is HOLD until current-limited inverter fault behavior and trip times are verified.",
     "mppt": "XTRA2210N has rated charge power and maximum input power260W/12V,520W/24V; max recommended PV array nameplate390W/12V,780W/24V (manual §2.2,1.5×); Isc limit20A; Voc92V at25°C/100V at minimum ambient; MPPT range battery+2V to72V. At1S1P,165Wp is within all limits. Manual set12V, LFP custom14.0V/13.5V, zero temperature compensation.",
     "ac_output": "EPEVER IPower-Plus V3.4 prohibits bonding AC output N to PE. Selected 2P6A AC MCB and1.5mm² L/N cable for the100W/220V test branch. Output N remains unbonded; the chassis PE connects to protective earth.",
     "pv_disconnect": "IMO SI32-PEL64R-2, 2 polos, DC-PV1, rating32A a600V,23A a800V,13A a1000V; string Isc9.15A y Voc22.35V a STC. Bloqueable, IP66/67.",
-    "procurement": "Approval confirms exact technical selection and source traceability, not price/stock. Eaton T30100-1CR was removed from the BOM because it is obsolete; current replacement TM30100-1CR is specified. Confirm local Peru stock, cable cut lengths and import lead times before ordering."
+    "procurement": "Approval confirms exact technical selection and source traceability, not price/stock. Eaton T30100-1CR was removed from the BOM because it is obsolete; current replacement TM30100-1CR is specified. Confirm local Peru stock, cable cut lengths and import lead times before ordering.",
+    "battery_fuse": "Eaton TJN100 Class T very-fast-acting,100A,160VDC,20kAIC + current holder TM30100-1CR,Class T,61–100A,300VAC/160VDC. DC inverter current design at500W,11.2V,89.5%=49.9A; fuse ratio2.00×. OEM manual requires very-fast fuse,2–2.5× and≤150mm battery positive. Victron SuperPack NG requires MRBF/T type interrupt rating≥10kA; selected fuse20kAIC.",
+    "ac_meter": "Eastron SDM120-M MID, 1P+N, 230V nominal,85–276VAC, Imin0.15A, Imax45A, Modbus RTU. At 100W/220V resistive test load, I≈0.455A, within measurement range."
   },
   "rejected_assets": [
     {
@@ -3153,11 +3168,11 @@
   "engineering_approval_register": {
     "approval_id": "ENG-NG-DEMO-165-REV-B",
     "revision": "B",
-    "scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
+    "scope": "Approved electrical power equipment schedule and controlled bench design: one CSUN165-36M 165 Wp module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG BAT512110740 12.8 V/100 Ah, EPEVER IP500-12-Plus, 220 V single-phase AC and 100 W reference load.",
     "system_configuration": {
       "pv_array": "1 × CSUN165-36M, 165 Wp, 1S1P",
       "mppt": "EPEVER XTRA2210N-XDS2, 20 A, 12 V lithium user profile",
-      "battery": "Victron Lithium SuperPack NG 12.8 V/100 Ah, BAT512110740",
+      "battery": "Victron Lithium SuperPack NG BAT512110740, 12.8 V/100 Ah; recommended/max charge 30/100 A, recommended/max discharge 50/200 A; 14.0 V charge /13.5 V float.",
       "inverter": "EPEVER IP500-12-Plus, 500 W continuous / 1000 W for 5 s",
       "ac_test_load": "Philips 100 W / 220 V incandescent lamp",
       "ac_meter": "Eastron SDM120-M MID"
@@ -3300,7 +3315,28 @@
       "battery_m8_terminal_torque_nm": {
         "selected": 4,
         "status": "PASS",
-        "basis": "Victron Lithium SuperPack NG manual ES Rev.00 (02/2026), §3.5, p.8; torque de los tornillos M8."
+        "basis": "Victron Lithium SuperPack NG ES manual Rev.00 (02/2026), §3.5, printed p.8."
+      },
+      "busbar_continuous_rating": {
+        "selected_a": 150,
+        "main_fuse_a": 100,
+        "status": "PASS",
+        "basis": "Blue Sea PN2300 is 150 A DC continuous; branch is protected by 100 A Class T fuse. Manufacturer does not publish assembly short-circuit withstand/I²t in the product data reviewed."
+      },
+      "battery_fuse_interrupt_rating": {
+        "battery_short_circuit_ka": 4.1,
+        "fuse_interrupt_rating_ka": 20,
+        "status": "PASS",
+        "basis": "Victron BAT512110740 max short-circuit current 4.1 kA; Eaton TJN100 interrupt rating20 kAIC."
+      },
+      "battery_surgedc_current": {
+        "inverter_surge_power_w": 1000,
+        "battery_voltage_v": 11.2,
+        "inverter_efficiency_pct": 89.5,
+        "calculated_current_a": 99.8,
+        "battery_max_continuous_discharge_a": 200,
+        "status": "PASS",
+        "basis": "1000 W/(11.2 V×0.895)=99.8 A, below Victron 200 A max continuous discharge. 50 A is the recommended continuous discharge current, not the maximum."
       }
     },
     "operating_limits": {
@@ -3321,7 +3357,11 @@
       "battery_cable_installation": "16 mm² positive and negative conductors routed separately in free air, maximum0.5m one-way; 132A catalogue ampacity at specified free-air condition, apply derating if route/ambient changes.",
       "pv_operating_temperature": "controlled bench test at STC reference/25°C; do not extrapolate this approval to hot rooftop operation without module temperature coefficients",
       "mppt_temperature_compensation": "0 mV/°C for LiFePO4",
-      "battery_efs": "M12 EFS reserved; no CAN/Modbus interface exists on BAT512110740. External ECS/EDS logic is outside this power-only BOM."
+      "battery_efs": "M12 EFS reserved; no CAN/Modbus interface exists on BAT512110740. External ECS/EDS logic is outside this power-only BOM.",
+      "battery_terminal_torque_nm": 4,
+      "busbar_stud_torque_in_lb": 60,
+      "busbar_screw_torque_in_lb": 15,
+      "busbar_short_circuit_rating": "Not declared by manufacturer in the public PN2300 datasheet; do not infer from 150 A continuous rating."
     },
     "scope_exclusions": [
       "Embedded controller, PCB, firmware, electronics measurement architecture and communications are outside this electrical power design.",
@@ -3329,8 +3369,8 @@
       "The 100 W lamp is a test load, not the product's assumed demand profile."
     ],
     "approval_decision": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-    "reviewed_basis": "Exact MPN manufacturer's datasheets/manuals, current catalogue status, rating comparison and deterministic DC/AC checks. Asset approval covers equipment selection and controlled-bench design envelope.",
-    "reviewer_note": "Aprobación de selección y diseño del banco controlado. Antes de energizar, ejecutar checklist de montaje: polaridad, continuidad PE, aislamiento, torque de bornes (Victron M8=4N·m; terminales Eaton/Blue Sea según sus fichas), ubicación del fusible≤150mm, cubiertas, protección de conductores y ensayo funcional instrumentado. No es certificado de inspección as-built.",
+    "reviewed_basis": "Exact MPN manufacturer datasheets/manuals, revision B source review, rating comparison, and deterministic electrical calculations for the stated 1S1P/100W bench envelope.",
+    "reviewer_note": "Approved for controlled bench assembly to the stated ratings and installation limits. Commissioning still requires actual product labels/revision match, torque, polarity, fuse position, PE continuity, insulation, N/PE separation and functional measurements. This is not an as-built field inspection certificate.",
     "approved_assets": [
       "PV-MOD-001",
       "MPPT-001",
