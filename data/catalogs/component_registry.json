@@ -1066,6 +1066,96 @@
         "borne de conexión",
         "terreno"
       ]
+    },
+    {
+      "id": "microcontroller_devkit",
+      "label": "Placa de desarrollo de microcontrolador",
+      "family": "control",
+      "description": "Placa de desarrollo para adquisición y supervisión. No es un controlador industrial ni una protección certificada.",
+      "attribute_ids": [
+        "logic_voltage_v",
+        "operating_voltage_min_v",
+        "operating_voltage_max_v",
+        "digital_io_count",
+        "adc_channel_count",
+        "adc_resolution_bits",
+        "wifi_standard",
+        "bluetooth_version",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "5V/USB supply",
+        "3V3 logic",
+        "GPIO/UART/I2C/SPI",
+        "USB programming/debug",
+        "GND"
+      ]
+    },
+    {
+      "id": "adc_frontend",
+      "label": "Convertidor analógico-digital / acondicionamiento",
+      "family": "instrumentation",
+      "description": "ADC externo y front-end para señales analógicas lentas. Requiere escalado, filtro, protección y referencia de señal diseñados para cada sensor.",
+      "attribute_ids": [
+        "adc_resolution_bits",
+        "adc_channel_count",
+        "adc_sampling_rate_sps",
+        "logic_voltage_v",
+        "measurement_accuracy_pct",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "entradas analógicas",
+        "I2C/SPI",
+        "alimentación",
+        "GND/reference"
+      ]
+    },
+    {
+      "id": "dc_current_monitor",
+      "label": "Monitor electrónico de corriente y tensión DC",
+      "family": "instrumentation",
+      "description": "IC/placa de monitorización de bus mediante shunt. El MPN del IC no sustituye al shunt ni al diseño térmico y de conexión.",
+      "attribute_ids": [
+        "rated_voltage_v",
+        "shunt_voltage_max_mv",
+        "adc_resolution_bits",
+        "logic_supply_voltage_min_v",
+        "logic_supply_voltage_max_v",
+        "communication_protocol",
+        "operating_temperature_min_c",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "VIN+/VIN− shunt sense",
+        "VBUS",
+        "I2C/SMBus",
+        "VCC",
+        "GND"
+      ]
+    },
+    {
+      "id": "dc_shunt",
+      "label": "Shunt de corriente DC",
+      "family": "instrumentation",
+      "description": "Resistencia de medida externa dimensionada por corriente continua/pico, caída mV, pérdidas I²R, temperatura y conexiones Kelvin.",
+      "attribute_ids": [
+        "shunt_rated_current_a",
+        "shunt_voltage_max_mv",
+        "shunt_resistance_mohm",
+        "shunt_rated_power_w",
+        "measurement_accuracy_pct",
+        "terminal_stud_diameter_mm",
+        "operating_temperature_max_c"
+      ],
+      "ports": [
+        "bus DC entrada",
+        "bus DC salida",
+        "sense+",
+        "sense−"
+      ]
     }
   ],
   "note": "Registro extensible de equipos y componentes comerciales externos. Tener un tipo registrado no significa que su extracción automática desde datasheets esté implementada.",
