@@ -170,13 +170,12 @@
       "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "required_oem_evidence": [
-        "Confirmar etiqueta física y revisión de hardware/firmware XTRA2210N-XDS2",
-        "Configurar manualmente sistema nominal de 12 V con batería de litio",
-        "Confirmar pinout RJ45 y protocolo/registro Modbus RTU de la revisión instalada",
-        "Verificar Vmp a temperatura máxima de célula y Voc corregida a temperatura mínima del emplazamiento",
-        "Confirmar perfil de carga LiFePO4 y corriente máxima de carga admitida por la batería"
+        "Confirmar etiqueta física XTRA2210N y revisión XDS2",
+        "Tensión nominal de batería seleccionada manualmente a12V para batería de litio",
+        "LFP user profile: 14.0V carga,13.5V flotación, ecualización deshabilitada y compensación térmica 0",
+        "Voc corregida por temperatura y Vmp caliente según condiciones del banco"
       ],
-      "notes": "EPEVER XTRA2210N-XDS2: rated charge power 260 W/12 V y 520 W/24 V; maximum recommended PV array power 390 W/12 V y 780 W/24 V (manual §2.2, máximo 1.5× potencia de carga); maximum PV input power 260 W/12 V y 520 W/24 V (tabla técnica); corriente máxima de entrada Isc 20 A; Voc 92 V a 25 °C y 100 V a mínima temperatura. El diseño 1S1P de 165 W queda por debajo de ambos límites de potencia y de 20 A. Configurar tensión de sistema 12 V manualmente para batería de litio; la autodetección no está soportada.",
+      "notes": "EPEVER XTRA2210N-XDS2, tensión nominal de sistema 12/24 V manualmente seleccionable para litio; corriente de carga 20 A. Para sistema 12 V: potencia nominal de carga y potencia máxima de entrada FV 260 W; máxima potencia recomendada de placa FV 390 W (1.5×); Isc máx. 20 A; Voc 92 V a25°C y100V a temperatura ambiente mínima; rango MPPT batería+2V a72V. Arreglo actual 1S1P,165Wp: por debajo de 390 W de potencia de placa,260 W de entrada instantánea y20A Isc. Setpoint Victron LFP:14.0V bulk/absorption y13.5V float; desactivar ecualización y poner compensación térmica a0.",
       "visual": {
         "image_url": "https://solarpanel.vip/cdn/shop/products/XTRA_2210N-XDS2.webp?v=1658581430&width=1445",
         "image_status": "MODEL_LISTING",
@@ -373,7 +372,7 @@
           "unit": "W",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/04/XTRA-SMS-EL-V1.3.pdf",
             "source_location": "§2.2, tabla Max. PV Array Power, fila XTRA2210N; máximo 1.5× potencia nominal de carga.",
             "note": "Potencia de placa máxima recomendada del arreglo a sistema de 12 V; no es potencia instantánea de entrada.",
             "reviewed_by_engineering": true
@@ -385,7 +384,7 @@
           "unit": "W",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_url": "https://www.epever.com/wp-content/uploads/2021/04/XTRA-SMS-EL-V1.3.pdf",
             "source_location": "§2.2, tabla Max. PV Array Power, fila XTRA2210N; máximo 1.5× potencia nominal de carga.",
             "note": "Potencia de placa máxima recomendada del arreglo a sistema de 24 V; no es potencia instantánea de entrada.",
             "reviewed_by_engineering": true
@@ -480,20 +479,18 @@
       "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
       "required_oem_evidence": [
-        "Exact battery datasheet and integrated BMS documentation",
-        "Maximum continuous charge current",
-        "Maximum continuous discharge current",
-        "Peak discharge current and permitted duration",
-        "Low-voltage cutoff and charge-voltage limits",
-        "Temperature operating and charging limits",
-        "Short-circuit protection characteristics and terminal specifications"
+        "Manual BAT512110740 y firmware/BMS de la unidad física",
+        "Configuración de carga LFP: 14.0 V recomendada, flotación 13.5 V, sin perfil plomo",
+        "EFS: dejar documentado si se conecta ECS/EDS o se reserva sin integración externa",
+        "Montaje mecánico, ventilación ≥10 mm, polaridad y torque M8 de 14 Nm",
+        "Inspección de fusibles en todas las conexiones de batería"
       ],
-      "notes": "Sustituye a LiTech LP12100GB001 porque la ficha pública de LiTech no expone corriente máxima de carga. Victron BAT512110740 publica corriente recomendada de carga 30 A (máx. 100 A), descarga recomendada 50 A (máx. continua 200 A), tensión de carga 14.0 V, flotación 13.5 V, fin de descarga 11.2 V y cortocircuito máximo 4.1 kA. El MPPT limitado a 20 A queda dentro de la corriente recomendada de carga; el inversor de 500 W queda dentro del rango de descarga recomendado hasta el umbral de 11.2 V.",
+      "notes": "Victron Lithium SuperPack NG BAT512110740: 12.8 V/100 Ah, 1.28 kWh; carga recomendada 30 A y máxima continua 100 A; descarga recomendada 50 A y máxima continua 200 A; fin de descarga 11.2 V; corriente máxima de cortocircuito 4.1 kA. El MPPT XTRA2210N entrega hasta 20 A, por debajo de 0.3C recomendado. La batería incorpora interruptor electrónico negativo y EFS M12 de señal hasta 250 mA; EFS es una señal de diagnóstico/interfaz externa, no un puerto CAN/RS-485. La configuración de este banco reserva EFS para integración de supervisión posterior, sin atribuirle comunicaciones inexistentes.",
       "visual": {
         "image_url": null,
         "image_status": "EXACT_IMAGE_PENDING",
-        "image_caption": "Fotografía exacta del LP12100GB001 pendiente.",
-        "image_source_url": "https://litechpower.com/es/producto/litech-power-lifepo4-12v-12-8v-100ah-golf-cart-battery-lp12100gb001/"
+        "image_caption": "Imagen exacta de Victron Lithium SuperPack NG BAT512110740 pendiente; no reutilizar la imagen del modelo LiTech sustituido.",
+        "image_source_url": "https://www.victronenergy.com/batteries/lithium-battery-12-8v"
       },
       "reference_attributes": [
         {
@@ -711,11 +708,47 @@
             "note": "Límite superior de operación.",
             "reviewed_by_engineering": true
           }
+        },
+        {
+          "name": "battery_terminal_torque_nm",
+          "value": 14,
+          "unit": "N·m",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/es/installation.html",
+            "source_location": "§4.5 Instalación eléctrica, conexión M8; torque de terminal 14 N·m.",
+            "note": "Par de apriete OEM de terminal M8.",
+            "reviewed_by_engineering": true
+          }
+        },
+        {
+          "name": "efs_signal_max_current_ma",
+          "value": 250,
+          "unit": "mA",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/es/installation.html",
+            "source_location": "§4.6 Señal EFS: salida referenciada a negativo de batería, hasta 250 mA.",
+            "note": "La señal no debe alimentar directamente cargas inductivas/capacitivas; usar interfaz adecuada.",
+            "reviewed_by_engineering": true
+          }
+        },
+        {
+          "name": "efs_connector_type",
+          "value": "M12 single-pole",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/es/installation.html",
+            "source_location": "§4.6 Conector EFS superior M12 de un polo.",
+            "note": "EFS no es CAN ni Modbus.",
+            "reviewed_by_engineering": true
+          }
         }
       ],
       "product_code": "BAT512110740",
       "manufacturer_source_url": "https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/es/technical-data.html",
-      "supplier_source_url": "https://www.victronenergy.com/media/pg/Lithium_SuperPack_NG/es/technical-data.html",
+      "supplier_source_url": "https://www.victronenergy.com/batteries/lithium-battery-12-8v",
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
       "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
       "engineering_review_note": "Batería aprobada: tensión, capacidad, corriente de carga/descarga, tensión de carga y corriente de cortocircuito trazables al manual OEM. La corriente de carga recomendada 30 A supera los 20 A máximos del XTRA2210N.",
@@ -1475,18 +1508,18 @@
       "asset_id": "BAT-FUSE-001",
       "category": "dc_fuse",
       "manufacturer": "Eaton Bussmann",
-      "model": "TJN100 Class T very fast-acting 100 A + fuse block T30100-1CR",
-      "product_code": "TJN100 + T30100-1CR",
+      "model": "TJN100 Class T very fast-acting 100 A + TM30100-1CR fuse block",
+      "product_code": "TJN100 + TM30100-1CR",
       "applicable_slots": [
         "battery_main_fuse"
       ],
       "quantity": 1,
       "selection_status": "SELECTED",
       "oem_verification_status": "OEM_DOCUMENT_REVIEWED",
-      "procurement_status": "OEM_PRODUCT_DOCUMENTED; LOCAL_CHANNEL_STOCK_AND_TERMINAL_INSTALLATION_TO_CONFIRM",
-      "supplier_source_url": "https://www.eaton.com/us/en-us/skuPage.T30100-1CR.html",
+      "procurement_status": "OEM_CATALOGUE_ACTIVE; DISTRIBUTOR_STOCK_AND_PERU_IMPORT_LEAD_TIME_TO_CONFIRM",
+      "supplier_source_url": "https://www.eaton.com/us/en-us/skuPage.TM30100-1CR.html",
       "manufacturer_source_url": "https://www.eaton.com/us/en-us/skuPage.TJN100.html",
-      "notes": "Sustituye Blue Sea MRBF 5183 porque Eaton TJN100 está clasificado por fabricante como Class T very fast-acting, 100 A, 160 VDC, 20 kAIC. Bloque Eaton T30100-1CR: Class T, 1P, 61–100 A, 300 VAC/DC o menor, 200 kAIC. Para el IP500-12-Plus, corriente de entrada de diseño calculada a 500 W, 11.2 V y η=89.5 %: 49.9 A; 100/49.9=2.00×, dentro de 2.0–2.5× OEM. Instalar en el positivo de batería a ≤150 mm; el portafusible va montado en soporte aislante y con protección contra contacto.",
+      "notes": "Eaton Bussmann TJN100: fusible Clase T very-fast-acting,100A,160VDC,20kAIC; portafusible vigente TM30100-1CR: Clase T,1 polo,61–100A,300VAC/160VDC. Corriente DC de diseño del IP500-12-Plus a500W,11.2V y89.5%=49.9A; 100A/49.9A=2.00×. Cumple el criterio OEM del manual:2–2.5× corriente de entrada/diseño. Montar en el conductor positivo, a≤150mm del borne de batería, con cubierta/encapsulado adecuado y terminales según sección.",
       "visual": {
         "image_url": null,
         "image_status": "CATEGORY_VECTOR_EXACT_FUNCTION",
@@ -1581,33 +1614,33 @@
           "unit": "—",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.eaton.com/us/en-us/skuPage.T30100-1CR.html",
-            "source_location": "T30100-1CR, modular Class T fuse block.",
-            "note": "Bloque obligatorio de montaje.",
+            "source_url": "https://www.eaton.com/us/en-us/skuPage.TM30100-1CR.html",
+            "source_location": "TM30100-1CR product specification",
+            "note": "Portafusible Class T requerido para el TJN100.",
             "reviewed_by_engineering": true
           }
         },
         {
           "name": "fuse_holder_model",
-          "value": "T30100-1CR",
+          "value": "TM30100-1CR",
           "unit": "—",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.eaton.com/us/en-us/skuPage.T30100-1CR.html",
-            "source_location": "61–100 A, 1P, 300 VAC/DC, Class T.",
-            "note": "Portafusible compatible.",
+            "source_url": "https://www.eaton.com/us/en-us/skuPage.TM30100-1CR.html",
+            "source_location": "Eaton TM30100-1CR; catálogo Class T modular block,61–100A,1P,300VAC/160VDC.",
+            "note": "Sustituye T30100-1CR descontinuado.",
             "reviewed_by_engineering": true
           }
         },
         {
           "name": "fuse_holder_voltage_max_v",
-          "value": 300,
-          "unit": "V AC/DC",
+          "value": 160,
+          "unit": "V DC",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.eaton.com/us/en-us/skuPage.T30100-1CR.html",
-            "source_location": "T30100-1CR, voltage rating 300 Vac/dc or less.",
-            "note": "Rating del bloque.",
+            "source_url": "https://www.eaton.com/us/en-us/skuPage.TM30100-1CR.html",
+            "source_location": "TM30100-1CR, rating 160VDC.",
+            "note": "Rating DC vigente; no usar 300VAC como rating DC.",
             "reviewed_by_engineering": true
           }
         },
@@ -1617,16 +1650,28 @@
           "unit": "A",
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
-            "source_url": "https://www.eaton.com/us/en-us/skuPage.T30100-1CR.html",
-            "source_location": "T30100-1CR; 61–100 A.",
-            "note": "Corriente nominal del bloque.",
+            "source_url": "https://www.eaton.com/us/en-us/skuPage.TM30100-1CR.html",
+            "source_location": "TM30100-1CR, rango 61–100A.",
+            "note": "Rango nominal del portafusible.",
+            "reviewed_by_engineering": true
+          }
+        },
+        {
+          "name": "fuse_holder_status",
+          "value": "ACTIVE_CATALOGUE",
+          "unit": "—",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.eaton.com/us/en-us/skuPage.TM30100-1CR.html",
+            "source_location": "Eaton TM30100-1CR product page; DigiKey lists active status.",
+            "note": "El T30100-1CR anterior fue retirado; este es el reemplazo vigente.",
             "reviewed_by_engineering": true
           }
         }
       ],
       "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
       "engineering_approval_scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
-      "engineering_review_note": "Fusible aprobado: Class T very fast-acting; 100 A y 160 VDC; 20 kAIC; relación calculada 2.00× corriente DC de diseño del inversor a tensión final de descarga; portafusible Eaton T30100-1CR compatible.",
+      "engineering_review_note": "Fusible y bloque de montaje sustituidos por referencias de catálogo vigentes. Class T very-fast-acting y corriente 100A; relación calculada 2.00×. Instalación ≤150mm.",
       "engineering_approval_revision": "A"
     },
     {
@@ -1939,7 +1984,8 @@
           "verification_status": "VERIFIED_FROM_SOURCE",
           "provenance": {
             "source_url": "https://www.bluesea.com/products/2300",
-            "source_location": "PN2300 product listing: clear polycarbonate cover included.",
+            "source_location": "Blue Sea 2300, product specification: clear polycarbonate cover.",
+            "note": "Cubierta transparente integrada.",
             "reviewed_by_engineering": true
           }
         },
@@ -2514,168 +2560,79 @@
       "manufacturer": "Eastron",
       "model": "DCM230",
       "selection_status": "HOLD",
-      "hold_reason": "The DC meter was explicitly placed on hold in the project scope. It is not part of the active measurement BOM unless a later requirement justifies and approves its inclusion."
+      "hold_reason": "Not required for the approved minimum bench BOM; add only if DC-side energy measurement is required as a separate experiment."
     }
   ],
   "external_device_selection_queue": [
     {
-      "selection_id": "EXT-PV-PROT-001",
-      "category": "pv_dc_isolator_and_protection",
-      "status": "NOT_SELECTED",
+      "selection_id": "EXT-PV-CONN-001",
+      "category": "PV connector pair",
+      "status": "HOLD_EXACT_MATING_PAIR",
       "required_for": [
-        "PV module to MPPT branch"
+        "CSUN165-36M module leads to H1Z2Z2-K PV cable"
       ],
       "selection_constraints": [
-        "DC voltage rating above the verified cold-corrected string Voc",
-        "Current rating coordinated with verified Isc, module limits and conductor ampacity",
-        "Correct DC/PV utilization category and polarity requirements",
-        "Protection selection conditional on topology, reverse-current exposure and applicable code",
-        "SPD decision based on site, earthing, cable route and applicable standard"
+        "Read exact connector manufacturer/type on module label or factory leads",
+        "Use same manufacturer/type for male/female mating pair; no mixed MC4-compatible brands without explicit certification",
+        "Voltage/current/IP rating compatible with module and installation"
       ],
-      "notes": "Do not assume a string fuse or SPD is automatically required. Select devices after topology and applicable standards are evidenced."
+      "notes": "PV cable and DC isolator are approved; final plug pair must match the actual CSUN module output connector."
     },
     {
-      "selection_id": "EXT-BAT-PROT-001",
-      "category": "battery_main_fuse_disconnect",
-      "status": "CANDIDATE_SELECTED_HOLD",
+      "selection_id": "EXT-PE-DIST-001",
+      "category": "PE bar / cabinet bonding hardware",
+      "status": "CONDITIONAL_ON_BENCH_ENCLOSURE",
       "required_for": [
-        "Battery bus to inverter branch"
+        "Bonding of inverter chassis, metallic distribution enclosure and other accessible conductive parts"
       ],
       "selection_constraints": [
-        "DC voltage rating suitable for the battery circuit",
-        "Current rating coordinated with inverter continuous and surge demand",
-        "Breaking capacity compatible with prospective battery short-circuit current",
-        "Coordination with conductor ampacity, terminal ratings and BMS protection",
-        "Manufacturer-approved installation location and cable arrangement"
+        "4mm² minimum PE conductor per inverter OEM",
+        "Continuity and terminal compatibility",
+        "No N–PE bond on IPower-Plus output"
       ],
-      "notes": "Se incorporan candidatos diferenciados: fusible Blue Sea MRBF 5183 + bloque 5191 y breaker Schneider A9N61539 DC/2P–63A. El fusible rápido requerido por EPEVER no se libera hasta verificar curva, Ik, BMS, conductor y montaje ≤150 mm."
+      "notes": "Use laboratory PE point for current controlled bench. Add PE bar/bonding kit only if the final metallic panel/enclosure needs one."
     },
     {
-      "selection_id": "EXT-DC-DIST-001",
-      "category": "dc_bus_distribution_and_cabling",
-      "status": "PARTIALLY_SELECTED_HOLD",
+      "selection_id": "EXT-SPD-001",
+      "category": "Surge protection",
+      "status": "ENGINEERING_ASSESSMENT_REQUIRED",
       "required_for": [
-        "Battery distribution",
-        "Inverter DC branch",
-        "Auxiliary DC/DC branch"
+        "PV DC and AC supply if site risk/standard requires"
       ],
       "selection_constraints": [
-        "Continuous and transient current envelope",
-        "Cable length, installation method, ambient temperature and grouping",
-        "Voltage-drop target and conductor temperature",
-        "Terminal, lug, busbar and enclosure temperature ratings",
-        "Short-circuit withstand and protective-device coordination"
+        "IEC/CNE applicability and risk assessment",
+        "Uc/Ucpv, Up, discharge current, earthing and coordination with equipment",
+        "No generic SPD selection without site lightning/overvoltage context"
       ],
-      "notes": "Preselección documental: RHONA FV 6 mm²; Nexans batería 10 mm²/7 AWG; dos barras Blue Sea 2301. Longitudes, ampacidad corregida, caída, terminales y capacidad de cortocircuito siguen HOLD."
+      "notes": "Not required by default for this isolated indoor bench; assess before field deployment."
     },
     {
-      "selection_id": "EXT-AC-PROT-001",
-      "category": "ac_output_protection_and_earthing",
-      "status": "NOT_SELECTED",
+      "selection_id": "EXT-RCD-001",
+      "category": "Residual-current protection",
+      "status": "ENGINEERING_ASSESSMENT_REQUIRED",
       "required_for": [
-        "Inverter AC output to loads"
+        "AC output if topology and protection strategy require"
       ],
       "selection_constraints": [
-        "Exact inverter output topology and neutral/earth instructions",
-        "System earthing arrangement and fault protection method",
-        "Rated voltage, current, breaking capacity and trip characteristics",
-        "RCD/IMD selection justified by the inverter topology and applicable rules",
-        "Protective-earth conductor and bonding details"
+        "Verify inverter output topology and neutral arrangement",
+        "Manufacturer-approved RCD type and trip path",
+        "Do not bond N to PE on IPower-Plus"
       ],
-      "notes": "No automatic neutral-earth bond is permitted. The selected protective measure must follow the exact inverter manual and installation design."
+      "notes": "Conditional; IPower-Plus output N must not be grounded."
     },
     {
-      "selection_id": "EXT-CONN-001",
-      "category": "connectors_terminals_glands_and_enclosure_accessories",
-      "status": "NOT_SELECTED",
+      "selection_id": "EXT-EFS-001",
+      "category": "Victron battery EFS interface",
+      "status": "RESERVED_NOT_IN_POWER_BOM",
       "required_for": [
-        "Mechanical and electrical integration"
+        "Optional external battery state/alarm/interlock interface"
       ],
       "selection_constraints": [
-        "Compatibility with cable sizes and conductor materials",
-        "Voltage/current ratings and environmental/IP rating",
-        "Mechanical fit in the Siemens Designcenter assembly",
-        "Serviceability, strain relief and labeling"
+        "M12 EFS wiring according to Victron manual",
+        "Maximum output current250mA; use isolation/relay or suitable input",
+        "EDS square-wave signal needs logic conditioning; do not drive coil directly from EDS"
       ],
-      "notes": "Final MPN selection follows the verified cable and enclosure design."
-    },
-    {
-      "selection_id": "EXT-PE-001",
-      "category": "protective_earth_bonding",
-      "status": "CANDIDATE_ONLY_HOLD",
-      "required_for": [
-        "Cabinet protective-earth and bonding architecture"
-      ],
-      "selection_constraints": [
-        "PE conductor sizing from fault study and applicable code",
-        "PE bar and bonding kit compatible with enclosure",
-        "Keep PE distinct from DC negative and signal reference"
-      ],
-      "notes": "RHONA H07V-K 1.5 mm² se registra como producto candidato, sin preselección de sección PE. La sección PE se deriva por esquema, falla, tiempo y normativa."
-    },
-    {
-      "selection_id": "EXT-BAT-DISC-001",
-      "category": "battery_dc_isolator",
-      "status": "CANDIDATE_SELECTED_HOLD",
-      "required_for": [
-        "Battery branch between BESS and DC bus/inverter"
-      ],
-      "selection_constraints": [
-        "DC utilization category, isolation function and switching duty declared by exact manufacturer MPN",
-        "Rated voltage covers maximum battery operating/charge voltage",
-        "Current rating covers the maximum charge/discharge branch envelope under the actual topology",
-        "Pole arrangement follows the verified battery negative/common-ground architecture",
-        "A combined fuse-switch assembly is accepted only if certified for both functions"
-      ],
-      "notes": "Offgridtec 8-01-014820, 2P, 100 A a 12 V, 500 A/10 s, M8. Verificar maniobra DC y montaje."
-    },
-    {
-      "selection_id": "EXT-PV-CABLE-CONN-001",
-      "category": "pv_dc_cable_and_connectors",
-      "status": "NOT_SELECTED",
-      "required_for": [
-        "PV module/string to MPPT"
-      ],
-      "selection_constraints": [
-        "Ampacity from the applicable table and actual insulation, installation method, grouping and site temperature",
-        "Voltage drop from the actual one-way length and return path",
-        "Short-circuit thermal withstand and protective-device coordination",
-        "Connector pair is OEM-compatible or explicitly certified as a mating pair",
-        "Rated voltage/current, conductor range, IP and environmental suitability match installation"
-      ],
-      "notes": "NotebookLM example: 6 mm² Cu, 10 m one-way, 8.71 A, 50 °C gives approximately 0.559 V / 2.95% using the stated resistivity model. Verify the applicable regulatory voltage-drop scope and actual run before declaring a violation."
-    },
-    {
-      "selection_id": "EXT-AC-DIST-001",
-      "category": "ac_distribution_and_branch_materials",
-      "status": "PARTIALLY_SELECTED_HOLD",
-      "required_for": [
-        "Inverter output to individual AC load branches"
-      ],
-      "selection_constraints": [
-        "Exact inverter output V/f/phase/neutral and grounding instructions verified for the selected MPN/manual revision",
-        "Load inventory, PF, continuous demand and starting events defined per circuit",
-        "Ampacity, voltage drop and fault withstand calculated for each branch and installation",
-        "Protection curves, minimum/maximum fault current and breaking capacity coordinated",
-        "RCD/IMD/SPD applicability follows source topology and installation rules"
-      ],
-      "notes": "Se incorporan tablero RHONA/SOLERA 8 módulos, cable Miguelez H07V-K 1.5 mm² azul/marrón y breaker Schneider A9F84206 2P-6 A curva C como preselecciones. EPEVER IP500-12-Plus da como referencia AC/2P-6 A y cable 1 mm²/18 AWG; falta comprobar sufijo del inversor, longitud/instalación, caída y sobre todo desconexión por falla con la corriente limitada del inversor."
-    },
-    {
-      "selection_id": "EXT-EARTH-001",
-      "category": "earthing_electrode_and_test_accessories",
-      "status": "NOT_SELECTED",
-      "required_for": [
-        "Protective-earth network under the selected earthing arrangement"
-      ],
-      "selection_constraints": [
-        "Earthing arrangement and applicable CNE/IEC requirements identified first",
-        "Soil resistivity and electrode geometry/material/corrosion suitability documented",
-        "Measured earth resistance/loop impedance includes method, test point, instrument and report",
-        "PE continuity, bonding and automatic-disconnection or insulation-monitoring measures verified",
-        "Connection hardware compatible with conductor/electrode materials"
-      ],
-      "notes": "CNE-U 060-712 sets a maximum 25 Ω for electrode resistance; the protective measure must also satisfy touch-voltage and disconnection requirements. Dimensions alone do not prove RA."
+      "notes": "Not CAN/Modbus. Not required for basic standalone battery/MPPT/inverter operation; reserve as separate control/monitoring integration."
     }
   ],
   "engineering_gates": {
@@ -3171,17 +3128,18 @@
   },
   "material_selection_notes": {
     "pv_branch": "RHONA H1Z2Z2-K 6 mm², 292028 rojo + 292029 negro, preselección documental. Cerrar longitud, condiciones de instalación, ampacidad corregida y caída de tensión antes de liberar.",
-    "battery_branch": "Nexans H1Z2Z2-K16mm²,ampacidad catálogo132A, Rdc1.24Ω/km; Cembre CCS16-M6 lado inversor y CCS16-M8 lado batería. Ruta <3m, conductores positivo/negativo por separado en aire; fusible100A ClassT y MCB2P63A de referencia EPEVER.",
-    "fast_acting_fuse": "Eaton Bussmann TJN100 Class T very fast-acting,100A,160VDC,20kAIC + T30100-1CR 1P,61–100A,300VAC/DC. Corriente DC de diseño a500W,11.2V,η89.5%=49.9A; ratio fusible/input=2.00×, dentro del intervalo OEM 2–2.5×. Montar en lado positivo batería a≤150mm.",
-    "bms": "Victron Lithium SuperPack NG 12.8V/100Ah BAT512110740 integra protecciones BMS; corriente recomendada de carga30A (máx100A), recomendada de descarga50A (máx200A), cortocircuito máximo4.1kA, carga14.0V/float13.5V. El XTRA2210N se limita a20A y el IP500-12-Plus a500W; la corriente de operación DC a batería11.2V calculada es49.9A.",
+    "battery_branch": "Nexans H1Z2Z2-K16mm²,ampacity132A and Rdc1.24Ω/km at20°C; Cembre CCS16-M6 at inverter and CCS16-M8 at battery. Positive/negative separately routed,0.5m one-way maximum for this bench; Eaton TJN100/TM30100-1CR,Schneider C60H-DC2P63A and 100A battery disconnect. Battery M8 torque14Nm.",
+    "fast_acting_fuse": "Eaton TJN100 Class T very-fast-acting,100A,160VDC,20kAIC + current catalogue holder TM30100-1CR,Class T,61–100A,300VAC/160VDC. The old T30100-1CR is obsolete. Design DC current at inverter full output and battery end voltage=49.9A; fuse ratio=2.00×. OEM asks fast-acting,2–2.5× and ≤150mm from battery. Install in positive battery line.",
+    "bms": "Victron Lithium SuperPack NG BAT512110740 integrates BMS: charge30A recommended/100A max; discharge50A recommended/200A max; 4.1kA max short-circuit;14.0V charge/13.5V float;11.2V end-of-discharge. XTRA2210N 20A charge output is below recommended30A. EFS is M12 external status/control signal up to250mA, not CAN or Modbus; reserve for future external interlock/diagnostics.",
     "battery_disconnect": "Offgridtec 8-01-014820: 2P, 100 A a 12 V, 500 A/10 s a 12 V, M8. Es aislamiento, no sobrecorriente.",
-    "busbars": "Blue Sea 2301: 150 A DC, 48 V, 10 terminales; cantidad dos para positivo/negativo. Rating de cortocircuito del conjunto no disponible.",
-    "earth": "LAPP H07V-K 1G4mm² verde/amarillo, SKU4520003X; sección4mm² cumple el mínimo OEM IPower-Plus. Mantener PE separado y continuo; no crear unión N–PE en IPower-Plus.",
+    "busbars": "Two Blue Sea PN2300,150A DC,48V,10 terminals,2×1/4-inch studs, supplied clear polycarbonate cover; positive and negative separately covered. Torque studs60in-lb and screw terminals15in-lb.",
+    "earth": "LAPP H07V-K 1×4mm² GNYE, article4520003; meets EPEVER protective-earth minimum4mm². Connect inverter chassis PE to bench protective-earth point; keep AC neutral floating relative to PE.",
     "terminal": "EPEVER recomienda RNB8-6S para el tramo batería; obtener ficha dimensional y confirmar diámetro de borne y matriz de crimpado.",
     "ac_branch": "EPEVER IP500-12-Plus table: AC cable 1 mm²/18 AWG and AC/2P-6 A. Candidate purchasable product family: Miguelez H07V-K 1.5 mm² (blue/brown) and Schneider A9F84206 C6 2P. The 1.5 mm² conductor is a catalogue alternative, not the OEM table size; MCB is HOLD until current-limited inverter fault behavior and trip times are verified.",
-    "mppt": "XTRA2210N tiene dos límites distintos: potencia nominal/máxima de entrada FV260W/12V y520W/24V (EPEVER datasheet), y máxima potencia recomendada de placa del arreglo390W/12V y780W/24V (manual §2.2, 1.5×rated charge). Para 1S1P165W se cumplen ambos. Isc máxima admisible20A; Voc100V a Tmin,92V a25°C; MPP de batería+2V a72V. Configurar tensión nominal12V manualmente para batería de litio.",
-    "ac_output": "EPEVER IPower-Plus V3.4 prohíbe unir el polo N de la salida AC con PE. El banco mantiene salida flotante N/PE sin unión; PE de carcasa al conductor protector de 4mm².",
-    "pv_disconnect": "IMO SI32-PEL64R-2, 2 polos, DC-PV1, rating32A a600V,23A a800V,13A a1000V; string Isc9.15A y Voc22.35V a STC. Bloqueable, IP66/67."
+    "mppt": "XTRA2210N has rated charge power and maximum input power260W/12V,520W/24V; max recommended PV array nameplate390W/12V,780W/24V (manual §2.2,1.5×); Isc limit20A; Voc92V at25°C/100V at minimum ambient; MPPT range battery+2V to72V. At1S1P,165Wp is within all limits. Manual set12V, LFP custom14.0V/13.5V, zero temperature compensation.",
+    "ac_output": "EPEVER IPower-Plus V3.4 prohibits bonding AC output N to PE. Selected 2P6A AC MCB and1.5mm² L/N cable for the100W/220V test branch. Output N remains unbonded; the chassis PE connects to protective earth.",
+    "pv_disconnect": "IMO SI32-PEL64R-2, 2 polos, DC-PV1, rating32A a600V,23A a800V,13A a1000V; string Isc9.15A y Voc22.35V a STC. Bloqueable, IP66/67.",
+    "procurement": "Approval confirms exact technical selection and source traceability, not price/stock. Eaton T30100-1CR was removed from the BOM because it is obsolete; current replacement TM30100-1CR is specified. Confirm local Peru stock, cable cut lengths and import lead times before ordering."
   },
   "rejected_assets": [
     {
@@ -3191,9 +3149,9 @@
     }
   ],
   "engineering_approval_register": {
-    "approval_id": "ENG-NG-DEMO-165-REV-A",
-    "revision": "A",
-    "scope": "Controlled indoor/covered electrical bench experiment; one PV module in 1S1P; 12 V battery bus; 220 V single-phase AC output; 100 W Philips resistive test load.",
+    "approval_id": "ENG-NG-DEMO-165-REV-B",
+    "revision": "B",
+    "scope": "Approved equipment schedule for the NG-DEMO-165 controlled electrical bench: one CSUN165-36M PV module (1S1P), EPEVER XTRA2210N-XDS2, Victron SuperPack NG 12.8V/100Ah, EPEVER IP500-12-Plus, 220V single-phase AC and 100W resistive reference load.",
     "system_configuration": {
       "pv_array": "1 × CSUN165-36M, 165 Wp, 1S1P",
       "mppt": "EPEVER XTRA2210N-XDS2, 20 A, 12 V lithium user profile",
@@ -3252,7 +3210,8 @@
           2,
           2.5
         ],
-        "status": "PASS"
+        "status": "PASS",
+        "basis": "500W/(11.2V×0.895)=49.9A; TJN100 100A/49.9A=2.00×; EPEVER IPower-Plus V3.4 §6.3, battery connection."
       },
       "battery_cable_ampacity_a": {
         "cable_section_mm2": 16,
@@ -3350,10 +3309,12 @@
       "ac_neutral_to_pe_bond": "PROHIBITED; leave output N floating relative to PE per IPower-Plus manual",
       "pv_configuration": "1S1P only; module Voc corrected/operating and Vmp under hottest measured cell condition must remain inside MPPT limits. No parallel strings.",
       "battery_to_inverter_cable_length_m": "≤0.5 m one-way; manual OEM maximum cable length <3 m",
-      "battery_fuse_distance_mm": "100 mm planned layout; OEM maximum150 mm",
+      "battery_fuse_distance_mm": "≤150 mm from battery positive terminal; OEM requirement",
       "battery_fuse_placement": "positive battery conductor, immediately at battery",
       "battery_cable_installation": "16 mm² positive and negative conductors routed separately in free air, maximum0.5m one-way; 132A catalogue ampacity at specified free-air condition, apply derating if route/ambient changes.",
-      "pv_operating_temperature": "controlled bench test at STC reference/25°C; do not extrapolate this approval to hot rooftop operation without module temperature coefficients"
+      "pv_operating_temperature": "controlled bench test at STC reference/25°C; do not extrapolate this approval to hot rooftop operation without module temperature coefficients",
+      "mppt_temperature_compensation": "0 mV/°C for LiFePO4",
+      "battery_efs": "M12 EFS reserved; no CAN/Modbus interface exists on BAT512110740. External ECS/EDS logic is outside this power-only BOM."
     },
     "scope_exclusions": [
       "Embedded controller, PCB, firmware, electronics measurement architecture and communications are outside this electrical power design.",
@@ -3361,27 +3322,27 @@
       "The 100 W lamp is a test load, not the product's assumed demand profile."
     ],
     "approval_decision": "APPROVED_FOR_CONTROLLED_BENCH_TEST",
-    "reviewed_basis": "OEM datasheets/manuals cross-checked against the exact selected MPNs, deterministic electrical calculations, and rated limits of all power components.",
-    "reviewer_note": "Approved engineering equipment schedule and wiring design for the NG-DEMO-165 controlled bench experiment. The approved operating envelope is 1S1P/165Wp, 12V DC, 220V single-phase AC and 100W reference load.",
+    "reviewed_basis": "Exact MPN manufacturer's datasheets/manuals, current catalogue status, rating comparison and deterministic DC/AC checks. Asset approval covers equipment selection and controlled-bench design envelope.",
+    "reviewer_note": "Approved for the stated controlled bench configuration. As-built torque, protective-earth continuity, polarity, cable routing, fuse placement and functional test are commissioning controls; this approval is not an as-built inspection certificate.",
     "approved_assets": [
       "PV-MOD-001",
       "MPPT-001",
       "BESS-001",
       "INV-001",
+      "MTR-AC-001",
+      "LOAD-AC-001",
       "PV-CABLE-PAIR-001",
-      "PV-DISC-001",
       "BATT-CABLE-001",
       "BAT-FUSE-001",
       "BAT-MCB-001",
       "BAT-DISC-001",
       "DC-BUSBAR-001",
-      "PE-CABLE-001",
-      "TERM-RNB8-6S-001",
       "AC-BOARD-001",
+      "TERM-RNB8-6S-001",
       "AC-CABLE-PAIR-001",
       "AC-MCB-001",
-      "MTR-AC-001",
-      "LOAD-AC-001"
+      "PE-CABLE-001",
+      "PV-DISC-001"
     ]
   }
 }
