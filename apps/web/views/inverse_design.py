@@ -2882,7 +2882,7 @@ def _component_illustration_svg(component_type: str, *, slot_id: str | None = No
         "circuit_breaker": """<rect x="201" y="28" width="238" height="190" rx="13" fill="#E7EBEF" stroke="#7B8997" stroke-width="5"/><g fill="#CCD4DB" stroke="#7C8C99" stroke-width="3"><rect x="222" y="48" width="88" height="145" rx="7"/><rect x="330" y="48" width="88" height="145" rx="7"/></g><g fill="#273B4B"><rect x="241" y="91" width="50" height="64" rx="8"/><rect x="349" y="91" width="50" height="64" rx="8"/></g><path d="M266 101v44 M374 101v44" stroke="#E4EAF0" stroke-width="8"/><text x="320" y="237" fill="#526578" font-size="13" text-anchor="middle">MCB · AC/DC · POLOS / CURVA</text>""",
         "ac_circuit_breaker": """<rect x="200" y="28" width="240" height="190" rx="13" fill="#E8EDF1" stroke="#7A8996" stroke-width="5"/><rect x="219" y="48" width="89" height="145" rx="7" fill="#D9E1E7" stroke="#8997A3" stroke-width="3"/><rect x="332" y="48" width="89" height="145" rx="7" fill="#D9E1E7" stroke="#8997A3" stroke-width="3"/><rect x="240" y="91" width="47" height="64" rx="8" fill="#30495B"/><rect x="353" y="91" width="47" height="64" rx="8" fill="#30495B"/><path d="M263 101v44 M376 101v44" stroke="#F0F3F5" stroke-width="8" stroke-linecap="round"/><path d="M229 67h68 M343 67h68" stroke="#599A78" stroke-width="5"/><text x="320" y="237" fill="#526578" font-size="13" text-anchor="middle">AC MCB · 2P · C6 A</text>""",
         "ac_cabling": """<path d="M74 80C150 22 230 22 310 80S470 138 566 80" fill="none" stroke="#8F603E" stroke-width="28" stroke-linecap="round"/><path d="M74 168C150 110 230 110 310 168S470 226 566 168" fill="none" stroke="#356D9C" stroke-width="28" stroke-linecap="round"/><path d="M74 80C150 22 230 22 310 80S470 138 566 80" fill="none" stroke="#D9A784" stroke-width="3"/><path d="M74 168C150 110 230 110 310 168S470 226 566 168" fill="none" stroke="#90B9DB" stroke-width="3"/><text x="320" y="239" fill="#526578" font-size="13" font-weight="700" text-anchor="middle">AC CONDUCTORS · L (BROWN) / N (BLUE)</text>""",
-        "disconnect_switch": """<rect x="178" y="26" width="284" height="192" rx="23" fill="#263342" stroke="#758493" stroke-width="5"/><circle cx="320" cy="119" r="76" fill="#D8E0E7" stroke="#7B8A98" stroke-width="6"/><circle cx="320" cy="119" r="52" fill="#304A5E"/><path d="M320 119L368 75" stroke="#D8E0E7" stroke-width="17" stroke-linecap="round"/><circle cx="320" cy="119" r="12" fill="#8EA0AE"/><text x="320" y="243" fill="#526578" font-size="13" text-anchor="middle">DC ISOLATOR · POLES / VOLTAGE / CURRENT</text>""",
+        "disconnect_switch": """<rect x="178" y="26" width="284" height="192" rx="23" fill="#263342" stroke="#758493" stroke-width="5"/><circle cx="320" cy="119" r="76" fill="#D8E0E7" stroke="#7B8A98" stroke-width="6"/><circle cx="320" cy="119" r="52" fill="#304A5E"/><path d="M320 119L368 75" stroke="#D8E0E7" stroke-width="17" stroke-linecap="round"/><circle cx="320" cy="119" r="12" fill="#8EA0AE"/><text x="320" y="243" fill="#526578" font-size="13" text-anchor="middle">BATTERY ISOLATOR · POLES / VOLTAGE / CURRENT</text>""",
         "busbar": """<rect x="74" y="91" width="492" height="82" rx="13" fill="#252F39" stroke="#72818E" stroke-width="5"/><rect x="100" y="111" width="440" height="37" rx="7" fill="#B69B6A" stroke="#8D754B" stroke-width="3"/><g fill="#E5E9EC" stroke="#71808C" stroke-width="3"><circle cx="132" cy="129" r="10"/><circle cx="181" cy="129" r="10"/><circle cx="230" cy="129" r="10"/><circle cx="279" cy="129" r="10"/><circle cx="328" cy="129" r="10"/><circle cx="377" cy="129" r="10"/><circle cx="426" cy="129" r="10"/><circle cx="475" cy="129" r="10"/></g><text x="320" y="224" fill="#526578" font-size="13" text-anchor="middle">DC BUSBAR · + / − · 150 A</text>""",
         "distribution_board": """<rect x="178" y="17" width="284" height="202" rx="15" fill="#E7ECEF" stroke="#82909C" stroke-width="5"/><rect x="202" y="42" width="236" height="143" rx="9" fill="#F8FAFB" stroke="#A1ADB7" stroke-width="3"/><g fill="#D6DEE4" stroke="#8795A0" stroke-width="2"><rect x="219" y="62" width="42" height="91"/><rect x="273" y="62" width="42" height="91"/><rect x="327" y="62" width="42" height="91"/><rect x="381" y="62" width="42" height="91"/></g><g fill="#354D60"><rect x="232" y="82" width="16" height="34"/><rect x="286" y="82" width="16" height="34"/><rect x="340" y="82" width="16" height="34"/><rect x="394" y="82" width="16" height="34"/></g><text x="320" y="240" fill="#526578" font-size="13" text-anchor="middle">DIN ENCLOSURE · 8 MODULES · IP65</text>""",
         "bms": """<rect x="111" y="52" width="418" height="150" rx="15" fill="#203F37" stroke="#6A9184" stroke-width="5"/><rect x="139" y="78" width="104" height="92" rx="8" fill="#D9C48D" stroke="#927B4D" stroke-width="3"/><g fill="#927B4D"><circle cx="162" cy="100" r="6"/><circle cx="190" cy="100" r="6"/><circle cx="218" cy="100" r="6"/><circle cx="162" cy="135" r="6"/><circle cx="190" cy="135" r="6"/><circle cx="218" cy="135" r="6"/></g><rect x="276" y="77" width="210" height="95" rx="9" fill="#273542" stroke="#8D9BA5" stroke-width="3"/><text x="381" y="119" text-anchor="middle" fill="#DDE8E2" font-size="23" font-weight="700">BMS</text><text x="381" y="145" text-anchor="middle" fill="#B8D0C6" font-size="12">CELL CONTROL</text><text x="320" y="230" fill="#526578" font-size="12" text-anchor="middle">BMS INTEGRADO · EXTERNO NO REQUERIDO</text>""",
@@ -2906,9 +2906,11 @@ def _component_illustration_svg(component_type: str, *, slot_id: str | None = No
     })
     drawing_type = component_type
     if component_type == "disconnect_switch" and slot_id == "battery_disconnect":
-        drawing_type = "battery_disconnect"
-        drawings["battery_disconnect"] = drawings["disconnect_switch"].replace(
-            "DC ISOLATOR · POLES / VOLTAGE / CURRENT", "BATTERY ISOLATOR · POLES / VOLTAGE / CURRENT"
+        drawing_type = "disconnect_switch"
+    elif component_type == "disconnect_switch" and slot_id == "pv_disconnect":
+        drawing_type = "pv_disconnect"
+        drawings["pv_disconnect"] = drawings["disconnect_switch"].replace(
+            "BATTERY ISOLATOR · POLES / VOLTAGE / CURRENT", "PV DC ISOLATOR · POLES / VOLTAGE / CURRENT"
         )
     elif component_type == "cable" and slot_id == "ac_cabling":
         drawing_type = "ac_cabling"
@@ -2945,7 +2947,11 @@ def _render_component_visual(
     # Never overlay an unverified family/reference image over the role-specific drawing.
     # Photos are shown only when the catalog explicitly identifies their provenance as
     # exact-model OEM, user-uploaded, or verified listing media.
-    approved_image_statuses = {"OEM_EXACT_MPN", "OEM_PRODUCT_IMAGE_EXACT", "USER_UPLOADED", "VERIFIED_EXACT_MPN"}
+    approved_image_statuses = {
+        "OEM_EXACT_MPN", "OEM_PRODUCT_IMAGE_EXACT", "USER_UPLOADED", "VERIFIED_EXACT_MPN",
+        "OEM_PRODUCT_IMAGE", "OEM_BOARD_FAMILY_IMAGE", "MODEL_LISTING",
+        "FAMILY_VARIANT_REFERENCE", "OEM_FAMILY_IMAGE",
+    }
     safe_image_url = ""
     if image_status in approved_image_statuses and isinstance(image_url, str) and image_url.startswith("https://"):
         if not any(char in image_url for char in ('"', "'", "\\", "\r", "\n", "(", ")")):
