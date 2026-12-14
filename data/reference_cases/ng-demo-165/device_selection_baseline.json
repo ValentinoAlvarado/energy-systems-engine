@@ -8,7 +8,8 @@
     "topology": "off_grid",
     "pv_module_nominal_power_w": 165,
     "battery_nominal_voltage_v": 12.8,
-    "battery_nominal_capacity_ah": 100
+    "battery_nominal_capacity_ah": 100,
+    "load_profile_policy": "La potencia y el perfil de cargas son entradas del escenario/experimento de la startup, no constantes del producto. La carga Philips de 100 W es solo la carga patrón del experimento NG-DEMO-165; no fija el dimensionamiento de futuras aplicaciones y no se presupone 2 kW."
   },
   "selected_assets": [
     {
@@ -363,6 +364,66 @@
             "note": "Con batería de litio, la tensión de sistema debe configurarse manualmente.",
             "reviewed_by_engineering": false
           }
+        },
+        {
+          "name": "pv_input_current_max_a",
+          "value": 20,
+          "unit": "A",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_location": "§2.3 Wire Size, table 'Max. PV input current', row XTRA2206N / XTRA2210N; p. 8.",
+            "note": "Límite máximo continuo de corriente de entrada FV para XTRA2210N. El rating transitorio de 25 A durante 1 s se conserva como atributo separado y no lo sustituye.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pv_array_power_max_at_12v_w",
+          "value": 390,
+          "unit": "W",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_location": "§2.2 PV Array Requirements, table 'Recommended maximum power of PV array', row XTRA2210N: 390 W/12 V; p. 5.",
+            "note": "Máxima potencia recomendada del arreglo FV para sistema nominal de 12 V; no confundir con potencia nominal de carga.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pv_array_power_max_at_24v_w",
+          "value": 780,
+          "unit": "W",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_location": "§2.2 PV Array Requirements, table 'Recommended maximum power of PV array', row XTRA2210N: 780 W/24 V; p. 5.",
+            "note": "Máxima potencia recomendada del arreglo FV para sistema nominal de 24 V; no confundir con potencia nominal de carga.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pv_rated_charge_power_max_at_12v_w",
+          "value": 260,
+          "unit": "W",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_location": "§2.2 PV Array Requirements, table 'Recommended maximum power of PV array', row XTRA2210N: rated charge power 260 W/12 V; p. 5.",
+            "note": "Potencia nominal de carga del controlador a 12 V. La potencia máxima recomendada del arreglo es 390 W.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "pv_rated_charge_power_max_at_24v_w",
+          "value": 520,
+          "unit": "W",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_location": "§2.2 PV Array Requirements, table 'Recommended maximum power of PV array', row XTRA2210N: rated charge power 520 W/24 V; p. 5.",
+            "note": "Potencia nominal de carga del controlador a 24 V. La potencia máxima recomendada del arreglo es 780 W.",
+            "reviewed_by_engineering": false
+          }
         }
       ],
       "connectivity_profiles": [
@@ -639,6 +700,18 @@
             "source_url": "https://www.epever.com/wp-content/uploads/2021/05/EPEVER-Datasheet_IPower-Plus-220v-1.pdf",
             "source_location": "Technical Specifications → Output voltage, 220 VAC ±3%; 230 VAC −7%/+3%.",
             "note": "Opciones nominales; conservar tolerancias de la ficha.",
+            "reviewed_by_engineering": false
+          }
+        },
+        {
+          "name": "protective_ground_min_section_mm2",
+          "value": 4,
+          "unit": "mm²",
+          "verification_status": "VERIFIED_FROM_SOURCE",
+          "provenance": {
+            "source_url": "https://www.epever.com/upload/file/1811/XTRA-SMS-EL-V1.3.pdf",
+            "source_location": "IPower-Plus User Manual V3.4, Safety Instructions: protective grounding wire cross-section not less than 4 mm²; printed p. 2.",
+            "note": "Requisito mínimo OEM para el conductor de tierra de protección del equipo. No sustituye el dimensionamiento adicional conforme al esquema de tierra y a la corriente/tiempo de defecto.",
             "reviewed_by_engineering": false
           }
         }
@@ -1644,7 +1717,7 @@
       "procurement_status": "RHONA_PERU_PRODUCT_ON_REQUEST",
       "supplier_source_url": "https://rhona.pe/producto/294/cable-h07v-k.html",
       "manufacturer_source_url": "https://rhona.pe/producto/294/cable-h07v-k.html",
-      "notes": "Candidato comercial verde/amarillo H07V-K 1.5 mm²; NO preseleccionado como sección PE definitiva. La sección PE se debe obtener del esquema de tierra, corriente/tiempo de defecto, protección y norma aplicable. La ficha RHONA señala producto a pedido.",
+      "notes": "Candidato comercial de 1.5 mm²; NO compatible con el mínimo OEM de 4 mm² del EPEVER IPower-Plus Manual V3.4 para el conductor de tierra de protección. No usar en este caso como PE. Se requiere seleccionar otra sección y dimensionarla además por esquema de tierra, corriente/tiempo de defecto y norma aplicable.",
       "visual": {
         "image_url": null,
         "image_status": "CATEGORY_VECTOR_EXACT_MATERIAL",
@@ -2591,8 +2664,9 @@
     "bms": "LiTech LP12100GB001 integra BMS y la ficha enumera CANBus/Modbus RS-485/232/UART/Bluetooth. El rol de BMS externo queda como no requerido; el protocolo/pinout/mapa de registros de la unidad física sigue en HOLD.",
     "battery_disconnect": "Offgridtec 8-01-014820: 2P, 100 A a 12 V, 500 A/10 s a 12 V, M8. Es aislamiento, no sobrecorriente.",
     "busbars": "Blue Sea 2301: 150 A DC, 48 V, 10 terminales; cantidad dos para positivo/negativo. Rating de cortocircuito del conjunto no disponible.",
-    "earth": "H07V-K 1.5 mm² es solo candidato de catálogo y no se preselecciona como PE final. La sección requiere cálculo del sistema de protección.",
+    "earth": "El H07V-K 1.5 mm² RHONA (SKU 290905) es un candidato comercial y no se debe usar como PE para el EPEVER IP500-12-Plus: el manual V3.4 requiere sección mínima 4 mm² para el conductor de protección. Seleccionar una sección ≥4 mm² y verificar además el cálculo PE por esquema, corriente/tiempo de falla, terminales y norma aplicable.",
     "terminal": "EPEVER recomienda RNB8-6S para el tramo batería; obtener ficha dimensional y confirmar diámetro de borne y matriz de crimpado.",
-    "ac_branch": "EPEVER IP500-12-Plus table: AC cable 1 mm²/18 AWG and AC/2P-6 A. Candidate purchasable product family: Miguelez H07V-K 1.5 mm² (blue/brown) and Schneider A9F84206 C6 2P. The 1.5 mm² conductor is a catalogue alternative, not the OEM table size; MCB is HOLD until current-limited inverter fault behavior and trip times are verified."
+    "ac_branch": "EPEVER IP500-12-Plus table: AC cable 1 mm²/18 AWG and AC/2P-6 A. Candidate purchasable product family: Miguelez H07V-K 1.5 mm² (blue/brown) and Schneider A9F84206 C6 2P. The 1.5 mm² conductor is a catalogue alternative, not the OEM table size; MCB is HOLD until current-limited inverter fault behavior and trip times are verified.",
+    "mppt": "EPEVER XTRA-N manual V1.3: XTRA2210N admite 20 A de corriente máxima de entrada FV; potencia nominal de carga 260 W/12 V o 520 W/24 V; potencia máxima recomendada del arreglo 390 W/12 V o 780 W/24 V. La ficha del modelo mantiene la verificación de la revisión física XDS2 pendiente; no confundir la corriente transitoria 25 A/1 s con Isc admisible."
   }
 }
