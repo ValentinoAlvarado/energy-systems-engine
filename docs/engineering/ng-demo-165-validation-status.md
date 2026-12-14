@@ -23,7 +23,7 @@ NG-DEMO-165 es un caso de experimentación de una startup, no el tamaño obligat
 | Inversor EPEVER IP500-12-Plus | 500 W continuo; 1000 W durante 5 s; entrada DC 10.8–16.0 V | El rating es el límite del caso de referencia, no de toda la aplicación. La demanda de cada escenario se compara contra este rating y su derating; la coordinación de surge requiere eficiencia/curva temporal e I_BMS(t). |
 | Carga Philips experimental | 100 W, 220 V, monofásica asumida | Carga patrón de prueba; no constituye perfil final ni tamaño obligatorio de la aplicación. |
 | Cable batería | Nexans H1Z2Z2-K, 10 mm² / 7 AWG | Coincide con la recomendación de sección de EPEVER para IP500-12-Plus. La longitud, ruta, instalación, ampacidad corregida, caída y coordinación de falla aún no están evaluadas. |
-| Fusible batería | Blue Sea MRBF 100 A + portafusible 5191 | HOLD: no está demostrada la característica fast-acting, falta medir distancia ≤150 mm, contrastar calibre con corriente nominal de entrada del inversor y coordinar curva/I²t/Ik con BMS y conductor. |
+| Fusible batería | Blue Sea MRBF 100 A + portafusible 5191 | HOLD: no está demostrada la característica fast-acting, falta medir distancia ≤150 mm, demostrar que el calibre es 2.0–2.5× la corriente nominal de entrada OEM y coordinar curva/I²t/Ik con BMS y conductor. |
 | Conductor PE candidato | RHONA H07V-K 1.5 mm² | No apto para este inversor: el manual EPEVER IPower-Plus V3.4 indica una sección de conductor de protección no inferior a 4 mm². El cálculo PE de la instalación puede exigir una sección mayor. |
 
 Fuentes OEM registradas en la línea base:
@@ -33,7 +33,7 @@ Fuentes OEM registradas en la línea base:
 
 ## Restricciones OEM específicas del inversor
 
-El manual EPEVER IPower-Plus V3.4 exige protección de actuación rápida en el lado de batería y limita a 150 mm la distancia entre fusible y batería. El estado del MPN Blue Sea MRBF 5183 sigue en HOLD hasta verificar curva tiempo-corriente, calibre, I²t y coordinación con BMS/cable/Ik. El mismo manual prohíbe conectar a tierra el polo N de la salida AC en la serie IPower-Plus; se debe documentar e inspeccionar la condición N–PE. Si la aplicación requiere ese enlace, la documentación OEM indica usar IPower-Plus-B, no asumir que IP500-12-Plus lo admite.
+El manual EPEVER IPower-Plus V3.4 exige protección de actuación rápida en el lado de batería, limita a 150 mm la distancia entre fusible y batería y fija el calibre en 2.0–2.5× la corriente nominal de entrada del inversor. El estado del MPN Blue Sea MRBF 5183 sigue en HOLD hasta verificar curva tiempo-corriente, la corriente nominal de entrada OEM (para el múltiplo 2.0–2.5×), I²t y coordinación con BMS/cable/Ik. El mismo manual prohíbe conectar a tierra el polo N de la salida AC en la serie IPower-Plus; se debe documentar e inspeccionar la condición N–PE. Si la aplicación requiere ese enlace, la documentación OEM indica usar IPower-Plus-B, no asumir que IP500-12-Plus lo admite.
 
 ## Cierre de los estudios por circuito
 
