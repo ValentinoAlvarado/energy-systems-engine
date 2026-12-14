@@ -77,6 +77,40 @@ def _first_component(
     return None
 
 
+def _pv_array_nameplate_power(
+    selected_components: dict[str, dict[str, Any]],
+    values: dict[str, Any],
+) -> tuple[float | None, bool, str]:
+    """Compute STC nameplate array power from one selected module MPN and explicit Ns/Np."""
+    direct = _lookup("pv_array_nameplate_power_w", values, selected_components, {"pv_module"})
+    if direct.get("value") is not None:
+        value = _number(direct.get("value"))
+        return value, _verified(direct), "explicit pv_array_nameplate_power_w scenario value"
+    modules = [
+        item for item in selected_components.values()
+        if item.get("component_type_id") == "pv_module"
+    ]
+    if len(modules) != 1:
+        return None, False, "Select one uniform PV module MPN before calculating Ns×Np×Pmax."
+    module_power = _component_attribute(modules[0], "maximum_power_w")
+    ns_record = _lookup("series_module_count", values, selected_components)
+    np_record = _lookup("parallel_string_count", values, selected_components)
+    ns = _number(ns_record.get("value"))
+    np = _number(np_record.get("value"))
+    pmax = _number(module_power.get("value"))
+    if (
+        pmax is None or pmax <= 0
+        or ns is None or np is None
+        or not ns.is_integer() or not np.is_integer()
+        or ns < 1 or np < 1
+    ):
+        return None, False, "Requires a verified module Pmax and explicit positive integer Ns and Np."
+    evidence_ok = _verified(module_power)
+    return pmax * int(ns) * int(np), evidence_ok, (
+        f"Calculated from Pmax={pmax:g} W, Ns={int(ns)}, Np={int(np)}."
+    )
+
+
 def _aggregate_ac_load_power(
     selected_components: dict[str, dict[str, Any]],
     values: dict[str, Any],
@@ -497,77 +531,118 @@ def evaluate_system_engineering_readiness(
         )
 
         array_power = _lookup("pv_dc_power_estimate_w", values, selected_components, {"pv_module"})
+        array_nameplate_power, array_nameplate_evidence_ok, array_nameplate_basis = _pv_array_nameplate_power(
+            selected_components, values
+        )
         battery_nominal = _lookup("battery_voltage_nominal_v", values, selected_components, {"battery", "battery_rack"})
         battery_voltage = _number(battery_nominal.get("value"))
-        power_limit_id = (
-            "pv_array_power_max_at_24v_w" if battery_voltage is not None and battery_voltage >= 18.0
-            else "pv_array_power_max_at_12v_w" if battery_voltage is not None and battery_voltage > 0
-            else None
-        )
-        array_power_limit = _component_attribute(mppt, power_limit_id) if power_limit_id else {}
-        if array_power.get("value") is None or array_power_limit.get("value") is None:
+        voltage_suffix = "24v" if battery_voltage is not None and battery_voltage >= 18.0 else "12v" if battery_voltage is not None and battery_voltage > 0 else None
+
+        # OEM manuals distinguish recommended PV array nameplate power (up to 1.5×
+        # rated charge power) from maximum instantaneous PV input power.
+        array_limit_id = f"pv_array_power_max_at_{voltage_suffix}_w" if voltage_suffix else None
+        array_power_limit = _component_attribute(mppt, array_limit_id) if array_limit_id else {}
+        if array_nameplate_power is None or array_power_limit.get("value") is None:
             array_power_status = "HOLD"
-            array_power_message = "Falta la potencia DC del arreglo calculada para el escenario o el límite de potencia de arreglo MPPT para la tensión nominal de batería."
+            array_power_message = "Faltan Pmax OEM del módulo, Ns/Np explícitos o límite OEM de potencia de placa del arreglo."
         else:
-            available = _number(array_power.get("value"))
-            maximum = _number(array_power_limit.get("value"))
-            if available is None or maximum is None:
+            maximum_array = _number(array_power_limit.get("value"))
+            if maximum_array is None:
                 array_power_status = "HOLD"
-                array_power_message = "La potencia del arreglo o el límite de MPPT no es numérico."
-            elif available > maximum:
-                array_power_status = "FAIL" if _verified(array_power_limit) else "HOLD"
-                array_power_message = "La potencia FV calculada supera la potencia máxima de arreglo declarada para esta tensión de batería."
+                array_power_message = "El límite OEM de potencia máxima recomendada del arreglo no es numérico."
+            elif array_nameplate_power > maximum_array:
+                array_power_status = "FAIL" if _verified(array_power_limit) and array_nameplate_evidence_ok else "HOLD"
+                array_power_message = (
+                    f"Potencia de placa del arreglo {array_nameplate_power:g} W supera el máximo OEM recomendado "
+                    f"{maximum_array:g} W para el bus de batería."
+                )
             else:
-                array_power_status = "PASS" if _verified(array_power_limit) else "HOLD"
-                array_power_message = "La potencia FV calculada está dentro del límite máximo de arreglo declarado." if array_power_status == "PASS" else "La comparación numérica está dentro del límite, pendiente de revisión de la evidencia OEM y del punto operativo."
+                array_power_status = "PASS" if _verified(array_power_limit) and array_nameplate_evidence_ok else "HOLD"
+                array_power_message = (
+                    f"Potencia de placa {array_nameplate_power:g} W dentro del máximo OEM {maximum_array:g} W. "
+                    f"{array_nameplate_basis}"
+                )
         add(
             "MPPT-PV-ARRAY-POWER",
             "Conversión FV–DC",
-            "Potencia FV del escenario frente a potencia máxima de arreglo del MPPT",
+            "Potencia nominal de placa FV (Ns×Np×Pmax) frente al máximo recomendado de arreglo",
             array_power_status,
             array_power_message,
             severity="CRITICAL",
-            required_evidence="Potencia DC del arreglo para el escenario, tensión nominal de batería y límite de potencia máxima de arreglo para 12 V o 24 V de la variante exacta. No confundir con potencia nominal de carga del controlador.",
+            required_evidence="Pmax OEM revisado por MPN, Ns/Np explícitos y Max. PV Array Power del manual del MPPT para el bus de batería. No confundir con potencia instantánea máxima de entrada.",
         )
 
-        rated_charge_power_id = (
-            "pv_rated_charge_power_max_at_24v_w" if battery_voltage is not None and battery_voltage >= 18.0
-            else "pv_rated_charge_power_max_at_12v_w" if battery_voltage is not None and battery_voltage > 0
-            else None
+        input_power_limit_id = f"pv_input_power_max_at_{voltage_suffix}_w" if voltage_suffix else None
+        input_power_limit = _component_attribute(mppt, input_power_limit_id) if input_power_limit_id else {}
+        if array_power.get("value") is None or input_power_limit.get("value") is None:
+            input_power_status = "HOLD"
+            input_power_message = "Falta la potencia DC estimada del escenario o el límite OEM de potencia máxima instantánea de entrada FV."
+        else:
+            estimated_input = _number(array_power.get("value"))
+            maximum_input = _number(input_power_limit.get("value"))
+            if estimated_input is None or maximum_input is None:
+                input_power_status = "HOLD"
+                input_power_message = "La potencia DC estimada o el límite instantáneo del MPPT no es numérico."
+            elif estimated_input > maximum_input:
+                input_power_status = "WARNING" if _verified(input_power_limit) else "HOLD"
+                input_power_message = (
+                    f"El escenario estima {estimated_input:g} W frente a {maximum_input:g} W de potencia instantánea de entrada. "
+                    "El controlador limita potencia/corriente y puede recortar energía; verificar que la potencia nominal del arreglo "
+                    "permanezca dentro del máximo recomendado de placa."
+                    if input_power_status == "WARNING" else
+                    "La potencia estimada supera el límite instantáneo, pero la evidencia OEM no está revisada."
+                )
+            else:
+                input_power_status = "PASS" if _verified(input_power_limit) else "HOLD"
+                input_power_message = (
+                    f"Potencia instantánea estimada {estimated_input:g} W dentro del máximo de entrada {maximum_input:g} W."
+                    if input_power_status == "PASS" else
+                    "Comparación dentro del límite, pendiente de revisión OEM."
+                )
+        add(
+            "MPPT-PV-INPUT-POWER",
+            "Conversión FV–DC",
+            "Potencia DC instantánea estimada frente al máximo de entrada FV del MPPT",
+            input_power_status,
+            input_power_message,
+            severity="CRITICAL",
+            required_evidence="Potencia DC calculada para el escenario y Max. PV Input Power del MPPT a la tensión nominal de batería. Si se supera, cuantificar limitación/clipping; la potencia nominal del arreglo debe respetar el máximo recomendado del manual.",
         )
+
+        rated_charge_power_id = f"pv_rated_charge_power_max_at_{voltage_suffix}_w" if voltage_suffix else None
         rated_charge_power = _component_attribute(mppt, rated_charge_power_id) if rated_charge_power_id else {}
         if array_power.get("value") is None or rated_charge_power.get("value") is None:
             rated_charge_status = "HOLD"
-            rated_charge_message = "Falta la potencia DC del arreglo del escenario o la potencia nominal de carga MPPT para la tensión de batería."
+            rated_charge_message = "Falta la potencia DC estimada del escenario o la potencia nominal de carga MPPT."
         else:
             available = _number(array_power.get("value"))
             rated = _number(rated_charge_power.get("value"))
             if available is None or rated is None:
                 rated_charge_status = "HOLD"
-                rated_charge_message = "La potencia del arreglo o la potencia nominal de carga MPPT no es numérica."
+                rated_charge_message = "La potencia estimada o el rating nominal de carga no es numérico."
             elif available > rated:
                 rated_charge_status = "WARNING" if _verified(rated_charge_power) else "HOLD"
                 rated_charge_message = (
-                    f"El arreglo entrega {available:g} W frente a {rated:g} W de potencia nominal de carga; "
-                    "el MPPT limitará la carga a su potencia nominal. No es por sí solo un FAIL de potencia de arreglo."
+                    f"Potencia estimada {available:g} W > potencia nominal de carga {rated:g} W: el MPPT limita la carga "
+                    "al rating nominal; revisar energía recortada."
                     if rated_charge_status == "WARNING" else
-                    "La potencia estimada supera el rating nominal de carga, pero falta revisión de la fuente OEM."
+                    "La potencia supera el rating de carga y falta evidencia OEM revisada."
                 )
             else:
                 rated_charge_status = "PASS" if _verified(rated_charge_power) else "HOLD"
                 rated_charge_message = (
-                    "La potencia estimada del arreglo no supera la potencia nominal de carga MPPT."
+                    f"Potencia estimada {available:g} W dentro del rating nominal de carga {rated:g} W."
                     if rated_charge_status == "PASS" else
-                    "La comparación está por debajo del rating nominal, pero la evidencia OEM no ha sido revisada."
+                    "Comparación dentro del rating, pendiente de revisión OEM."
                 )
         add(
             "MPPT-RATED-CHARGE-POWER",
             "Conversión FV–DC",
-            "Potencia del arreglo frente a potencia nominal de carga MPPT",
+            "Potencia estimada frente a potencia nominal de carga MPPT",
             rated_charge_status,
             rated_charge_message,
             severity="MAJOR",
-            required_evidence="Potencia DC del arreglo en el escenario, tensión nominal de batería y potencia nominal de carga del MPPT exacto. Cuando el arreglo supera el rating de carga, cuantificar limitación/clipping y energía no capturada.",
+            required_evidence="Potencia DC del escenario y potencia nominal de carga del MPPT exacto. El oversizing de placa se comprueba por separado.",
         )
 
         charge_status = _equation_status(equations, "EQ-MPPT-002")
