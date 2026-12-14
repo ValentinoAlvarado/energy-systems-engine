@@ -75,8 +75,8 @@ def test_ng_demo_165_reference_ratings_are_numerically_coherent():
     assert pv["vmp_v"] * pv["imp_a"] == pytest.approx(165.0545)
     assert battery["nominal_voltage_v"] * battery["nominal_capacity_ah"] / 1000 == pytest.approx(1.28)
     assert mppt["pv_input_current_max_a"] == 20
-    assert mppt["pv_array_power_max_at_12v_w"] == 390
-    assert mppt["pv_array_power_max_at_24v_w"] == 780
+    assert mppt["pv_array_power_max_at_12v_w"] == 780
+    assert mppt["pv_array_power_max_at_24v_w"] == 1560
     assert mppt["pv_rated_charge_power_max_at_12v_w"] == 260
     assert mppt["pv_rated_charge_power_max_at_24v_w"] == 520
 
