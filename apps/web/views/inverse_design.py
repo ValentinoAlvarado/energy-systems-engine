@@ -820,6 +820,9 @@ def _seed_reference_case() -> tuple[int, int]:
                 "document_ids": [],
                 "record_status": "REGISTERED_UNVERIFIED",
                 "selection_status": asset.get("selection_status", "SELECTED"),
+                "engineering_approval_status": asset.get("engineering_approval_status"),
+                "engineering_approval_scope": asset.get("engineering_approval_scope"),
+                "engineering_approval_revision": asset.get("engineering_approval_revision"),
                 "oem_verification_status": asset.get("oem_verification_status"),
                 "procurement_status": asset.get("procurement_status"),
                 "supplier_source_url": asset.get("supplier_source_url"),
@@ -1032,7 +1035,7 @@ def _seed_reference_case() -> tuple[int, int]:
             st.session_state[widget_key] = component_id
         baseline_quantity = int(components[component_id].get("quantity", 1) or 1)
         if (
-            bom_seed_version < 2
+            bom_seed_version < 3
             and st.session_state.get(widget_key) == component_id
             and quantity_by_slot.get(slot_id) == 1
             and baseline_quantity > 1
@@ -1059,8 +1062,9 @@ def _seed_reference_case() -> tuple[int, int]:
         "name": "NG-DEMO-165",
         "country": project.get("country") or "Perú",
         "topology": project.get("topology") or "off_grid",
-    project["engineering_approval_register"] = baseline.get("engineering_approval_register", {})
-    project["engineering_approval_status"] = baseline.get("baseline_status")
+        "engineering_approval_register": baseline.get("engineering_approval_register", {}),
+        "engineering_approval_status": baseline.get("baseline_status"),
+        "engineering_approval_revision": baseline.get("engineering_approval_register", {}).get("revision"),
     })
     return added, existing
 
