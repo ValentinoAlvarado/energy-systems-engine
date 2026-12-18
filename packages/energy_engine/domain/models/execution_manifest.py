@@ -18,7 +18,14 @@ _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
 def canonical_json_bytes(payload: Any) -> bytes:
-    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+    serialized = json.dumps(
+        payload,
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        allow_nan=False,
+    )
+    return serialized.encode("utf-8")
 
 
 def sha256_json(payload: Any) -> str:
