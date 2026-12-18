@@ -113,7 +113,7 @@ La propuesta separa:
 - execution_fingerprint: identidad de los insumos y contexto de ejecución, independiente de timestamp e ID de corrida.
 - manifest_sha256: integridad del registro completo, incluyendo timestamp y artefactos de salida.
 
-El PR debe considerarse IN_PROGRESS hasta que GitHub Actions termine y se revisen los resultados.
+El workflow #550 ejecutó el nuevo test de manifest y la suite completa en Ubuntu/Python 3.13, Ubuntu/Python 3.14 y Windows/Python 3.13: 356 passed, 1 warning en cada plataforma; los tres jobs concluyeron success sobre el commit 08982451c1b89112c0ff29c36066004a1f334e3b. Después se añadieron únicamente este informe, el aviso documental del README y un cambio de formato no funcional en el serializador. El HEAD actual del PR es posterior a ese run y no se volvió a ejecutar la matriz sobre ese SHA exacto. El PR permanece draft y no está mergeado.
 
 ## 8. Decisiones requeridas
 
