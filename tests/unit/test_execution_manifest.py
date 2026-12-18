@@ -103,7 +103,7 @@ def test_artifact_rejects_path_traversal_and_invalid_digest():
             sha256="a" * 64,
             size_bytes=1,
         )
-    with pytest.raises(ValidationError, match="SHA-256"):
+    with pytest.raises(ValidationError, match="sha256"):
         ArtifactDigest(
             artifact_id="bad",
             relative_path="inputs/data.json",
