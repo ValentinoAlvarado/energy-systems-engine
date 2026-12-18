@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://energy-systems-engine.local/schemas/ng-demo-165-rev-b-fixture.schema.json",
+  "title": "NG-DEMO-165 ESE Rev.B Reference Fixture",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fixture_schema_version",
+    "fixture_id",
+    "case_id",
+    "revision",
+    "baseline_status",
+    "baseline_source",
+    "scope",
+    "selected_assets",
+    "reference_inputs",
+    "experiment",
+    "limitations"
+  ],
+  "properties": {
+    "fixture_schema_version": {
+      "const": "1.0.0"
+    },
+    "fixture_id": {
+      "type": "string"
+    },
+    "case_id": {
+      "const": "NG-DEMO-165"
+    },
+    "revision": {
+      "const": "ESE-Rev.B"
+    },
+    "baseline_status": {
+      "const": "ENGINEERING_APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    "baseline_source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "branch",
+        "path",
+        "git_blob_sha"
+      ]
+    },
+    "scope": {
+      "type": "object"
+    },
+    "selected_assets": {
+      "type": "array",
+      "minItems": 18,
+      "items": {
+        "type": "object",
+        "required": [
+          "asset_id",
+          "category",
+          "manufacturer",
+          "model",
+          "selection_status",
+          "engineering_approval_status"
+        ]
+      }
+    },
+    "reference_inputs": {
+      "type": "object"
+    },
+    "experiment": {
+      "type": "object",
+      "required": [
+        "experiment_id",
+        "run_id",
+        "scenario_id",
+        "status",
+        "load_schedule"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
