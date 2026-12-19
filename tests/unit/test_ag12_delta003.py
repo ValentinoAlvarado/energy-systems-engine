@@ -69,12 +69,21 @@ def test_fixture_has_rev_b_victron_baseline_and_18_selected_assets():
     fixture = _fixture()
     assert fixture["case_id"] == "NG-DEMO-165"
     assert fixture["revision"] == "ESE-Rev.B"
+    assert fixture["fixture_schema_version"] == "1.1.0"
     assert len(fixture["selected_assets"]) == 18
     by_id = {item["asset_id"]: item for item in fixture["selected_assets"]}
     assert by_id["BESS-001"]["mpn"] == "BAT512110740"
     assert by_id["BESS-001"]["manufacturer"] == "Victron Energy"
     assert not any(item["manufacturer"] == "LiTech" for item in fixture["selected_assets"])
     assert fixture["experiment"]["status"] == "PLANNED"
+
+
+def test_fixture_declares_plant_boundary_and_excludes_embedded_bom():
+    boundary = _fixture()["system_boundary"]
+    assert boundary["system_class"] == "EXPERIMENTAL_PLANT"
+    assert boundary["bom_domain"] == "BOM-A"
+    assert boundary["integration_peer"]["bom_domain"] == "BOM-B"
+    assert "controller PCB" in boundary["excludes"]
 
 
 def test_supported_reference_calculations_are_deterministic():
@@ -95,6 +104,8 @@ def test_adapter_preserves_identity_timestamp_quality_provenance_and_lineage():
     assert adapted.event_id == source.observation_id
     assert adapted.observation_id == source.observation_id
     assert adapted.system_id == source.system_id
+    assert adapted.system_context.system_class == "EXPERIMENTAL_PLANT"
+    assert adapted.system_context.bom_domain == "BOM-A"
     assert adapted.experiment_id == source.experiment_id
     assert adapted.run_id == source.run_id
     assert adapted.event_timestamp_utc == source.timestamp_utc
@@ -129,55 +140,12 @@ def test_adapter_supports_explicit_lineage_enrichment_without_id_rewrite():
     adapted = adapt_ese_observation(
         _observation(),
         system_context=_system_context(),
-        system_context=_system_context(),
         parent_observation_ids=["OBS-PARENT-A", "OBS-PARENT-B"],
         source_manifest_sha256="b" * 64,
     )
     assert adapted.observation_id == "OBS-00001"
     assert adapted.lineage.parent_observation_ids == ["OBS-PARENT-A", "OBS-PARENT-B"]
     assert adapted.lineage.source_manifest_sha256 == "b" * 64
-
-
-def test_model_manifest_is_distinct_and_integrity_checked():
-    manifest = ModelManifest.build(
-        model_id="ese.ng165.reference-calculations",
-        model_version="1.0.0",
-        implementation_module="energy_engine.reference_cases.ng_demo_165",
-        implementation_sha256="c" * 64,
-        equation_ids=["EQ-PV-MPP-001", "EQ-BAT-001", "EQ-LOAD-ENERGY-001"],
-        supported_domain={"case_id": "NG-DEMO-165", "mode": "reference arithmetic"},
-        limitations=["Not a dynamic simulation", "Not experimental evidence"],
-    )
-    assert manifest.manifest_type == "MODEL_MANIFEST"
-    assert manifest.verify()
-    payload = manifest.model_dump(mode="json")
-    payload["model_version"] = "2.0.0"
-    with pytest.raises(ValidationError):
-        ModelManifest.model_validate(payload)
-
-
-def test_adapter_requires_explicit_system_context():
-    with pytest.raises(ValueError, match="system_context is required"):
-        adapt_ese_observation(_observation(), system_context=_system_context())
-
-
-def test_adapter_rejects_system_context_mismatch():
-    mismatch = {
-        "system_id": "NOMOYRA-EMBEDDED",
-        "system_class": "UNIVERSAL_EMBEDDED_PLATFORM",
-        "bom_domain": "BOM-B",
-        "boundary_id": "NOMOYRA-EMBEDDED",
-    }
-    with pytest.raises(ValueError, match="must match source system_id"):
-        adapt_ese_observation(_observation(), system_context=mismatch)
-
-
-def test_fixture_declares_plant_boundary_and_excludes_embedded_bom():
-    boundary = _fixture()["system_boundary"]
-    assert boundary["system_class"] == "EXPERIMENTAL_PLANT"
-    assert boundary["bom_domain"] == "BOM-A"
-    assert boundary["integration_peer"]["bom_domain"] == "BOM-B"
-    assert "controller PCB" in boundary["excludes"]
 
 
 def test_adapter_requires_explicit_system_context():
@@ -196,12 +164,22 @@ def test_adapter_rejects_system_context_mismatch():
         adapt_ese_observation(_observation(), system_context=mismatch)
 
 
-def test_fixture_declares_plant_boundary_and_excludes_embedded_bom():
-    boundary = _fixture()["system_boundary"]
-    assert boundary["system_class"] == "EXPERIMENTAL_PLANT"
-    assert boundary["bom_domain"] == "BOM-A"
-    assert boundary["integration_peer"]["bom_domain"] == "BOM-B"
-    assert "controller PCB" in boundary["excludes"]
+def test_model_manifest_is_distinct_and_integrity_checked():
+    manifest = ModelManifest.build(
+        model_id="ese.ng165.reference-calculations",
+        model_version="1.0.0",
+        implementation_module="energy_engine.reference_cases.ng_demo_165",
+        implementation_sha256="c" * 64,
+        equation_ids=["EQ-PV-MPP-001", "EQ-BAT-001", "EQ-LOAD-ENERGY-001"],
+        supported_domain={"case_id": "NG-DEMO-165", "mode": "reference arithmetic"},
+        limitations=["Not a dynamic simulation", "Not experimental evidence"],
+    )
+    assert manifest.manifest_type == "MODEL_MANIFEST"
+    assert manifest.verify()
+    payload = manifest.model_dump(mode="json")
+    payload["model_version"] = "2.0.0"
+    with pytest.raises(ValidationError):
+        ModelManifest.model_validate(payload)
 
 
 def test_twin_envelope_digest_detects_payload_mutation():
