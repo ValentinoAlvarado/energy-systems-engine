@@ -9,7 +9,7 @@ from typing import Any, Mapping
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 CONTRACT_ID = "nomoyra-twin-telemetry-envelope"
-CONTRACT_VERSION = "1.0.0"
+CONTRACT_VERSION = "2.0.0"
 
 
 def _canonical_sha256(value: Any) -> str:
@@ -27,6 +27,15 @@ class Lineage(BaseModel):
     transformation_version: str = CONTRACT_VERSION
 
 
+class SystemContext(BaseModel):
+    """Explicit A/B/C architecture boundary; never inferred from project or asset names."""
+    model_config = ConfigDict(extra="forbid")
+    system_id: str = Field(min_length=1)
+    system_class: str = Field(pattern=r"^(EXPERIMENTAL_PLANT|UNIVERSAL_EMBEDDED_PLATFORM|INTER_SYSTEM_INTEGRATION)$")
+    bom_domain: str = Field(pattern=r"^(BOM-A|BOM-B|BOM-C)$")
+    boundary_id: str = Field(min_length=1)
+
+
 class TwinTelemetryEnvelope(BaseModel):
     """Integration envelope; not proof of a deployed Twin ingestion endpoint."""
     model_config = ConfigDict(extra="forbid")
@@ -40,6 +49,7 @@ class TwinTelemetryEnvelope(BaseModel):
     project_id: str
     site_id: str
     system_id: str
+    system_context: SystemContext
     experiment_id: str
     run_id: str
     observation_id: str
@@ -84,6 +94,7 @@ def adapt_ese_observation(
     parent_observation_ids: list[str] | None = None,
     source_execution_fingerprint: str | None = None,
     source_manifest_sha256: str | None = None,
+    system_context: SystemContext | Mapping[str, Any] | None = None,
 ) -> TwinTelemetryEnvelope:
     """Preserve ESE identity, UTC timestamp, value, quality, provenance and lineage."""
     source = observation.model_dump(mode="json") if hasattr(observation, "model_dump") else dict(observation)
@@ -95,6 +106,12 @@ def adapt_ese_observation(
     missing = [key for key in required if key not in source]
     if missing:
         raise ValueError(f"missing ESE telemetry fields: {missing}")
+
+    if system_context is None:
+        raise ValueError("system_context is required; architecture boundary is never inferred")
+    system_context = SystemContext.model_validate(system_context)
+    if system_context.system_id != str(source["system_id"]):
+        raise ValueError("system_context.system_id must match source system_id")
 
     provenance = dict(source.get("provenance") or {})
     inherited = provenance.get("lineage") or {}
@@ -119,6 +136,7 @@ def adapt_ese_observation(
         "producer": "energy-systems-engine", "target": "NOMOYRA_GRID_TWIN",
         "tenant_id": source["tenant_id"], "project_id": source["project_id"],
         "site_id": source["site_id"], "system_id": source["system_id"],
+        "system_context": system_context.model_dump(mode="json"),
         "experiment_id": source["experiment_id"], "run_id": source["run_id"],
         "observation_id": source["observation_id"], "asset_id": source["asset_id"],
         "signal_id": source["signal_id"], "variable_id": source["variable_id"],
