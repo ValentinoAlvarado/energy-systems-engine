@@ -15,11 +15,13 @@
     "selected_assets",
     "reference_inputs",
     "experiment",
-    "limitations"
+    "limitations",
+    "system_boundary",
+    "architecture_correction"
   ],
   "properties": {
     "fixture_schema_version": {
-      "const": "1.0.0"
+      "const": "1.1.0"
     },
     "fixture_id": {
       "type": "string"
@@ -77,6 +79,91 @@
       "type": "array",
       "items": {
         "type": "string"
+      }
+    },
+    "system_boundary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_id",
+        "system_class",
+        "bom_domain",
+        "purpose",
+        "includes",
+        "excludes",
+        "integration_peer",
+        "scope_note"
+      ],
+      "properties": {
+        "system_id": {
+          "const": "NG-DEMO-165"
+        },
+        "system_class": {
+          "const": "EXPERIMENTAL_PLANT"
+        },
+        "bom_domain": {
+          "const": "BOM-A"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "includes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excludes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "integration_peer": {
+          "type": "object",
+          "required": [
+            "system_id",
+            "system_class",
+            "bom_domain",
+            "relationship"
+          ],
+          "properties": {
+            "system_id": {
+              "const": "NOMOYRA-EMBEDDED"
+            },
+            "system_class": {
+              "const": "UNIVERSAL_EMBEDDED_PLATFORM"
+            },
+            "bom_domain": {
+              "const": "BOM-B"
+            },
+            "relationship": {
+              "type": "string"
+            }
+          }
+        },
+        "scope_note": {
+          "type": "string"
+        }
+      }
+    },
+    "architecture_correction": {
+      "type": "object",
+      "required": [
+        "id",
+        "applied_by",
+        "application"
+      ],
+      "properties": {
+        "id": {
+          "const": "AG00_ARCHITECTURE_CORRECTION_001"
+        },
+        "applied_by": {
+          "const": "AG12"
+        },
+        "application": {
+          "type": "string"
+        }
       }
     }
   }
