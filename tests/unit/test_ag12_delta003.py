@@ -29,15 +29,6 @@ def _system_context():
     }
 
 
-def _system_context():
-    return {
-        "system_id": "NG-DEMO-165",
-        "system_class": "EXPERIMENTAL_PLANT",
-        "bom_domain": "BOM-A",
-        "boundary_id": "NG-DEMO-165-PLANT",
-    }
-
-
 def _observation():
     return TelemetryObservation.model_validate({
         "tenant_id": "demo-tenant",
