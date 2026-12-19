@@ -1,0 +1,249 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nomoyra-grid.local/schemas/nomoyra-twin-telemetry-envelope.schema.json",
+  "title": "ESE to NOMOYRA GRID TWIN Telemetry Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_id",
+    "contract_version",
+    "event_id",
+    "event_timestamp_utc",
+    "producer",
+    "target",
+    "tenant_id",
+    "project_id",
+    "site_id",
+    "system_id",
+    "experiment_id",
+    "run_id",
+    "observation_id",
+    "asset_id",
+    "signal_id",
+    "variable_id",
+    "value",
+    "unit",
+    "origin",
+    "quality",
+    "time_sync_status",
+    "provenance",
+    "quality_flags",
+    "lineage",
+    "source_observation",
+    "payload_sha256",
+    "system_context"
+  ],
+  "properties": {
+    "contract_id": {
+      "const": "nomoyra-twin-telemetry-envelope"
+    },
+    "contract_version": {
+      "const": "2.0.0"
+    },
+    "event_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "event_timestamp_utc": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "producer": {
+      "const": "energy-systems-engine"
+    },
+    "target": {
+      "const": "NOMOYRA_GRID_TWIN"
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "site_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "system_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "observation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "signal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "variable_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origin": {
+      "type": "string",
+      "minLength": 1
+    },
+    "quality": {
+      "type": "string",
+      "minLength": 1
+    },
+    "time_sync_status": {
+      "type": "string",
+      "minLength": 1
+    },
+    "value": {
+      "type": [
+        "number",
+        "string",
+        "boolean"
+      ]
+    },
+    "uncertainty_abs": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "sample_interval_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "aggregation_window_s": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0
+    },
+    "instrument_model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "instrument_serial": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "calibration_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "quality_flags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "lineage": {
+      "type": "object",
+      "required": [
+        "source_record_id",
+        "parent_observation_ids",
+        "transformation_id",
+        "transformation_version"
+      ],
+      "properties": {
+        "source_record_id": {
+          "type": "string"
+        },
+        "parent_observation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_execution_fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_manifest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transformation_id": {
+          "type": "string"
+        },
+        "transformation_version": {
+          "type": "string"
+        }
+      }
+    },
+    "source_observation": {
+      "type": "object"
+    },
+    "payload_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "system_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_id",
+        "system_class",
+        "bom_domain",
+        "boundary_id"
+      ],
+      "properties": {
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_class": {
+          "enum": [
+            "EXPERIMENTAL_PLANT",
+            "UNIVERSAL_EMBEDDED_PLATFORM",
+            "INTER_SYSTEM_INTEGRATION"
+          ]
+        },
+        "bom_domain": {
+          "enum": [
+            "BOM-A",
+            "BOM-B",
+            "BOM-C"
+          ]
+        },
+        "boundary_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

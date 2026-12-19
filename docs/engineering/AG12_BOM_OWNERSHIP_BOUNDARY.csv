@@ -1,0 +1,4 @@
+BOM,System,Owner,AG12_Status,Selection,Evidence_Gap
+BOM-A,NG-DEMO-165,AG02/AG03/AG04/AG09,18 selected plant assets exported to data/reference_cases/ng-demo-165/BOM_A_NG_DEMO_165.csv,Inherited from ESE Rev.B fixture; not re-selected,MPN availability and verification remain TBD/UNKNOWN/HOLD where not evidenced
+BOM-B,NOMOYRA-EMBEDDED,AG05/AG06/AG07/AG08,Out of AG12 hardware ownership; no BOM-B part selected,Must be produced from AG05/AG06 deliverables and AG00 platform decision,ESP32 DevKit V1 30-pin vs ESP32-S3 discrepancy unresolved; do not infer MCU selection
+BOM-C,NOMOYRA-INTEGRATION,AG08/AG11/AG14,Out of AG12 physical integration ownership; boundary defined only,No cables/connectors/adapters/mounting accessories selected by AG12,Physical ICD and MPN evidence required

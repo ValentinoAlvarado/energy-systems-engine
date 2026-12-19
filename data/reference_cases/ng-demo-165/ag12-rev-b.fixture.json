@@ -1,0 +1,266 @@
+{
+  "fixture_schema_version": "1.1.0",
+  "fixture_id": "NG-DEMO-165-REVB-AG12",
+  "case_id": "NG-DEMO-165",
+  "revision": "ESE-Rev.B",
+  "baseline_status": "ENGINEERING_APPROVED_FOR_CONTROLLED_BENCH_TEST",
+  "baseline_source": {
+    "repository": "ValentinoAlvarado/energy-systems-engine",
+    "branch": "feat/main",
+    "path": "data/reference_cases/ng-demo-165/device_selection_baseline.json",
+    "git_blob_sha": "bb5855369c49df0a237b078971459d3f01daf702"
+  },
+  "scope": {
+    "topology": "off_grid",
+    "series_module_count": 1,
+    "parallel_string_count": 1,
+    "pv_array_nameplate_power_w": 165,
+    "battery_nominal_voltage_v": 12.8,
+    "battery_nominal_capacity_ah": 100,
+    "mppt_charge_current_rating_a": 20,
+    "inverter_continuous_output_power_w": 500,
+    "ac_nominal_voltage_v": 220,
+    "load_reference_power_w": 100,
+    "approval_scope": "Controlled electrical bench equipment selection and reference 1S1P/100W design only. Not utility interconnection, rooftop operation, building wiring or as-built approval."
+  },
+  "selected_assets": [
+    {
+      "asset_id": "PV-MOD-001",
+      "category": "pv_module",
+      "manufacturer": "CSUN",
+      "model": "CSUN165-36M",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "MPPT-001",
+      "category": "solar_charge_controller_mppt",
+      "manufacturer": "EPEVER",
+      "model": "XTRA2210N-XDS2",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "BESS-001",
+      "category": "battery",
+      "manufacturer": "Victron Energy",
+      "model": "Lithium SuperPack NG 12.8 V / 100 Ah",
+      "mpn": "BAT512110740",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "INV-001",
+      "category": "inverter_dc_ac",
+      "manufacturer": "EPEVER",
+      "model": "IP500-12-Plus",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "MTR-AC-001",
+      "category": "ac_energy_meter",
+      "manufacturer": "Eastron",
+      "model": "SDM120-M MID",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "LOAD-AC-001",
+      "category": "electrical_load",
+      "manufacturer": "Philips",
+      "model": "Stan 100W E27 220V A55 CL U 1CT/10X10F",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "PV-CABLE-PAIR-001",
+      "category": "cable",
+      "manufacturer": "RHONA",
+      "model": "H1Z2Z2-K 6 mm² rojo + negro",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "BATT-CABLE-001",
+      "category": "cable",
+      "manufacturer": "Nexans",
+      "model": "Nexans Premium Solar H1Z2Z2-K C.16 mm²",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "BAT-FUSE-001",
+      "category": "dc_fuse",
+      "manufacturer": "Eaton Bussmann",
+      "model": "TJN100 Class T very fast-acting 100 A + TM30100-1CR fuse block",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "BAT-MCB-001",
+      "category": "circuit_breaker",
+      "manufacturer": "Schneider Electric",
+      "model": "Acti9 C60H-DC 2P 63 A curva C",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "BAT-DISC-001",
+      "category": "disconnect_switch",
+      "manufacturer": "Offgridtec",
+      "model": "Battery Disconnect Switch 12/24/48 V, 100 A, M8",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "DC-BUSBAR-001",
+      "category": "busbar",
+      "manufacturer": "Blue Sea Systems",
+      "model": "Common 150A BusBar 10 Gang with Cover",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "AC-BOARD-001",
+      "category": "distribution_board",
+      "manufacturer": "SOLERA / RHONA",
+      "model": "Tablero Indubox 8 módulos sobrepuesto, IP65/IK08",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "TERM-RNB8-6S-001",
+      "category": "terminal_block",
+      "manufacturer": "Cembre",
+      "model": "CCS16-M6 (inversor) + CCS16-M8 (batería)",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "AC-CABLE-PAIR-001",
+      "category": "cable",
+      "manufacturer": "Miguelez",
+      "model": "Barryflex H07V-K 1.5 mm² azul + marrón",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "AC-MCB-001",
+      "category": "circuit_breaker",
+      "manufacturer": "Schneider Electric",
+      "model": "Acti9 iC60H 2P 6 A curva C",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "PE-CABLE-001",
+      "category": "grounding_conductor",
+      "manufacturer": "LAPP",
+      "model": "H07V-K 1G4 mm² verde/amarillo",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    },
+    {
+      "asset_id": "PV-DISC-001",
+      "category": "disconnect_switch",
+      "manufacturer": "IMO",
+      "model": "SI32-PEL64R-2, 2-pole PV DC isolator",
+      "selection_status": "SELECTED",
+      "engineering_approval_status": "APPROVED_FOR_CONTROLLED_BENCH_TEST"
+    }
+  ],
+  "reference_inputs": {
+    "pv_module": {
+      "asset_id": "PV-MOD-001",
+      "pmax_w": 165,
+      "vmp_v": 18.95,
+      "imp_a": 8.71,
+      "vmp_imp_source": "https://autosolar.es/pdf/Red-solar-165W-ficha.pdf",
+      "source_note": "Distributor datasheet values; OEM confirmation of exact variant/revision and temperature coefficients remains pending."
+    },
+    "battery": {
+      "asset_id": "BESS-001",
+      "mpn": "BAT512110740",
+      "nominal_voltage_v": 12.8,
+      "capacity_ah": 100,
+      "source_status": "OEM manual reviewed; physical installation not verified."
+    }
+  },
+  "experiment": {
+    "experiment_id": "EXP-NG165-AC-LOAD-100W-001",
+    "run_id": "RUN-PLANNED-001",
+    "scenario_id": "NG165-AC-LOAD-STEP-100W",
+    "status": "PLANNED",
+    "system_design_revision": "NG-DEMO-165-ELECTRICAL-1",
+    "load_schedule": [
+      {
+        "stage_id": "IDLE_BASELINE",
+        "stage_order": 1,
+        "duration_s": 120,
+        "commanded_load_power_w": 0,
+        "load_asset_id": "LOAD-AC-001"
+      },
+      {
+        "stage_id": "LOAD_ON_100W",
+        "stage_order": 2,
+        "duration_s": 900,
+        "commanded_load_power_w": 100,
+        "load_asset_id": "LOAD-AC-001"
+      },
+      {
+        "stage_id": "IDLE_RECOVERY",
+        "stage_order": 3,
+        "duration_s": 120,
+        "commanded_load_power_w": 0,
+        "load_asset_id": "LOAD-AC-001"
+      }
+    ],
+    "notes": "Planned experiment template; no observations recorded and no physical execution claimed."
+  },
+  "limitations": [
+    "ESE Rev.B baseline is approved for controlled bench test, not a completed as-built installation.",
+    "PV electrical reference values are distributor sourced and not fully OEM confirmed.",
+    "Instrument register maps, exact MPPT suffix/revision and metrology readiness remain open.",
+    "AG04 Twin package is a preliminary calculator and does not expose a formal telemetry ingestion API schema.",
+    "LiTech in the old experiment template is superseded by the Rev.B Victron selection and is not an active fixture asset."
+  ],
+  "system_boundary": {
+    "system_id": "NG-DEMO-165",
+    "system_class": "EXPERIMENTAL_PLANT",
+    "bom_domain": "BOM-A",
+    "purpose": "Electrical experimental bench / plant under controlled test conditions",
+    "includes": [
+      "PV generation",
+      "MPPT",
+      "BESS",
+      "DC/AC inverter",
+      "distribution",
+      "protection",
+      "conductors",
+      "loads",
+      "plant-side measurement instruments"
+    ],
+    "excludes": [
+      "NOMOYRA embedded controller MCU/SoM",
+      "controller PCB",
+      "controller power supply",
+      "controller transceivers and isolation",
+      "controller enclosure",
+      "controller firmware and drivers",
+      "inter-system cables/adapters/connectors/mounting accessories classified as BOM-C"
+    ],
+    "integration_peer": {
+      "system_id": "NOMOYRA-EMBEDDED",
+      "system_class": "UNIVERSAL_EMBEDDED_PLATFORM",
+      "bom_domain": "BOM-B",
+      "relationship": "supervises/interrogates plant through approved interfaces; is not a plant asset"
+    },
+    "scope_note": "NG-DEMO-165 is one integration/validation profile for NOMOYRA, not the definition or limit of the universal embedded platform."
+  },
+  "architecture_correction": {
+    "id": "AG00_ARCHITECTURE_CORRECTION_001",
+    "applied_by": "AG12",
+    "application": "classification metadata only; selected assets and engineering approvals unchanged"
+  }
+}

@@ -1,3 +1,5 @@
+> **Aviso de vigencia documental:** este README conserva el inventario de candidatos de una fase anterior y no representa la BOM aprobada vigente. Para el estado actual de selección y los 18 activos aprobados, consultar `docs/engineering/ng-demo-165-validation-status.md` y `device_selection_baseline.json` (revisión B). Los elementos marcados aquí como LiTech, MRBF, 10 mm² BESS o PE 1.5 mm² son referencias históricas/candidatas; no deben consumirse como selección liberada ni sobrescribir el baseline de revisión B.
+
 # Caso de referencia NG-DEMO-165
 
 Caso fotovoltaico aislado de referencia para validar el motor de ingeniería y la secuencia de materiales de Energy Systems Engine.

@@ -1,0 +1,45 @@
+\section{Energy Systems Engine: reproducibilidad y contrato ESE--Twin}
+\label{sec:ag12-ese-twin}
+
+\subsection{Fixture de referencia NG-DEMO-165 Rev.B}
+El fixture identifica la configuración ESE Rev.B del banco NG-DEMO-165 e incluye
+18 activos seleccionados, entre ellos la batería Victron BAT512110740. La aprobación
+de ingeniería citada se limita al diseño de banco controlado; no demuestra montaje,
+energización ni ejecución experimental.
+
+\subsection{Cálculos deterministas de referencia}
+Se reutilizan ecuaciones ya implementadas en ESE para calcular
+$P_{\mathrm{mpp}}=V_{\mathrm{mp}}I_{\mathrm{mp}}$,
+$E_{\mathrm{nom}}=V_{\mathrm{nom}}C_{\mathrm{nom}}/1000$ y
+$E_{\mathrm{load}}=\sum_i P_i\Delta t_i/3600$.
+El último término integra la energía de la consigna planificada, no una medición.
+Los valores fotovoltaicos $V_{\mathrm{mp}}$ e $I_{\mathrm{mp}}$ proceden de una
+ficha de distribuidor y permanecen pendientes de confirmación OEM exacta.
+
+\subsection{Contrato de telemetría ESE--NOMOYRA GRID TWIN}
+El adaptador v1.0.0 conserva los identificadores de sistema, experimento, corrida,
+observación, activo, señal y variable; conserva timestamp UTC, valor, unidad,
+origen, calidad, banderas, instrumento, calibración y procedencia. El identificador
+de evento coincide con el identificador de observación. El linaje admite referencias
+a observaciones padre y a huellas de ejecución/manifiesto cuando estén disponibles.
+Este contrato es una propuesta de interfaz versionada pendiente de aprobación de
+AG00 y de mapeo al esquema real de ingestión de Twin; no se afirma que exista un
+endpoint productivo.
+
+\subsection{Separación de manifiestos}
+El \texttt{ExecutionManifest} identifica una ejecución y sus artefactos de entrada
+y salida. El \texttt{ModelManifest} identifica el modelo, su versión, ecuaciones,
+implementación y dominio de validez. Ambos registros tienen propósitos distintos
+y no son intercambiables.
+
+\subsection{Limitaciones y estado}
+El \texttt{SimulationRunner} general continúa sin implementación numérica y
+mantiene \texttt{NotImplementedError}. No se dispone de evidencia de ensayo físico,
+dataset crudo, calibración, HIL físico ni expediente que permita declarar conformidad.
+La aplicabilidad del DS N.\textsuperscript{o} 031-2026-EM debe establecerse por AG01
+antes de convertir una obligación legal en criterio experimental.
+
+\paragraph{Ubicación de integración.}
+Fragmento autocontenido AG12 Delta 003 Rev.0.2. No modifica \texttt{main.tex},
+el preámbulo central ni capítulos ajenos. La ruta de integración en Overleaf Rev.08
+queda pendiente de auditoría directa.

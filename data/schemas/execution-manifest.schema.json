@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://energy-systems-engine.local/schemas/execution-manifest.schema.json",
+  "title": "ESE Execution Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "execution_id", "created_at_utc", "engine_version",
+    "source_revision", "system_id", "scenario_id", "model_versions",
+    "catalog_versions", "parameters_sha256", "input_artifacts",
+    "output_artifacts", "environment", "execution_fingerprint", "manifest_sha256"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "execution_id": {"type": "string", "minLength": 1},
+    "created_at_utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "engine_version": {"type": "string", "minLength": 1},
+    "source_revision": {"type": "string", "minLength": 1},
+    "system_id": {"type": "string", "minLength": 1},
+    "scenario_id": {"type": "string", "minLength": 1},
+    "model_versions": {"type": "object", "additionalProperties": {"type": "string"}},
+    "catalog_versions": {"type": "object", "additionalProperties": {"type": "string"}},
+    "parameters_sha256": {"$ref": "#/$defs/sha256"},
+    "input_artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}},
+    "output_artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}},
+    "environment": {"type": "object", "additionalProperties": {"type": "string"}},
+    "execution_fingerprint": {"$ref": "#/$defs/sha256"},
+    "manifest_sha256": {"$ref": "#/$defs/sha256"}
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifact_id", "relative_path", "sha256", "size_bytes"],
+      "properties": {
+        "artifact_id": {"type": "string", "minLength": 1},
+        "relative_path": {"type": "string", "minLength": 1, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+$"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size_bytes": {"type": "integer", "minimum": 0},
+        "media_type": {"type": ["string", "null"]}
+      }
+    }
+  }
+}
