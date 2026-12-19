@@ -30,14 +30,15 @@
     "quality_flags",
     "lineage",
     "source_observation",
-    "payload_sha256"
+    "payload_sha256",
+    "system_context"
   ],
   "properties": {
     "contract_id": {
       "const": "nomoyra-twin-telemetry-envelope"
     },
     "contract_version": {
-      "const": "1.0.0"
+      "const": "2.0.0"
     },
     "event_id": {
       "type": "string",
@@ -209,6 +210,40 @@
     "payload_sha256": {
       "type": "string",
       "pattern": "^[0-9a-f]{64}$"
+    },
+    "system_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system_id",
+        "system_class",
+        "bom_domain",
+        "boundary_id"
+      ],
+      "properties": {
+        "system_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "system_class": {
+          "enum": [
+            "EXPERIMENTAL_PLANT",
+            "UNIVERSAL_EMBEDDED_PLATFORM",
+            "INTER_SYSTEM_INTEGRATION"
+          ]
+        },
+        "bom_domain": {
+          "enum": [
+            "BOM-A",
+            "BOM-B",
+            "BOM-C"
+          ]
+        },
+        "boundary_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   }
 }
