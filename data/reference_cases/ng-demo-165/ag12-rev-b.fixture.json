@@ -1,5 +1,5 @@
 {
-  "fixture_schema_version": "1.0.0",
+  "fixture_schema_version": "1.1.0",
   "fixture_id": "NG-DEMO-165-REVB-AG12",
   "case_id": "NG-DEMO-165",
   "revision": "ESE-Rev.B",
@@ -224,5 +224,43 @@
     "Instrument register maps, exact MPPT suffix/revision and metrology readiness remain open.",
     "AG04 Twin package is a preliminary calculator and does not expose a formal telemetry ingestion API schema.",
     "LiTech in the old experiment template is superseded by the Rev.B Victron selection and is not an active fixture asset."
-  ]
+  ],
+  "system_boundary": {
+    "system_id": "NG-DEMO-165",
+    "system_class": "EXPERIMENTAL_PLANT",
+    "bom_domain": "BOM-A",
+    "purpose": "Electrical experimental bench / plant under controlled test conditions",
+    "includes": [
+      "PV generation",
+      "MPPT",
+      "BESS",
+      "DC/AC inverter",
+      "distribution",
+      "protection",
+      "conductors",
+      "loads",
+      "plant-side measurement instruments"
+    ],
+    "excludes": [
+      "NOMOYRA embedded controller MCU/SoM",
+      "controller PCB",
+      "controller power supply",
+      "controller transceivers and isolation",
+      "controller enclosure",
+      "controller firmware and drivers",
+      "inter-system cables/adapters/connectors/mounting accessories classified as BOM-C"
+    ],
+    "integration_peer": {
+      "system_id": "NOMOYRA-EMBEDDED",
+      "system_class": "UNIVERSAL_EMBEDDED_PLATFORM",
+      "bom_domain": "BOM-B",
+      "relationship": "supervises/interrogates plant through approved interfaces; is not a plant asset"
+    },
+    "scope_note": "NG-DEMO-165 is one integration/validation profile for NOMOYRA, not the definition or limit of the universal embedded platform."
+  },
+  "architecture_correction": {
+    "id": "AG00_ARCHITECTURE_CORRECTION_001",
+    "applied_by": "AG12",
+    "application": "classification metadata only; selected assets and engineering approvals unchanged"
+  }
 }
