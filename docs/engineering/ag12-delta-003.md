@@ -9,7 +9,7 @@
 ## Delta
 - Added 18-asset NG-DEMO-165 ESE Rev.B fixture; BESS is Victron BAT512110740.
 - Added deterministic reference arithmetic for PV tabulated MPP, battery nominal energy and planned AC load energy.
-- Added versioned ESE→Twin telemetry envelope v1.0.0, preserving IDs, UTC timestamp, quality/origin, provenance, calibration/instrument fields and lineage.
+- Added versioned ESE→Twin telemetry envelope v2.0.0 with mandatory system boundary, preserving IDs, UTC timestamp, quality/origin, provenance, calibration/instrument fields and lineage.
 - Added ModelManifest as a separate model identity record; it is not ExecutionManifest.
 - Added JSON Schemas, contract tests, runnable example and LaTeX/BibTeX contribution.
 
@@ -35,3 +35,12 @@ AG12 did not repeat the master query. NotebookLM raw response and evidence regis
 - G3: HOLD — no general SimulationRunner or solver-backed SIL.
 - G4: HOLD — no authorized/executed physical experiment or raw dataset.
 - G5: PARTIAL — standalone .tex and .bib delivered; Overleaf Rev.08 integration/compilation not audited.
+
+
+## AG00_ARCHITECTURE_CORRECTION_001 — AG12 application (Rev.0.3)
+- NG-DEMO-165 is the experimental plant and BOM-A. Its existing 18 selected assets remain plant assets; the fixture schema is now 1.1.0 with explicit system boundary metadata.
+- NOMOYRA-EMBEDDED is the separate universal embedded platform and BOM-B. AG12 does not select its MCU, PCB, power supply, transceivers, isolation or enclosure. The ESP32 DevKit V1 vs ESP32-S3 discrepancy remains HOLD for AG00/AG05/AG06.
+- BOM-C contains only inter-system physical accessories. AG12 defines the boundary but does not invent cable/connector/adaptor MPNs.
+- ESE remains the engineering tool, not the embedded firmware/controller. The ESE→Twin envelope is v2.0.0 and requires caller-supplied `system_context`; it rejects missing or mismatched system identity. It is an engineering-data/telemetry contract, not an actuator-control channel.
+- A↔B device telemetry, B↔Twin platform telemetry, ESE↔Twin engineering-data ingestion, and the separately disabled control path are distinct interfaces.
+- Local contract tests and Overleaf Rev.08 compilation are recorded in the AG12 correction handoff. Endpoint acceptance, physical Modbus, target firmware, BOM-B/C final selection, HIL and energization remain HOLD.
