@@ -20,6 +20,15 @@ def _fixture():
     return json.loads(FIXTURE_PATH.read_text(encoding="utf-8"))
 
 
+def _system_context():
+    return {
+        "system_id": "NG-DEMO-165",
+        "system_class": "EXPERIMENTAL_PLANT",
+        "bom_domain": "BOM-A",
+        "boundary_id": "NG-DEMO-165-PLANT",
+    }
+
+
 def _observation():
     return TelemetryObservation.model_validate({
         "tenant_id": "demo-tenant",
@@ -82,7 +91,7 @@ def test_supported_reference_calculations_are_deterministic():
 
 def test_adapter_preserves_identity_timestamp_quality_provenance_and_lineage():
     source = _observation()
-    adapted = adapt_ese_observation(source)
+    adapted = adapt_ese_observation(source, system_context=_system_context())
     assert adapted.event_id == source.observation_id
     assert adapted.observation_id == source.observation_id
     assert adapted.system_id == source.system_id
@@ -119,6 +128,7 @@ def test_adapter_rejects_non_utc_timestamp():
 def test_adapter_supports_explicit_lineage_enrichment_without_id_rewrite():
     adapted = adapt_ese_observation(
         _observation(),
+        system_context=_system_context(),
         parent_observation_ids=["OBS-PARENT-A", "OBS-PARENT-B"],
         source_manifest_sha256="b" * 64,
     )
@@ -145,7 +155,31 @@ def test_model_manifest_is_distinct_and_integrity_checked():
         ModelManifest.model_validate(payload)
 
 
+def test_adapter_requires_explicit_system_context():
+    with pytest.raises(ValueError, match="system_context is required"):
+        adapt_ese_observation(_observation())
+
+
+def test_adapter_rejects_system_context_mismatch():
+    mismatch = {
+        "system_id": "NOMOYRA-EMBEDDED",
+        "system_class": "UNIVERSAL_EMBEDDED_PLATFORM",
+        "bom_domain": "BOM-B",
+        "boundary_id": "NOMOYRA-EMBEDDED",
+    }
+    with pytest.raises(ValueError, match="must match source system_id"):
+        adapt_ese_observation(_observation(), system_context=mismatch)
+
+
+def test_fixture_declares_plant_boundary_and_excludes_embedded_bom():
+    boundary = _fixture()["system_boundary"]
+    assert boundary["system_class"] == "EXPERIMENTAL_PLANT"
+    assert boundary["bom_domain"] == "BOM-A"
+    assert boundary["integration_peer"]["bom_domain"] == "BOM-B"
+    assert "controller PCB" in boundary["excludes"]
+
+
 def test_twin_envelope_digest_detects_payload_mutation():
-    adapted = adapt_ese_observation(_observation())
+    adapted = adapt_ese_observation(_observation(), system_context=_system_context())
     tampered = adapted.model_copy(update={"value": 999.0})
     assert not verify_envelope_digest(tampered)
